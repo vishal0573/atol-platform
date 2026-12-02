@@ -1,0 +1,3199 @@
+id,title,body,labels,milestone,estimate
+ATOL-001,"Monorepo scaffold: pnpm workspaces, Turborepo, apps/api, apps/web, apps/desktop, apps/mobile, packages/shared","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** none
+
+### Acceptance criteria
+pnpm install and turbo build succeed on an empty scaffold; each app has a hello-world entry; README documents setup.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),2
+ATOL-002,"GitHub Actions CI: install, lint, typecheck, i18n key check, prisma validate, unit tests, build","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+CI is green on an empty build; fails on a lint error; pnpm and Flutter caches work; run time under 8 minutes.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),1.5
+ATOL-003,"GitHub set-up: branch protection (main, develop), CODEOWNERS, labels, Projects board S1-S8","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+Direct push to main/develop blocked; PR needs 1 review and green CI; labels and milestones created by create-issues.ps1; board has sprint columns.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),0.5
+ATOL-004,"Local development: Docker Compose for PostgreSQL 16 and Redis 7, .env.example, seed skeleton","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+pnpm dev starts the API against local Postgres/Redis in under 10 minutes on a clean machine; seed script runs.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),1
+ATOL-005,"Staging VPS: aaPanel, Nginx, PostgreSQL, Redis, PM2, deploy script, daily local backup","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+develop merge deploys to staging.<domain> over HTTPS; /api/health returns 200; nightly backup file appears; rollback.sh keeps last 5 builds.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),2
+ATOL-006,Sentry (or GlitchTip) projects and Uptime Kuma checks for staging,"**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-005
+
+### Acceptance criteria
+A forced test error shows in Sentry for api and web; Uptime Kuma alerts on a stopped API within 2 minutes.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),0.5
+ATOL-007,"Figma: design tokens, base components (large buttons, status chips, rate cell), mobile and desktop grids, Hindi typography check","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** design
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** none
+
+### Acceptance criteria
+Tokens and components published in the Figma library; Devanagari renders correctly in all text styles; dev-mode specs available.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),3
+ATOL-008,"Excel templates for masters (branches, employees, routes, vehicle types, vendors, vehicles, drivers, own fleet, clients) sent to ATOL on day 1","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** M2 Master data and Excel import
+**Area:** pm
+**Annexure A item:** A4 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** none
+
+### Acceptance criteria
+Nine templates with sample rows and data-rule notes sent to the ATOL coordinator; receipt confirmed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M2;phase:1;type:task,S0 - Setup and foundations (before week 1),1
+ATOL-009,"Third-party account tracker: VPS, DNS, Meta Business + WhatsApp, D-U-N-S, Firebase, Play, Apple, Zoho API, AI keys, Maps, MSG91 DLT, code-signing","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** none
+
+### Acceptance criteria
+Tracker lists each account with owner, lead time, needed-by week and status; requests for week 1-2 items (VPS, DNS, Meta verification, D-U-N-S) sent.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),1
+ATOL-010,Test plan draft and test-case template (aligned with docs/process/04-test-strategy.md),"**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** none
+
+### Acceptance criteria
+Plan reviewed by PM and leads; template used for the first 10 cases of the UAT catalogue.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S0 - Setup and foundations (before week 1),1.5
+ATOL-011,"Shared UI foundation: AntD Pro layout shell (ProLayout), permission-driven menu, breadcrumbs, responsive breakpoints per docs/design/08-responsive-and-layout.md","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+Shell renders menu from /me permissions; collapses correctly at every documented breakpoint; used by every feature screen.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1.5
+ATOL-012,"Shared UI foundation: theme tokens (AntD ConfigProvider) from Figma tokens, Devanagari-safe font stack, dark/light readiness","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-007
+
+### Acceptance criteria
+Tokens live in one file; no hard-coded colours in feature code (lint rule); Hindi text renders correctly.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
+ATOL-013,"Shared UI foundation: skeleton, empty, error, offline and permission-denied components per docs/design/09-ui-states-and-feedback.md","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-012
+
+### Acceptance criteria
+Each component has EN/HI copy and a retry action; a list screen can swap states with one wrapper; accessibility checked.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1.5
+ATOL-014,Shared UI foundation: form wrapper (react-hook-form + zod + AntD) with field validation per docs/design/10-forms-and-validation.md and server-error mapping,"**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-012
+
+### Acceptance criteria
+Server 422 field errors appear under the right field; zod schema shared with API DTO where possible; submit disabled while pending; unsaved-changes guard.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1.5
+ATOL-015,"Shared UI foundation: global API error handler (Axios interceptor, error code to i18n message, 401 refresh/redirect) and toast/notification system","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-012
+
+### Acceptance criteria
+Every API error code in the catalogue shows a translated toast; 401 refreshes once then redirects; duplicate toasts suppressed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
+ATOL-016,"Shared UI foundation: i18next set-up (EN/HI namespaces, language persistence, missing-key check script in CI, date/number/INR formatting)","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-002
+
+### Acceptance criteria
+CI fails on missing Hindi keys; language switch needs no reload; amounts use Indian digit grouping.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
+ATOL-017,"Flutter foundation: theme (Material 3 from design tokens), typography with Devanagari, text scale support, flavor accent colours","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-007
+
+### Acceptance criteria
+Three flavors share one theme with per-flavor accents; screens pass 130% text scale.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
+ATOL-018,"Flutter foundation: router (go_router) with auth redirect, flavor-specific routes and deep-link handling","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+Unauthenticated user is redirected to login; deep link opens a target screen after login.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
+ATOL-019,"Flutter foundation: Dio client with interceptors (auth refresh, X-App-Version, Idempotency-Key) and error mapping to typed failures and localized messages","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+Each API error code maps to a localized message; network failure maps to an offline state; refresh happens once under concurrent calls.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1.5
+ATOL-020,"Flutter foundation: skeleton loaders and shared state widgets (empty, error, offline, permission) per docs/design/09-ui-states-and-feedback.md","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-017
+
+### Acceptance criteria
+List and detail screens use the shared widgets; retry action wired; screen reader labels present.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
+ATOL-021,"Flutter foundation: offline outbox interface and Isar schema (queued writes, retry state, idempotency keys); full behaviour completed in ATOL-225/m21_outbox","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-019
+
+### Acceptance criteria
+Interface and storage schema reviewed and unit-tested; sample write survives restart.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1.5
+ATOL-022,"Flutter foundation: l10n set-up (ARB EN/HI, gen-l10n, missing-key CI check, INR and date formatting)","**Sprint:** S0 - Setup and foundations (before week 1)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+CI fails on a missing Hindi key; language switch rebuilds UI instantly.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),0.5
+ATOL-101,"Staff login: email/password (argon2), JWT access 15 min + rotating refresh 30 days with reuse detection","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+Valid login returns tokens; reused refresh token revokes the family; 5 failed logins lock the account for 15 minutes; Swagger lists the endpoints.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),2
+ATOL-102,"Partner OTP login: request/verify by mobile number, 6 digits, 5-minute expiry, 5 attempts, resend throttle (SMS provider stubbed)","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-101
+
+### Acceptance criteria
+OTP verified within 5 minutes logs in; 6th attempt blocked; resend limited to 3 per hour; unknown number gets a generic response.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),1.5
+ATOL-103,"Base Prisma schema (user, role, org stubs); common layer: RFC 7807 error filter ({type,title,status,code,detail,requestId,errors[]}), pagination, Idempotency-Key, OpenAPI + shared types generation","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-001
+
+### Acceptance criteria
+Errors use RFC 7807 {type,title,status,code,detail,requestId,errors[]} (CLAUDE.md convention); OpenAPI published at /api/docs on staging; packages/shared types regenerate on build.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),1.5
+ATOL-104,"Socket.IO gateway with Redis adapter, JWT handshake, room naming (requirement, branch)","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-101
+
+### Acceptance criteria
+Two API instances deliver an event to a client joined to a room; an unauthenticated socket is rejected.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),1
+ATOL-105,"Web app shell: Vite + React + AntD, routing, layout, auth store, token refresh, login screen, i18next EN/HI","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-101, ATOL-011, ATOL-016, ATOL-015
+
+### Acceptance criteria
+Staff can log in and see an empty dashboard; language toggle switches shell text to Hindi; unauthenticated routes redirect to login.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),3
+ATOL-106,"Design-system components from Figma: BigButton, StatusChip, RateCell, DataTable wrapper, empty/error states","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-007, ATOL-013, ATOL-014
+
+### Acceptance criteria
+Components documented on a showcase page; each passes keyboard and contrast checks; Hindi labels do not truncate.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),2
+ATOL-107,"Flutter project with 3 flavors (partner, team, management): theme, ARB EN/HI l10n, navigation shell","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-017, ATOL-018, ATOL-022
+
+### Acceptance criteria
+flutter run --flavor works for each flavor with distinct app id and name; language switch works; flutter analyze clean.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),2
+ATOL-108,"OTP login screen, Dio API client with token refresh interceptor, secure token storage","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-102, ATOL-107, ATOL-019
+
+### Acceptance criteria
+Partner logs in with OTP against staging; an expired access token refreshes silently; tokens held in secure storage.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),2
+ATOL-109,Audit interceptor: append-only audit table with before/after diff for create/update/delete and sensitive reads,"**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** M14 Audit log
+**Area:** api
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-103
+
+### Acceptance criteria
+Updating any entity writes a row with actor, entity, diff, IP and request id; the app role cannot UPDATE or DELETE audit rows.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M14;phase:1;type:feature,S1 - Discovery and foundation start (weeks 1-2),2
+ATOL-110,"Discovery workshop (2 half-days): Q-01 to Q-26, permission matrix, timer table, escalation chain","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** none
+
+### Acceptance criteria
+All 26 questions answered or owned with a date; decisions recorded in the decision log; permission matrix and timer table drafted.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S1 - Discovery and foundation start (weeks 1-2),2
+ATOL-111,Scope Baseline (blueprint v1.x) issued for ATOL sign-off by end of week 2,"**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-110
+
+### Acceptance criteria
+Signed by the ATOL decision-maker; later changes follow the change-request procedure.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S1 - Discovery and foundation start (weeks 1-2),1.5
+ATOL-112,"User flows and clickable prototype: post placement, quote grid, partner quote, escalation view","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** design
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 5 person-days
+**Depends on:** ATOL-007, ATOL-110
+
+### Acceptance criteria
+Prototype walkthrough with ATOL coordinator; feedback captured; screens approved for S2/S3 stories.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:F0;phase:1;type:task,S1 - Discovery and foundation start (weeks 1-2),5
+ATOL-113,"Environment checklist, smoke checklist for staging, defect template and severity guide","**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-010
+
+### Acceptance criteria
+Checklist executed on staging; severity guide matches Annexure D.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S1 - Discovery and foundation start (weeks 1-2),0.5
+ATOL-114,Start Meta Business verification and D-U-N-S application (ATOL accounts),"**Sprint:** S1 - Discovery and foundation start (weeks 1-2)
+**Module:** M17 WhatsApp centre
+**Area:** pm
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+Meta verification submitted; D-U-N-S requested; evidence in tracker.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M17;phase:1;type:task,S1 - Discovery and foundation start (weeks 1-2),0.5
+ATOL-201,"Organisation model: company, zones (E/N/S/W), regions, branches, verticals; CRUD and validation","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M1 Organisation, hierarchy, zones
+**Area:** api
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-103
+
+### Acceptance criteria
+Every branch has a region and zone; codes unique; a branch with employees cannot be deleted; audit rows written.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M1;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-202,"Hierarchy levels (9, switchable per vertical), designations, employees, reporting lines (no cycles)","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M1 Organisation, hierarchy, zones
+**Area:** api
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-201
+
+### Acceptance criteria
+Switching a level off keeps data; a reporting-line cycle is rejected; resolver returns the next active superior, skipping off/vacant levels.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M1;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-203,Delegates and backup assignments with date ranges,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M1 Organisation, hierarchy, zones
+**Area:** api
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-202
+
+### Acceptance criteria
+A delegate acts only inside the date range; expired delegation stops automatically.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M1;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-204,"Admin screens: org chart, zone/region/branch maintenance, employee list and form, level switches","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M1 Organisation, hierarchy, zones
+**Area:** web
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 5 person-days
+**Depends on:** ATOL-201, ATOL-105
+
+### Acceptance criteria
+Admin creates a branch and employee and sees them in the org chart; an invalid reporting line shows an inline error in the selected language.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M1;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",5
+ATOL-205,"Profile screen: own details, language switch, reporting manager, delegate status (Team and Management flavors)","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M1 Organisation, hierarchy, zones
+**Area:** mobile
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-108, ATOL-202
+
+### Acceptance criteria
+Profile shows values from /me; language change persists across restart.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M1;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1
+ATOL-206,"Roles and permissions: permission catalogue, RolesGuard, role-permission admin API","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** api
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-202
+
+### Acceptance criteria
+An endpoint without permission returns 403 PERMISSION_DENIED; role changes take effect on next token refresh.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M12;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-207,Data scope (company/zone/region/branch) enforced by Prisma middleware on every scoped model,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** api
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-206
+
+### Acceptance criteria
+A branch user cannot read another branch record by id (404) or in lists; a zonal head sees only the own zone.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M12;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-208,"Confidential field groups (client rate, margin, outstanding) removed server-side from responses and exports","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** api
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-206
+
+### Acceptance criteria
+Operations role never receives client rate or margin in any response or export; verified by an automated test across endpoints.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M12;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-209,"Sessions and devices: device list, remote logout, force logout on role change","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** api
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-101
+
+### Acceptance criteria
+Remote logout invalidates the refresh token within one request; device list shows last seen.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M12;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1
+ATOL-210,"Role and permission admin screens, user-role assignment, confidential field matrix view","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** web
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-206, ATOL-105
+
+### Acceptance criteria
+Admin edits a role and sees the number of affected users; matrix matches the Q-08 decision.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M12;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-211,Active devices screen with logout of other devices,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** mobile
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-209, ATOL-108
+
+### Acceptance criteria
+User sees own devices and logs one out; that device is signed out on its next request.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M12;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1
+ATOL-212,"Locations with PIN and aliases (Bangalore = Bengaluru), pg_trgm fuzzy search","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** api
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-103
+
+### Acceptance criteria
+Searching an alias returns the canonical location; duplicate alias rejected.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M2;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2.5
+ATOL-213,"Routes, vehicle categories and types","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** api
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-212
+
+### Acceptance criteria
+A route requires both ends to exist; duplicate vehicle types (""32ft"" vs ""32 ft"") flagged on create.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M2;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-214,"Clients with account owners, reason codes, holidays, working hours","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** api
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-202
+
+### Acceptance criteria
+Client owner must be a marketing employee; holidays feed the working-hours calendar API.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M2;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-215,"Excel import framework: upload, row validation, preview, error file download, approve to commit; export templates","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** api
+**Annexure A item:** A4 (Phase 1)
+**Estimate:** 3.5 person-days
+**Depends on:** ATOL-212
+
+### Acceptance criteria
+A file with 3 bad rows in 100 returns an error file with row numbers and reasons; commit is transactional; import is audited.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M2;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3.5
+ATOL-216,"Masters screens: locations, routes, vehicle types, clients, reason codes, holidays","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** web
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-213, ATOL-214, ATOL-106
+
+### Acceptance criteria
+Admin can add, edit and deactivate every master; list search and filter work; Hindi labels shown.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M2;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",4
+ATOL-217,"Import wizard: upload, validation preview, error file, approve, history","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** web
+**Annexure A item:** A4 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-215, ATOL-106
+
+### Acceptance criteria
+Admin uploads a masters Excel, reviews errors, fixes and re-uploads, approves; history lists each run with counts.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M2;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",4
+ATOL-218,PIN table load (India Post dataset) and lookup endpoint,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M22 PIN codes, distance, maps
+**Area:** api
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-212
+
+### Acceptance criteria
+A PIN returns city/district/state in under 100 ms; unknown PIN returns a clear code.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M22;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-219,"PIN auto-fill component on location, branch and client forms","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M22 PIN codes, distance, maps
+**Area:** web
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-218, ATOL-106
+
+### Acceptance criteria
+Typing a valid PIN fills city, district and state.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M22;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1
+ATOL-220,"Settings service: timers, matching limits, working hours; cached in Redis; audited","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M16 Configuration and inbox
+**Area:** api
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-103
+
+### Acceptance criteria
+Changing a timer value applies without release within 1 minute; each change has an audit row.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M16;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-221,"Settings screens for timers, limits and working hours","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M16 Configuration and inbox
+**Area:** web
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-220, ATOL-105
+
+### Acceptance criteria
+Admin edits a timer; validation prevents values outside the allowed range.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M16;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-222,Remote config and minimum-version check on app start,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M16 Configuration and inbox
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-223
+
+### Acceptance criteria
+An app below minimum version shows a blocking update screen; config falls back to last known values offline.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M16;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1
+ATOL-223,"App version header handling, force-update rule, device push-token registration endpoints","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** api
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-103
+
+### Acceptance criteria
+X-App-Version below the minimum returns UPGRADE_REQUIRED; push token stored per device.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M21;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-224,"Shared Flutter components and flavor configuration (BigButton, StatusChip, RateCell, error and empty states)","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-107, ATOL-007, ATOL-020
+
+### Acceptance criteria
+Components match Figma; text scales to 130% without overflow; works on a 4-inch low-end Android emulator.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-225,Isar offline cache and outbox skeleton (queued write with idempotency key),"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-108, ATOL-021
+
+### Acceptance criteria
+A write made offline is stored in the outbox and survives app restart; model supports retry state.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",4
+ATOL-226,"Production VPS ordered in ATOL name and hardened (SSH keys, UFW, fail2ban, timezone); DNS and SSL for app.<domain>","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1.8 person-days
+**Depends on:** ATOL-005
+
+### Acceptance criteria
+Hardening checklist ticked; HTTPS works with auto-renew; aaPanel port restricted.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1.8
+ATOL-227,Backup scripts: nightly encrypted pg_dump and files to local disk and office NAS; restore script,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-226
+
+### Acceptance criteria
+Backup file created and copied; restore on staging succeeds and passes a row-count check.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1
+ATOL-228,Permission test matrix (role x endpoint x scope) and import validation tests,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M12 Access control and confidentiality
+**Area:** qa
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 5 person-days
+**Depends on:** ATOL-207, ATOL-215
+
+### Acceptance criteria
+Matrix automated and run in CI; all confidential-field cases pass.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M12;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",5
+ATOL-229,"First regression suite skeleton and test-data seed (org, masters, roles)","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-215
+
+### Acceptance criteria
+Seed loads in under 2 minutes; regression suite runs nightly in CI.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",2
+ATOL-230,"Screens: org and masters admin, import wizard, role matrix","**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M1 Organisation, hierarchy, zones
+**Area:** design
+**Annexure A item:** A1 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-112
+
+### Acceptance criteria
+Screens approved by PM and ATOL coordinator before story start.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:M1;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
+ATOL-231,Data dry run 1 (week 4): masters 1-9 imported on staging from ATOL files; reconciliation report,"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M2 Master data and Excel import
+**Area:** data
+**Annexure A item:** A4 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-215, ATOL-008
+
+### Acceptance criteria
+Rejected rows below 5%; counts reconciled; error files returned to ATOL.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:data;module:M2;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",1.5
+ATOL-232,Meta verification follow-up; WhatsApp number decision (Q-15); Firebase project created in ATOL account (week 4),"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+**Module:** M17 WhatsApp centre
+**Area:** pm
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-114
+
+### Acceptance criteria
+Verification status known; Firebase project exists.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M17;phase:1;type:task,"S2 - Foundation: organisation, access, masters (weeks 3-4)",0.5
+ATOL-301,"Vendors (owner / broker / broker-cum-owner) with contacts, GST, WhatsApp number and consent","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** api
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-215
+
+### Acceptance criteria
+Mobile unique per vendor type; GST format validated; consent flag required before messaging.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2.5
+ATOL-302,Owner-broker links and vendor-route mapping (both ends and return route),"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** api
+**Annexure A item:** A7 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-301, ATOL-213
+
+### Acceptance criteria
+A vendor maps to many routes; an owner can link to several brokers; an unknown route is rejected.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2
+ATOL-303,"Vehicles, drivers and own fleet with availability","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** api
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-301
+
+### Acceptance criteria
+Registration unique and format-checked; own-fleet availability change is audited and visible to matching.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2.5
+ATOL-304,"Matching engine: own fleet first, then owners, brokers, broker-cum-owner; filter by route ends, vehicle type, approved list; blacklist hook","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** api
+**Annexure A item:** A7 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-302, ATOL-303
+
+### Acceptance criteria
+For a seeded placement the engine returns the expected ordered recipient list; own fleet always first; excluded vendors never appear.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-305,"Vendor, vehicle and driver master screens with route mapping","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** web
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-302, ATOL-106
+
+### Acceptance criteria
+Ops adds a broker with 5 routes and links an owner; list filters by route and type.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-306,Own fleet availability screen,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** web
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-303, ATOL-106
+
+### Acceptance criteria
+Branch marks a vehicle unavailable for a date range; matching ignores it.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2
+ATOL-307,Team app: own fleet availability update,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** mobile
+**Annexure A item:** A3 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-303, ATOL-224
+
+### Acceptance criteria
+Branch executive toggles availability in under 3 taps.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M5;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1
+ATOL-308,"Enquiries: single, multiple, large/RFQ, contractual; lifecycle (draft, schedule, edit, extend, pause, cancel, close, reopen, convert to placement)","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** api
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-214, ATOL-207
+
+### Acceptance criteria
+Each transition allowed only from valid states; convert creates a linked placement; every change audited.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M3;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",4
+ATOL-309,Distribution rules: RFQ and contractual are internal-only; branch visibility,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** api
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-308
+
+### Acceptance criteria
+An RFQ is visible only to branches in scope and never to brokers.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M3;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1.5
+ATOL-310,Rate sent to client and rate-not-updated flag with timer,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** api
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-308, ATOL-220
+
+### Acceptance criteria
+Marking rate sent records time and user; an enquiry beyond the limit gets the flag and appears in the funnel.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M3;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2.5
+ATOL-311,Enquiry post and list screens (all four types),"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** web
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 3.5 person-days
+**Depends on:** ATOL-308, ATOL-106
+
+### Acceptance criteria
+Marketing posts an RFQ in under 2 minutes; list filters by status, branch, client.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M3;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3.5
+ATOL-312,Enquiry lifecycle actions and rate-sent UI,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** web
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-310
+
+### Acceptance criteria
+Pause, extend, close and reopen work with reason codes; rate-not-updated badge shows.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M3;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2.5
+ATOL-313,Team app: enquiry list and quick post,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** mobile
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-308, ATOL-224
+
+### Acceptance criteria
+Executive posts a single enquiry from the phone; list syncs.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M3;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-314,"Placement: multi-vehicle, multi-broker, partial fulfilment; status model","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** api
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-308, ATOL-304
+
+### Acceptance criteria
+A placement for 5 vehicles can be filled 3 now and 2 later; status derived correctly.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-315,Allocation lines with source tracking (own fleet / owner / broker / direct),"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** api
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-314
+
+### Acceptance criteria
+Each line stores source, vendor, rate (confidential) and vehicle; lines reconcile to the placement.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2.5
+ATOL-316,"Vehicle and driver capture; outcomes (completed, failed, lost) with reason codes","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** api
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-315
+
+### Acceptance criteria
+Confirmation blocked without vehicle and driver if rule is on (Q-07); failed placement requires a reason.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2.5
+ATOL-317,Post placement one-screen form with recipient review,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** web
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-314, ATOL-304
+
+### Acceptance criteria
+Ops posts a 2-vehicle placement; recipient list visible before send; recipients can be removed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",4
+ATOL-318,Allocation and outcome screens,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** web
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-315, ATOL-316
+
+### Acceptance criteria
+User allocates lines and sets outcome; confidential rate hidden for roles without access.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2
+ATOL-319,Partner app: requirement list and detail,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** mobile
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-314, ATOL-224
+
+### Acceptance criteria
+Broker sees requirements for his routes in Hindi or English; list loads in under 2 seconds on 4G.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2
+ATOL-320,Team app: my requirements list,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M4 Vehicle placement
+**Area:** mobile
+**Annexure A item:** A6 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-314, ATOL-224
+
+### Acceptance criteria
+Executive sees own branch requirements with status chips.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M4;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1
+ATOL-321,Messaging queue (BullMQ) with provider abstraction and push (FCM) sender; retries and rate limits,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M8 Communication centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-223
+
+### Acceptance criteria
+Posting a requirement enqueues messages; the first message leaves within 10 seconds under test load; failed sends retry with backoff.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M8;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-322,"Audit log query API (filters by entity, actor, date)","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M14 Audit log
+**Area:** api
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-109
+
+### Acceptance criteria
+Admin queries who changed a rate; a non-admin gets 403.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M14;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1
+ATOL-323,Audit log viewer with diff display,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M14 Audit log
+**Area:** web
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-322
+
+### Acceptance criteria
+Diff shows old and new values; export to Excel; respects confidential fields.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M14;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",2
+ATOL-324,"Push notifications: FCM + APNs registration, foreground/background handling, deep links","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-321, ATOL-223
+
+### Acceptance criteria
+A push opens the correct requirement; permission prompt explained in Hindi and English.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-325,PIN auto-fill component in forms,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M22 PIN codes, distance, maps
+**Area:** mobile
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-218, ATOL-224
+
+### Acceptance criteria
+PIN fills the city from the cached table, also offline.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M22;phase:1;type:feature,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1
+ATOL-326,WhatsApp Cloud API app and webhook on staging; EN/HI utility template drafts submitted,"**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M17 WhatsApp centre
+**Area:** devops
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-232
+
+### Acceptance criteria
+Test number sends a template to a test phone; webhook receives delivery status; templates submitted.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:M17;phase:1;type:task,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1
+ATOL-327,"Matching rules test cases (own fleet first, both route ends, return route, blacklist, unavailable)","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M5 Supply network and matching
+**Area:** qa
+**Annexure A item:** A7 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-304
+
+### Acceptance criteria
+Automated cases cover all rules; mismatches raise defects.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M5;phase:1;type:task,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-328,"Screens: enquiry, placement, vendor and own fleet, partner requirement list","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M3 Enquiry management
+**Area:** design
+**Annexure A item:** A5 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-230
+
+### Acceptance criteria
+Approved before story start.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:M3;phase:1;type:task,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",3
+ATOL-329,"M2 Foundation milestone pack (week 6): login, roles, organisation, masters, Excel import on staging","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M2 Master data and Excel import
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-217, ATOL-210, ATOL-204
+
+### Acceptance criteria
+Demo given; ATOL review started within 3 Business Days; milestone acceptance recorded.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M2;phase:1;type:task,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",1
+ATOL-330,"Confirm Phase 3 status (week 6): existing-software provider, API docs and contact","**Sprint:** S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** pm
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 0.5 person-days
+**Depends on:** none
+
+### Acceptance criteria
+Decision recorded: API available or file-based fallback per Clause 4.24.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M15;phase:3;type:task,"S3 - Supply network, enquiries, placements (M2 milestone) (weeks 5-6)",0.5
+ATOL-401,"Quote submit, edit, withdraw with sources (app, staff-assisted, WhatsApp reply); on_behalf_of and entered_by","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** api
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-314
+
+### Acceptance criteria
+Staff enters a phoned rate on behalf of a broker with source recorded; broker edits own quote until the deadline.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-402,Quote revisions history and deadlines,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** api
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-401
+
+### Acceptance criteria
+Every revision kept with timestamp; a quote after the deadline is rejected with QUOTE_DEADLINE_PASSED.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1.5
+ATOL-403,Excel quote import,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** api
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-401, ATOL-215
+
+### Acceptance criteria
+Sheet with 20 quotes imported with an error file for unmatched vendors.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1.5
+ATOL-404,Comparison grid endpoint with benchmarks attached at write time; socket event on new quote,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** api
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-411, ATOL-104
+
+### Acceptance criteria
+Grid returns quotes sorted by rate with last and average benchmarks; a new quote reaches open grids in under 5 seconds.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1.5
+ATOL-405,Quote comparison grid with live updates and benchmark columns,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** web
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-404
+
+### Acceptance criteria
+Marketing sees a new quote appear without refresh; benchmark and variance visible; confidential columns by role.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-406,"Assisted quote entry (phone, WhatsApp copy) and Excel quote upload","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** web
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-401, ATOL-403
+
+### Acceptance criteria
+Ops enters a phoned rate in under 30 seconds; upload shows row errors.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-407,"Quote confirm action, revision timeline and comparison export","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** web
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-405
+
+### Acceptance criteria
+Confirming a quote writes the allocation line; timeline shows revisions.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1
+ATOL-408,Partner app: one-screen quote with last-rate hint and offline save,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** mobile
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-401, ATOL-225
+
+### Acceptance criteria
+Broker quotes in one screen; on a weak network the quote is saved and sent later.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-409,Partner app: edit/withdraw quote and My quotes list,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** mobile
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-408
+
+### Acceptance criteria
+Quote editable until the deadline; status shown.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-410,Team app: assisted quote entry,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** mobile
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-401, ATOL-224
+
+### Acceptance criteria
+Executive enters a phoned quote from mobile.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M6;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1
+ATOL-411,"Rate benchmarks: last, month-to-date, 1/3/6/12-month averages, variance, sample size (completed placements only)","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M9 Rate history and intelligence
+**Area:** api
+**Annexure A item:** A11 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-316
+
+### Acceptance criteria
+Benchmarks match seeded data to the rupee; sample size shown; no data returns an explicit empty state.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M9;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2.5
+ATOL-412,Benchmark display on quote grid and rate history screen,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M9 Rate history and intelligence
+**Area:** web
+**Annexure A item:** A11 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-411
+
+### Acceptance criteria
+Last and average rate visible on each quote; history filters by route and vehicle type.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M9;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-413,"Tasks: model, assignment with backup, acknowledgement","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** api
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-202, ATOL-314
+
+### Acceptance criteria
+Posting a placement creates a task for executive and backup; acknowledge stops the ack timer.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M7;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-414,Timers on BullMQ delayed jobs using working hours and holidays; pause and resume,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** api
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-413, ATOL-220
+
+### Acceptance criteria
+A 30-minute timer set at 17:50 runs into the next working day; fake-clock test verifies.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M7;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-415,"Escalation chain: executive + backup, Branch Manager, RM, Zonal Head, GM/VP; skip off or vacant levels","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** api
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-414, ATOL-202
+
+### Acceptance criteria
+A missed timer escalates one step at a time; an off level is skipped; every step is audited and notified.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M7;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2.5
+ATOL-416,"Reassignment, task pause and manual escalation","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** api
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-415
+
+### Acceptance criteria
+Branch Manager reassigns; history retained.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M7;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1.5
+ATOL-417,"Task views, escalation view, reassignment","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** web
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-415
+
+### Acceptance criteria
+BM sees overdue tasks of the team in red; reassigns in two clicks.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M7;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",4
+ATOL-418,Team app: tasks list and acknowledge,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** mobile
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-413, ATOL-324
+
+### Acceptance criteria
+Executive acknowledges from a push; overdue tasks highlighted.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M7;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-419,"Blacklist for vendor, owner, vehicle, driver with approval, reason and reinstatement; hooks in matching and quote acceptance","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M11 Blacklist and risk
+**Area:** api
+**Annexure A item:** A12 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-304
+
+### Acceptance criteria
+A blacklisted driver is excluded from matching and cannot be accepted; reinstatement needs approval.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M11;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-420,"Blacklist request, approval and reinstatement screens","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M11 Blacklist and risk
+**Area:** web
+**Annexure A item:** A12 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-419
+
+### Acceptance criteria
+BM requests; Zonal Head approves; list shows reason and history.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M11;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-421,"WhatsApp Cloud API client: EN/HI template send, consent and opt-out handling, cost log","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-321, ATOL-326
+
+### Acceptance criteria
+Template sent to a consenting vendor; opted-out vendor skipped; one cost row per message.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-422,"Webhooks: signature verification, delivery status, inbound messages (respond 200 fast, process in job)","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-421
+
+### Acceptance criteria
+Invalid signature rejected; status updates visible within 5 seconds; inbound stored.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2.5
+ATOL-423,WhatsApp Flows one-tap quote endpoint (encrypted payload),"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-422, ATOL-401
+
+### Acceptance criteria
+Broker submits a quote inside WhatsApp; it appears on the grid with source WHATSAPP_FLOW.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-424,"Shared inbox API: conversations, assignment, quick replies, link to vendor and requirement","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-422
+
+### Acceptance criteria
+Reply from the inbox sends within the 24h session or as a template; conversation linked to the requirement.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-425,"Quality rating, message cost and budget alert","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-421
+
+### Acceptance criteria
+Budget threshold alert reaches admin; cost per branch visible.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1.5
+ATOL-426,WhatsApp shared inbox UI,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** web
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-424
+
+### Acceptance criteria
+Staff assign a conversation, reply and link it to a requirement.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",4
+ATOL-427,Template admin screen (EN/HI) with approval status,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** web
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-421
+
+### Acceptance criteria
+Admin sees template state from Meta; an unapproved template cannot be sent.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-428,Team app: WhatsApp conversations and reply,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** mobile
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-424, ATOL-224
+
+### Acceptance criteria
+Executive replies from the phone; assigned conversations listed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M17;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-429,Delivery and cost logs; notification inbox API,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M8 Communication centre
+**Area:** api
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-321
+
+### Acceptance criteria
+Admin lists cost per branch per month; inbox marks items read.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M8;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-430,Notification inbox and desktop alert hooks,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M8 Communication centre
+**Area:** web
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-429
+
+### Acceptance criteria
+A new notification appears within 5 seconds; mark all read.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M8;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1.5
+ATOL-431,Notification inbox with deep links,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M8 Communication centre
+**Area:** mobile
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-429, ATOL-324
+
+### Acceptance criteria
+Tapping an item opens the target screen.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M8;phase:1;type:feature,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-432,Bull Board (admin only) and k6 load-test scripts drafted,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-321
+
+### Acceptance criteria
+Queue dashboard reachable by admin only; k6 script for post-requirement runs against staging.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",1
+ATOL-433,Playwright set-up and first critical flow (post placement to confirm),"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-405
+
+### Acceptance criteria
+Flow runs nightly on staging with trace on failure.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",3
+ATOL-434,End-to-end flow tests; timer and escalation scenarios with fake clocks,"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M7 Tasks, timers, escalation
+**Area:** qa
+**Annexure A item:** A9 (Phase 1)
+**Estimate:** 7 person-days
+**Depends on:** ATOL-415, ATOL-404
+
+### Acceptance criteria
+Scenarios from docs/process/04-test-strategy.md run green; escalation tests cover off-level skip.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M7;phase:1;type:task,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",7
+ATOL-435,"WhatsApp sandbox tests (template, status, Flow, inbound)","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** qa
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-423
+
+### Acceptance criteria
+All cases pass on the test number.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M17;phase:1;type:task,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2
+ATOL-436,"Screens: quote grid, WhatsApp inbox, escalation views, partner quote","**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M6 Quotation and comparison
+**Area:** design
+**Annexure A item:** A8 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-328
+
+### Acceptance criteria
+Approved before story start.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:M6;phase:1;type:task,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",2.5
+ATOL-437,Utility templates EN/HI approved by Meta; core-flow defect review (sprint exit: no Critical/High open),"**Sprint:** S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)
+**Module:** M17 WhatsApp centre
+**Area:** pm
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-326
+
+### Acceptance criteria
+Templates in APPROVED state; defect list reviewed at demo.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M17;phase:1;type:task,"S4 - Quotes, escalation, WhatsApp centre (weeks 7-8)",0.5
+ATOL-501,Zoho Mail OAuth (zoho.in) and mailbox sync with threading; IMAP/SMTP fallback,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** api
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 3.5 person-days
+**Depends on:** ATOL-220, ATOL-534
+
+### Acceptance criteria
+Test mailbox mail appears as a thread within 2 minutes; token refresh works; fallback switch documented.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3.5
+ATOL-502,"Thread owners, assignment, internal notes","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** api
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-501, ATOL-413
+
+### Acceptance criteria
+A thread assigned to an executive creates a task; ownership change audited.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.5
+ATOL-503,Reply SLA timers and escalation,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** api
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-502, ATOL-415
+
+### Acceptance criteria
+An email unanswered for 4 hours escalates to the GM per configuration.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.5
+ATOL-504,Daily summary and email scorecard,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** api
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-503
+
+### Acceptance criteria
+Summary email lists unanswered mails and SLA breaches; scorecard per owner computed nightly.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2
+ATOL-505,Create enquiry from email (extraction with review),"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** api
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-502, ATOL-308
+
+### Acceptance criteria
+One click creates a draft enquiry pre-filled from the email; user confirms.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1.5
+ATOL-506,"Email shared inbox: threads, assignment, filters","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** web
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 3.5 person-days
+**Depends on:** ATOL-502
+
+### Acceptance criteria
+Staff see own and team threads; SLA badge visible.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3.5
+ATOL-507,Reply composer with AI draft approval and send,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** web
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-506, ATOL-511
+
+### Acceptance criteria
+Manager approves an AI-drafted reply and sends it from the ATOL mailbox.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.5
+ATOL-508,Email SLA dashboard and scorecard view,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** web
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-504
+
+### Acceptance criteria
+GM sees emails unanswered for 4 hours by owner.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2
+ATOL-509,Management app: unanswered emails and red items,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** mobile
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-503, ATOL-224
+
+### Acceptance criteria
+Tapping an item opens the thread summary.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M18;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2
+ATOL-510,"AI adapter (Gemini default, OpenAI, xAI), PII masking, monthly budget guard, usage log","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** api
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 3.5 person-days
+**Depends on:** ATOL-220, ATOL-535
+
+### Acceptance criteria
+Switching provider in settings changes the next call; a masked prompt contains no phone or name; exhausted budget returns the fallback.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M19;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3.5
+ATOL-511,"Email triage, enquiry extraction prompts and draft replies","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** api
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-510, ATOL-501
+
+### Acceptance criteria
+Sample ATOL emails classified with at least 90% agreement with QA labels; drafts never auto-send.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M19;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-512,Translation (EN/HI) and daily briefing,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** api
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-510
+
+### Acceptance criteria
+Hindi translation of a message returned in under 5 seconds; briefing generated for the MD by 08:00.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M19;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.5
+ATOL-513,"AI usage and budget admin screen, briefing widget, translate action","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** web
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-510
+
+### Acceptance criteria
+Admin sets the monthly limit and sees usage; briefing card on dashboard.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M19;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",4
+ATOL-514,Management app daily briefing card and Hindi translate on messages,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** mobile
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-512
+
+### Acceptance criteria
+Briefing shown after login; translate toggle works.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M19;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-515,Role dashboards and enquiry/placement funnels with targets,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M13 Dashboards and reports
+**Area:** api
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-310, ATOL-316, ATOL-404
+
+### Acceptance criteria
+CMO sees the funnel by branch; figures reconcile with seeded data.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M13;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",4
+ATOL-516,"Registers (enquiry, placement, failed placement, lost business, quote) and Excel/CSV exports","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M13 Dashboards and reports
+**Area:** api
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-515
+
+### Acceptance criteria
+Exports exclude confidential fields for restricted roles.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M13;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.5
+ATOL-517,Role dashboards and funnel charts (ECharts),"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M13 Dashboards and reports
+**Area:** web
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-515
+
+### Acceptance criteria
+Dashboards load under 2 seconds; drill from funnel to register.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M13;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",4
+ATOL-518,Registers with filters and export,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M13 Dashboards and reports
+**Area:** web
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-516
+
+### Acceptance criteria
+A filtered register exports to Excel.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M13;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.5
+ATOL-519,Management app: KPIs and red items,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M13 Dashboards and reports
+**Area:** mobile
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-515
+
+### Acceptance criteria
+MD sees funnel summary and red items on one screen.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M13;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2
+ATOL-520,Analytics aggregates and materialized views with refresh jobs,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** api
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-411
+
+### Acceptance criteria
+Aggregate refresh completes within 5 minutes on seeded 24 months of data.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M20;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-521,"Vendor finder: lowest, average and last rate per route and vehicle type with one-tap contact","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** api
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-520, ATOL-302
+
+### Acceptance criteria
+For a route the finder lists past vendors ranked by lowest rate with last rate and phone.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M20;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-522,Vendor finder screen,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** web
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-521
+
+### Acceptance criteria
+Ops finds the cheapest past vendor in under 30 seconds and calls from the screen.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M20;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-523,Team app: vendor finder with one-tap call and WhatsApp,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** mobile
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-521
+
+### Acceptance criteria
+Executive finds and calls a vendor from the phone.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M20;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-524,Channel and AI settings and budgets in the config module,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M16 Configuration and inbox
+**Area:** api
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-220
+
+### Acceptance criteria
+Admin sets WhatsApp and AI budgets; limits enforced.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M16;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2
+ATOL-525,"Channel, AI and budget settings screens","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M16 Configuration and inbox
+**Area:** web
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-524
+
+### Acceptance criteria
+Admin changes limits without a release.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M16;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1
+ATOL-526,"Phase 3 design: placement token model, sync contract, file-based fallback decision (due week 10)","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** api
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-330
+
+### Acceptance criteria
+Decision and design note recorded as an ADR; ATOL informed per Clause 4.24.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M15;phase:3;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1
+ATOL-527,Communication cost per branch per month report,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M8 Communication centre
+**Area:** web
+**Annexure A item:** A10 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-429, ATOL-425
+
+### Acceptance criteria
+Admin sees cost per branch and channel for any month.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M8;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1.5
+ATOL-528,"Electron shell: main/preload, contextIsolation, loads web build, secure defaults","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** desktop
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-105
+
+### Acceptance criteria
+App opens the web build; Node integration disabled; external links open in the browser.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:desktop;module:M21;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2
+ATOL-529,Native notifications and tray for task and quote alerts,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** desktop
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-528, ATOL-430
+
+### Acceptance criteria
+An alert shows even when the window is minimised; click focuses the item.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:desktop;module:M21;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1
+ATOL-530,electron-updater auto-update channel (staging and stable),"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** desktop
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-528
+
+### Acceptance criteria
+Installing 1.0.0 updates to 1.0.1 from the channel without admin rights.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:desktop;module:M21;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1.5
+ATOL-531,"Voice input (speech-to-text) for rates and notes, EN/HI","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-224
+
+### Acceptance criteria
+A spoken rate fills the field; user can edit.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-532,"Offline outbox complete: idempotent retry, status chips, conflict handling","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-225, ATOL-408
+
+### Acceptance criteria
+An airplane-mode quote sends on reconnect exactly once.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-533,iOS and Android signed builds; Play internal testing and TestFlight pipeline,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-536
+
+### Acceptance criteria
+Each flavor reaches testers via Play internal testing and TestFlight from a CI tag.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-534,Zoho Mail API client approval and mailbox list (Q-25) from ATOL,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** pm
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+Client ID/secret issued; mailbox list agreed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M18;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",0.5
+ATOL-535,AI provider keys and consent decision (Q-26),"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** pm
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+Keys stored on the server; consent recorded in the decision log.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M19;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",0.5
+ATOL-536,Apple Developer (organisation) and Google Play Console accounts active (needed week 6),"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** pm
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+Both consoles accessible to Splicity as admin.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M21;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",0.5
+ATOL-537,"Production stack installed (Nginx, PostgreSQL 16, Redis 7, PM2); staging-to-production deploy rehearsal","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2.2 person-days
+**Depends on:** ATOL-226
+
+### Acceptance criteria
+Rehearsal deploy and rollback timed under 5 minutes.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",2.2
+ATOL-538,Email/AI test set from sample ATOL emails,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M19 AI assistance
+**Area:** qa
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-511
+
+### Acceptance criteria
+Labelled set of 100 emails; accuracy report.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M19;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-539,Dashboard figures reconciled against seeded data,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M13 Dashboards and reports
+**Area:** qa
+**Annexure A item:** A13 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-515
+
+### Acceptance criteria
+All KPIs match hand-calculated values.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M13;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-540,"Screens: email inbox and draft approval, dashboards, management app","**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M18 Email management (Zoho Mail)
+**Area:** design
+**Annexure A item:** A16 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-436
+
+### Acceptance criteria
+Approved before story start.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:M18;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",3
+ATOL-541,Data dry run 2 (week 10): full set including history; reconcile counts,"**Sprint:** S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)
+**Module:** M2 Master data and Excel import
+**Area:** data
+**Annexure A item:** A4 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-231, ATOL-303
+
+### Acceptance criteria
+Reject rate under 3%; reconciliation report signed by the ATOL coordinator.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:data;module:M2;phase:1;type:task,"S5 - Apps, email, analytics; Phase 2 starts (weeks 9-10)",1.5
+ATOL-601,"Scorecards: employee, branch and vendor scores (nightly job + on-demand)","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M10 Performance scorecards
+**Area:** api
+**Annexure A item:** A20 (Phase 2)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-415, ATOL-411
+
+### Acceptance criteria
+Score formula documented; seeded data produces the expected ranks.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M10;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-602,League tables and inactive-broker review list,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M10 Performance scorecards
+**Area:** api
+**Annexure A item:** A20 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-601
+
+### Acceptance criteria
+Inactive brokers (no quote in N days) listed; table respects data scope.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M10;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-603,Scorecards and league table screens,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M10 Performance scorecards
+**Area:** web
+**Annexure A item:** A20 (Phase 2)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-602
+
+### Acceptance criteria
+MD sees the branch league table; drill to a branch scorecard.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M10;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-604,Partner app: own scorecard,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M10 Performance scorecards
+**Area:** mobile
+**Annexure A item:** A20 (Phase 2)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-601
+
+### Acceptance criteria
+Broker sees own rank and quote speed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M10;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1
+ATOL-605,"Seasonal, regional, broker and branch rate analysis; exceptions list","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M9 Rate history and intelligence
+**Area:** api
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-520
+
+### Acceptance criteria
+Analysis for a route matches seeded months; exceptions flag rates beyond 2 standard deviations.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M9;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-606,Rate analysis screens,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M9 Rate history and intelligence
+**Area:** web
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-605
+
+### Acceptance criteria
+Marketing views seasonal and regional charts.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M9;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-607,Scheduled reports (job + email delivery),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M13 Dashboards and reports
+**Area:** api
+**Annexure A item:** A21 (Phase 2)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-516, ATOL-429
+
+### Acceptance criteria
+Weekly report delivered to named roles on schedule.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M13;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-608,Scheduled report configuration UI,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M13 Dashboards and reports
+**Area:** web
+**Annexure A item:** A21 (Phase 2)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-607
+
+### Acceptance criteria
+Admin creates a schedule with recipients.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M13;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-609,Drill-down (company to branch to executive) and period comparison,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** api
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-520
+
+### Acceptance criteria
+Drill totals reconcile at every level.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M20;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-610,Heatmaps and trend alerts,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** api
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-609
+
+### Acceptance criteria
+A trend alert fires when a route average moves beyond the threshold.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M20;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-611,Drill-down analytics screens,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** web
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-609
+
+### Acceptance criteria
+User drills from zone to branch in 3 clicks.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M20;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-612,Heatmaps (ECharts),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** web
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-610
+
+### Acceptance criteria
+Route-by-month heatmap renders 24 months in under 2 seconds.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M20;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-613,Period comparison and trend alert settings,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** web
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-610
+
+### Acceptance criteria
+Two periods compared side by side.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M20;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-614,Announcements (EN/HI) with read receipts; help-video and guided-tour content API,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M23 Announcements, help, feedback
+**Area:** api
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-429
+
+### Acceptance criteria
+MD posts an announcement in Hindi to all brokers; read count visible.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M23;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-615,Client feedback after placement and vendor leaderboard,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M23 Announcements, help, feedback
+**Area:** api
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-601
+
+### Acceptance criteria
+Feedback feeds the scorecard; leaderboard ranks brokers.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M23;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-616,Document store (signed URLs) and follow-up calendar,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M23 Announcements, help, feedback
+**Area:** api
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-207
+
+### Acceptance criteria
+A document is visible only to permitted roles; follow-up reminder fires.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M23;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-617,"Announcements, help videos and guided tour","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M23 Announcements, help, feedback
+**Area:** web
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-614
+
+### Acceptance criteria
+Tour runs on first login; videos linked from each screen.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M23;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-618,"Feedback, leaderboard, document store and follow-up calendar screens","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M23 Announcements, help, feedback
+**Area:** web
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-615, ATOL-616
+
+### Acceptance criteria
+Users upload, find and share documents within scope.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M23;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-619,"Announcements inbox, help videos and guided tour in all three apps","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M23 Announcements, help, feedback
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-614, ATOL-224
+
+### Acceptance criteria
+Partner sees an announcement in Hindi; tour skippable.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M23;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-620,WhatsApp rate reading and quote check (flag rates far from benchmark),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M19 AI assistance
+**Area:** api
+**Annexure A item:** A17 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-510, ATOL-422, ATOL-411
+
+### Acceptance criteria
+A WhatsApp reply ""rate 42000 loading extra"" becomes a draft quote needing human confirmation; an outlier is flagged.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M19;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-621,"AI P2 extras: vendor suggestions, plain-language questions, promise tracking, rate trend outlook","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M19 AI assistance
+**Area:** api
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-510, ATOL-520
+
+### Acceptance criteria
+Each feature behind a feature flag and the budget guard; limitations documented.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M19;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1
+ATOL-622,SMS fallback via MSG91 (DLT templates) and WhatsApp-failure fallback rule,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M8 Communication centre
+**Area:** api
+**Annexure A item:** A21 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-425, ATOL-636
+
+### Acceptance criteria
+A failed critical WhatsApp alert falls back to SMS once; cost logged.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M8;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-623,One-time WhatsApp quote link (no app required),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M6 Quotation and comparison
+**Area:** api
+**Annexure A item:** A21 (Phase 2)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-401, ATOL-421
+
+### Acceptance criteria
+Link works once, expires at the deadline, records source LINK.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M6;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-624,Placement token issue and validation endpoints (token-secured REST),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** api
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-316, ATOL-526
+
+### Acceptance criteria
+A legacy test accepts an entry only with a valid token; an invalid token is rejected and logged.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M15;phase:3;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-625,Data sync with logs and retries (API route) or scheduled file exchange,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** api
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-624
+
+### Acceptance criteria
+Sync runs on schedule; failure retries 3 times then alerts the admin.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M15;phase:3;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-626,Outstanding display feed and sync status,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** api
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-625
+
+### Acceptance criteria
+Outstanding shows read-only; stale flag when sync is older than 24 hours.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M15;phase:3;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-627,File-based exchange fallback (Clause 4.24),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** api
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-526
+
+### Acceptance criteria
+CSV exchange round trip validated against a legacy sample.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M15;phase:3;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-628,Sync log viewer and outstanding display,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M15 Import/export and legacy (Phase 3)
+**Area:** web
+**Annexure A item:** A23 (Phase 3)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-625
+
+### Acceptance criteria
+Admin retries a failed sync item.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M15;phase:3;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-629,Google Maps route distance with cache,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M22 PIN codes, distance, maps
+**Area:** api
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-213, ATOL-637
+
+### Acceptance criteria
+Distance cached per route; cost stays within the free credit in testing.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M22;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-630,Map view of vendors and requirements,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M22 PIN codes, distance, maps
+**Area:** web
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-629
+
+### Acceptance criteria
+Map loads with markers and filters.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:M22;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-631,Map view of placements in Team app,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M22 PIN codes, distance, maps
+**Area:** mobile
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-629
+
+### Acceptance criteria
+Executive sees nearby own fleet and vendors.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M22;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1
+ATOL-632,"Hindi review and accessibility pass across all three apps (text scale, contrast, large touch targets)","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M16 Configuration and inbox
+**Area:** mobile
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-224
+
+### Acceptance criteria
+Reviewer signs off Hindi on key screens; no overflow at 130% text.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M16;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1
+ATOL-633,Historical rate import (12-24 months) with route/vendor resolution,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M9 Rate history and intelligence
+**Area:** api
+**Annexure A item:** A22 (Phase 2)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-215
+
+### Acceptance criteria
+Imported history visible in benchmarks; unresolved rows listed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:M9;phase:2;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-634,Signed Windows installer (OV certificate) and release pipeline,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** desktop
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-530, ATOL-638
+
+### Acceptance criteria
+Installer shows the publisher name; signature verifies with signtool; update channel serves it.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:desktop;module:M21;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-635,"Store listings (EN/HI), screenshots, privacy forms; Play and App Store submissions for all three apps","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-533
+
+### Acceptance criteria
+All three apps submitted to both stores.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:M21;phase:1;type:feature,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-636,MSG91 DLT entity and templates approved (needed week 10),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M8 Communication centre
+**Area:** pm
+**Annexure A item:** A21 (Phase 2)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+DLT header and OTP template approved.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M8;phase:2;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),0.5
+ATOL-637,Google Cloud billing account and Maps key provided by ATOL,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M22 PIN codes, distance, maps
+**Area:** pm
+**Annexure A item:** A18 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+Key restricted by app and API.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M22;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),0.5
+ATOL-638,Windows code-signing certificate validated and delivered,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** pm
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-009
+
+### Acceptance criteria
+Certificate available to CI.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:M21;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),0.5
+ATOL-639,Load test (k6) on production-sized staging; security hardening checklist,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-432, ATOL-537
+
+### Acceptance criteria
+Targets in docs/process/04-test-strategy.md met or defects raised; hardening checklist ticked.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2.5
+ATOL-640,"Full regression (web, desktop, API)","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 5 person-days
+**Depends on:** ATOL-518
+
+### Acceptance criteria
+No open Critical; Highs have fix dates.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),5
+ATOL-641,Permission and IDOR suite across all :id routes; ZAP baseline,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M12 Access control and confidentiality
+**Area:** qa
+**Annexure A item:** A2 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-207
+
+### Acceptance criteria
+Zero IDOR findings; ZAP baseline clean of High.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M12;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),4
+ATOL-642,"Device matrix (low-end Android, iPhone) manual pass for the three apps","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M21 Mobile apps (3 flavors) + desktop
+**Area:** qa
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-635
+
+### Acceptance criteria
+Matrix results filed; blockers raised.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:M21;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),3
+ATOL-643,"Screens: analytics, map, scorecards; Hindi typography review","**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M20 Advanced analytics, vendor finder
+**Area:** design
+**Annexure A item:** A19 (Phase 2)
+**Estimate:** 2.5 person-days
+**Depends on:** ATOL-540
+
+### Acceptance criteria
+Approved before story start.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:M20;phase:2;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2.5
+ATOL-644,Data dry run 3 (week 12): cutover rehearsal with timings,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** M2 Master data and Excel import
+**Area:** data
+**Annexure A item:** A4 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-541
+
+### Acceptance criteria
+Rehearsal completed within the planned window; reject rate under 2%.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:data;module:M2;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),1.5
+ATOL-645,Write about 60 UAT scenario scripts in Hindi and English from the UAT catalogue,"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-640
+
+### Acceptance criteria
+Scripts reviewed with ATOL coordinator; users assigned.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),4
+ATOL-646,Stabilisation and regression fixes (buffer),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-640
+
+### Acceptance criteria
+Defects from regression closed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:buffer,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),4
+ATOL-647,Stabilisation and regression fixes (buffer),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-640
+
+### Acceptance criteria
+Defects from regression closed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:buffer,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),4
+ATOL-648,Stabilisation and device-matrix fixes (buffer),"**Sprint:** S6 - Phase 2 completion and Phase 3 build (weeks 11-12)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-642
+
+### Acceptance criteria
+Device-matrix defects closed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:buffer,S6 - Phase 2 completion and Phase 3 build (weeks 11-12),2
+ATOL-701,UAT round 1 defect fixes (buffer),"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 10 person-days
+**Depends on:** ATOL-645
+
+### Acceptance criteria
+All Critical and High from UAT round 1 closed; fixes verified by QA.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:buffer,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),10
+ATOL-702,"Performance tuning: indexes, query plans, caching against k6 results (buffer)","**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 5 person-days
+**Depends on:** ATOL-639
+
+### Acceptance criteria
+Post under 2 s, quote on screen under 5 s, first message out under 10 s.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:buffer,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),5
+ATOL-703,UAT round 1 defect and UX fixes (buffer),"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 8 person-days
+**Depends on:** ATOL-645
+
+### Acceptance criteria
+All Critical and High UI defects closed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:buffer,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),8
+ATOL-704,"UAT defect fixes, store review responses, production builds (buffer)","**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 5 person-days
+**Depends on:** ATOL-635
+
+### Acceptance criteria
+Apps approved in stores; production builds tagged.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:buffer,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),5
+ATOL-705,"Production final configuration, restore test, monitoring alerts","**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1.7 person-days
+**Depends on:** ATOL-537
+
+### Acceptance criteria
+Restore test passes; alerts fire on disk, RAM and queue failures.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),1.7
+ATOL-706,"Runbooks: deploy, rollback, backup/restore, certificate renewal, WhatsApp template update, add a branch","**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-705
+
+### Acceptance criteria
+Runbooks in docs/runbooks reviewed by a second person.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),1
+ATOL-707,UAT support and daily defect triage,"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 8 person-days
+**Depends on:** ATOL-645
+
+### Acceptance criteria
+Daily triage held; one consolidated defect list per round.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),8
+ATOL-708,Regression after each fix batch,"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-701
+
+### Acceptance criteria
+Regression green before each staging promotion.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),4
+ATOL-709,"Training material and Hindi/English help videos (about 15 videos, guides per role)","**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** M23 Announcements, help, feedback
+**Area:** training
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-617
+
+### Acceptance criteria
+Videos recorded and linked in apps; guides per role (4-8 pages) in English and Hindi.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:training;module:M23;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),3
+ATOL-710,UAT round 1 with ATOL users (weeks 13-14); consolidated defect list,"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-645, ATOL-644
+
+### Acceptance criteria
+All scripts executed; consolidated defect list issued within 2 Business Days.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),2
+ATOL-711,M3 Workflows and apps milestone pack (week 13),"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 1 person-days
+**Depends on:** ATOL-710
+
+### Acceptance criteria
+Acceptance review started; milestone acceptance recorded.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),1
+ATOL-712,UX fixes from UAT round 1,"**Sprint:** S7 - Hardening and UAT (M3 milestone) (weeks 13-14)
+**Module:** F0 Foundation and platform shell
+**Area:** design
+**Annexure A item:** A15 (Phase 1)
+**Estimate:** 1.5 person-days
+**Depends on:** ATOL-710
+
+### Acceptance criteria
+Approved changes handed to developers.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:design;module:F0;phase:1;type:task,S7 - Hardening and UAT (M3 milestone) (weeks 13-14),1.5
+ATOL-801,"Final data load, go-live and hypercare readiness fixes (buffer)","**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** api
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 8 person-days
+**Depends on:** ATOL-701
+
+### Acceptance criteria
+Production data loaded and reconciled; no open Critical.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:api;module:F0;phase:1;type:buffer,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),8
+ATOL-802,Go-live fixes; desktop installer rolled to pilot PCs (buffer),"**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** web
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 6 person-days
+**Depends on:** ATOL-703
+
+### Acceptance criteria
+Installer on all pilot PCs; defects closed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:web;module:F0;phase:1;type:buffer,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),6
+ATOL-803,Go-live fixes; broker onboarding support at pilot branches (buffer),"**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** mobile
+**Annexure A item:** A14 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-704
+
+### Acceptance criteria
+Apps live in both stores; pilot brokers can log in.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:mobile;module:F0;phase:1;type:buffer,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),3
+ATOL-804,"Cutover runbook execution, production monitoring, backup verification, rollback rehearsal","**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** devops
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-706
+
+### Acceptance criteria
+T-7 to T+7 cutover steps completed; rollback rehearsed in under 5 minutes.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:devops;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),2
+ATOL-805,Production smoke tests,"**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-804
+
+### Acceptance criteria
+Smoke checklist green in production.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),2
+ATOL-806,UAT round 2 and UAT sign-off pack,"**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** qa
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-710
+
+### Acceptance criteria
+Written UAT sign-off by ATOL (email).
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:qa;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),2
+ATOL-807,"Training delivery: admins, management, RM/BM, marketing, operations, brokers at pilot branches","**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** training
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 4 person-days
+**Depends on:** ATOL-709
+
+### Acceptance criteria
+Attendance recorded; quick cards distributed.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:training;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),4
+ATOL-808,"Pilot go-live at head office and 2-3 branches; T+1, T+3, T+7 reviews","**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 3 person-days
+**Depends on:** ATOL-804, ATOL-806
+
+### Acceptance criteria
+Go/no-go meeting held; day-1 review done; pilot KPIs captured.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),3
+ATOL-809,"Handover: source code, build scripts, deployment docs, credentials vault, runbooks","**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 2 person-days
+**Depends on:** ATOL-706
+
+### Acceptance criteria
+Handover checklist signed by ATOL (Clause 15.1).
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),2
+ATOL-810,M4 Go-Live milestone acceptance; start hypercare and the 6-month support period,"**Sprint:** S8 - Pilot and go-live (M4 milestone) (weeks 15-16)
+**Module:** F0 Foundation and platform shell
+**Area:** pm
+**Annexure A item:** A24 (Phase 1)
+**Estimate:** 0.5 person-days
+**Depends on:** ATOL-808, ATOL-809
+
+### Acceptance criteria
+Milestone accepted; hypercare on-call roster published.
+
+### Definition of Done
+See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
+",area:pm;module:F0;phase:1;type:task,S8 - Pilot and go-live (M4 milestone) (weeks 15-16),0.5
