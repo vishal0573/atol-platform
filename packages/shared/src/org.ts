@@ -1,6 +1,14 @@
 // Data scopes and hierarchy (docs/product/03-roles-permissions.md §1, docs/architecture/06).
 
-export const DATA_SCOPES = ['COMPANY', 'VERTICAL', 'ZONE', 'REGION', 'BRANCH', 'TEAM', 'OWN'] as const;
+export const DATA_SCOPES = [
+  'COMPANY',
+  'VERTICAL',
+  'ZONE',
+  'REGION',
+  'BRANCH',
+  'TEAM',
+  'OWN',
+] as const;
 export type DataScope = (typeof DATA_SCOPES)[number];
 
 export const APP_FLAVORS = ['web', 'desktop', 'partner', 'team', 'management'] as const;

@@ -1,7 +1,7 @@
 ---
 name: Change request
 about: A request outside the Scope Baseline (see docs/process/08-meeting-and-reporting.md section 5)
-title: "[CR-__] "
+title: '[CR-__] '
 labels: type:change-request
 ---
 

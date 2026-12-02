@@ -1,17 +1,23 @@
 ## Summary
+
 <!-- What and why. Link the ticket. -->
+
 Closes #__ / ATOL-___
 
 ## Type
-- [ ] feat  - [ ] fix  - [ ] refactor  - [ ] perf  - [ ] test  - [ ] docs  - [ ] chore  - [ ] hotfix
+
+- [ ] feat - [ ] fix - [ ] refactor - [ ] perf - [ ] test - [ ] docs - [ ] chore - [ ] hotfix
 
 ## Screenshots / recording (UI changes)
+
 <!-- English and Hindi, desktop and narrow width / mobile. Delete if no UI. -->
 
 ## Migration / config notes
+
 <!-- Prisma migration (expand, migrate, contract), new env vars, feature flags, new packages with one-line justification and catalog update. -->
 
 ## Checklist
+
 - [ ] PR title is a conventional commit; branch is `feature/ATOL-nnn-...`; one ticket per PR
 - [ ] Uses approved packages from `docs/architecture/08-package-catalog.md`; no hand-rolled replacements
 - [ ] Server-side DTO validation and client-side validation per `docs/design/10-forms-and-validation.md`
@@ -28,4 +34,5 @@ Closes #__ / ATOL-___
 - [ ] Docs updated (ADR, runbook, decision log) if behaviour changed
 
 ## Notes for reviewers
+
 <!-- Risky areas, trade-offs, follow-up tickets. Two reviewers needed for auth, permissions, webhooks, uploads, migrations, timers. -->

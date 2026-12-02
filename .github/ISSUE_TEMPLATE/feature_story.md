@@ -1,7 +1,7 @@
 ---
 name: Feature / user story
 about: A ticket that meets the Definition of Ready
-title: "[ATOL-___] "
+title: '[ATOL-___] '
 labels: type:feature
 ---
 
@@ -14,6 +14,7 @@ labels: type:feature
 **Depends on:** ATOL-___
 
 **Acceptance criteria** (Given / When / Then)
+
 - [ ]
 - [ ]
 
@@ -22,6 +23,7 @@ labels: type:feature
 **Permissions and confidential fields:** who may see or do this; fields hidden by role
 
 **Definition of Ready**
+
 - [ ] Acceptance criteria written; design approved (or "no UI")
 - [ ] No blocking Q-xx; API contract sketched
 - [ ] Estimated; fits in one sprint (5 days or less)

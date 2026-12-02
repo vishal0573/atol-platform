@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Something does not work as specified
-title: "[BUG] "
+title: '[BUG] '
 labels: type:bug
 ---
 
@@ -12,10 +12,7 @@ labels: type:bug
 
 **Module / ticket:** M__ / ATOL-___
 
-**Steps to reproduce**
-1.
-2.
-3.
+**Steps to reproduce** 1. 2. 3.
 
 **Expected result**
 
