@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: API, web, desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: atol_app
+          POSTGRES_PASSWORD: atol_dev
+          POSTGRES_DB: atol
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U atol_app -d atol" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://atol_app:atol_dev@127.0.0.1:5432/atol?schema=public
+      SHADOW_DATABASE_URL: postgresql://atol_app:atol_dev@127.0.0.1:5432/atol_shadow
+      REDIS_URL: redis://127.0.0.1:6379/0
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare API env and database
+        if: hashFiles('apps/api/package.json') != ''
+        run: |
+          cp apps/api/.env.example apps/api/.env
+          pnpm --filter @atol/api exec prisma validate
+          pnpm --filter @atol/api exec prisma migrate deploy
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm i18n:check
+      - run: pnpm test
+      - name: API e2e
+        if: hashFiles('apps/api/package.json') != ''
+        run: pnpm --filter @atol/api test:e2e
+      - run: pnpm build
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  mobile:
+    name: Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when the mobile app is not scaffolded yet
+        id: check
+        working-directory: .
+        run: test -f apps/mobile/pubspec.yaml && echo "present=true" >> "$GITHUB_OUTPUT" || echo "present=false" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        if: steps.check.outputs.present == 'true'
+        with:
+          channel: stable
+          cache: true
+      - if: steps.check.outputs.present == 'true'
+        run: flutter pub get
+      - if: steps.check.outputs.present == 'true'
+        run: dart run build_runner build --delete-conflicting-outputs
+      - if: steps.check.outputs.present == 'true'
+        run: dart run tool/check_l10n.dart
+      - if: steps.check.outputs.present == 'true'
+        run: flutter analyze
+      - if: steps.check.outputs.present == 'true'
+        run: flutter test

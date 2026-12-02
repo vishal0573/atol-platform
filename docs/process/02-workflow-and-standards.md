@@ -89,7 +89,7 @@ Format: `type(scope): imperative summary` (max 72 chars), blank line, optional b
 
 ### 4.3 Flutter / Dart (`apps/mobile`)
 - Flavors `partner`, `team`, `management`; shared code in `lib/core` and `lib/features/shared`; flavor-specific features in `lib/features/<flavor>`.
-- State: Riverpod; HTTP: Dio with the shared interceptor (refresh, app version, idempotency key, error mapping); offline: Isar cache plus outbox queue for quotes and status updates; routing: go_router.
+- State: Riverpod; HTTP: Dio with the shared interceptor (refresh, app version, idempotency key, error mapping); offline: drift (SQLite) cache plus outbox queue for quotes and status updates; routing: go_router.
 - `flutter_lints`, `dart format`, `flutter analyze` clean. Files `snake_case.dart`, classes UpperCamelCase.
 - Low-literacy UX: one job per screen, 48dp minimum touch targets, icon + colour + text, voice input option on rate fields, text scale up to 130% without overflow.
 - All strings from ARB (`app_en.arb`, `app_hi.arb`); never inline text. Show a clear "not sent" state for outbox items.

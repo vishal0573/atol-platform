@@ -259,7 +259,7 @@ List and detail screens use the shared widgets; retry action wired; screen reade
 ### Definition of Done
 See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
 ",area:mobile;module:F0;phase:1;type:feature;foundation,S0 - Setup and foundations (before week 1),1
-ATOL-021,"Flutter foundation: offline outbox interface and Isar schema (queued writes, retry state, idempotency keys); full behaviour completed in ATOL-225/m21_outbox","**Sprint:** S0 - Setup and foundations (before week 1)
+ATOL-021,"Flutter foundation: offline outbox interface and drift (SQLite) schema (queued writes, retry state, idempotency keys); full behaviour completed in ATOL-225/m21_outbox","**Sprint:** S0 - Setup and foundations (before week 1)
 **Module:** F0 Foundation and platform shell
 **Area:** mobile
 **Annexure A item:** A15 (Phase 1)
@@ -779,7 +779,7 @@ Components match Figma; text scales to 130% without overflow; works on a 4-inch 
 ### Definition of Done
 See docs/process/03-definition-of-ready-done.md (approved packages, validation, UI states, responsive check, EN/HI strings, OpenAPI, tests).
 ",area:mobile;module:M21;phase:1;type:feature,"S2 - Foundation: organisation, access, masters (weeks 3-4)",3
-ATOL-225,Isar offline cache and outbox skeleton (queued write with idempotency key),"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
+ATOL-225,drift (SQLite) offline cache and outbox skeleton (queued write with idempotency key),"**Sprint:** S2 - Foundation: organisation, access, masters (weeks 3-4)
 **Module:** M21 Mobile apps (3 flavors) + desktop
 **Area:** mobile
 **Annexure A item:** A15 (Phase 1)
