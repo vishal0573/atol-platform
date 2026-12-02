@@ -130,8 +130,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /verticals, /levels | org.view | read-only reference |
 | GET/PUT | /vertical-levels | org.view / org.manage | switch level on/off per vertical (R-43) |
 | GET/POST/PATCH | /designations | org.view / org.manage | |
-| GET/POST | /employees | employees.view / employees.manage | filter `branchId`, `verticalId`, `designationId`, `status`, `q`; scope-limited |
-| GET/PATCH | /employees/{id} | employees.view / employees.manage | PATCH manager/backup/delegate; reassign triggers task reassignment job |
+| GET/POST | /employees | org.view / employees.manage | filter `branchId`, `verticalId`, `designationId`, `status`, `q`; scope-limited |
+| GET/PATCH | /employees/{id} | org.view / employees.manage | PATCH manager/backup/delegate; reassign triggers task reassignment job |
 | POST | /employees/{id}/deactivate | employees.manage | `{reassignToEmployeeId}` -> open tasks reassigned, sessions revoked |
 | PUT | /employees/{id}/branches | employees.manage | extra branch mappings |
 | GET/POST/DELETE | /employees/{id}/delegations | employees.manage / auth (self) | leave delegation |
@@ -142,19 +142,19 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET/POST | /users | access.view / access.manage | link employee or vendor contact; create sends invite |
-| GET/PATCH | /users/{id} | access.view / access.manage | lock/unlock, reset 2FA |
-| GET/POST/PATCH | /roles | access.view / access.manage | `dataScope`, permissions[], fieldGroups[] |
-| PUT | /roles/{id}/permissions, /roles/{id}/field-groups | access.manage | replace sets (audited) |
-| GET | /permissions, /field-groups | access.view | catalogue |
-| PUT | /users/{id}/roles | access.manage | with optional scope override |
-| GET | /users/{id}/devices | access.manage | |
-| DELETE | /users/{id}/devices/{deviceId} | access.manage | remote logout |
-| POST | /users/{id}/sessions/revoke | access.manage | revoke all refresh tokens |
-| GET | /approvals | approvals.view | `?status=PENDING&type=` (my approvals queue) |
-| GET/POST | /approvals/{id}, /approvals | approvals.view / auth | request approvals (deadline extension, costlier selection) |
-| POST | /approvals/{id}/approve, /approvals/{id}/reject | approvals.decide | `{note}` |
-| GET/PUT | /approval-rules | access.manage | |
+| GET/POST | /users | access.roles / access.roles | link employee or vendor contact; create sends invite |
+| GET/PATCH | /users/{id} | access.roles / access.roles | lock/unlock, reset 2FA |
+| GET/POST/PATCH | /roles | access.roles / access.roles | `dataScope`, permissions[], fieldGroups[] |
+| PUT | /roles/{id}/permissions, /roles/{id}/field-groups | access.roles | replace sets (audited) |
+| GET | /permissions, /field-groups | access.roles | catalogue |
+| PUT | /users/{id}/roles | access.roles | with optional scope override |
+| GET | /users/{id}/devices | access.roles | |
+| DELETE | /users/{id}/devices/{deviceId} | access.roles | remote logout |
+| POST | /users/{id}/sessions/revoke | access.roles | revoke all refresh tokens |
+| GET | /approvals | access.approvals | `?status=PENDING&type=` (my approvals queue) |
+| GET/POST | /approvals/{id}, /approvals | access.approvals / auth | request approvals (deadline extension, costlier selection) |
+| POST | /approvals/{id}/approve, /approvals/{id}/reject | access.approvals | `{note}` |
+| GET/PUT | /approval-rules | access.roles | |
 
 ### 6.4 Masters (`masters`)
 
@@ -170,8 +170,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET/POST/PATCH | /clients | clients.view / clients.manage | `outstandingPaise` only with field group `outstanding` |
 | GET/POST/PATCH/DELETE | /clients/{id}/contacts | clients.view / manage | |
 | GET/POST/PATCH | /reason-codes | masters.view / manage | `?type=` |
-| GET/PATCH | /settings, /settings/{key} | settings.view / settings.manage | secrets returned masked; changes audited; Redis-cached |
-| GET/PUT | /feature-flags | settings.manage | |
+| GET/PATCH | /settings, /settings/{key} | config.manage / config.manage | secrets returned masked; changes audited; Redis-cached |
+| GET/PUT | /feature-flags | config.manage | |
 
 ### 6.5 Supply network (`supply`)
 
@@ -187,10 +187,10 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET/PUT | /vendors/{id}/owners | vendors.manage | owner_broker_links (for brokers) |
 | GET | /vendors/{id}/scorecard | vendors.view | scorecard + trend |
 | GET | /vendors/{id}/activity | vendors.view | quotes, placements, messages summary |
-| GET/POST/PATCH | /vehicles | vehicles.view / vehicles.manage | `?ownerVendorId&isOwnFleet&status&regNo` |
-| GET/POST/PATCH | /drivers | vehicles.view / manage | |
-| GET | /fleet/own | fleet.view | own fleet board (availability, location, driver) |
-| POST | /fleet/own/{vehicleId}/status | fleet.update | `{status, locationId?, driverId?}` writes `own_fleet_status_log` |
+| GET/POST/PATCH | /vehicles | vendors.view / vendors.manage | `?ownerVendorId&isOwnFleet&status&regNo` |
+| GET/POST/PATCH | /drivers | vendors.view / manage | |
+| GET | /fleet/own | ownfleet.update | own fleet board (availability, location, driver) |
+| POST | /fleet/own/{vehicleId}/status | ownfleet.update | `{status, locationId?, driverId?}` writes `own_fleet_status_log` |
 | GET | /blacklist | blacklist.view | `?entityType&kind&status&active` |
 | POST | /blacklist | blacklist.request | `{entityType: VENDOR|OWNER|VEHICLE|DRIVER, entityId, kind: BLACKLIST|SUSPENSION, reasonCodeId, remarks, evidenceFileId?, effectiveFrom?, until?}` -> `REQUESTED` |
 | POST | /blacklist/{id}/approve | blacklist.approve | -> `ACTIVE` (or `APPROVED_SCHEDULED` when `effectiveFrom` is in the future) |
@@ -207,18 +207,18 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /enquiries | enquiries.create | `{type, duration, priority, clientId, clientContactId?, branchId?, lines[{routeId,vehicleTypeId,qty,loadingAt,material?,weightT?,stops?,targetRatePaise?}], contract?{months,monthlyQty,startOn}, remarks?, internalRemarks?, quoteDeadlineAt?, rateDueAt?, attachmentFileIds[], sourceEmailThreadId?, schedule?:{postAt}}` -> enquiry (status DRAFT) |
 | GET | /enquiries/{id} | enquiries.view | detail with lines, attachments, recipients summary |
 | GET | /enquiries/by-number/{number} | enquiries.view | |
-| PATCH | /enquiries/{id} | enquiries.edit | needs `If-Match`; edits after posting create `version+1` and notify recipients |
+| PATCH | /enquiries/{id} | enquiries.create | needs `If-Match`; edits after posting create `version+1` and notify recipients |
 | POST | /enquiries/{id}/post | enquiries.post | runs matching (immediate types) or branch-only distribution (RFQ/contract); returns recipients preview if `?dryRun=true` |
 | POST | /enquiries/{id}/pause, /resume | enquiries.post | `{reasonCodeId}` pauses clock |
 | POST | /enquiries/{id}/extend-deadline | enquiries.post | `{quoteDeadlineAt}`; beyond limit creates approval (`DEADLINE_EXTENSION`) |
 | POST | /enquiries/{id}/rate-sent | enquiries.rate_sent | `{clientRatePaise?, sentAt?, note?}` sets `rateSentAt`, status `RATE_SENT_TO_CLIENT`, completes the RATE_TO_CLIENT task |
 | POST | /enquiries/{id}/convert | placements.create | `{lines:[...]}` -> placements created, status `CONVERTED` |
 | POST | /enquiries/{id}/close | enquiries.close | `{outcome, reasonCodeId, remarks}` |
-| POST | /enquiries/{id}/reopen | enquiries.reopen | approval-gated |
-| POST | /enquiries/{id}/cancel | enquiries.cancel | `{reasonCodeId}` |
+| POST | /enquiries/{id}/reopen | enquiries.close | approval-gated |
+| POST | /enquiries/{id}/cancel | enquiries.close | `{reasonCodeId}` |
 | GET | /enquiries/{id}/recipients | enquiries.view | recipients with delivery/contact status |
 | POST/DELETE | /enquiries/{id}/recipients | enquiries.post | add/remove vendor or branch before/after posting |
-| GET | /enquiries/{id}/quotes | quotes.view | grid + benchmarks |
+| GET | /enquiries/{id}/quotes | quotes.view_all | grid + benchmarks |
 | GET | /enquiries/{id}/timeline | enquiries.view | tasks, escalations, messages, status changes |
 | POST | /enquiries/duplicate-check | enquiries.create | `{clientId, routeId, vehicleTypeId, date}` -> likely duplicates |
 | POST | /enquiries/{id}/copy | enquiries.create | new DRAFT |
@@ -231,22 +231,22 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /placements | placements.view | filters `status,branchId,ownerId,clientId,routeId,from,to,q,mine=true` |
 | POST | /placements | placements.create | `{enquiryId?, clientId, branchId, routeId, vehicleTypeId, qtyRequired, priority, loadingAt, loadingPoint?, unloadingPoint?, quoteDeadlineAt?, deadlineAt, clientRatePaise?, remarks?, internalRemarks?, attachmentFileIds[], postNow?:true}` -> placement; `postNow` triggers `matching.distribute-requirement` job; response includes `jobId` |
 | GET | /placements/{id} | placements.view | detail, allocations, token(s) |
-| PATCH | /placements/{id} | placements.edit | `If-Match`; recipients informed of changes |
-| POST | /placements/{id}/post | placements.post | when created as draft |
+| PATCH | /placements/{id} | placements.create | `If-Match`; recipients informed of changes |
+| POST | /placements/{id}/post | placements.create | when created as draft |
 | GET | /placements/{id}/recipients | placements.view | **R-27**: any authorised internal user sees eligible vendor names/numbers for a live requirement; includes matchTrace, contactStatus |
-| POST | /placements/{id}/recipients | placements.post | `{vendorIds[]}` manual add (+ sends) |
-| DELETE | /placements/{id}/recipients/{recipientId} | placements.post | |
-| POST | /placements/{id}/recipients/{recipientId}/call-note | placements.assist | `{contactStatus: CALLED|NOT_REACHABLE|DECLINED, note}` |
-| GET | /placements/{id}/quotes | quotes.view | quote grid with benchmark chips |
+| POST | /placements/{id}/recipients | placements.create | `{vendorIds[]}` manual add (+ sends) |
+| DELETE | /placements/{id}/recipients/{recipientId} | placements.create | |
+| POST | /placements/{id}/recipients/{recipientId}/call-note | quotes.assist | `{contactStatus: CALLED|NOT_REACHABLE|DECLINED, note}` |
+| GET | /placements/{id}/quotes | quotes.view_all | quote grid with benchmark chips |
 | GET | /placements/{id}/allocations | placements.view | |
 | POST | /placements/{id}/allocations | placements.allocate | `{source, vendorId?, quoteId?, vehicleId?, vehicleRegNo?, driverId?, driverName?, driverMobile?, ratePaise?, reportingAt?}`; own fleet: `source:'OWN_FLEET', vehicleId, driverId, ratePaise (internal)`; blacklist/vehicle checks; costlier-than-benchmark may require approval |
 | PATCH | /placements/{id}/allocations/{lineNo} | placements.allocate | vehicle/driver details, reporting time |
 | POST | /placements/{id}/allocations/{lineNo}/confirm | placements.confirm | requires vehicle number + driver mobile; `SELECTED -> CONFIRMED`; updates `qtyConfirmed` and placement status (`PARTIALLY_PLACED`/`FULLY_PLACED`) |
 | POST | /placements/{id}/allocations/{lineNo}/back-out | placements.allocate | `{reasonCodeId}`; line returns `PENDING`, suggests next best quote; vendor score updated |
 | POST | /placements/{id}/confirm | placements.confirm | convenience: confirm all `SELECTED` lines atomically (placement becomes `PARTIALLY_PLACED`/`FULLY_PLACED`) |
-| POST | /placements/{id}/complete | placements.complete | vehicles reported for loading: placement `COMPLETED`, lines `CONFIRMED -> COMPLETED`; **writes `rate_history` rows from the CONFIRMED lines and issues `placement_tokens`** (product 04 s1.2); partial completion needs a reason |
-| POST | /placements/{id}/fail, /cancel | placements.close | `{reasonCodeId, remarks}`; fail escalates |
-| POST | /placements/{id}/extend-deadline | placements.post | |
+| POST | /placements/{id}/complete | placements.confirm | vehicles reported for loading: placement `COMPLETED`, lines `CONFIRMED -> COMPLETED`; **writes `rate_history` rows from the CONFIRMED lines and issues `placement_tokens`** (product 04 s1.2); partial completion needs a reason |
+| POST | /placements/{id}/fail, /cancel | placements.fail | `{reasonCodeId, remarks}`; fail escalates |
+| POST | /placements/{id}/extend-deadline | placements.create | |
 | GET | /placements/{id}/timeline | placements.view | |
 | GET | /placements/{id}/tokens | placements.view | issued tokens (Phase 3) |
 | POST | /placements/{id}/feedback-request | placements.view | sends client feedback WhatsApp (Phase 2) |
@@ -261,8 +261,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /quotes/{id}/decline | vendor | `{reason?}` "not available" |
 | GET | /quotes/mine | vendor | partner "my quotes" cursor feed, statuses SUBMITTED/SELECTED/REJECTED |
 | POST | /quotes/assisted | quotes.assist | staff on behalf: `{placementId|enquiryId, vendorId, ratePaise, ..., source:'PHONE'|'WA_REPLY'|'EXCEL', note}`; sets `isAssisted`, `enteredBy`; sends confirmation WhatsApp to vendor |
-| GET | /quotes/{id} | quotes.view | includes revisions (staff), benchmark snapshot |
-| GET | /quotes/{id}/revisions | quotes.view | |
+| GET | /quotes/{id} | quotes.view_all | includes revisions (staff), benchmark snapshot |
+| GET | /quotes/{id}/revisions | quotes.view_all | |
 | POST | /quotes/{id}/select | quotes.select | marks `SELECTED` (other live quotes of that line become `NOT_SELECTED`), locks, moves allocation line to `SELECTED`; approval if above benchmark variance threshold |
 | POST | /quotes/from-whatsapp | quotes.assist | `{waMessageId}` -> creates quote from AI extract after human confirm |
 | POST | /quotes/import | quotes.assist | `{placementId, fileId}` -> `ImportBatch` (preview), see 6.18 |
@@ -281,14 +281,14 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 |---|---|---|---|
 | GET | /tasks | tasks.view | `mine=true`, `status`, `type`, `branchId`, `overdue=true`; each row includes `dueAt`, `ackDueAt`, `escalationLevel`, `overdue`, `remainingSec` (working-hours aware) |
 | GET | /tasks/{id} | tasks.view | with escalations and events |
-| POST | /tasks/{id}/acknowledge | tasks.act | stops ack timer; cancels pending ack escalation jobs; `Idempotency-Key` |
-| POST | /tasks/{id}/complete | tasks.act | |
+| POST | /tasks/{id}/acknowledge | tasks.ack | stops ack timer; cancels pending ack escalation jobs; `Idempotency-Key` |
+| POST | /tasks/{id}/complete | tasks.ack | |
 | POST | /tasks/{id}/reassign | tasks.reassign | `{assigneeId, backupId?, reason}`; history kept |
-| POST | /tasks/{id}/pause, /resume | tasks.act | `{reasonCodeId}`; paused time excluded |
-| POST | /tasks/{id}/escalate | tasks.act | manual "need help" / escalate now |
-| POST | /tasks/{id}/escalations/{level}/acknowledge | tasks.act | acknowledges an escalation notice |
-| GET | /escalations | escalations.view | management view of fired escalations, filter by level/branch/period |
-| GET/PUT | /settings/timers | settings.manage | timer matrix by type x priority (stored in `settings`) |
+| POST | /tasks/{id}/pause, /resume | tasks.ack | `{reasonCodeId}`; paused time excluded |
+| POST | /tasks/{id}/escalate | tasks.ack | manual "need help" / escalate now |
+| POST | /tasks/{id}/escalations/{level}/acknowledge | tasks.ack | acknowledges an escalation notice |
+| GET | /escalations | tasks.view | management view of fired escalations, filter by level/branch/period |
+| GET/PUT | /settings/timers | config.manage | timer matrix by type x priority (stored in `settings`) |
 
 ### 6.11 Rates and intelligence (`rates`)
 
@@ -305,22 +305,22 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET | /scorecards | scorecards.view | `subjectType=VENDOR|BRANCH|EMPLOYEE`, `periodType`, `periodStart`, `rank` |
-| GET | /scorecards/{subjectType}/{subjectId} | scorecards.view | trend |
-| POST | /scorecards/refresh | scorecards.manage | on-demand recompute (job) |
+| GET | /scorecards | scores.view | `subjectType=VENDOR|BRANCH|EMPLOYEE`, `periodType`, `periodStart`, `rank` |
+| GET | /scorecards/{subjectType}/{subjectId} | scores.view | trend |
+| POST | /scorecards/refresh | scores.config | on-demand recompute (job) |
 | GET | /leaderboard/vendors | auth (vendor/staff) | partner-visible rank |
-| GET | /analytics/summary | analytics.view | KPI tiles for scope |
-| GET | /analytics/funnel/enquiries, /analytics/funnel/placements | analytics.view | `groupBy=branch|region|zone|employee|month`, filters |
-| GET | /analytics/vehicle-share | analytics.view | own/owner/broker/broker-owner |
-| GET | /analytics/lost-business | analytics.view | by reason/client/month |
-| GET | /analytics/heatmap | analytics.view | `kind=route|demand-hour|delay` |
-| GET | /analytics/league | analytics.view | branch/employee ranking |
-| GET | /analytics/communication-cost | analytics.view | channel/template/branch/month |
-| GET | /analytics/app-adoption | analytics.view | |
-| GET | /analytics/vendor-finder | vendors.finder | `?routeId&vehicleTypeId&months=6&vendorType&q` -> rows `{vendorId,firm,type,phone,lowestPaise,averagePaise,lastPaise,lastTripAt,trips,quotes,winRate,responseSec,score}`; vendor (buy) rates are visible to all operational roles; client rate/margin columns are never returned |
-| POST | /analytics/ask | analytics.ask | `{question}` -> `{answer, tables[], sources[]}`; AI maps to a whitelist of aggregate queries (never raw SQL) |
+| GET | /analytics/summary | dashboards.view | KPI tiles for scope |
+| GET | /analytics/funnel/enquiries, /analytics/funnel/placements | dashboards.view | `groupBy=branch|region|zone|employee|month`, filters |
+| GET | /analytics/vehicle-share | dashboards.view | own/owner/broker/broker-owner |
+| GET | /analytics/lost-business | dashboards.view | by reason/client/month |
+| GET | /analytics/heatmap | dashboards.view | `kind=route|demand-hour|delay` |
+| GET | /analytics/league | dashboards.view | branch/employee ranking |
+| GET | /analytics/communication-cost | dashboards.view | channel/template/branch/month |
+| GET | /analytics/app-adoption | dashboards.view | |
+| GET | /analytics/vendor-finder | finder.view | `?routeId&vehicleTypeId&months=6&vendorType&q` -> rows `{vendorId,firm,type,phone,lowestPaise,averagePaise,lastPaise,lastTripAt,trips,quotes,winRate,responseSec,score}`; vendor (buy) rates are visible to all operational roles; client rate/margin columns are never returned |
+| POST | /analytics/ask | ai.ask | `{question}` -> `{answer, tables[], sources[]}`; AI maps to a whitelist of aggregate queries (never raw SQL) |
 | GET | /dashboards/{role} | dashboards.view | role dashboard payload (`md`, `cmo`, `marketing`, `branch`, `ops`, `zonal`, `management-app`, `partner`) |
-| GET | /reports | reports.view | catalogue |
+| GET | /reports | reports.registers | catalogue |
 | POST | /exports/{report} | reports.export | `{format:'xlsx'|'csv'|'pdf', filters}` -> `202 {exportId}`; export honours field groups |
 | GET | /exports/{id} | reports.export | status + signed download URL |
 | GET/POST/PATCH/DELETE | /report-schedules | reports.schedule | cron + recipients + channel |
@@ -329,30 +329,30 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET/POST/PATCH | /message-templates | templates.view / templates.manage | per code+language |
-| POST | /message-templates/{id}/submit | templates.manage | submit to Meta; status synced by webhook/job |
-| POST | /message-templates/{id}/preview | templates.view | render with sample vars |
-| GET | /messages | messages.view | delivery log; filter `channel,status,entity,from,to` |
-| GET | /messages/{id} | messages.view | |
-| POST | /messages/{id}/retry | messages.manage | |
-| GET | /messages/cost-summary | messages.view | budget vs usage |
-| GET | /wa/conversations | wa.view | cursor; `status,assignedTo=me,branchId,unread=true,q`; row has `windowOpen` (<24h since `lastInboundAt`) and SLA clock |
-| GET | /wa/conversations/{id} | wa.view | with linked vendor/requirement |
-| GET | /wa/conversations/{id}/messages | wa.view | cursor |
+| GET/POST/PATCH | /message-templates | comms.templates / comms.templates | per code+language |
+| POST | /message-templates/{id}/submit | comms.templates | submit to Meta; status synced by webhook/job |
+| POST | /message-templates/{id}/preview | comms.templates | render with sample vars |
+| GET | /messages | wa.report | delivery log; filter `channel,status,entity,from,to` |
+| GET | /messages/{id} | wa.report | |
+| POST | /messages/{id}/retry | wa.reply | |
+| GET | /messages/cost-summary | wa.report | budget vs usage |
+| GET | /wa/conversations | wa.inbox | cursor; `status,assignedTo=me,branchId,unread=true,q`; row has `windowOpen` (<24h since `lastInboundAt`) and SLA clock |
+| GET | /wa/conversations/{id} | wa.inbox | with linked vendor/requirement |
+| GET | /wa/conversations/{id}/messages | wa.inbox | cursor |
 | POST | /wa/conversations/{id}/messages | wa.reply | `{text|templateCode+vars|mediaFileId}`; free text only inside window else `422 WA_WINDOW_CLOSED`; `Idempotency-Key` |
-| POST | /wa/conversations/{id}/assign | wa.assign | `{employeeId}` |
+| POST | /wa/conversations/{id}/assign | wa.inbox | `{employeeId}` |
 | POST | /wa/conversations/{id}/resolve, /reopen | wa.reply | |
 | POST | /wa/conversations/{id}/link | wa.reply | `{enquiryId|placementId|vendorId}` |
 | POST | /wa/messages/{id}/extract-rate | wa.reply | runs AI extract; returns suggestion (never creates a quote) |
-| GET/POST/PATCH | /quick-replies | wa.view / templates.manage | |
-| POST | /wa/media/{providerMediaId}/download | wa.view | fetch-and-store job, returns `fileId` |
+| GET/POST/PATCH | /quick-replies | wa.inbox / comms.templates | |
+| POST | /wa/media/{providerMediaId}/download | wa.inbox | fetch-and-store job, returns `fileId` |
 | GET | /announcements | auth | for current user's audience |
-| POST/PATCH | /announcements | announcements.manage | audience filter; publishes push + WhatsApp |
+| POST/PATCH | /announcements | announce.send | audience filter; publishes push + WhatsApp |
 | POST | /announcements/{id}/read | auth | |
-| GET | /announcements/{id}/reads | announcements.manage | |
-| GET/POST/PATCH | /help-videos | auth / announcements.manage | `?screenKey&language` |
-| GET/POST | /follow-ups | followups.view / create | calendar |
-| POST | /follow-ups/{id}/done | followups.view | |
+| GET | /announcements/{id}/reads | announce.send | |
+| GET/POST/PATCH | /help-videos | auth / announce.send | `?screenKey&language` |
+| GET/POST | /follow-ups | tasks.view / create | calendar |
+| POST | /follow-ups/{id}/done | tasks.view | |
 | GET | /feedback | feedback.view | |
 | POST | /public/feedback/{token} | public | client WhatsApp rating link |
 
@@ -360,12 +360,12 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET/POST/PATCH | /email/accounts | email.admin | connect mailbox: `POST` returns Zoho OAuth consent URL |
+| GET/POST/PATCH | /email/accounts | email.connect | connect mailbox: `POST` returns Zoho OAuth consent URL |
 | GET | /email/accounts/oauth/callback | public (state-verified) | exchanges code, stores encrypted tokens |
-| POST | /email/accounts/{id}/sync | email.admin | force sync |
-| GET | /email/threads | email.view | cursor; `accountId,status,assignedTo=me,clientId,overdue=true,q,category`; scope by mailbox access |
-| GET | /email/threads/{id} | email.view | thread + messages + attachments + AI summary |
-| POST | /email/threads/{id}/assign | email.assign | `{employeeId, slaMinutes?}` |
+| POST | /email/accounts/{id}/sync | email.connect | force sync |
+| GET | /email/threads | email.inbox | cursor; `accountId,status,assignedTo=me,clientId,overdue=true,q,category`; scope by mailbox access |
+| GET | /email/threads/{id} | email.inbox | thread + messages + attachments + AI summary |
+| POST | /email/threads/{id}/assign | email.inbox | `{employeeId, slaMinutes?}` |
 | POST | /email/threads/{id}/status | email.reply | `IN_PROGRESS|CLOSED` (thread machine NEW/IN_PROGRESS/REPLIED/CLOSED) |
 | POST | /email/threads/{id}/link | email.reply | client/enquiry/placement/vendor |
 | POST | /email/threads/{id}/create-enquiry | enquiries.create | uses AI-extracted fields (confirmed by user) |
@@ -373,10 +373,10 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | PATCH | /email/messages/{id} | email.reply | edit draft |
 | POST | /email/messages/{id}/send | email.reply | sends via Zoho (send-as mailbox); `Idempotency-Key` |
 | POST | /email/threads/{id}/summarise | email.reply | AI summary |
-| GET | /email/attachments/{id}/download | email.view | signed URL |
-| GET | /email/promises | email.view | `mine=true,status` |
+| GET | /email/attachments/{id}/download | email.inbox | signed URL |
+| GET | /email/promises | email.inbox | `mine=true,status` |
 | POST | /email/promises/{id}/done | email.reply | |
-| GET | /email/digest | email.view | daily digest preview |
+| GET | /email/digest | email.inbox | daily digest preview |
 
 ### 6.15 AI (`ai`)
 
@@ -387,8 +387,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /ai/briefing | ai.use | daily briefing for current scope |
 | POST | /ai/vendor-suggest | ai.use | `{placementId}` -> ranked vendors with reasons |
 | POST | /ai/requests/{id}/outcome | ai.use | `{outcome: ACCEPTED|EDITED|REJECTED}` feedback logging |
-| GET | /ai/usage | ai.admin | usage/cost by feature/day vs budget |
-| GET/PUT | /ai/settings | ai.admin | provider+model per feature, budget, quotas, kill switch |
+| GET | /ai/usage | config.ai | usage/cost by feature/day vs budget |
+| GET/PUT | /ai/settings | config.ai | provider+model per feature, budget, quotas, kill switch |
 
 ### 6.16 Maps and PIN (`geo`)
 
@@ -405,18 +405,18 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /files | auth | multipart `file`, `kind`, `entityType?`, `entityId?` -> `{id, fileName, mime, sizeBytes}`; sniff + size checks |
 | GET | /files/{id} | auth | metadata (permission follows owning entity) |
 | GET | /files/{id}/download | auth | 302 to short-lived signed URL (`/files/signed/{token}`, 5 min) |
-| DELETE | /files/{id} | files.manage | soft delete |
+| DELETE | /files/{id} | docs.manage | soft delete |
 | GET | /files/expiring | vendors.manage | vendor documents expiring soon |
 
 ### 6.18 Import / export and legacy integration (`integration`)
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET | /imports/templates/{type} | imports.run | downloadable Excel template (`vendors`, `locations`, `routes`, `employees`, `vehicles`, `drivers`, `clients`, `own-fleet`, `rates`, `vendor-routes`) |
-| POST | /imports/{type} | imports.run | multipart upload -> `ImportBatch` validated by job; `202` |
-| GET | /imports/{id} | imports.run | status, counts, first 50 errors, preview rows, `errorFileId` |
-| POST | /imports/{id}/approve | imports.approve | commits all-or-nothing (job) |
-| POST | /imports/{id}/reject | imports.approve | |
+| GET | /imports/templates/{type} | import.run | downloadable Excel template (`vendors`, `locations`, `routes`, `employees`, `vehicles`, `drivers`, `clients`, `own-fleet`, `rates`, `vendor-routes`) |
+| POST | /imports/{type} | import.run | multipart upload -> `ImportBatch` validated by job; `202` |
+| GET | /imports/{id} | import.run | status, counts, first 50 errors, preview rows, `errorFileId` |
+| POST | /imports/{id}/approve | import.run | commits all-or-nothing (job) |
+| POST | /imports/{id}/reject | import.run | |
 | POST | /integration/legacy/tokens/validate | service token (`X-Api-Key`) | `{token, entryRef?, consume?:true}` -> `{valid, placement:{number, route, vehicleType, vendor, vehicleRegNo, driverMobile, qty}, status}`; idempotent consume; IP allow-listed, rate-limited |
 | POST | /integration/legacy/tokens/{token}/consume | service token | marks `CONSUMED` with `legacyRef` |
 | POST | /integration/legacy/sync/{entity} | service token | push of vendors/vehicles/customers/outstanding (batch, idempotent per `externalId`) |

@@ -1,6 +1,6 @@
 # 04 - Business Rules, Status Machines, Timers and Exceptions
 
-Single source of truth for statuses and rules. Module files reference these exact UPPER_SNAKE names. Every transition writes an audit entry (M14) and, where listed, a notification (M08). Illegal transitions are rejected by the server with `{ code: "INVALID_TRANSITION", message, details }`. Role abbreviations are as in [03-roles-permissions.md](03-roles-permissions.md). "System" means a BullMQ job or domain event. Items marked (Assumed) are not in the Blueprint.
+Single source of truth for statuses and rules. Module files reference these exact UPPER_SNAKE names. Every transition writes an audit entry (M14) and, where listed, a notification (M08). Illegal transitions are rejected by the server as an RFC 7807 problem response with `code: "INVALID_TRANSITION"` (see CLAUDE.md conventions). Role abbreviations are as in [03-roles-permissions.md](03-roles-permissions.md). "System" means a BullMQ job or domain event. Items marked (Assumed) are not in the Blueprint.
 
 ## 1. Status machines
 

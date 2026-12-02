@@ -172,6 +172,7 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Enquiry | `rate_sent` | Rate sent to client | रेट क्लाइंट को भेजा | Green | `#1A7F46` | `#DDF2E5` | `FileDoneOutlined` | `task_alt` |
 | Enquiry | `rate_not_updated` | Rate not updated | रेट अपडेट नहीं | Red | `#C62F2F` | `#FBE4E4` | `ExclamationCircleOutlined` | `error` |
 | Enquiry | `converted` | Converted | प्लेसमेंट बना | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Enquiry | `closed_won` | Closed - won | बंद - बिज़नेस मिला | Green | `#1A7F46` | `#DDF2E5` | `TrophyOutlined` | `emoji_events` |
 | Enquiry | `closed_lost` | Closed - lost | बंद - बिज़नेस नहीं मिला | Grey | `#5B6B7F` | `#EEF2F6` | `CloseCircleOutlined` | `cancel` |
 | Enquiry | `closed_no_response` | Closed - no response | बंद - जवाब नहीं आया | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `do_not_disturb_on` |
 | Enquiry | `expired` | Expired | समय खत्म | Grey | `#5B6B7F` | `#EEF2F6` | `FieldTimeOutlined` | `timer_off` |
@@ -179,79 +180,121 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Placement | `draft` | Draft | ड्राफ्ट | Grey | `#5B6B7F` | `#EEF2F6` | `EditOutlined` | `edit_note` |
 | Placement | `posted` | Posted | भेजा गया | Blue | `#0078B4` | `#E1F1FA` | `SendOutlined` | `send` |
 | Placement | `quotes_received` | Quotes received | कोटेशन आ गए | Indigo | `#5B4BC4` | `#ECE9FB` | `InboxOutlined` | `inbox` |
-| Placement | `broker_selected` | Broker selected | ब्रोकर चुना गया | Indigo | `#5B4BC4` | `#ECE9FB` | `UserAddOutlined` | `how_to_reg` |
+| Placement | `vendor_selected` | Vendor selected | वेंडर चुना गया | Indigo | `#5B4BC4` | `#ECE9FB` | `UserAddOutlined` | `how_to_reg` |
 | Placement | `partially_placed` | Partially placed | कुछ गाड़ियाँ तय | Amber | `#E39B2D` | `#FFF1D6` | `PieChartOutlined` | `pie_chart` |
 | Placement | `fully_placed` | Fully placed | सभी गाड़ियाँ तय | Green | `#1A7F46` | `#DDF2E5` | `CarOutlined` | `local_shipping` |
 | Placement | `completed` | Completed | पूरा हुआ | Green | `#1A7F46` | `#DDF2E5` | `FlagOutlined` | `flag_circle` |
 | Placement | `failed` | Failed | असफल | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `cancel` |
 | Placement | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
-| Placement | `overdue` | Overdue (overlay) | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Placement | `overdue` | Overdue (overlay flag) | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
 | Allocation line | `pending` | Pending | बाकी | Grey | `#5B6B7F` | `#EEF2F6` | `HourglassOutlined` | `hourglass_empty` |
-| Allocation line | `offered` | Offered to vendor | वेंडर को दिया | Blue | `#0078B4` | `#E1F1FA` | `SendOutlined` | `send` |
-| Allocation line | `details_awaited` | Vehicle details awaited | गाड़ी की जानकारी बाकी | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
+| Allocation line | `selected` | Selected (vehicle details awaited) | चुना गया, गाड़ी की जानकारी बाकी | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
 | Allocation line | `confirmed` | Confirmed | पक्का | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
-| Allocation line | `reported` | Reported for loading | लोडिंग पर पहुँची | Green | `#1A7F46` | `#DDF2E5` | `FlagOutlined` | `flag` |
+| Allocation line | `completed` | Completed (reported for loading) | पूरा, लोडिंग पर पहुँची | Green | `#1A7F46` | `#DDF2E5` | `FlagOutlined` | `flag` |
 | Allocation line | `backed_out` | Vendor backed out | ऐन वक्त पर मना किया | Red | `#C62F2F` | `#FBE4E4` | `RollbackOutlined` | `undo` |
-| Allocation line | `replaced` | Replaced | बदली गई | Grey | `#5B6B7F` | `#EEF2F6` | `SwapOutlined` | `swap_horiz` |
-| Quote / contact | `sent` | Sent | भेजा | Grey | `#5B6B7F` | `#EEF2F6` | `SendOutlined` | `send` |
-| Quote / contact | `delivered` | Delivered | पहुँच गया | Grey | `#5B6B7F` | `#EEF2F6` | `CheckOutlined` | `check` |
-| Quote / contact | `seen` | Seen | देख लिया | Blue | `#0078B4` | `#E1F1FA` | `EyeOutlined` | `visibility` |
-| Quote / contact | `called` | Called | कॉल किया | Blue | `#0078B4` | `#E1F1FA` | `PhoneOutlined` | `call` |
-| Quote / contact | `quoted` | Quoted | कोटेशन आया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `paid` |
-| Quote / contact | `revised` | Revised | बदला गया | Indigo | `#5B4BC4` | `#ECE9FB` | `EditOutlined` | `edit` |
-| Quote / contact | `declined` | Declined | मना किया | Grey | `#5B6B7F` | `#EEF2F6` | `CloseOutlined` | `close` |
-| Quote / contact | `not_reachable` | Not reachable | फोन नहीं लगा | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
-| Quote / contact | `selected` | Selected | चुना गया | Green | `#1A7F46` | `#DDF2E5` | `StarFilled` | `verified` |
-| Quote / contact | `not_selected` | Not selected | नहीं चुना गया | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
-| Quote / contact | `withdrawn` | Withdrawn | वापस लिया | Grey | `#5B6B7F` | `#EEF2F6` | `RollbackOutlined` | `undo` |
-| Quote / contact | `late` | Late quote | देर से आया | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `schedule` |
-| Quote / contact | `not_sent_phone` | Not sent (on phone) | भेजा नहीं गया | Amber | `#E39B2D` | `#FFF1D6` | `DisconnectOutlined` | `cloud_off` |
+| Allocation line | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
+| Quote | `submitted` | Submitted | कोटेशन आया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `paid` |
+| Quote | `withdrawn` | Withdrawn | वापस लिया | Grey | `#5B6B7F` | `#EEF2F6` | `RollbackOutlined` | `undo` |
+| Quote | `declined` | Declined | मना किया | Grey | `#5B6B7F` | `#EEF2F6` | `CloseOutlined` | `close` |
+| Quote | `selected` | Selected | चुना गया | Green | `#1A7F46` | `#DDF2E5` | `StarFilled` | `verified` |
+| Quote | `not_selected` | Not selected | नहीं चुना गया | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
+| Quote | `expired` | Expired | समय खत्म | Grey | `#5B6B7F` | `#EEF2F6` | `FieldTimeOutlined` | `timer_off` |
+| Quote | `late` | Late quote (flag) | देर से आया | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `schedule` |
+| Quote | `revised` | Revised (revision badge, not a status) | बदला गया | Indigo | `#5B4BC4` | `#ECE9FB` | `EditOutlined` | `edit` |
+| Quote | `not_sent_phone` | Not sent (taken on phone) | भेजा नहीं गया | Amber | `#E39B2D` | `#FFF1D6` | `DisconnectOutlined` | `cloud_off` |
+| Vendor contact (per requirement) | `sent` | Sent | भेजा | Grey | `#5B6B7F` | `#EEF2F6` | `SendOutlined` | `send` |
+| Vendor contact (per requirement) | `delivered` | Delivered | पहुँच गया | Grey | `#5B6B7F` | `#EEF2F6` | `CheckOutlined` | `check` |
+| Vendor contact (per requirement) | `seen` | Seen | देख लिया | Blue | `#0078B4` | `#E1F1FA` | `EyeOutlined` | `visibility` |
+| Vendor contact (per requirement) | `called` | Called | कॉल किया | Blue | `#0078B4` | `#E1F1FA` | `PhoneOutlined` | `call` |
+| Vendor contact (per requirement) | `quoted` | Quoted | कोटेशन आया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `paid` |
+| Vendor contact (per requirement) | `declined` | Declined | मना किया | Grey | `#5B6B7F` | `#EEF2F6` | `CloseOutlined` | `close` |
+| Vendor contact (per requirement) | `not_reachable` | Not reachable | फोन नहीं लगा | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
 | Vendor | `pending_approval` | Pending approval | मंज़ूरी बाकी | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `hourglass_top` |
 | Vendor | `active` | Active | चालू | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
 | Vendor | `inactive` | Inactive | बंद | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `do_not_disturb_on` |
 | Vendor | `suspended` | Suspended | कुछ समय के लिए रोका | Orange | `#E8730C` | `#FFE9D6` | `PauseCircleOutlined` | `pause_circle` |
 | Vendor | `blacklisted` | Blacklisted | ब्लैकलिस्ट | DarkRed | `#7F1D1D` | `#F3D9D9` | `StopOutlined` | `block` |
-| Task / timer | `new` | New (not acknowledged) | नया | Blue | `#0078B4` | `#E1F1FA` | `BellOutlined` | `notifications_active` |
-| Task / timer | `acknowledged` | Acknowledged / in progress | देख लिया, काम चालू | Indigo | `#5B4BC4` | `#ECE9FB` | `SyncOutlined` | `autorenew` |
-| Task / timer | `on_track` | On track | समय पर | Green | `#1A7F46` | `#DDF2E5` | `ClockCircleOutlined` | `schedule` |
-| Task / timer | `due_soon` | Due soon (under 25 percent left) | जल्दी करें | Amber | `#E39B2D` | `#FFF1D6` | `FieldTimeOutlined` | `alarm` |
-| Task / timer | `overdue` | Overdue | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
-| Task / timer | `paused` | Paused | रुका हुआ | Grey | `#5B6B7F` | `#EEF2F6` | `PauseCircleOutlined` | `pause_circle` |
-| Task / timer | `done` | Done | हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `task_alt` |
+| Vendor app status | `not_invited` | Not invited | बुलावा नहीं भेजा | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `person_off` |
+| Vendor app status | `invited` | Invited | बुलावा भेजा | Blue | `#0078B4` | `#E1F1FA` | `SendOutlined` | `forward_to_inbox` |
+| Vendor app status | `installed` | Installed | ऐप इंस्टॉल | Indigo | `#5B4BC4` | `#ECE9FB` | `MobileOutlined` | `install_mobile` |
+| Vendor app status | `active` | App active | ऐप चालू | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Fleet vehicle | `available` | Available | खाली | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Fleet vehicle | `on_trip` | On trip | सफर में | Blue | `#0078B4` | `#E1F1FA` | `CarOutlined` | `local_shipping` |
+| Fleet vehicle | `maintenance` | Under maintenance | मरम्मत में | Amber | `#E39B2D` | `#FFF1D6` | `ToolOutlined` | `build` |
+| Task | `open` | Open (not acknowledged) | नया | Blue | `#0078B4` | `#E1F1FA` | `BellOutlined` | `notifications_active` |
+| Task | `acknowledged` | Acknowledged / in progress | देख लिया, काम चालू | Indigo | `#5B4BC4` | `#ECE9FB` | `SyncOutlined` | `autorenew` |
+| Task | `paused` | Paused | रुका हुआ | Grey | `#5B6B7F` | `#EEF2F6` | `PauseCircleOutlined` | `pause_circle` |
+| Task | `completed` | Completed | हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `task_alt` |
+| Task | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
+| Task timer chip (overlay) | `on_track` | On track | समय पर | Green | `#1A7F46` | `#DDF2E5` | `ClockCircleOutlined` | `schedule` |
+| Task timer chip (overlay) | `due_soon` | Due soon (under 25 percent left) | जल्दी करें | Amber | `#E39B2D` | `#FFF1D6` | `FieldTimeOutlined` | `alarm` |
+| Task timer chip (overlay) | `overdue` | Overdue (overdue flag) | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
 | Escalation level | `l0` | No escalation | कोई एस्केलेशन नहीं | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
 | Escalation level | `l1` | Level 1 - Branch Manager | स्तर 1 - ब्रांच मैनेजर | Yellow | `#F2C200` | `#FFF7CC` | `WarningOutlined` | `warning` |
 | Escalation level | `l2` | Level 2 - Regional Manager | स्तर 2 - रीजनल मैनेजर | Orange | `#E8730C` | `#FFE9D6` | `AlertOutlined` | `notification_important` |
-| Escalation level | `l3` | Level 3 - Zonal Head / GM | स्तर 3 - ज़ोनल हेड / GM | Red | `#C62F2F` | `#FBE4E4` | `ExclamationCircleFilled` | `report` |
-| Escalation level | `l4` | Level 4 - MD / Directors | स्तर 4 - MD / डायरेक्टर | DarkRed | `#7F1D1D` | `#F3D9D9` | `ThunderboltFilled` | `crisis_alert` |
-| Escalation level | `resolved` | Resolved | निपट गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Escalation level | `l3` | Level 3 - Zonal Head | स्तर 3 - ज़ोनल हेड | Red | `#C62F2F` | `#FBE4E4` | `ExclamationCircleFilled` | `report` |
+| Escalation level | `l4` | Level 4 - GM / VP (critical) | स्तर 4 - GM / VP (गंभीर) | DarkRed | `#7F1D1D` | `#F3D9D9` | `ThunderboltFilled` | `crisis_alert` |
 | Email thread | `new` | New | नया | Blue | `#0078B4` | `#E1F1FA` | `MailOutlined` | `mark_email_unread` |
 | Email thread | `in_progress` | In progress | काम चालू | Indigo | `#5B4BC4` | `#ECE9FB` | `EditOutlined` | `edit_note` |
 | Email thread | `replied` | Replied | जवाब दिया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `mark_email_read` |
-| Email thread | `reply_overdue` | Reply overdue | जवाब में देर | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
-| Email thread | `urgent` | Urgent flag | ज़रूरी | Orange | `#E8730C` | `#FFE9D6` | `FireOutlined` | `priority_high` |
 | Email thread | `closed` | Closed | बंद | Grey | `#5B6B7F` | `#EEF2F6` | `InboxOutlined` | `archive` |
-| WhatsApp / message delivery | `queued` | Queued | कतार में | Grey | `#5B6B7F` | `#EEF2F6` | `ClockCircleOutlined` | `schedule` |
-| WhatsApp / message delivery | `sent` | Sent | भेजा | Grey | `#5B6B7F` | `#EEF2F6` | `CheckOutlined` | `check` |
-| WhatsApp / message delivery | `delivered` | Delivered | पहुँच गया | Blue | `#0078B4` | `#E1F1FA` | `CheckOutlined` | `done_all` |
-| WhatsApp / message delivery | `read` | Read | देख लिया | Teal | `#0B7F8C` | `#DDF2F4` | `EyeOutlined` | `visibility` |
-| WhatsApp / message delivery | `failed` | Failed | नहीं गया | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `error` |
-| WhatsApp / message delivery | `sms_fallback` | Sent by SMS fallback | SMS से भेजा | Amber | `#E39B2D` | `#FFF1D6` | `MessageOutlined` | `sms` |
-| WhatsApp / message delivery | `not_reached` | Not reached | पहुँचा नहीं | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
-| Blacklist request / entry | `requested` | Requested | अनुरोध भेजा | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
-| Blacklist request / entry | `under_review` | Under review | जाँच में | Indigo | `#5B4BC4` | `#ECE9FB` | `FileSearchOutlined` | `fact_check` |
-| Blacklist request / entry | `active` | Blacklisted (active) | ब्लैकलिस्ट | DarkRed | `#7F1D1D` | `#F3D9D9` | `StopOutlined` | `block` |
-| Blacklist request / entry | `rejected` | Request rejected | अनुरोध नामंज़ूर | Grey | `#5B6B7F` | `#EEF2F6` | `CloseCircleOutlined` | `cancel` |
-| Blacklist request / entry | `temp` | Temporary suspension | कुछ समय के लिए रोका | Orange | `#E8730C` | `#FFE9D6` | `PauseCircleOutlined` | `pause_circle` |
-| Blacklist request / entry | `reinstated` | Reinstated | दोबारा चालू | Green | `#1A7F46` | `#DDF2E5` | `RedoOutlined` | `restore` |
+| Email thread | `reply_overdue` | Reply overdue (overlay) | जवाब में देर | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Email thread | `urgent` | Urgent flag (overlay) | ज़रूरी | Orange | `#E8730C` | `#FFE9D6` | `FireOutlined` | `priority_high` |
+| WhatsApp conversation | `new` | New | नया | Blue | `#0078B4` | `#E1F1FA` | `MessageOutlined` | `mark_chat_unread` |
+| WhatsApp conversation | `assigned` | Assigned | सौंपा गया | Indigo | `#5B4BC4` | `#ECE9FB` | `UserSwitchOutlined` | `assignment_ind` |
+| WhatsApp conversation | `replied` | Replied | जवाब दिया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `mark_chat_read` |
+| WhatsApp conversation | `resolved` | Resolved | निपट गया | Grey | `#5B6B7F` | `#EEF2F6` | `CheckOutlined` | `task_alt` |
+| Message delivery | `queued` | Queued | कतार में | Grey | `#5B6B7F` | `#EEF2F6` | `ClockCircleOutlined` | `schedule` |
+| Message delivery | `sent` | Sent | भेजा | Grey | `#5B6B7F` | `#EEF2F6` | `CheckOutlined` | `check` |
+| Message delivery | `delivered` | Delivered | पहुँच गया | Blue | `#0078B4` | `#E1F1FA` | `CheckOutlined` | `done_all` |
+| Message delivery | `read` | Read | देख लिया | Teal | `#0B7F8C` | `#DDF2F4` | `EyeOutlined` | `visibility` |
+| Message delivery | `failed` | Failed | नहीं गया | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `error` |
+| Message delivery | `suppressed` | Suppressed (quiet hours or opt-out) | रोका गया | Grey | `#5B6B7F` | `#EEF2F6` | `NotificationOutlined` | `notifications_off` |
+| Message delivery | `sms_fallback` | Sent by SMS fallback (channel note) | SMS से भेजा | Amber | `#E39B2D` | `#FFF1D6` | `MessageOutlined` | `sms` |
+| Message delivery | `not_reached` | Not reached (channel note) | पहुँचा नहीं | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
+| Blacklist entry | `requested` | Requested | अनुरोध भेजा | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
+| Blacklist entry | `approved_scheduled` | Approved, starts later | मंज़ूर, बाद में लागू | Indigo | `#5B4BC4` | `#ECE9FB` | `CalendarOutlined` | `event_upcoming` |
+| Blacklist entry | `active_blacklist` | Active - blacklist (kind BLACKLIST) | ब्लैकलिस्ट | DarkRed | `#7F1D1D` | `#F3D9D9` | `StopOutlined` | `block` |
+| Blacklist entry | `active_suspension` | Active - suspension (kind SUSPENSION) | कुछ समय के लिए रोका | Orange | `#E8730C` | `#FFE9D6` | `PauseCircleOutlined` | `pause_circle` |
+| Blacklist entry | `reinstatement_requested` | Reinstatement requested | दोबारा चालू करने का अनुरोध | Amber | `#E39B2D` | `#FFF1D6` | `RedoOutlined` | `pending_actions` |
+| Blacklist entry | `reinstated` | Reinstated | दोबारा चालू | Green | `#1A7F46` | `#DDF2E5` | `RedoOutlined` | `restore` |
+| Blacklist entry | `rejected` | Rejected | अनुरोध नामंज़ूर | Grey | `#5B6B7F` | `#EEF2F6` | `CloseCircleOutlined` | `cancel` |
+| Blacklist entry | `expired` | Expired (suspension ended) | अवधि पूरी | Grey | `#5B6B7F` | `#EEF2F6` | `FieldTimeOutlined` | `timer_off` |
+| Approval request | `pending` | Pending | मंज़ूरी बाकी | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `hourglass_top` |
+| Approval request | `approved` | Approved | मंज़ूर | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Approval request | `rejected` | Rejected | नामंज़ूर | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `cancel` |
+| Approval request | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
+| Follow-up / promise | `open` | Open | बाकी | Blue | `#0078B4` | `#E1F1FA` | `ClockCircleOutlined` | `schedule` |
+| Follow-up / promise | `done` | Done | हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `task_alt` |
+| Follow-up / promise | `missed` | Missed | छूट गया | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Follow-up / promise | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
+| WhatsApp template | `draft` | Draft | ड्राफ्ट | Grey | `#5B6B7F` | `#EEF2F6` | `EditOutlined` | `edit_note` |
+| WhatsApp template | `pending` | Pending Meta approval | Meta की मंज़ूरी बाकी | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `hourglass_top` |
+| WhatsApp template | `approved` | Approved | मंज़ूर | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| WhatsApp template | `rejected` | Rejected | नामंज़ूर | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `cancel` |
+| WhatsApp template | `paused` | Paused | रुका हुआ | Orange | `#E8730C` | `#FFE9D6` | `PauseCircleOutlined` | `pause_circle` |
+| WhatsApp template | `disabled` | Disabled | बंद | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `do_not_disturb_on` |
+| Import / sync job | `uploaded` | Uploaded | अपलोड हुआ | Grey | `#5B6B7F` | `#EEF2F6` | `UploadOutlined` | `upload_file` |
+| Import / sync job | `validated` | Validated | जाँच पूरी | Blue | `#0078B4` | `#E1F1FA` | `FileSearchOutlined` | `fact_check` |
+| Import / sync job | `approved` | Approved | मंज़ूर | Indigo | `#5B4BC4` | `#ECE9FB` | `CheckOutlined` | `thumb_up` |
+| Import / sync job | `committed` | Committed | दर्ज हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Import / sync job | `failed` | Failed | असफल | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `error` |
+| Import / sync job | `rejected` | Rejected | नामंज़ूर | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
+| Import / sync job | `partial` | Partial (sync) | आंशिक | Amber | `#E39B2D` | `#FFF1D6` | `PieChartOutlined` | `pie_chart` |
+| Quote link / token | `issued` | Issued | जारी | Blue | `#0078B4` | `#E1F1FA` | `LinkOutlined` | `link` |
+| Quote link / token | `consumed` | Used | इस्तेमाल हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Quote link / token | `revoked` | Revoked | रद्द किया गया | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `link_off` |
+| Quote link / token | `expired` | Expired | समय खत्म | Grey | `#5B6B7F` | `#EEF2F6` | `FieldTimeOutlined` | `timer_off` |
 | User | `active` | Active | चालू | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
-| User | `pending` | Pending activation | चालू होना बाकी | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `hourglass_top` |
-| User | `inactive` | Inactive | बंद | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `do_not_disturb_on` |
 | User | `locked` | Locked | लॉक | Red | `#C62F2F` | `#FBE4E4` | `LockOutlined` | `lock` |
-| User | `on_leave` | On leave (delegate active) | छुट्टी पर | Indigo | `#5B4BC4` | `#ECE9FB` | `CalendarOutlined` | `event_busy` |
-| User | `device_out` | Device logged out | डिवाइस लॉगआउट | Grey | `#5B6B7F` | `#EEF2F6` | `LogoutOutlined` | `logout` |
+| User | `disabled` | Disabled | बंद | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `do_not_disturb_on` |
+| Employee | `active` | Active | चालू | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Employee | `on_leave` | On leave (delegate active) | छुट्टी पर | Indigo | `#5B4BC4` | `#ECE9FB` | `CalendarOutlined` | `event_busy` |
+| Employee | `inactive` | Inactive | निष्क्रिय | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `do_not_disturb_on` |
+| Employee | `exited` | Exited | नौकरी छोड़ी | Grey | `#5B6B7F` | `#EEF2F6` | `LogoutOutlined` | `logout` |
 
 Additional rules:
-- **Timer chip thresholds** (also see the Task / timer rows): more than 50 percent of the window left = Green "on track"; 25 to 50 percent = Blue; under 25 percent = Amber "due soon"; overdue = Red bold with text "Overdue 8 min / 8 मिनट देर"; paused = Grey. The chip always includes the remaining time as text.
+- **Timer chip thresholds** (also see the Task timer chip rows): more than 50 percent of the window left = Green "on track"; 25 to 50 percent = Blue; under 25 percent = Amber "due soon"; overdue = Red bold with text "Overdue 8 min / 8 मिनट देर"; paused = Grey. The chip always includes the remaining time as text.
 - **Priority:** Normal = Grey dot, Urgent = Orange with flame icon (`FireOutlined`, `priority_high`), Critical = Red solid with `ExclamationCircleFilled`.
 - **Rate vs benchmark** (variance): within +/-5 percent neutral Grey; +5 to +15 percent Amber with up-arrow; above +15 percent Red with up-arrow; -5 to -15 percent Blue with down-arrow; below -15 percent Indigo with down-arrow and "unusually low" tooltip. Always the signed percentage as text.
 - **Overlay badges** (Escalated, Overdue) sit beside the main status and never replace it.
@@ -372,7 +415,7 @@ Text scaling must work to 1.3x without breaking and remain usable to 2.0x (see 0
 ### 5.2 Approved custom components (no kit component fits)
 | Component | Why custom | Built from |
 |---|---|---|
-| `StatusBadge` / `StatusChip` | Single source for the 86-status table in 2.2; kits have generic tags only | AntD `Tag` / Material `Chip` |
+| `StatusBadge` / `StatusChip` | Single source for the status table in 2.2; kits have generic tags only | AntD `Tag` / Material `Chip` |
 | `RateInput` words echo | Indian number-to-words in Hindi and English, no kit equivalent | Kit text field plus helper text |
 | `ContactStatusChain` | Sent, Delivered, Seen, Called, Quoted mini-stepper per broker row | AntD `Steps size=small` / `Row` of icons |
 | `EscalationLadder` | Horizontal L1 to L4 with current level | AntD `Steps` |

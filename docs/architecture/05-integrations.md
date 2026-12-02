@@ -225,7 +225,7 @@ Safety invariants: AI never sends, selects a vendor, or changes a rate; results 
 | `wa.extract_rate` | message text | `{ratePaise?, vehicleText?, routeText?, qty?, availability?, confidence}` | gemini |
 | `text.translate` | text | `{text}` | gemini |
 | `summary.daily` | counts + red items for scope | `{bullets[]}` | gemini |
-| `analytics.ask` | question | `{intent, params}` (maps to whitelisted aggregate query) | openai |
+| `ai.ask` | question | `{intent, params}` (maps to whitelisted aggregate query) | openai |
 | `vendor.suggest` | requirement + history | `{ranked[{vendorId, reason}]}` | openai |
 | `rate.anomaly` | quote + benchmark | `{flag, reason}` (rule-based pre-check first; AI optional) | rules/gemini |
 

@@ -81,34 +81,34 @@ Permission code = `<resource>.<action>`; mapped to CASL `action` + `subject`. St
 
 | Module | Codes |
 |---|---|
-| org | `org.view`, `org.manage`, `employees.view`, `employees.manage` |
-| access | `access.view`, `access.manage`, `approvals.view`, `approvals.decide` |
-| masters | `masters.view`, `masters.manage`, `clients.view`, `clients.manage`, `settings.view`, `settings.manage` |
-| supply | `vendors.view`, `vendors.create`, `vendors.manage`, `vendors.approve`, `vendors.finder`, `vehicles.view`, `vehicles.manage`, `fleet.view`, `fleet.update`, `blacklist.view`, `blacklist.request`, `blacklist.approve` |
-| enquiries | `enquiries.view`, `.create`, `.edit`, `.post`, `.rate_sent`, `.close`, `.reopen`, `.cancel` |
-| placements | `placements.view`, `.create`, `.edit`, `.post`, `.allocate`, `.confirm`, `.complete`, `.close`, `.assist` |
-| quotes | `quotes.view`, `quotes.assist`, `quotes.select` |
-| tasks | `tasks.view`, `tasks.act`, `tasks.reassign`, `escalations.view` |
-| rates/analytics | `rates.view`, `rates.import`, `scorecards.view`, `scorecards.manage`, `analytics.view`, `analytics.ask`, `dashboards.view`, `reports.view`, `reports.export`, `reports.schedule` |
-| comms | `templates.view`, `templates.manage`, `messages.view`, `messages.manage`, `wa.view`, `wa.reply`, `wa.assign`, `announcements.manage`, `followups.view`, `feedback.view` |
-| email/ai | `email.view`, `email.reply`, `email.assign`, `email.admin`, `ai.use`, `ai.admin` |
-| platform | `imports.run`, `imports.approve`, `audit.view`, `integration.view`, `admin` |
+| org | `org.view`, `org.manage`, `org.view`, `employees.manage` |
+| access | `access.roles`, `access.roles`, `access.approvals`, `access.approvals` |
+| masters | `masters.view`, `masters.manage`, `clients.view`, `clients.manage`, `config.manage`, `config.flags`, `docs.manage` |
+| supply | `vendors.view`, `vendors.create`, `vendors.manage`, `vendors.approve`, `finder.view`, `finder.contact`, `supply.edit_recipients`, `supply.view_eligible_vendors`, `ownfleet.update`, `blacklist.view`, `blacklist.request`, `blacklist.approve` |
+| enquiries | `enquiries.view`, `enquiries.create` (create and edit), `enquiries.post`, `enquiries.rate_sent`, `enquiries.convert`, `enquiries.close` (close, cancel, reopen), `enquiries.client_rate` (field group) |
+| placements | `placements.view`, `placements.create` (create, edit, post), `placements.allocate`, `placements.own_fleet`, `placements.confirm` (confirm, complete), `placements.fail` (fail, cancel) |
+| quotes | `quotes.view_all`, `quotes.submit`, `quotes.assist`, `quotes.select`, `quotes.late`, `quotes.approve_variance`, `quotes.adoption` |
+| tasks | `tasks.view`, `tasks.ack`, `tasks.pause`, `tasks.reassign`, `tasks.escalate`, `tasks.sla_report` |
+| rates/analytics | `rates.view`, `rates.import`, `rates.analysis`, `scores.view`, `scores.league`, `scores.config`, `dashboards.view`, `analytics.advanced`, `analytics.funnels`, `analytics.config`, `reports.registers`, `reports.export`, `reports.schedule`, `export.run` |
+| comms | `comms.templates`, `comms.cost`, `comms.preferences`, `wa.inbox`, `wa.reply`, `wa.report`, `announce.read`, `announce.send`, `feedback.view` |
+| email/ai | `email.inbox`, `email.reply`, `email.connect`, `email.report`, `ai.use`, `ai.ask`, `ai.briefing`, `config.ai` |
+| platform | `import.run`, `audit.view`, `audit.record_history`, `integration.view`, `maps.view`, `config.manage` |
 
 Starting role matrix (proposal; ATOL admin edits it in the portal - Q-08/Q-12). Y = granted; scope shows default `data_scope`.
 
 | Role | Default scope | Key permissions |
 |---|---|---|
-| ADMIN (IT) | COMPANY | access.*, org.manage, masters.manage, settings.manage, templates.manage, email.admin, ai.admin, imports.*, audit.view, admin; no business-data edits |
-| MD, DIRECTOR | COMPANY | all `.view`, approvals.decide, analytics.*, dashboards, reports.export, audit.view (MD), requires2fa |
-| CMO | COMPANY (Marketing vertical) | enquiries.*, clients.*, analytics.*, reports.*, scorecards.view, email.view |
+| ADMIN (IT) | COMPANY | access.*, org.manage, masters.manage, config.manage, comms.templates, email.connect, config.ai, import.run, audit.view, admin; no business-data edits |
+| MD, DIRECTOR | COMPANY | all `.view`, access.approvals, analytics.advanced, dashboards.view, reports.export, audit.view (MD), requires2fa |
+| CMO | COMPANY (Marketing vertical) | enquiries.*, clients.*, analytics.advanced, reports.*, scores.view, email.inbox |
 | CFO / FINANCE | COMPANY (FINANCE) | views + client_rate/margin/outstanding groups, reports.export; no operational edits |
-| VP, GM | VERTICAL / ZONE (assigned) | views, approvals.decide, analytics.view, tasks.reassign, escalations.view |
-| ZONAL_HEAD | ZONE | placements/enquiries view, tasks.reassign, vendors.approve (zone), blacklist.approve, analytics.view |
+| VP, GM | VERTICAL / ZONE (assigned) | views, access.approvals, dashboards.view, tasks.reassign, tasks.view |
+| ZONAL_HEAD | ZONE | placements/enquiries view, tasks.reassign, vendors.approve (zone), blacklist.approve, dashboards.view |
 | RM | REGION | same at region scope |
-| BRANCH_MANAGER | BRANCH | placements/enquiries `.view/.edit`, tasks.reassign, vendors.approve, blacklist.request/approve (first step), fleet.update, approvals.decide |
-| OPS_EXEC | BRANCH + OWN | placements.view/allocate/confirm/assist, quotes.assist, vendors.view/create, fleet.update, tasks.act, wa.view/reply, email.view (assigned) |
-| MKT_EXEC | OWN + TEAM | enquiries.create/post/rate_sent/close, placements.create/post, quotes.select, clients.view, followups.* |
-| FIN_EXEC | per config | reports.view, outstanding group |
+| BRANCH_MANAGER | BRANCH | placements/enquiries `.view/.create`, tasks.reassign, vendors.approve, blacklist.request/approve (first step), ownfleet.update, access.approvals |
+| OPS_EXEC | BRANCH + OWN | placements.view/allocate/confirm, quotes.assist, vendors.view/create, ownfleet.update, tasks.ack, wa.inbox/reply, email.inbox (assigned) |
+| MKT_EXEC | OWN + TEAM | enquiries.create/post/rate_sent/close, placements.create, quotes.select, clients.view, feedback.view |
+| FIN_EXEC | per config | reports.registers, outstanding group |
 | VENDOR (partner) | own vendor | no permission codes; guarded by `@VendorOnly()` and ownership |
 
 ### 3.2 Data scope enforcement
@@ -134,7 +134,7 @@ Enforcement mechanics:
 | Query injection | Prisma client extension `$allOperations` on registered models ANDs the scope `where` (`OR` of the allowed clauses) for `findMany/findFirst/count/aggregate/groupBy/update/delete`, and verifies row membership for `findUnique/update/delete` by id (otherwise `NOT_FOUND`). Context comes from `nestjs-cls` (request-scoped AsyncLocalStorage). Workers and system tasks run with `SystemScope` (explicit `runAsSystem()`; audited). |
 | Raw SQL | `$queryRaw` only through `ScopedSql` helpers that require a `ResolvedScope` parameter (lint rule forbids bare `$queryRaw` outside `analytics/` repositories; those use `scopeFragment(scope, 'branch_id')`). |
 | CASL | `@casl/ability` + `@casl/prisma` build an ability from permission codes + scope conditions so services can ask `ability.can('post', subject('Enquiry', row))` for state-dependent decisions and use `accessibleBy(ability).Enquiry` for lists. |
-| Exceptions | **R-27**: for a *live* requirement, any authorised internal user may see its matched vendors' names/numbers and enter assisted rates (`GET /placements/{id}/recipients`, `POST /quotes/assisted`) even from another branch - implemented as an explicit `LiveRequirementAccess` rule (requirement `status in (POSTED..BROKER_SELECTED)`), not by widening branch scope; branch performance and client_rate stay scoped. Vendor master list is branch-scoped; vendor finder reads aggregates company-wide only for `vendors.finder` holders. |
+| Exceptions | **R-27**: for a *live* requirement, any authorised internal user may see its matched vendors' names/numbers and enter assisted rates (`GET /placements/{id}/recipients`, `POST /quotes/assisted`) even from another branch - implemented as an explicit `LiveRequirementAccess` rule (requirement `status in (POSTED..BROKER_SELECTED)`), not by widening branch scope; branch performance and client_rate stay scoped. Vendor master list is branch-scoped; vendor finder reads aggregates company-wide only for `finder.view` holders. |
 | Partners | Every partner endpoint filters by `vendorId` from the token: requirements via `requirement_recipients.vendor_id`, quotes via `quotes.vendor_id`. A partner can never see other vendors' rates or client information. |
 | Sockets | Room joins re-check scope (`requirement:*` -> requirement visible to user; `vendor:{id}` only equals own vendor). Payloads follow the field rules below. |
 | Files / exports / AI | Download permission follows the owning entity; export jobs run with the requester's scope and groups snapshot; AI prompt builder uses the same `ResolvedScope` and groups. |
