@@ -20,7 +20,7 @@ Start at **[docs/00-index.md](docs/00-index.md)**. It links the product specs, a
 
 ```bash
 pnpm install
-docker compose -f infra/docker-compose.dev.yml up -d   # PostgreSQL + Redis
+docker compose up -d   # PostgreSQL 16, Redis 7, Mailpit (:8025)
 cp apps/api/.env.example apps/api/.env
 pnpm --filter api prisma migrate dev
 pnpm dev                                             # api + web

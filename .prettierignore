@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist
+build
+out
+coverage
+docs
+apps/mobile
+**/generated
