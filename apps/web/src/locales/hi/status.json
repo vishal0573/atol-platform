@@ -1,0 +1,177 @@
+{
+  "status": {
+    "enquiry": {
+      "draft": "ड्राफ्ट",
+      "scheduled": "तय समय पर",
+      "posted": "भेजा गया",
+      "quoting": "कोटेशन आ रहे हैं",
+      "paused": "रुका हुआ",
+      "under_evaluation": "जाँच में",
+      "rate_sent": "रेट क्लाइंट को भेजा",
+      "rate_not_updated": "रेट अपडेट नहीं",
+      "converted": "प्लेसमेंट बना",
+      "closed_won": "बंद - बिज़नेस मिला",
+      "closed_lost": "बंद - बिज़नेस नहीं मिला",
+      "closed_no_response": "बंद - जवाब नहीं आया",
+      "expired": "समय खत्म",
+      "cancelled": "रद्द"
+    },
+    "placement": {
+      "draft": "ड्राफ्ट",
+      "posted": "भेजा गया",
+      "quotes_received": "कोटेशन आ गए",
+      "vendor_selected": "वेंडर चुना गया",
+      "partially_placed": "कुछ गाड़ियाँ तय",
+      "fully_placed": "सभी गाड़ियाँ तय",
+      "completed": "पूरा हुआ",
+      "failed": "असफल",
+      "cancelled": "रद्द",
+      "overdue": "देर हो गई"
+    },
+    "allocation_line": {
+      "pending": "बाकी",
+      "selected": "चुना गया, गाड़ी की जानकारी बाकी",
+      "confirmed": "पक्का",
+      "completed": "पूरा, लोडिंग पर पहुँची",
+      "backed_out": "ऐन वक्त पर मना किया",
+      "cancelled": "रद्द"
+    },
+    "quote": {
+      "submitted": "कोटेशन आया",
+      "withdrawn": "वापस लिया",
+      "declined": "मना किया",
+      "selected": "चुना गया",
+      "not_selected": "नहीं चुना गया",
+      "expired": "समय खत्म",
+      "late": "देर से आया",
+      "revised": "बदला गया",
+      "not_sent_phone": "भेजा नहीं गया"
+    },
+    "vendor_contact": {
+      "sent": "भेजा",
+      "delivered": "पहुँच गया",
+      "seen": "देख लिया",
+      "called": "कॉल किया",
+      "quoted": "कोटेशन आया",
+      "declined": "मना किया",
+      "not_reachable": "फोन नहीं लगा"
+    },
+    "vendor": {
+      "pending_approval": "मंज़ूरी बाकी",
+      "active": "चालू",
+      "inactive": "बंद",
+      "suspended": "कुछ समय के लिए रोका",
+      "blacklisted": "ब्लैकलिस्ट"
+    },
+    "vendor_app_status": {
+      "not_invited": "बुलावा नहीं भेजा",
+      "invited": "बुलावा भेजा",
+      "installed": "ऐप इंस्टॉल",
+      "active": "ऐप चालू"
+    },
+    "fleet_vehicle": {
+      "available": "खाली",
+      "on_trip": "सफर में",
+      "maintenance": "मरम्मत में"
+    },
+    "task": {
+      "open": "नया",
+      "acknowledged": "देख लिया, काम चालू",
+      "paused": "रुका हुआ",
+      "completed": "हो गया",
+      "cancelled": "रद्द"
+    },
+    "task_timer_chip": {
+      "on_track": "समय पर",
+      "due_soon": "जल्दी करें",
+      "overdue": "देर हो गई"
+    },
+    "escalation_level": {
+      "l0": "कोई एस्केलेशन नहीं",
+      "l1": "स्तर 1 - ब्रांच मैनेजर",
+      "l2": "स्तर 2 - रीजनल मैनेजर",
+      "l3": "स्तर 3 - ज़ोनल हेड",
+      "l4": "स्तर 4 - GM / VP (गंभीर)"
+    },
+    "email_thread": {
+      "new": "नया",
+      "in_progress": "काम चालू",
+      "replied": "जवाब दिया",
+      "closed": "बंद",
+      "reply_overdue": "जवाब में देर",
+      "urgent": "ज़रूरी"
+    },
+    "whatsapp_conversation": {
+      "new": "नया",
+      "assigned": "सौंपा गया",
+      "replied": "जवाब दिया",
+      "resolved": "निपट गया"
+    },
+    "message_delivery": {
+      "queued": "कतार में",
+      "sent": "भेजा",
+      "delivered": "पहुँच गया",
+      "read": "देख लिया",
+      "failed": "नहीं गया",
+      "suppressed": "रोका गया",
+      "sms_fallback": "SMS से भेजा",
+      "not_reached": "पहुँचा नहीं"
+    },
+    "blacklist_entry": {
+      "requested": "अनुरोध भेजा",
+      "approved_scheduled": "मंज़ूर, बाद में लागू",
+      "active_blacklist": "ब्लैकलिस्ट",
+      "active_suspension": "कुछ समय के लिए रोका",
+      "reinstatement_requested": "दोबारा चालू करने का अनुरोध",
+      "reinstated": "दोबारा चालू",
+      "rejected": "अनुरोध नामंज़ूर",
+      "expired": "अवधि पूरी"
+    },
+    "approval_request": {
+      "pending": "मंज़ूरी बाकी",
+      "approved": "मंज़ूर",
+      "rejected": "नामंज़ूर",
+      "cancelled": "रद्द"
+    },
+    "follow_up_promise": {
+      "open": "बाकी",
+      "done": "हो गया",
+      "missed": "छूट गया",
+      "cancelled": "रद्द"
+    },
+    "whatsapp_template": {
+      "draft": "ड्राफ्ट",
+      "pending": "Meta की मंज़ूरी बाकी",
+      "approved": "मंज़ूर",
+      "rejected": "नामंज़ूर",
+      "paused": "रुका हुआ",
+      "disabled": "बंद"
+    },
+    "import_sync_job": {
+      "uploaded": "अपलोड हुआ",
+      "validated": "जाँच पूरी",
+      "approved": "मंज़ूर",
+      "committed": "दर्ज हो गया",
+      "failed": "असफल",
+      "rejected": "नामंज़ूर",
+      "partial": "आंशिक"
+    },
+    "quote_link_token": {
+      "issued": "जारी",
+      "consumed": "इस्तेमाल हो गया",
+      "revoked": "रद्द किया गया",
+      "expired": "समय खत्म"
+    },
+    "user": {
+      "active": "चालू",
+      "locked": "लॉक",
+      "disabled": "बंद"
+    },
+    "employee": {
+      "active": "चालू",
+      "on_leave": "छुट्टी पर",
+      "inactive": "निष्क्रिय",
+      "exited": "नौकरी छोड़ी"
+    }
+  }
+}

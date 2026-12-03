@@ -1,0 +1,20 @@
+/* Layout-only rules. Colours come from the theme tokens (src/theme) - none here. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* Devanagari: taller line height, no letter spacing, no italics (design 03 s3). */
+html[data-lang='hi'] body {
+  letter-spacing: 0;
+  font-style: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

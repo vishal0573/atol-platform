@@ -1,0 +1,30 @@
+{
+  "state": {
+    "loading": "Loading...",
+    "empty": {
+      "generic": "Nothing here yet.",
+      "no_results": "No results for these filters.",
+      "clear_filters": "Clear filters"
+    },
+    "error": {
+      "generic": "Could not load. Please try again.",
+      "retry": "Try again",
+      "request_id": "Reference: {{id}}"
+    },
+    "offline": {
+      "banner": "No internet. You can view saved data.",
+      "last_updated": "Last updated {{time}}"
+    },
+    "permission": {
+      "denied": "You do not have access to this. Ask your manager.",
+      "title": "Access denied"
+    },
+    "partial": { "section_failed": "This part could not load." },
+    "conflict": "Changed by another user. Please refresh.",
+    "session_expired": "Your session has ended. Sign in again.",
+    "not_found": {
+      "title": "Page not found",
+      "body": "The page you are looking for does not exist or has moved."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "ATOL",
+    "tagline": "कोई दूरी बहुत दूर नहीं",
+    "title": "ATOL ट्रांसपोर्ट ऑपरेशंस"
+  },
+  "common": {
+    "button": {
+      "save": "सेव करें",
+      "cancel": "रद्द करें",
+      "retry": "फिर कोशिश करें",
+      "sign_in": "लॉगिन करें",
+      "sign_out": "लॉग आउट",
+      "back_home": "होम पर जाएँ",
+      "reset": "रीसेट करें",
+      "submit": "जमा करें",
+      "refresh": "रीफ्रेश करें",
+      "show": "दिखाएँ",
+      "hide": "छिपाएँ",
+      "leave": "छोड़ें"
+    },
+    "language": {
+      "label": "भाषा",
+      "en": "EN",
+      "hi": "हिन्दी",
+      "switch_aria": "भाषा बदलें"
+    },
+    "user_menu": {
+      "aria": "अकाउंट मेन्यू",
+      "profile": "मेरी प्रोफ़ाइल"
+    },
+    "dash": "-",
+    "demo": "डेमो डेटा",
+    "loading": "लोड हो रहा है"
+  },
+  "nav": {
+    "overview": "ओवरव्यू",
+    "enquiries": "पूछताछ",
+    "placements": "प्लेसमेंट",
+    "brokers": "ब्रोकर नेटवर्क",
+    "rates": "रेट का इतिहास",
+    "escalations": "एस्केलेशन",
+    "reports": "रिपोर्ट",
+    "admin": "एडमिन",
+    "ui_showcase": "UI शोकेस",
+    "home": "होम",
+    "skip_to_content": "सीधे सामग्री पर जाएँ",
+    "coming_soon": {
+      "title": "यह हिस्सा जल्द आ रहा है",
+      "body": "{{section}} अगले वर्शन में मिलेगा।"
+    }
+  }
+}

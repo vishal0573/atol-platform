@@ -1,0 +1,49 @@
+import { create } from 'zustand';
+import type { Language, PermissionCode } from '@atol/shared';
+
+/** Shape of GET /me (docs/architecture/03-api-spec.md 6.1). Unknown extras are ignored. */
+export interface Me {
+  id: string;
+  name: string;
+  email?: string | null;
+  mobile?: string | null;
+  roles?: { code: string; name: string; dataScope: string }[];
+  permissions: string[];
+  language?: Language;
+}
+
+export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous';
+
+interface AuthState {
+  status: AuthStatus;
+  /** Access token lives in memory only (doc 10 s3.2). */
+  accessToken: string | null;
+  me: Me | null;
+  setAccessToken: (token: string | null) => void;
+  setMe: (me: Me) => void;
+  setAuthenticated: (token: string, me?: Me | null) => void;
+  clear: () => void;
+}
+
+export const useAuthStore = create<AuthState>()((set) => ({
+  status: 'unknown',
+  accessToken: null,
+  me: null,
+  setAccessToken: (accessToken) => set({ accessToken }),
+  setMe: (me) => set({ me, status: 'authenticated' }),
+  setAuthenticated: (accessToken, me = null) =>
+    set((s) => ({ accessToken, me: me ?? s.me, status: 'authenticated' })),
+  clear: () => set({ accessToken: null, me: null, status: 'anonymous' }),
+}));
+
+export const getAccessToken = (): string | null => useAuthStore.getState().accessToken;
+
+export function hasPermission(
+  me: Me | null,
+  perm: PermissionCode | PermissionCode[] | undefined,
+): boolean {
+  if (!perm) return true;
+  if (!me) return false;
+  const set = new Set(me.permissions);
+  return (Array.isArray(perm) ? perm : [perm]).some((p) => set.has(p));
+}

@@ -1,0 +1,177 @@
+{
+  "status": {
+    "enquiry": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "posted": "Posted",
+      "quoting": "Quoting",
+      "paused": "Paused",
+      "under_evaluation": "Under evaluation",
+      "rate_sent": "Rate sent to client",
+      "rate_not_updated": "Rate not updated",
+      "converted": "Converted",
+      "closed_won": "Closed - won",
+      "closed_lost": "Closed - lost",
+      "closed_no_response": "Closed - no response",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "placement": {
+      "draft": "Draft",
+      "posted": "Posted",
+      "quotes_received": "Quotes received",
+      "vendor_selected": "Vendor selected",
+      "partially_placed": "Partially placed",
+      "fully_placed": "Fully placed",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "overdue": "Overdue (overlay flag)"
+    },
+    "allocation_line": {
+      "pending": "Pending",
+      "selected": "Selected (vehicle details awaited)",
+      "confirmed": "Confirmed",
+      "completed": "Completed (reported for loading)",
+      "backed_out": "Vendor backed out",
+      "cancelled": "Cancelled"
+    },
+    "quote": {
+      "submitted": "Submitted",
+      "withdrawn": "Withdrawn",
+      "declined": "Declined",
+      "selected": "Selected",
+      "not_selected": "Not selected",
+      "expired": "Expired",
+      "late": "Late quote (flag)",
+      "revised": "Revised (revision badge, not a status)",
+      "not_sent_phone": "Not sent (taken on phone)"
+    },
+    "vendor_contact": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "seen": "Seen",
+      "called": "Called",
+      "quoted": "Quoted",
+      "declined": "Declined",
+      "not_reachable": "Not reachable"
+    },
+    "vendor": {
+      "pending_approval": "Pending approval",
+      "active": "Active",
+      "inactive": "Inactive",
+      "suspended": "Suspended",
+      "blacklisted": "Blacklisted"
+    },
+    "vendor_app_status": {
+      "not_invited": "Not invited",
+      "invited": "Invited",
+      "installed": "Installed",
+      "active": "App active"
+    },
+    "fleet_vehicle": {
+      "available": "Available",
+      "on_trip": "On trip",
+      "maintenance": "Under maintenance"
+    },
+    "task": {
+      "open": "Open (not acknowledged)",
+      "acknowledged": "Acknowledged / in progress",
+      "paused": "Paused",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "task_timer_chip": {
+      "on_track": "On track",
+      "due_soon": "Due soon (under 25 percent left)",
+      "overdue": "Overdue (overdue flag)"
+    },
+    "escalation_level": {
+      "l0": "No escalation",
+      "l1": "Level 1 - Branch Manager",
+      "l2": "Level 2 - Regional Manager",
+      "l3": "Level 3 - Zonal Head",
+      "l4": "Level 4 - GM / VP (critical)"
+    },
+    "email_thread": {
+      "new": "New",
+      "in_progress": "In progress",
+      "replied": "Replied",
+      "closed": "Closed",
+      "reply_overdue": "Reply overdue (overlay)",
+      "urgent": "Urgent flag (overlay)"
+    },
+    "whatsapp_conversation": {
+      "new": "New",
+      "assigned": "Assigned",
+      "replied": "Replied",
+      "resolved": "Resolved"
+    },
+    "message_delivery": {
+      "queued": "Queued",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed",
+      "suppressed": "Suppressed (quiet hours or opt-out)",
+      "sms_fallback": "Sent by SMS fallback (channel note)",
+      "not_reached": "Not reached (channel note)"
+    },
+    "blacklist_entry": {
+      "requested": "Requested",
+      "approved_scheduled": "Approved, starts later",
+      "active_blacklist": "Active - blacklist (kind BLACKLIST)",
+      "active_suspension": "Active - suspension (kind SUSPENSION)",
+      "reinstatement_requested": "Reinstatement requested",
+      "reinstated": "Reinstated",
+      "rejected": "Rejected",
+      "expired": "Expired (suspension ended)"
+    },
+    "approval_request": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "follow_up_promise": {
+      "open": "Open",
+      "done": "Done",
+      "missed": "Missed",
+      "cancelled": "Cancelled"
+    },
+    "whatsapp_template": {
+      "draft": "Draft",
+      "pending": "Pending Meta approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "paused": "Paused",
+      "disabled": "Disabled"
+    },
+    "import_sync_job": {
+      "uploaded": "Uploaded",
+      "validated": "Validated",
+      "approved": "Approved",
+      "committed": "Committed",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "partial": "Partial (sync)"
+    },
+    "quote_link_token": {
+      "issued": "Issued",
+      "consumed": "Used",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "user": {
+      "active": "Active",
+      "locked": "Locked",
+      "disabled": "Disabled"
+    },
+    "employee": {
+      "active": "Active",
+      "on_leave": "On leave (delegate active)",
+      "inactive": "Inactive",
+      "exited": "Exited"
+    }
+  }
+}

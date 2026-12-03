@@ -1,0 +1,40 @@
+{
+  "ui": {
+    "title": "UI showcase",
+    "subtitle": "Every shared component and state (development only).",
+    "section": {
+      "status": "Status chips",
+      "escalation": "Escalation badges",
+      "rate": "Rate cell",
+      "states": "States",
+      "query": "Query state",
+      "form": "Form with server errors",
+      "toasts": "Toasts"
+    },
+    "rate": {
+      "plain": "Plain",
+      "paise": "With paise",
+      "hidden": "Confidential (hidden by server)"
+    },
+    "query": {
+      "loading": "Loading",
+      "empty": "Empty",
+      "error": "Error",
+      "data": "Data",
+      "no_results": "No results (filtered)",
+      "item": "Item {{n}}"
+    },
+    "form": {
+      "name": "Name",
+      "mobile": "Mobile",
+      "simulate_422": "Simulate server 422",
+      "simulate_conflict": "Simulate business error",
+      "saved": "Saved"
+    },
+    "toast": { "error": "Show error toast (twice, one shown)", "success": "Show success toast" },
+    "offline": "Offline banner (forced)",
+    "state_empty_title": "Empty state",
+    "state_error_title": "Error state",
+    "state_forbidden_title": "Forbidden (403)"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "val": {
+    "required": "This field is required.",
+    "select_required": "Please choose one.",
+    "mobile": "Enter a 10-digit mobile number, like 98765 43210.",
+    "email": "Enter a valid email, like name@company.com.",
+    "identifier": "Enter a valid email or 10-digit mobile number.",
+    "min_length": "Enter at least {{n}} characters.",
+    "max_length": "Please keep it within {{n}} characters.",
+    "min": "Value must be at least {{min}}.",
+    "max": "Value must be at most {{max}}.",
+    "pattern": "This value is not in the right format.",
+    "enum": "Please choose a valid option.",
+    "unique": "This value is already used.",
+    "invalid_format": "This value is not in the right format.",
+    "unsaved": "You have unsaved changes. Leave without saving?",
+    "server_generic": "Please fix the highlighted fields."
+  }
+}

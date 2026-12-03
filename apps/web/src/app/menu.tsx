@@ -1,0 +1,80 @@
+import {
+  ApartmentOutlined,
+  AlertOutlined,
+  BarChartOutlined,
+  DashboardOutlined,
+  FileSearchOutlined,
+  LineChartOutlined,
+  SettingOutlined,
+  TruckOutlined,
+} from '@ant-design/icons';
+import type { ReactNode } from 'react';
+import type { PermissionCode } from '@atol/shared';
+
+export interface MenuEntry {
+  key: string;
+  path: string;
+  /** i18n key of the label */
+  labelKey: string;
+  icon: ReactNode;
+  /** User needs ANY of these. Omitted = every signed-in user. */
+  perm?: PermissionCode[];
+}
+
+/**
+ * Top-level sidebar (design 08 s1.2: max 8 items). The menu shown is this list filtered by the
+ * permissions in /me; the same `perm` also guards the route (RequirePermission). Sub-items are
+ * added by each feature module.
+ */
+export const MENU_ENTRIES: MenuEntry[] = [
+  { key: 'overview', path: '/', labelKey: 'nav.overview', icon: <DashboardOutlined /> },
+  {
+    key: 'enquiries',
+    path: '/enquiries',
+    labelKey: 'nav.enquiries',
+    icon: <FileSearchOutlined />,
+    perm: ['enquiries.view'],
+  },
+  {
+    key: 'placements',
+    path: '/placements',
+    labelKey: 'nav.placements',
+    icon: <TruckOutlined />,
+    perm: ['placements.view'],
+  },
+  {
+    key: 'brokers',
+    path: '/brokers',
+    labelKey: 'nav.brokers',
+    icon: <ApartmentOutlined />,
+    perm: ['vendors.view'],
+  },
+  {
+    key: 'rates',
+    path: '/rates',
+    labelKey: 'nav.rates',
+    icon: <LineChartOutlined />,
+    perm: ['rates.view'],
+  },
+  {
+    key: 'escalations',
+    path: '/escalations',
+    labelKey: 'nav.escalations',
+    icon: <AlertOutlined />,
+    perm: ['tasks.view'],
+  },
+  {
+    key: 'reports',
+    path: '/reports',
+    labelKey: 'nav.reports',
+    icon: <BarChartOutlined />,
+    perm: ['reports.registers'],
+  },
+  {
+    key: 'admin',
+    path: '/admin',
+    labelKey: 'nav.admin',
+    icon: <SettingOutlined />,
+    perm: ['access.roles', 'org.manage', 'masters.manage', 'config.manage'],
+  },
+];

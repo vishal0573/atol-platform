@@ -1,0 +1,146 @@
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { ProLayout } from '@ant-design/pro-components';
+import { useQueryClient } from '@tanstack/react-query';
+import { App, Button, Dropdown } from 'antd';
+import { useMemo } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { useTranslation } from 'react-i18next';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { logout } from '@/api/auth';
+import { ErrorState } from '@/components/ErrorState';
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { useBp } from '@/hooks/useBp';
+import { hasPermission, useAuthStore } from '@/stores/authStore';
+import { useUiStore } from '@/stores/uiStore';
+import { brand, layout, neutral } from '@/theme';
+import { MENU_ENTRIES } from './menu';
+
+interface RouteItem {
+  path: string;
+  name: string;
+  icon?: React.ReactNode;
+  hideInMenu?: boolean;
+}
+
+/** ProLayout shell (ATOL-011): permission-filtered menu, breadcrumbs, language toggle, user menu. */
+export function AppLayout() {
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { pathname } = useLocation();
+  const me = useAuthStore((s) => s.me);
+  const collapsed = useUiStore((s) => s.siderCollapsed);
+  const setCollapsed = useUiStore((s) => s.setSiderCollapsed);
+  const bp = useBp();
+  const isPhone = bp === 'xs';
+
+  const routes = useMemo<RouteItem[]>(() => {
+    const visible = MENU_ENTRIES.filter((m) => hasPermission(me, m.perm)).map((m) => ({
+      path: m.path,
+      name: t(m.labelKey),
+      icon: m.icon,
+    }));
+    const hidden: RouteItem[] = import.meta.env.DEV
+      ? [{ path: '/dev/ui', name: t('nav.ui_showcase'), hideInMenu: true }]
+      : [];
+    return [...visible, ...hidden];
+  }, [me, t]);
+
+  const onLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      void message.warning(t('auth.logout_failed'));
+    } finally {
+      qc.clear();
+      navigate('/login', { replace: true });
+    }
+  };
+
+  return (
+    <ProLayout
+      title={t('app.name')}
+      logo="/atol-logo.png"
+      layout="mix"
+      fixSiderbar
+      fixedHeader
+      siderWidth={layout.siderWidth}
+      breakpoint="lg"
+      collapsed={collapsed}
+      onCollapse={setCollapsed}
+      location={{ pathname }}
+      route={{ path: '/', routes }}
+      menu={{ locale: false }}
+      menuItemRender={(item, dom) => <Link to={item.path ?? '/'}>{dom}</Link>}
+      token={{
+        sider: {
+          colorMenuBackground: brand.navySidebar,
+          colorTextMenu: neutral.white,
+          colorTextMenuSelected: neutral.white,
+          colorBgMenuItemSelected: brand.blue,
+          colorTextMenuActive: neutral.white,
+          colorBgMenuItemHover: brand.navy,
+          colorTextMenuSecondary: neutral.white,
+          colorTextMenuItemHover: neutral.white,
+          colorMenuItemDivider: brand.navy,
+        },
+        header: {
+          colorBgHeader: neutral.white,
+          heightLayoutHeader: layout.headerHeight,
+          colorHeaderTitle: brand.navy,
+          colorTextMenu: brand.ink,
+        },
+        pageContainer: {
+          paddingBlockPageContainerContent: 16,
+          paddingInlinePageContainerContent: isPhone ? 16 : 24,
+        },
+      }}
+      actionsRender={() => [<LanguageToggle key="lang" size={isPhone ? 'small' : 'middle'} />]}
+      avatarProps={{
+        render: () => (
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items: [
+                { key: 'name', label: me?.name ?? '', disabled: true, icon: <UserOutlined /> },
+                { type: 'divider' },
+                {
+                  key: 'logout',
+                  label: t('common.button.sign_out'),
+                  icon: <LogoutOutlined />,
+                  onClick: () => void onLogout(),
+                },
+              ],
+            }}
+          >
+            <Button type="text" aria-label={t('common.user_menu.aria')} icon={<UserOutlined />}>
+              {!isPhone && me?.name}
+            </Button>
+          </Dropdown>
+        ),
+      }}
+    >
+      <a
+        href="#main-content"
+        style={{ position: 'absolute', insetInlineStart: -9999 }}
+        onFocus={(e) => (e.currentTarget.style.insetInlineStart = '8px')}
+        onBlur={(e) => (e.currentTarget.style.insetInlineStart = '-9999px')}
+      >
+        {t('nav.skip_to_content')}
+      </a>
+      <OfflineBanner />
+      <main id="main-content">
+        <ErrorBoundary
+          resetKeys={[pathname]}
+          fallbackRender={({ error, resetErrorBoundary }) => (
+            <ErrorState error={error} onRetry={resetErrorBoundary} />
+          )}
+        >
+          <Outlet />
+        </ErrorBoundary>
+      </main>
+    </ProLayout>
+  );
+}

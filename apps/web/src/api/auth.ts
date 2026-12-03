@@ -1,0 +1,71 @@
+import type { AxiosAuthRefreshRequestConfig } from 'axios-auth-refresh';
+import { api, getDeviceId, refreshAccessToken, refreshTokenStore } from './axios';
+import { useAuthStore, type Me } from '@/stores/authStore';
+
+export interface LoginInput {
+  identifier: string;
+  password: string;
+}
+
+interface LoginResponse {
+  accessToken: string;
+  refreshToken?: string;
+  expiresIn?: number;
+  user?: Me;
+  requires2fa?: boolean;
+  challengeId?: string;
+}
+
+const isDesktop = (): boolean => typeof window !== 'undefined' && 'atolDesktop' in window;
+
+/** API contract: `platform` is the OS family, `appFlavor` the client app. */
+const clientInfo = () =>
+  isDesktop()
+    ? ({ platform: 'WINDOWS', appFlavor: 'desktop' } as const)
+    : ({ platform: 'WEB', appFlavor: 'web' } as const);
+
+export async function fetchMe(): Promise<Me> {
+  const { data } = await api.get<Me>('/me');
+  return data;
+}
+
+/** POST /auth/login then GET /me so the shell has permissions. */
+export async function login(input: LoginInput): Promise<void> {
+  const { data } = await api.post<LoginResponse>(
+    '/auth/login',
+    { ...input, deviceId: getDeviceId(), ...clientInfo() },
+    { skipAuthRefresh: true } as AxiosAuthRefreshRequestConfig,
+  );
+  if (data.refreshToken) refreshTokenStore.set(data.refreshToken);
+  useAuthStore.getState().setAuthenticated(data.accessToken, data.user ?? null);
+  const me = await fetchMe();
+  useAuthStore.getState().setMe(me);
+}
+
+let restoring: Promise<void> | null = null;
+
+/** On page load: try the refresh cookie/token, then load /me. Ends in `authenticated` or `anonymous`. */
+export function restoreSession(): Promise<void> {
+  restoring ??= (async () => {
+    try {
+      await refreshAccessToken();
+      useAuthStore.getState().setMe(await fetchMe());
+    } catch {
+      useAuthStore.getState().clear();
+    } finally {
+      restoring = null;
+    }
+  })();
+  return restoring;
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await api.post('/auth/logout', { refreshToken: refreshTokenStore.get() ?? undefined }, {
+      skipAuthRefresh: true,
+    } as AxiosAuthRefreshRequestConfig);
+  } finally {
+    refreshTokenStore.set(null);
+    useAuthStore.getState().clear();
+  }
+}
