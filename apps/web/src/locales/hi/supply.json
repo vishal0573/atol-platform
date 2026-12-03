@@ -1,0 +1,174 @@
+{
+  "supply": {
+    "title": "ब्रोकर नेटवर्क",
+    "nav": {
+      "vendors": "वेंडर",
+      "vehicles": "गाड़ियाँ",
+      "drivers": "ड्राइवर"
+    },
+    "tab": {
+      "overview": "जानकारी",
+      "contacts": "संपर्क",
+      "routes": "रूट",
+      "links": "मालिक और ब्रोकर"
+    },
+    "type": {
+      "OWNER": "गाड़ी मालिक",
+      "BROKER": "ब्रोकर",
+      "BROKER_OWNER": "ब्रोकर और मालिक दोनों"
+    },
+    "lang": {
+      "HI": "हिन्दी",
+      "EN": "अंग्रेज़ी"
+    },
+    "field": {
+      "firm": "फ़र्म का नाम",
+      "type": "वेंडर का प्रकार",
+      "gstin": "GSTIN",
+      "pan": "PAN",
+      "base_location": "मुख्य शहर",
+      "branch": "जोड़ने वाली ब्रांच",
+      "language": "पसंदीदा भाषा",
+      "status": "स्थिति",
+      "app_status": "ऐप की स्थिति",
+      "primary_contact": "मुख्य संपर्क",
+      "actions": "कार्रवाई",
+      "contacts": "संपर्क",
+      "contact_name": "संपर्क का नाम",
+      "mobile": "मोबाइल नंबर",
+      "whatsapp": "WhatsApp नंबर",
+      "whatsapp_hint": "मोबाइल नंबर वही है तो खाली छोड़ें।",
+      "consent": "WhatsApp की सहमति",
+      "consent_text": "इन्होंने ATOL से WhatsApp और SMS संदेश पाने की सहमति दी है।",
+      "primary": "मुख्य संपर्क",
+      "approved_on": "मंज़ूरी की तारीख़",
+      "active": "चालू"
+    },
+    "select": {
+      "type_placeholder": "ब्रोकर, मालिक या दोनों चुनें",
+      "vendor_placeholder": "वेंडर का नाम या मोबाइल खोजें",
+      "route_placeholder": "रूट खोजने के लिए शहर लिखें",
+      "vehicle_type_placeholder": "गाड़ी का प्रकार चुनें",
+      "branch_placeholder": "ब्रांच चुनें"
+    },
+    "filter": {
+      "route": "रूट से छाँटें"
+    },
+    "vendor": {
+      "add": "वेंडर जोड़ें",
+      "edit": "वेंडर बदलें",
+      "search_placeholder": "फ़र्म, संपर्क या मोबाइल खोजें"
+    },
+    "action": {
+      "open": "खोलें",
+      "edit": "बदलें",
+      "approve": "मंज़ूरी दें",
+      "reject": "नामंज़ूर करें",
+      "suspend": "कुछ समय के लिए रोकें",
+      "reactivate": "फिर से चालू करें",
+      "approve_title": "{{name}} को मंज़ूरी दें?",
+      "reject_title": "{{name}} को नामंज़ूर करें?",
+      "suspend_title": "{{name}} को रोकें?",
+      "reactivate_title": "{{name}} को फिर चालू करें?",
+      "approve_body": "{{name}} चालू हो जाएगा और उसे रिक्वायरमेंट मिलने लगेंगी।",
+      "reject_body": "{{name}} बंद (inactive) हो जाएगा और उसे रिक्वायरमेंट नहीं मिलेंगी।",
+      "suspend_body": "फिर से चालू करने तक {{name}} को रिक्वायरमेंट नहीं मिलेंगी।",
+      "reactivate_body": "{{name}} फिर से चालू हो जाएगा।",
+      "reason": "वजह (कम से कम 5 अक्षर)",
+      "note": "टिप्पणी (ज़रूरी नहीं)"
+    },
+    "toast": {
+      "saved": "सेव हो गया।",
+      "vendor_created": "वेंडर जुड़ गया। अब रूट जोड़ें।",
+      "contact_removed": "संपर्क हटा दिया गया।",
+      "routes_saved_one": "{{count}} रूट सेव हुआ।",
+      "routes_saved_other": "{{count}} रूट सेव हुए।",
+      "links_saved_one": "{{count}} मालिक जुड़ा।",
+      "links_saved_other": "{{count}} मालिक जुड़े।",
+      "approve": "वेंडर को मंज़ूरी मिल गई।",
+      "reject": "वेंडर नामंज़ूर हुआ।",
+      "suspend": "वेंडर को रोक दिया गया।",
+      "reactivate": "वेंडर फिर से चालू हो गया।"
+    },
+    "saving": "सेव हो रहा है...",
+    "active": "चालू",
+    "inactive": "बंद",
+    "blacklisted": "ब्लैकलिस्ट",
+    "blacklisted_banner": "यह वेंडर ब्लैकलिस्ट है। इसे नई रिक्वायरमेंट नहीं दी जा सकती।",
+    "pending_banner": "मंज़ूरी का इंतज़ार है। मैनेजर के मंज़ूरी देने तक इस वेंडर को रिक्वायरमेंट नहीं मिलेंगी।",
+    "back_to_list": "वेंडर की सूची पर वापस जाएँ",
+    "consent": {
+      "yes": "WhatsApp की अनुमति है",
+      "no": "WhatsApp की सहमति नहीं"
+    },
+    "contact": {
+      "n": "संपर्क {{n}}",
+      "add": "संपर्क जोड़ें",
+      "edit": "संपर्क बदलें",
+      "remove": "संपर्क हटाएँ",
+      "remove_title": "{{name}} को हटाएँ?",
+      "remove_body": "इस संपर्क को संदेश मिलना बंद हो जाएगा। पुराना रिकॉर्ड बना रहेगा।",
+      "make_primary": "इसे मुख्य संपर्क बनाएँ"
+    },
+    "routes": {
+      "bulk_title": "एक साथ कई रूट जोड़ें",
+      "bulk_placeholder": "रूट खोजकर चुनें",
+      "all_types": "सभी गाड़ी के प्रकार",
+      "with_return": "वापसी का रूट भी जोड़ें",
+      "add_selected_one": "{{count}} रूट जोड़ें",
+      "add_selected_other": "{{count}} रूट जोड़ें",
+      "none": "अभी कोई रूट नहीं जुड़ा। इस वेंडर के रूट जोड़ें।",
+      "remove": "{{route}} हटाएँ",
+      "vehicle_types": "गाड़ी के प्रकार",
+      "vehicle_types_hint": "सभी प्रकार की गाड़ी के लिए खाली छोड़ें।",
+      "approved_branch": "किस ब्रांच के लिए मंज़ूर (ज़रूरी नहीं)",
+      "preferred": "पसंदीदा वेंडर",
+      "save": "रूट सेव करें"
+    },
+    "links": {
+      "owners": "इस ब्रोकर के मालिक",
+      "owners_hint": "सिर्फ़ गाड़ी मालिक और ब्रोकर-मालिक ही जोड़े जा सकते हैं।",
+      "owners_placeholder": "नाम या मोबाइल से मालिक खोजें",
+      "save": "लिंक सेव करें",
+      "brokers": "इस मालिक के ब्रोकर",
+      "none_owners": "अभी कोई मालिक नहीं जुड़ा।",
+      "none_brokers": "कोई ब्रोकर नहीं जुड़ा।",
+      "since": "{{date}} से जुड़ा",
+      "broker_blacklisted": "ब्रोकर ब्लैकलिस्ट",
+      "broker_blacklisted_banner": "जुड़ा हुआ एक ब्रोकर ब्लैकलिस्ट है।"
+    },
+    "vehicle": {
+      "add": "गाड़ी जोड़ें",
+      "edit": "गाड़ी बदलें",
+      "search_placeholder": "गाड़ी नंबर खोजें",
+      "own_fleet": "अपनी गाड़ियाँ",
+      "reg_no_hint": "जैसे MH04AB1234। स्पेस और डैश अपने आप हट जाते हैं।",
+      "source": {
+        "VENDOR": "वेंडर की गाड़ी",
+        "OWN": "अपनी गाड़ी"
+      },
+      "field": {
+        "reg_no": "गाड़ी नंबर",
+        "type": "गाड़ी का प्रकार",
+        "source": "किसकी गाड़ी",
+        "owner": "मालिक वेंडर",
+        "home_branch": "होम ब्रांच",
+        "location": "अभी किस शहर में",
+        "rc_expiry": "RC कब तक वैध"
+      }
+    },
+    "driver": {
+      "add": "ड्राइवर जोड़ें",
+      "edit": "ड्राइवर बदलें",
+      "search_placeholder": "नाम, मोबाइल या लाइसेंस खोजें",
+      "expiring": "लाइसेंस जल्द खत्म होगा",
+      "field": {
+        "name": "ड्राइवर का नाम",
+        "mobile": "ड्राइवर का मोबाइल",
+        "licence_no": "लाइसेंस नंबर",
+        "licence_expiry": "लाइसेंस कब तक वैध",
+        "vendor": "वेंडर"
+      }
+    }
+  }
+}

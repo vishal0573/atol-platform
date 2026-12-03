@@ -1,0 +1,330 @@
+{
+  "enq": {
+    "action": {
+      "new": "New enquiry",
+      "open": "Open",
+      "edit": "Edit details",
+      "review_post": "Review and post",
+      "unschedule": "Cancel schedule",
+      "pause": "Pause",
+      "resume": "Resume",
+      "extend": "Extend deadline",
+      "rate_sent": "Rate sent to client",
+      "convert": "Convert to placement",
+      "close": "Close",
+      "reopen": "Reopen",
+      "cancel": "Cancel enquiry",
+      "cancel_confirm": "Cancel enquiry"
+    },
+    "list": {
+      "title": "Enquiries",
+      "search": "Search number or client",
+      "empty": "No enquiries yet. Post the first one.",
+      "rate_not_updated_only": "Rate not updated only",
+      "more_lanes": "+{{count}} more"
+    },
+    "detail": {
+      "title": "Enquiry",
+      "actions": "Enquiry actions",
+      "rate_not_updated": "Rate not updated: the rate has not been sent to the client in time.",
+      "rate_was_due": "The rate was due by {{at}}.",
+      "rate_sent_late": "The rate was sent to the client late."
+    },
+    "flag": {
+      "rate_late": "Rate sent late"
+    },
+    "field": {
+      "number": "Enquiry no.",
+      "type": "Type",
+      "client": "Client",
+      "contact": "Contact person",
+      "route": "Route",
+      "from": "From",
+      "to": "To",
+      "vehicles": "Vehicles",
+      "vehicle_type": "Vehicle type",
+      "status": "Status",
+      "branch": "Branch",
+      "owner": "Owner",
+      "priority": "Priority",
+      "quote_deadline": "Quote by",
+      "posted_at": "Posted",
+      "scheduled_for": "Scheduled for",
+      "rate_sent_at": "Rate sent",
+      "loading_at": "Loading date and time",
+      "material": "Material",
+      "weight": "Weight",
+      "target_rate": "Client target rate (per vehicle)",
+      "client_rate": "Rate to client",
+      "duration": "Duration",
+      "months": "Months",
+      "monthly_qty": "Vehicles per month",
+      "start_on": "Start date",
+      "remarks": "Remarks",
+      "summary": "Short summary",
+      "internal_remarks": "Internal remarks",
+      "reason": "Reason"
+    },
+    "type": {
+      "SINGLE": "Single vehicle",
+      "MULTIPLE": "Multiple vehicles",
+      "RFQ": "Large (RFQ)",
+      "CONTRACT": "Contract"
+    },
+    "type_hint": {
+      "SINGLE": "One vehicle, needed now",
+      "MULTIPLE": "Several vehicles or lanes",
+      "RFQ": "Customer email or RFQ attached",
+      "CONTRACT": "Monthly volume for 3 to 12 months"
+    },
+    "priority": {
+      "NORMAL": "Normal",
+      "URGENT": "Urgent",
+      "CRITICAL": "Critical"
+    },
+    "duration": {
+      "IMMEDIATE": "Immediate",
+      "M3": "3 months",
+      "M6": "6 months",
+      "M12": "12 months",
+      "CUSTOM": "Other (1 to 60 months)"
+    },
+    "category": {
+      "container": "Container",
+      "open": "Open",
+      "trailer": "Trailer",
+      "tanker": "Tanker"
+    },
+    "unit": {
+      "months": "months",
+      "rupees": "₹",
+      "tonne": "tonne",
+      "vehicles": "vehicles",
+      "vehicles_month": "per month"
+    },
+    "pick": {
+      "client": "Search client",
+      "contact": "Choose contact",
+      "vehicle_type": "Choose vehicle type",
+      "date": "Choose date",
+      "date_time": "Choose date and time",
+      "reason": "Choose a reason",
+      "outcome": "Choose outcome"
+    },
+    "route": {
+      "found": "Route found, {{km}} km",
+      "none": "There is no route between these two places yet. Ask an administrator to add it in Masters, Routes."
+    },
+    "form": {
+      "title": "New enquiry",
+      "edit_title": "Edit enquiry",
+      "not_editable": "This enquiry can no longer be edited.",
+      "what_kind": "What kind of enquiry?",
+      "no_brokers": "This type is sent to branches only. It is not sent to brokers.",
+      "section_customer": "Client",
+      "section_lanes": "Route and vehicles",
+      "section_lanes_optional": "Routes and vehicles (optional)",
+      "section_contract": "Contract terms",
+      "section_rfq": "Large enquiry",
+      "section_notes": "Deadline and notes",
+      "line_n": "Route {{n}}",
+      "add_line": "Add another route",
+      "add_lane": "Add a route",
+      "remove": "Remove",
+      "remove_line": "Remove route {{n}}",
+      "use_rfq": "Too many routes. Use a large (RFQ) enquiry with the customer file attached.",
+      "attach_note": "The customer email or RFQ file must be attached before posting. File upload is being added; until then the enquiry is saved as a draft.",
+      "deadline_help": "Leave empty to use the standard time for this branch.",
+      "internal_help": "Never shown to brokers.",
+      "save_review": "Save and choose who gets it",
+      "save_draft": "Save draft",
+      "created": "Enquiry {{number}} saved.",
+      "saved": "Enquiry {{number}} updated.",
+      "server_errors": "Please fix this and try again"
+    },
+    "duplicate": {
+      "title": "A similar enquiry already exists",
+      "body": "Same client, route, vehicle and day. Check before you continue:"
+    },
+    "post": {
+      "title": "Who gets this enquiry",
+      "send": "Post now",
+      "schedule": "Schedule",
+      "schedule_ok": "Schedule",
+      "schedule_at": "Post at",
+      "scheduled": "Scheduled.",
+      "later": "Not now",
+      "posted": "Enquiry {{number}} posted.",
+      "already": "{{number}} is already posted or closed.",
+      "edit_details": "Edit details",
+      "blocked": "This enquiry cannot be posted yet"
+    },
+    "recipients": {
+      "summary": "{{count}} will receive this. {{removed}} removed.",
+      "internal": "Branches and managers",
+      "vendors": "Brokers and lorry owners",
+      "none": "Nobody in this list.",
+      "no_brokers": "Not sent to brokers for this type of enquiry.",
+      "own_fleet": "{{count}} own vehicles are free near the loading place. They are offered first.",
+      "remove": "Remove",
+      "restore": "Undo",
+      "remove_named": "Remove {{name}}",
+      "restore_named": "Put {{name}} back",
+      "removed": "Removed",
+      "none_sent": "Nobody has received this yet.",
+      "not_sent_yet": "This enquiry has not been posted yet, so nobody has received it."
+    },
+    "warning": {
+      "NO_VENDOR_MATCH": "No broker or owner matched this route. You can still post to branches, or widen the search.",
+      "MATCHING_UNAVAILABLE": "Broker matching is not available right now.",
+      "NO_ORIGIN_BRANCH": "No branch is set up at the loading place.",
+      "RECIPIENT_LIMIT": "Some more matches were left out to keep the list short.",
+      "DUPLICATE": "A similar enquiry already exists for this client.",
+      "REPORTING_BEFORE_QUOTE_DEADLINE": "Vehicles must report before the quote time ends."
+    },
+    "confirm": {
+      "title": "Please confirm",
+      "post_anyway": "Post anyway",
+      "go_back": "Go back",
+      "similar": "Similar: {{numbers}}",
+      "reason_label": "Why post it again?"
+    },
+    "source": {
+      "OWN_FLEET": "Own fleet",
+      "OWNER": "Lorry owner",
+      "BROKER": "Broker",
+      "BROKER_CUM_OWNER": "Broker and owner",
+      "BROKER_OWNER": "Broker and owner"
+    },
+    "match": {
+      "OWN_FLEET_AVAILABLE": "Own vehicle free",
+      "ROUTE": "Runs this route",
+      "RETURN_ROUTE": "Runs the return route",
+      "ORIGIN_REGION": "Near loading place",
+      "DEST_REGION": "Near unloading place",
+      "RETURN_REGION": "Return load region",
+      "BROKER_LINK": "Linked to a matched owner",
+      "APPROVED": "Approved"
+    },
+    "channel": {
+      "PUSH": "App alert",
+      "WHATSAPP": "WhatsApp",
+      "INAPP": "In app",
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "DESKTOP": "Desktop alert"
+    },
+    "channel_sent": {
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "PHONE": "Phone call",
+      "IN_PERSON": "In person"
+    },
+    "kind": {
+      "VENDOR": "Broker or owner",
+      "BRANCH": "Branch",
+      "EMPLOYEE": "Manager"
+    },
+    "tab": {
+      "lines": "Routes and vehicles",
+      "recipients": "Recipients",
+      "placements": "Placements ({{count}})",
+      "timeline": "Timeline"
+    },
+    "lines": {
+      "none": "No routes on this enquiry. See the attached file.",
+      "converted": "{{done}} of {{total}} converted"
+    },
+    "placements": {
+      "none": "No placement made from this enquiry yet.",
+      "qty": "{{count}} vehicles"
+    },
+    "timeline": {
+      "none": "Nothing recorded yet.",
+      "create": "Created",
+      "post": "Posted",
+      "pause": "Paused",
+      "resume": "Resumed",
+      "cancel": "Cancelled",
+      "close_won": "Closed, won",
+      "close_lost": "Closed, lost",
+      "convert": "Converted to placement",
+      "mark_rate_sent": "Rate sent to client",
+      "reopen": "Reopened",
+      "extend_deadline": "Deadline extended",
+      "confirm": "Confirmed",
+      "back_out": "Vendor backed out",
+      "complete": "Completed",
+      "fail": "Failed",
+      "select": "Vehicle selected"
+    },
+    "delivery": {
+      "QUEUED": "Queued",
+      "SENT": "Sent",
+      "DELIVERED": "Delivered",
+      "READ": "Seen",
+      "FAILED": "Not delivered",
+      "PENDING": "Waiting"
+    },
+    "extend": {
+      "current": "Current time: {{at}}",
+      "new_deadline": "New quote time"
+    },
+    "rate_sent": {
+      "help": "Record that the rate went to the client. Do this as soon as it is sent.",
+      "channel": "Sent by",
+      "note": "Note"
+    },
+    "close": {
+      "outcome": "How did it end?"
+    },
+    "outcome": {
+      "WON": "Won",
+      "LOST": "Lost",
+      "NO_RESPONSE": "No response from client"
+    },
+    "cancel": {
+      "confirm_selected": "A quote is already selected. Cancel anyway."
+    },
+    "reopen": {
+      "help": "Only managers can reopen. Say why."
+    },
+    "convert": {
+      "help": "Choose how many vehicles to place now. You can convert the rest later.",
+      "ok": "Create placement",
+      "qty": "Vehicles to place now",
+      "remaining": "{{remaining}} of {{total}} still to place",
+      "loading_at": "Reporting time (optional)",
+      "default_loading": "Default: {{at}}"
+    },
+    "msg": {
+      "unscheduled": "Schedule removed. Back to draft.",
+      "resumed": "Enquiry resumed.",
+      "paused": "Enquiry paused.",
+      "extended": "Deadline extended.",
+      "rate_sent": "Saved: rate sent to client.",
+      "closed": "Enquiry closed.",
+      "cancelled": "Enquiry cancelled.",
+      "reopened": "Enquiry reopened.",
+      "converted": "{{count}} placement created."
+    },
+    "val": {
+      "qty": "Enter a whole number from 1 to {{max}}.",
+      "single_qty_too_high": "A single enquiry is for one vehicle. Choose Multiple vehicles for more.",
+      "single_one_line": "A single enquiry can have only one route. Choose Multiple vehicles.",
+      "lines_required": "Add at least one route.",
+      "too_many_lines": "At most {{max}} routes. Use a large (RFQ) enquiry instead.",
+      "loading_past": "Choose a time that has not passed.",
+      "loading_far": "Choose a date within 90 days.",
+      "deadline_past": "The time must be in the future.",
+      "deadline_after_current": "Choose a time after the current one.",
+      "schedule_past": "Choose a time in the future.",
+      "duration_immediate": "Single and multiple enquiries are immediate.",
+      "duration_contract": "Choose the contract length.",
+      "months": "Enter months from 1 to 60.",
+      "start_past": "The start date cannot be in the past.",
+      "weight": "Weight must be between 0.1 and 60 tonne.",
+      "convert_none": "Enter at least one vehicle to place."
+    }
+  }
+}

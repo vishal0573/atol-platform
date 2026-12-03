@@ -11,7 +11,9 @@ import {
 import type { ReactNode } from 'react';
 import type { PermissionCode } from '@atol/shared';
 import { ACCESS_MENU_CHILDREN } from '@/features/access/menu';
+import { AUDIT_MENU_CHILDREN } from '@/features/audit/menu';
 import { MASTERS_MENU_CHILDREN } from '@/features/masters/menu';
+import { BROKERS_MENU_CHILDREN } from '@/features/supply/menu';
 import { ORG_MENU_CHILDREN } from '@/features/org/menu';
 
 export interface MenuEntry {
@@ -52,7 +54,8 @@ export const MENU_ENTRIES: MenuEntry[] = [
     path: '/brokers',
     labelKey: 'nav.brokers',
     icon: <ApartmentOutlined />,
-    perm: ['vendors.view'],
+    perm: ['vendors.view', 'ownfleet.update'],
+    children: BROKERS_MENU_CHILDREN,
   },
   {
     key: 'rates',
@@ -90,7 +93,13 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'masters.view',
       'clients.view',
       'import.run',
+      'audit.view',
     ],
-    children: [...ORG_MENU_CHILDREN, ...ACCESS_MENU_CHILDREN, ...MASTERS_MENU_CHILDREN],
+    children: [
+      ...ORG_MENU_CHILDREN,
+      ...ACCESS_MENU_CHILDREN,
+      ...MASTERS_MENU_CHILDREN,
+      ...AUDIT_MENU_CHILDREN,
+    ],
   },
 ];

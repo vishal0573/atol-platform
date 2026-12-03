@@ -9,6 +9,8 @@ export interface Me {
   mobile?: string | null;
   roles?: { code: string; name: string; dataScope: string }[];
   permissions: string[];
+  /** Confidential field groups the user may see (client_rate, outstanding...). */
+  fieldGroups?: string[];
   language?: Language;
   homeBranch?: { id: string; code: string; name: string } | null;
   manager?: { id: string; name: string; designation: string } | null;

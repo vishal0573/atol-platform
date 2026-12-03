@@ -1,0 +1,82 @@
+{
+  "fleet": {
+    "title": "Own fleet",
+    "nav": {
+      "own": "Own fleet"
+    },
+    "empty": "No own-fleet vehicles in your branches yet.",
+    "never": "Never updated",
+    "stale": "Not updated for 24 hours",
+    "col": {
+      "now": "Status now",
+      "window": "Next planned change",
+      "updated": "Last updated"
+    },
+    "action": {
+      "set_status": "Set status",
+      "history": "History"
+    },
+    "window": {
+      "range": "{{from}} to {{to}}",
+      "open": "From {{from}} until the next change"
+    },
+    "status": {
+      "title": "Availability of {{reg}}",
+      "field": "Status",
+      "range": "Dates",
+      "range_hint": "Leave empty to apply from now until the next change.",
+      "reason": "Reason",
+      "reason_optional": "Reason (optional)",
+      "location": "Current city (optional)",
+      "save": "Save status"
+    },
+    "toast": {
+      "saved": "{{reg}} updated."
+    },
+    "history": {
+      "title": "History of {{reg}}",
+      "empty": "No changes recorded yet.",
+      "recorded": "Recorded {{when}}"
+    },
+    "match": {
+      "title": "Matching preview",
+      "intro": "See which vendors and own vehicles would get a requirement. Nothing is sent.",
+      "from": "Loading city",
+      "to": "Unloading city",
+      "branch": "Branch",
+      "date": "Loading date",
+      "approved_only": "Approved vendors only",
+      "run": "Preview",
+      "clear": "Clear result",
+      "warn_none": "No vendor matches this route and vehicle type.",
+      "warn_limit": "Some vendors were left out because of the recipient limit.",
+      "recipients_one": "{{count}} recipient",
+      "recipients_other": "{{count}} recipients",
+      "not_included_one": "{{count}} vendor not included",
+      "not_included_other": "{{count}} vendors not included",
+      "approved": "Approved list",
+      "preferred": "Preferred",
+      "col": {
+        "who": "Vendor or vehicle",
+        "source": "Source",
+        "why": "Why included",
+        "score": "Score"
+      },
+      "source": {
+        "OWN_FLEET": "Own fleet",
+        "OWNER": "Lorry owner",
+        "BROKER": "Broker",
+        "BROKER_CUM_OWNER": "Broker-cum-owner"
+      },
+      "reason": {
+        "OWN_FLEET_AVAILABLE": "Own vehicle free",
+        "ROUTE": "On the route",
+        "RETURN_ROUTE": "Return route",
+        "ORIGIN_REGION": "Loading region",
+        "DEST_REGION": "Unloading region",
+        "RETURN_REGION": "Return region",
+        "BROKER_LINK": "Linked to a broker"
+      }
+    }
+  }
+}

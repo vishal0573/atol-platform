@@ -335,7 +335,7 @@ export function LocationSelect({
     const add = (l: { id: string; name: string; state: string; matchedAlias?: string | null }) =>
       map.set(l.id, {
         value: l.id,
-        label: `${l.name}, ${l.state}${l.matchedAlias ? ` (${l.matchedAlias})` : ''}`,
+        label: `${l.name}${l.state ? `, ${l.state}` : ''}${l.matchedAlias ? ` (${l.matchedAlias})` : ''}`,
       });
     seed.forEach(add);
     (res.data?.data ?? []).forEach(add);

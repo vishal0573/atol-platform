@@ -1,0 +1,128 @@
+{
+  "plc": {
+    "action": {
+      "new": "Post placement",
+      "complete": "Mark completed",
+      "extend": "Extend deadline",
+      "fail": "Mark failed",
+      "cancel": "Cancel placement",
+      "cancel_confirm": "Cancel placement"
+    },
+    "list": {
+      "title": "Placements",
+      "search": "Search number or client",
+      "empty": "No placements yet. Post the first one.",
+      "overdue_only": "Overdue only",
+      "mine": "Mine only"
+    },
+    "detail": {
+      "title": "Placement",
+      "overdue": "The placement deadline has passed."
+    },
+    "field": {
+      "number": "Placement no.",
+      "progress": "Confirmed",
+      "reporting": "Reporting time",
+      "deadline": "Placement deadline",
+      "quote_deadline": "Quote by",
+      "loading_point": "Loading point",
+      "unloading_point": "Unloading point"
+    },
+    "progress": "{{confirmed}} of {{required}} confirmed",
+    "form": {
+      "title": "Post placement",
+      "section_load": "Load",
+      "section_deadlines": "Times and notes",
+      "reporting_help": "At least 1 hour from now.",
+      "quote_help": "Leave empty to use the standard time.",
+      "deadline_help": "Leave empty: 1 hour before reporting time.",
+      "review": "Next: choose who gets it"
+    },
+    "review": {
+      "title": "Who gets this placement",
+      "edit": "Edit details",
+      "send": "Send to these people",
+      "later": "Send later",
+      "posted": "Placement {{number}} sent."
+    },
+    "qty": {
+      "required": "required",
+      "confirmed": "confirmed",
+      "selected": "selected, awaiting details",
+      "pending": "still needed",
+      "aria": "{{confirmed}} confirmed, {{selected}} selected, {{pending}} pending of {{required}} required"
+    },
+    "line": {
+      "title": "Vehicles",
+      "none": "No vehicle selected yet.",
+      "add": "Add vehicles",
+      "add_ok": "Add",
+      "pending_help": "{{count}} vehicles still needed.",
+      "source": "Source",
+      "vendor": "Broker or owner",
+      "own_fleet": "Own fleet",
+      "own_vehicle": "Own vehicle",
+      "no_own_vehicle": "No own vehicle is free.",
+      "vehicles_count": "How many",
+      "vehicle": "Vehicle number",
+      "vehicle_help": "Like MH04AB1234",
+      "driver": "Driver",
+      "driver_name": "Driver name",
+      "driver_mobile": "Driver mobile",
+      "rate": "Agreed rate",
+      "reporting": "Reporting time",
+      "override_reason": "Why use this vehicle again?",
+      "awaiting_details": "Details awaited",
+      "edit": "Edit",
+      "edit_title": "Vehicle {{line}}",
+      "confirm": "Confirm",
+      "confirm_all": "Confirm all",
+      "confirm_title": "Confirm vehicle {{line}}",
+      "confirm_help": "Vehicle number and driver mobile are needed before a vehicle can be confirmed.",
+      "back_out": "Vendor backed out",
+      "back_out_help": "Vehicle {{line}} of {{vendor}} will be released and needed again.",
+      "missing_hint": "Enter vehicle number and driver mobile on each selected vehicle, or confirm them one by one."
+    },
+    "pick": {
+      "source": "Choose source",
+      "vendor": "Search broker or owner",
+      "own_vehicle": "Choose own vehicle"
+    },
+    "msg": {
+      "line_added": "Vehicle added.",
+      "line_saved": "Saved.",
+      "line_confirmed": "Vehicle confirmed.",
+      "line_backed_out": "Marked as backed out.",
+      "confirmed_all": "All selected vehicles confirmed.",
+      "completed": "Placement completed.",
+      "failed": "Placement marked failed.",
+      "cancelled": "Placement cancelled.",
+      "extended": "Deadline extended."
+    },
+    "complete": {
+      "full": "All vehicles are confirmed. Mark this placement completed?",
+      "partial": "Only {{confirmed}} of {{required}} vehicles are confirmed. Say why it is closing short."
+    },
+    "fail": {
+      "help": "Selected vehicles are released. Confirmed vehicles stay on record."
+    },
+    "cancel": {
+      "confirm_vehicles": "{{count}} vehicles are confirmed. Cancel anyway."
+    },
+    "extend": {
+      "current": "Current deadline: {{at}}",
+      "new": "New deadline"
+    },
+    "timeline": {
+      "line": "Vehicle"
+    },
+    "val": {
+      "qty": "Enter a whole number from 1 to {{max}}.",
+      "line_qty": "Enter how many vehicles (at least 1).",
+      "reporting_soon": "Reporting time must be at least 1 hour from now.",
+      "after_quote": "The placement deadline must come after the quote time.",
+      "before_reporting": "The deadline must be before the reporting time.",
+      "vehicle_no": "Enter a vehicle number like MH04AB1234."
+    }
+  }
+}

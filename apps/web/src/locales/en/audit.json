@@ -1,0 +1,93 @@
+{
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Every change, who made it and when. Entries cannot be edited.",
+    "nav": {
+      "log": "Audit log"
+    },
+    "search": "Search",
+    "reset": "Reset",
+    "export": {
+      "col": {
+        "time": "When",
+        "actor_role": "Role",
+        "actor_id": "User ID",
+        "action": "Action",
+        "entity": "Record type",
+        "entity_id": "Record ID",
+        "branch_id": "Branch ID",
+        "reason": "Reason",
+        "field": "Field",
+        "old": "Old value",
+        "new": "New value"
+      }
+    },
+    "empty": "No audit entries for these filters.",
+    "end": "End of the list.",
+    "load_more": "Load more",
+    "loaded_one": "{{count}} entry loaded",
+    "loaded_other": "{{count}} entries loaded",
+    "fields_changed_one": "{{count}} field",
+    "fields_changed_other": "{{count}} fields",
+    "show_changes_one": "Show changes ({{count}} field)",
+    "show_changes_other": "Show changes ({{count}} fields)",
+    "hide_changes": "Hide changes",
+    "filter": {
+      "entity": "Record type",
+      "entity_placeholder": "For example Vendor",
+      "entity_id": "Record ID",
+      "actor": "Done by (user ID)",
+      "action": "Action",
+      "any": "Any",
+      "branch": "Branch",
+      "range": "Dates",
+      "range_hint": "Up to 12 months at a time."
+    },
+    "col": {
+      "time": "When",
+      "actor": "Role",
+      "action": "Action",
+      "record": "Record",
+      "changes": "Changes",
+      "reason": "Reason"
+    },
+    "meta": {
+      "actor_id": "User ID",
+      "entity_id": "Record ID",
+      "branch": "Branch ID",
+      "ip": "IP address",
+      "request": "Request ID"
+    },
+    "action": {
+      "CREATE": "Created",
+      "UPDATE": "Changed",
+      "DEACTIVATE": "Deactivated",
+      "APPROVE": "Approved",
+      "REJECT": "Rejected",
+      "READ_CONFIDENTIAL": "Viewed confidential data",
+      "EXPORT": "Exported",
+      "LOGIN": "Signed in",
+      "LOGOUT": "Signed out",
+      "LOGIN_FAILED": "Sign-in failed"
+    },
+    "diff": {
+      "title": "Changed fields",
+      "field": "Field",
+      "old": "Old value",
+      "new": "New value",
+      "to": "changed to",
+      "none": "No field changes in this entry.",
+      "restricted": "Restricted"
+    },
+    "value": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "toast": {
+      "exported_one": "Exported {{count}} entry.",
+      "exported_other": "Exported {{count}} entries.",
+      "export_capped": "Exported the latest {{count}} entries. Narrow the dates to export more."
+    },
+    "export_xlsx": "Export to Excel"
+  }
+}

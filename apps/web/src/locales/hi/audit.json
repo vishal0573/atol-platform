@@ -1,0 +1,93 @@
+{
+  "audit": {
+    "title": "ऑडिट लॉग",
+    "subtitle": "हर बदलाव, किसने किया और कब। एंट्री बदली नहीं जा सकती।",
+    "nav": {
+      "log": "ऑडिट लॉग"
+    },
+    "search": "खोजें",
+    "reset": "फिर से शुरू करें",
+    "export": {
+      "col": {
+        "time": "कब",
+        "actor_role": "भूमिका",
+        "actor_id": "यूज़र ID",
+        "action": "कार्रवाई",
+        "entity": "रिकॉर्ड का प्रकार",
+        "entity_id": "रिकॉर्ड ID",
+        "branch_id": "ब्रांच ID",
+        "reason": "वजह",
+        "field": "जानकारी",
+        "old": "पुरानी वैल्यू",
+        "new": "नई वैल्यू"
+      }
+    },
+    "empty": "इन फ़िल्टर के लिए कोई एंट्री नहीं है।",
+    "end": "सूची यहीं ख़त्म।",
+    "load_more": "और दिखाएँ",
+    "loaded_one": "{{count}} एंट्री दिख रही है",
+    "loaded_other": "{{count}} एंट्री दिख रही हैं",
+    "fields_changed_one": "{{count}} जानकारी",
+    "fields_changed_other": "{{count}} जानकारियाँ",
+    "show_changes_one": "बदलाव देखें ({{count}} जानकारी)",
+    "show_changes_other": "बदलाव देखें ({{count}} जानकारियाँ)",
+    "hide_changes": "बदलाव छिपाएँ",
+    "filter": {
+      "entity": "रिकॉर्ड का प्रकार",
+      "entity_placeholder": "जैसे Vendor",
+      "entity_id": "रिकॉर्ड ID",
+      "actor": "किसने किया (यूज़र ID)",
+      "action": "कार्रवाई",
+      "any": "कोई भी",
+      "branch": "ब्रांच",
+      "range": "तारीख़ें",
+      "range_hint": "एक बार में ज़्यादा से ज़्यादा 12 महीने।"
+    },
+    "col": {
+      "time": "कब",
+      "actor": "भूमिका",
+      "action": "कार्रवाई",
+      "record": "रिकॉर्ड",
+      "changes": "बदलाव",
+      "reason": "वजह"
+    },
+    "meta": {
+      "actor_id": "यूज़र ID",
+      "entity_id": "रिकॉर्ड ID",
+      "branch": "ब्रांच ID",
+      "ip": "IP पता",
+      "request": "रिक्वेस्ट ID"
+    },
+    "action": {
+      "CREATE": "बनाया",
+      "UPDATE": "बदला",
+      "DEACTIVATE": "बंद किया",
+      "APPROVE": "मंज़ूर किया",
+      "REJECT": "नामंज़ूर किया",
+      "READ_CONFIDENTIAL": "गोपनीय जानकारी देखी",
+      "EXPORT": "निकाला (export)",
+      "LOGIN": "साइन इन",
+      "LOGOUT": "साइन आउट",
+      "LOGIN_FAILED": "साइन इन नहीं हुआ"
+    },
+    "diff": {
+      "title": "बदली हुई जानकारी",
+      "field": "जानकारी",
+      "old": "पुरानी वैल्यू",
+      "new": "नई वैल्यू",
+      "to": "बदलकर",
+      "none": "इस एंट्री में कोई जानकारी नहीं बदली।",
+      "restricted": "सीमित"
+    },
+    "value": {
+      "yes": "हाँ",
+      "no": "नहीं"
+    },
+    "toast": {
+      "exported_one": "{{count}} एंट्री निकाली गई।",
+      "exported_other": "{{count}} एंट्री निकाली गईं।",
+      "export_capped": "ताज़ा {{count}} एंट्री निकाली गईं। ज़्यादा के लिए तारीख़ें कम करें।"
+    },
+    "export_xlsx": "Excel में निकालें"
+  }
+}

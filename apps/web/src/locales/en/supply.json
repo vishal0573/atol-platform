@@ -1,0 +1,174 @@
+{
+  "supply": {
+    "title": "Broker network",
+    "nav": {
+      "vendors": "Vendors",
+      "vehicles": "Vehicles",
+      "drivers": "Drivers"
+    },
+    "tab": {
+      "overview": "Overview",
+      "contacts": "Contacts",
+      "routes": "Routes",
+      "links": "Owners and brokers"
+    },
+    "type": {
+      "OWNER": "Lorry owner",
+      "BROKER": "Broker",
+      "BROKER_OWNER": "Broker-cum-owner"
+    },
+    "lang": {
+      "HI": "Hindi",
+      "EN": "English"
+    },
+    "field": {
+      "firm": "Firm name",
+      "type": "Vendor type",
+      "gstin": "GSTIN",
+      "pan": "PAN",
+      "base_location": "Base city",
+      "branch": "Onboarding branch",
+      "language": "Preferred language",
+      "status": "Status",
+      "app_status": "App status",
+      "primary_contact": "Primary contact",
+      "actions": "Actions",
+      "contacts": "Contacts",
+      "contact_name": "Contact name",
+      "mobile": "Mobile number",
+      "whatsapp": "WhatsApp number",
+      "whatsapp_hint": "Leave empty if it is the same as the mobile number.",
+      "consent": "WhatsApp consent",
+      "consent_text": "This person agreed to receive WhatsApp and SMS messages from ATOL.",
+      "primary": "Primary contact",
+      "approved_on": "Approved on",
+      "active": "Active"
+    },
+    "select": {
+      "type_placeholder": "Choose broker, owner or both",
+      "vendor_placeholder": "Search vendor name or mobile",
+      "route_placeholder": "Search a city to find routes",
+      "vehicle_type_placeholder": "Choose vehicle type",
+      "branch_placeholder": "Choose branch"
+    },
+    "filter": {
+      "route": "Filter by route"
+    },
+    "vendor": {
+      "add": "Add vendor",
+      "edit": "Edit vendor",
+      "search_placeholder": "Search firm, contact or mobile"
+    },
+    "action": {
+      "open": "Open",
+      "edit": "Edit",
+      "approve": "Approve",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "approve_title": "Approve {{name}}?",
+      "reject_title": "Reject {{name}}?",
+      "suspend_title": "Suspend {{name}}?",
+      "reactivate_title": "Reactivate {{name}}?",
+      "approve_body": "{{name}} will be active and can receive requirements.",
+      "reject_body": "{{name}} will be marked inactive and will not receive requirements.",
+      "suspend_body": "{{name}} will not receive requirements until reactivated.",
+      "reactivate_body": "{{name}} will become active again.",
+      "reason": "Reason (at least 5 characters)",
+      "note": "Note (optional)"
+    },
+    "toast": {
+      "saved": "Saved.",
+      "vendor_created": "Vendor added. Now map the routes.",
+      "contact_removed": "Contact removed.",
+      "routes_saved_one": "{{count}} route saved.",
+      "routes_saved_other": "{{count}} routes saved.",
+      "links_saved_one": "{{count}} owner linked.",
+      "links_saved_other": "{{count}} owners linked.",
+      "approve": "Vendor approved.",
+      "reject": "Vendor rejected.",
+      "suspend": "Vendor suspended.",
+      "reactivate": "Vendor reactivated."
+    },
+    "saving": "Saving...",
+    "active": "Active",
+    "inactive": "Inactive",
+    "blacklisted": "Blacklisted",
+    "blacklisted_banner": "This vendor is blacklisted. It cannot be used for new requirements.",
+    "pending_banner": "Waiting for approval. This vendor will not get requirements until a manager approves it.",
+    "back_to_list": "Back to vendors",
+    "consent": {
+      "yes": "WhatsApp allowed",
+      "no": "No WhatsApp consent"
+    },
+    "contact": {
+      "n": "Contact {{n}}",
+      "add": "Add contact",
+      "edit": "Edit contact",
+      "remove": "Remove contact",
+      "remove_title": "Remove {{name}}?",
+      "remove_body": "The contact stops receiving messages. The history is kept.",
+      "make_primary": "Make this the primary contact"
+    },
+    "routes": {
+      "bulk_title": "Add routes in one go",
+      "bulk_placeholder": "Search and choose routes",
+      "all_types": "All vehicle types",
+      "with_return": "Also map the return route",
+      "add_selected_one": "Add {{count}} route",
+      "add_selected_other": "Add {{count}} routes",
+      "none": "No routes mapped yet. Add the routes this vendor serves.",
+      "remove": "Remove {{route}}",
+      "vehicle_types": "Vehicle types",
+      "vehicle_types_hint": "Leave empty for every vehicle type.",
+      "approved_branch": "Approved for branch (optional)",
+      "preferred": "Preferred vendor",
+      "save": "Save routes"
+    },
+    "links": {
+      "owners": "Owners under this broker",
+      "owners_hint": "Only owners and broker-cum-owners can be linked.",
+      "owners_placeholder": "Search owner by name or mobile",
+      "save": "Save links",
+      "brokers": "Brokers of this owner",
+      "none_owners": "No owners linked yet.",
+      "none_brokers": "No brokers linked.",
+      "since": "Linked since {{date}}",
+      "broker_blacklisted": "Broker blacklisted",
+      "broker_blacklisted_banner": "A linked broker is blacklisted."
+    },
+    "vehicle": {
+      "add": "Add vehicle",
+      "edit": "Edit vehicle",
+      "search_placeholder": "Search vehicle number",
+      "own_fleet": "Own fleet",
+      "reg_no_hint": "Example: MH04AB1234. Spaces and dashes are removed.",
+      "source": {
+        "VENDOR": "Vendor vehicle",
+        "OWN": "Own fleet"
+      },
+      "field": {
+        "reg_no": "Vehicle number",
+        "type": "Vehicle type",
+        "source": "Source",
+        "owner": "Owner vendor",
+        "home_branch": "Home branch",
+        "location": "Current city",
+        "rc_expiry": "RC valid until"
+      }
+    },
+    "driver": {
+      "add": "Add driver",
+      "edit": "Edit driver",
+      "search_placeholder": "Search name, mobile or licence",
+      "expiring": "Licence expires soon",
+      "field": {
+        "name": "Driver name",
+        "mobile": "Driver mobile",
+        "licence_no": "Licence number",
+        "licence_expiry": "Licence valid until",
+        "vendor": "Vendor"
+      }
+    }
+  }
+}
