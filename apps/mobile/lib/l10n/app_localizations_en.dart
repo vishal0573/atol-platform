@@ -1458,10 +1458,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notif_type_task_assigned => 'New task for you';
 
   @override
+  String get notif_type_task_reassigned => 'Task moved';
+
+  @override
   String get notif_type_task_ack_overdue => 'Task not acknowledged';
 
   @override
   String get notif_type_escalation_raised => 'Escalated to you';
+
+  @override
+  String get notif_type_escalation_acknowledged => 'Escalation seen';
 
   @override
   String get notif_type_approval_requested => 'Approval needed';

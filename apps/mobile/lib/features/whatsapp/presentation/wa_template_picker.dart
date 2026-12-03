@@ -56,7 +56,7 @@ class _WaTemplatePickerScreenState
               loading: () => const SingleChildScrollView(child: SkeletonList()),
               error: (e, _) {
                 final f = failureFrom(e);
-                return f is ForbiddenFailure
+                return _unavailable(f)
                     ? EmptyView(
                         title: l.wa_template_none_title,
                         body: l.wa_template_forbidden_body,
@@ -79,6 +79,11 @@ class _WaTemplatePickerScreenState
     );
   }
 }
+
+/// 403 (no permission) and 404 (list not offered by this server) both mean
+/// the person has no template to send.
+bool _unavailable(Failure f) =>
+    f is ForbiddenFailure || (f is ClientFailure && f.status == 404);
 
 /// Approved templates with a preview of the text.
 class TemplateList extends StatelessWidget {

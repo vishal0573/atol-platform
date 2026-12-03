@@ -30,7 +30,7 @@ class AppNotification {
     bodyKey: asString(j['bodyKey']),
     params: {
       for (final e in ((j['params'] as Map?) ?? const {}).entries)
-        e.key.toString(): e.value.toString(),
+        if (e.value != null) e.key.toString(): e.value.toString(),
     },
     severity: (j['severity'] as String? ?? 'INFO').toUpperCase(),
     requiresAck: j['requiresAck'] == true,
@@ -119,8 +119,10 @@ String notificationTitle(AppLocalizations l, AppNotification n) {
     'quote.selected' => l.notif_type_quote_selected,
     'placement.failed' => l.notif_type_placement_failed,
     'task.assigned' => l.notif_type_task_assigned,
+    'task.reassigned' => l.notif_type_task_reassigned,
     'task.ack_overdue' => l.notif_type_task_ack_overdue,
     'escalation.raised' => l.notif_type_escalation_raised,
+    'escalation.acknowledged' => l.notif_type_escalation_acknowledged,
     'approval.requested' => l.notif_type_approval_requested,
     'approval.decided' => l.notif_type_approval_decided,
     'wa.message_assigned' => l.notif_wa_message_assigned_title,

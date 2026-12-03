@@ -1461,10 +1461,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notif_type_task_assigned => 'आपके लिए नया काम';
 
   @override
+  String get notif_type_task_reassigned => 'काम दूसरे को सौंपा गया';
+
+  @override
   String get notif_type_task_ack_overdue => 'काम देखा नहीं गया';
 
   @override
   String get notif_type_escalation_raised => 'आपके पास ऊपर भेजा गया';
+
+  @override
+  String get notif_type_escalation_acknowledged =>
+      'ऊपर भेजा गया काम देख लिया गया';
 
   @override
   String get notif_type_approval_requested => 'मंज़ूरी चाहिए';

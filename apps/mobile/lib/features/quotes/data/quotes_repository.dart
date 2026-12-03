@@ -39,10 +39,12 @@ class QuotesRepository {
   Future<Cached<List<MyQuote>>> myQuotes() => cache.fetch(
     key: myQuotesKey,
     load: () => guardApi(
-      () async => (await dio.get<dynamic>(
-        '/vendor/quotes',
-        queryParameters: {'pageSize': 100},
-      )).data,
+      () => fetchAllPages(
+        (page) async => (await dio.get<dynamic>(
+          '/vendor/quotes',
+          queryParameters: {'page': page, 'pageSize': 100},
+        )).data,
+      ),
     ),
     parse: (j) => asJsonList(j).map(MyQuote.fromJson).toList(),
   );

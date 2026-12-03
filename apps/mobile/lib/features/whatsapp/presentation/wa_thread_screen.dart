@@ -19,6 +19,7 @@ import 'package:atol_mobile/features/whatsapp/presentation/wa_template_picker.da
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 /// One WhatsApp conversation: messages, a reply box with quick replies, and
 /// the approved-template route when the 24-hour window is closed (ATOL-428).
@@ -36,6 +37,25 @@ class _WaThreadScreenState extends ConsumerState<WaThreadScreen> {
   bool _sending = false;
   String? _error;
   bool _markedRead = false;
+
+  // One Idempotency-Key per send. It is kept while the outcome is unknown
+  // (network lost) so tapping send again for the same text cannot send twice.
+  String? _sendKey;
+  String? _sendKeyFor;
+
+  String _keyFor(String what) {
+    if (_sendKeyFor != what) {
+      _sendKey = const Uuid().v4();
+      _sendKeyFor = what;
+    }
+    return _sendKey!;
+  }
+
+  void _forgetKeyUnless(Failure f) {
+    if (f is NetworkFailure || f is ServerFailure) return;
+    _sendKey = null;
+    _sendKeyFor = null;
+  }
 
   @override
   void dispose() {
@@ -63,11 +83,16 @@ class _WaThreadScreenState extends ConsumerState<WaThreadScreen> {
       _error = null;
     });
     try {
-      await ref.read(waRepositoryProvider).replyText(widget.id, text);
+      await ref
+          .read(waRepositoryProvider)
+          .replyText(widget.id, text, idempotencyKey: _keyFor('t:$text'));
+      _sendKey = null;
+      _sendKeyFor = null;
       _text.clear();
       _reload();
     } on Object catch (e) {
       final f = failureFrom(e);
+      _forgetKeyUnless(f);
       if (f.code == 'WA_WINDOW_CLOSED') {
         // Outside the 24-hour window: only an approved template can go.
         if (mounted) await _sendTemplate(c);
@@ -92,7 +117,17 @@ class _WaThreadScreenState extends ConsumerState<WaThreadScreen> {
       _error = null;
     });
     try {
-      await ref.read(waRepositoryProvider).replyTemplate(widget.id, choice);
+      await ref
+          .read(waRepositoryProvider)
+          .replyTemplate(
+            widget.id,
+            choice,
+            idempotencyKey: _keyFor(
+              'm:${choice.template.code}:${choice.vars}',
+            ),
+          );
+      _sendKey = null;
+      _sendKeyFor = null;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l.wa_template_sent)),
@@ -100,6 +135,7 @@ class _WaThreadScreenState extends ConsumerState<WaThreadScreen> {
       _reload();
     } on Object catch (e) {
       final f = failureFrom(e);
+      _forgetKeyUnless(f);
       if (mounted) {
         setState(
           () => _error = isWaNotConnected(f)

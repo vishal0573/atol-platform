@@ -24,6 +24,7 @@ class SubmitResult {
 /// Local-first write: store in the outbox, try to send at once, and report
 /// whether it went through, is waiting ("Not sent") or was rejected by a
 /// business rule (the entry is dropped so the user can correct and resend).
+/// `okCodes` (see `submit`) are rejection codes that mean "already done".
 class OutboxSubmitter {
   OutboxSubmitter({required this.outbox, required this.dio});
 
@@ -34,6 +35,7 @@ class OutboxSubmitter {
     required String method,
     required String path,
     Map<String, dynamic>? body,
+    Set<String> okCodes = const {}, // codes that mean "already done" = sent
   }) async {
     final entry = await outbox.enqueue(method: method, path: path, body: body);
     try {
@@ -47,6 +49,11 @@ class OutboxSubmitter {
     }
     if (now.status == OutboxStatus.failed) {
       await outbox.discard(now.id);
+      // The server says the wanted state already holds (for example the task
+      // was acknowledged on another phone): that is a success for the user.
+      if (okCodes.contains(now.lastError)) {
+        return const SubmitResult(SubmitStatus.sent);
+      }
       return SubmitResult(SubmitStatus.rejected, code: now.lastError);
     }
     return SubmitResult(SubmitStatus.queued, entryId: now.id);

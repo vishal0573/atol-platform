@@ -162,9 +162,12 @@ class OutboxRepository {
           if (status == 401) return; // keep queued; resume after sign-in
           // 4xx (except 408/429 and a request still being processed) are
           // business rejections: do not auto-retry.
+          // 429 is a plain throttle only when the API names no business rule:
+          // ESCALATION_LIMIT_REACHED (an hourly cap) is a rejection the
+          // person must hear about, not something to replay in the background.
           final retryable =
               status == 408 ||
-              status == 429 ||
+              (status == 429 && (code == null || code == 'RATE_LIMITED')) ||
               code == 'IDEMPOTENCY_IN_PROGRESS';
           final permanent = status >= 400 && status < 500 && !retryable;
           await markFailed(

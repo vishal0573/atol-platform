@@ -455,8 +455,9 @@ void main() {
         submitter: e.submitter,
       );
       final r = await repo.needHelp('t1', 'help');
-      // 429 may be retried later; it is not dropped as a business rejection
-      expect(r.sent, isFalse);
+      // an hourly cap is a business rule: the person is told, nothing is replayed
+      expect(r.rejected, isTrue);
+      expect(r.code, 'ESCALATION_LIMIT_REACHED');
     });
   });
 

@@ -2648,6 +2648,12 @@ abstract class AppLocalizations {
   /// **'New task for you'**
   String get notif_type_task_assigned;
 
+  /// No description provided for @notif_type_task_reassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Task moved'**
+  String get notif_type_task_reassigned;
+
   /// No description provided for @notif_type_task_ack_overdue.
   ///
   /// In en, this message translates to:
@@ -2659,6 +2665,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Escalated to you'**
   String get notif_type_escalation_raised;
+
+  /// No description provided for @notif_type_escalation_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalation seen'**
+  String get notif_type_escalation_acknowledged;
 
   /// No description provided for @notif_type_approval_requested.
   ///

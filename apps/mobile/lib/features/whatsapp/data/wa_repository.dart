@@ -45,19 +45,34 @@ class WaRepository {
     await dio.post<dynamic>('/wa/conversations/$id/read');
   });
 
-  /// Session text (inside the 24-hour window).
-  Future<void> replyText(String id, String text) => guardApi(() async {
+  static Options? _keyed(String? key) =>
+      key == null ? null : Options(headers: {'Idempotency-Key': key});
+
+  /// Session text (inside the 24-hour window). The API requires an
+  /// `Idempotency-Key`; pass the same [idempotencyKey] when retrying the same
+  /// text after a lost answer so the reply is never sent twice.
+  Future<void> replyText(
+    String id,
+    String text, {
+    String? idempotencyKey,
+  }) => guardApi(() async {
     await dio.post<dynamic>(
       '/wa/conversations/$id/messages',
       data: {'text': text.trim()},
+      options: _keyed(idempotencyKey),
     );
   });
 
   /// Approved template (outside the window).
-  Future<void> replyTemplate(String id, TemplateChoice c) => guardApi(() async {
+  Future<void> replyTemplate(
+    String id,
+    TemplateChoice c, {
+    String? idempotencyKey,
+  }) => guardApi(() async {
     await dio.post<dynamic>(
       '/wa/conversations/$id/messages',
       data: {'templateCode': c.template.code, 'vars': c.vars},
+      options: _keyed(idempotencyKey),
     );
   });
 
@@ -70,14 +85,17 @@ class WaRepository {
         return asJsonList(res.data).map(WaQuickReply.fromJson).toList();
       });
 
-  /// Approved templates. The API only lets template managers read this list
-  /// today, so a 403 means "no template available to you".
+  /// Approved templates the person may send (UTILITY only, the one category
+  /// the reply endpoint accepts). Today the API lists them for template
+  /// managers only (`comms.templates`), so 403 (or 404 while a `wa.reply`
+  /// list is not deployed) means "no template available to you".
   Future<List<WaTemplate>> approvedTemplates(String language) =>
       guardApi(() async {
         final res = await dio.get<dynamic>(
           '/message-templates',
           queryParameters: {
             'status': 'APPROVED',
+            'category': 'UTILITY',
             'language': language,
             'pageSize': 50,
           },

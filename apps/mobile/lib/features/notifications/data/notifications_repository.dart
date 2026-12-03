@@ -44,6 +44,10 @@ class NotificationsRepository {
     await dio.post<dynamic>('/me/notifications/read-all');
   });
 
-  Future<SubmitResult> acknowledge(String id) =>
-      submitter.submit(method: 'POST', path: ackPath(id));
+  /// ALREADY_ACKNOWLEDGED (another phone, or a replay) counts as done.
+  Future<SubmitResult> acknowledge(String id) => submitter.submit(
+    method: 'POST',
+    path: ackPath(id),
+    okCodes: const {'ALREADY_ACKNOWLEDGED'},
+  );
 }

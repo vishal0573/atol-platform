@@ -30,14 +30,17 @@ class TasksRepository {
   Future<Cached<List<AtolTask>>> list({required bool team}) => cache.fetch(
     key: 'tasks:${team ? 'team' : 'mine'}',
     load: () => guardApi(
-      () async => (await dio.get<dynamic>(
-        '/tasks',
-        queryParameters: {
-          if (team) 'team': true else 'mine': true,
-          'status': 'OPEN,ACKNOWLEDGED,PAUSED',
-          'pageSize': 50,
-        },
-      )).data,
+      () => fetchAllPages(
+        (page) async => (await dio.get<dynamic>(
+          '/tasks',
+          queryParameters: {
+            if (team) 'team': true else 'mine': true,
+            'status': 'OPEN,ACKNOWLEDGED,PAUSED',
+            'page': page,
+            'pageSize': 100,
+          },
+        )).data,
+      ),
     ),
     parse: (j) => asJsonList(j).map(AtolTask.fromJson).toList(),
   );
@@ -49,11 +52,21 @@ class TasksRepository {
     parse: (j) => AtolTask.fromJson(asJsonMap(j)),
   );
 
-  Future<SubmitResult> acknowledge(String id) =>
-      submitter.submit(method: 'POST', path: ackPath(id));
+  /// ALREADY_ACKNOWLEDGED (another phone, or a replay) counts as done.
+  static const _alreadyDone = {'ALREADY_ACKNOWLEDGED'};
+
+  Future<SubmitResult> acknowledge(String id) => submitter.submit(
+    method: 'POST',
+    path: ackPath(id),
+    okCodes: _alreadyDone,
+  );
 
   Future<SubmitResult> acknowledgeEscalation(String id, int level) =>
-      submitter.submit(method: 'POST', path: escalationAckPath(id, level));
+      submitter.submit(
+        method: 'POST',
+        path: escalationAckPath(id, level),
+        okCodes: _alreadyDone,
+      );
 
   Future<SubmitResult> needHelp(String id, String reason) => submitter.submit(
     method: 'POST',

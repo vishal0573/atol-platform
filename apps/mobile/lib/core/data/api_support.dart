@@ -30,3 +30,25 @@ String? asString(Object? v) {
 }
 
 DateTime? asDate(Object? v) => v is String ? DateTime.tryParse(v) : null;
+
+/// Reads every page of an offset-paginated list (`?page=&pageSize=`, answered
+/// as `{ data, meta: { page, totalPages } }`) and returns one merged body.
+/// Stops at the last page or after [maxPages] so a huge list cannot hang a
+/// phone on a slow network.
+Future<Map<String, dynamic>> fetchAllPages(
+  Future<Object?> Function(int page) loadPage, {
+  int maxPages = 5,
+}) async {
+  final items = <Object?>[];
+  var page = 1;
+  var totalPages = 1;
+  while (page <= totalPages && page <= maxPages) {
+    final body = await loadPage(page);
+    final list = unwrapData(body);
+    if (list is List) items.addAll(list);
+    final meta = body is Map ? body['meta'] : null;
+    totalPages = meta is Map ? (meta['totalPages'] as num?)?.toInt() ?? 1 : 1;
+    page++;
+  }
+  return {'data': items};
+}
