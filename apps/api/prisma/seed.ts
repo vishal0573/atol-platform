@@ -8,6 +8,7 @@ import { seedMasters } from './seed-masters';
 import { seedSupply } from './seed-supply';
 import { seedWhatsAppDemo, seedWhatsAppReference } from './seed-whatsapp';
 import { seedTasks } from './seed-tasks';
+import { seedEmail } from './seed-email';
 import { PERMISSIONS } from '@atol/shared';
 
 try {
@@ -422,6 +423,64 @@ const ROLES: RoleDef[] = [
   },
 ];
 
+/** Sprint 5 additions per role (doc 03 section 4.4): registers, exports, funnels, analytics, finder contact, cost report. */
+const SPRINT5_GRANTS: Record<string, string[]> = {
+  ADMIN: ['analytics.config'],
+  MD: ['finder.contact'],
+  DIRECTOR: ['comms.cost', 'finder.contact'],
+  CMO: ['analytics.funnels', 'analytics.config', 'comms.cost', 'finder.contact'],
+  CFO: ['analytics.funnels', 'comms.cost'],
+  VP: [
+    'reports.registers',
+    'reports.export',
+    'analytics.funnels',
+    'analytics.advanced',
+    'comms.cost',
+    'finder.contact',
+  ],
+  GM: [
+    'reports.registers',
+    'reports.export',
+    'analytics.funnels',
+    'analytics.advanced',
+    'finder.contact',
+  ],
+  ZONAL_HEAD: [
+    'reports.registers',
+    'reports.export',
+    'analytics.funnels',
+    'analytics.advanced',
+    'finder.contact',
+  ],
+  RM: [
+    'reports.registers',
+    'reports.export',
+    'analytics.funnels',
+    'analytics.advanced',
+    'finder.contact',
+  ],
+  BRANCH_MANAGER: ['reports.registers', 'reports.export', 'analytics.funnels', 'finder.contact'],
+  OPS_EXEC: ['reports.registers', 'reports.export', 'finder.contact'],
+  MKT_EXEC: ['reports.registers', 'reports.export', 'analytics.funnels', 'finder.contact'],
+  FIN_EXEC: ['reports.export'],
+};
+
+/** Email and AI grants per role (doc 03 sections 4.3 and 4.4; D-47): inbox, reply, scorecard, AI use, briefing, ask. */
+const EMAIL_AI_GRANTS: Record<string, string[]> = {
+  ADMIN: ['email.inbox', 'email.connect', 'config.ai'],
+  MD: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  DIRECTOR: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  CMO: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  CFO: ['ai.use', 'ai.briefing', 'ai.ask'],
+  VP: ['email.inbox', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  GM: ['email.inbox', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  ZONAL_HEAD: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  RM: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
+  BRANCH_MANAGER: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing'],
+  OPS_EXEC: ['email.inbox', 'email.reply', 'ai.use'],
+  MKT_EXEC: ['email.inbox', 'email.reply', 'ai.use', 'ai.ask'],
+};
+
 const FIELD_GROUPS = [
   { code: 'client_rate', name: 'Client rate' },
   { code: 'margin', name: 'Margin' },
@@ -460,6 +519,11 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
   for (const r of ROLES) {
     if (r.code !== 'ADMIN' && r.code !== 'VENDOR' && !r.permissions.includes('rates.view'))
       r.permissions = [...r.permissions, 'rates.view'];
+  }
+  // doc 03 section 4.4 (Sprint 5): dashboards, registers, exports, funnels, finder and cost report grants that were not seeded yet
+  for (const r of ROLES) {
+    const extra = [...(SPRINT5_GRANTS[r.code] ?? []), ...(EMAIL_AI_GRANTS[r.code] ?? [])];
+    r.permissions = [...new Set([...r.permissions, ...extra])];
   }
   for (const r of ROLES) {
     const role = await prisma.role.upsert({
@@ -748,6 +812,7 @@ async function main(): Promise<void> {
     await seedWhatsAppDemo(prisma);
     await seedTasks(prisma, roleIds);
     await seedQuotes(prisma);
+    await seedEmail(prisma);
   }
   console.log(
     `Seed complete: ${PERMISSIONS.length} permissions, ${ROLES.length} roles, ${LEVELS.length} levels, zones E/N/S/W, demo users ready.`,

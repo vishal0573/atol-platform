@@ -1,0 +1,20 @@
+{
+  "briefing": {
+    "headline_calm": "Nothing urgent today",
+    "headline": "{count} items need attention",
+    "plain_note": "Figures only: the AI summary is not available.",
+    "sec_now": "Needs action now",
+    "sec_work": "Open work",
+    "sec_email": "Emails",
+    "open_enquiries": "Open enquiries: {n}",
+    "open_placements": "Open placements: {n}",
+    "overdue_tasks": "Overdue tasks: {n}",
+    "emails_overdue": "Emails past their reply time: {n}",
+    "emails_due_today": "Emails due for reply today: {n}",
+    "red_item": "{ref}: {issue}"
+  },
+  "email": {
+    "fallback_subject": "Daily email summary",
+    "digest_line": "{overdue} overdue, {dueToday} due today, {urgent} urgent, {unanswered} unanswered"
+  }
+}

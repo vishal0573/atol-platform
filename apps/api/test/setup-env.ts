@@ -12,3 +12,6 @@ process.env['THROTTLE_LOGIN_PER_MIN'] = '1000';
 // queues of the e2e run must not be consumed by a dev API sharing the same Redis
 process.env['BULL_PREFIX'] = `atol-e2e-${process.pid}`; // per jest process: concurrent e2e runs share Redis
 process.env['MESSAGING_BACKOFF_MS'] = '300';
+// email and AI (Sprint 5): providers are replaced by fakes in the specs; these only open the gates
+process.env['AI_ENABLED'] = 'true';
+process.env['SECRETS_ENC_KEY'] ??= 'e2e-secret-key-material';

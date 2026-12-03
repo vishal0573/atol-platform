@@ -122,6 +122,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_template_variable_missing;
     case 'WA_NO_CONSENT':
       return l.err_wa_no_consent;
+    case 'EXPORT_TOO_LARGE':
+      return l.err_export_too_large;
     case 'APP_UPGRADE_REQUIRED':
       return l.err_app_upgrade_required;
     case 'RATE_LIMITED':
@@ -130,12 +132,28 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_otp_throttled;
     case 'ESCALATION_LIMIT_REACHED':
       return l.err_escalation_limit_reached;
+    case 'EXPORT_LIMIT_REACHED':
+      return l.err_export_limit_reached;
     case 'INTERNAL_ERROR':
       return l.err_internal_error;
     case 'PROVIDER_UNAVAILABLE':
       return l.err_provider_unavailable;
     case 'AI_BUDGET_EXHAUSTED':
       return l.err_ai_budget_exhausted;
+    case 'AI_DISABLED':
+      return l.err_ai_disabled;
+    case 'AI_NOT_CONSENTED':
+      return l.err_ai_not_consented;
+    case 'AI_OUTPUT_INVALID':
+      return l.err_ai_output_invalid;
+    case 'MAILBOX_NOT_CONNECTED':
+      return l.err_mailbox_not_connected;
+    case 'EMAIL_DOMAIN_NOT_ALLOWED':
+      return l.err_email_domain_not_allowed;
+    case 'LANGUAGE_NOT_SUPPORTED':
+      return l.err_language_not_supported;
+    case 'DRAFT_ALREADY_SENT':
+      return l.err_draft_already_sent;
     case 'REF_NOT_FOUND':
       return l.err_ref_not_found;
     case 'INVALID_MOBILE':

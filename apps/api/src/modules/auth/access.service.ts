@@ -80,11 +80,18 @@ export class AccessService {
     return principal;
   }
 
-  private async buildPrincipal(userId: string, deviceId: string): Promise<AuthUser | null> {
+  /** Principal for background jobs (daily briefing, digests): same permissions and scope as a login, no device. */
+  getJobPrincipal(userId: string): Promise<AuthUser | null> {
+    return this.buildPrincipal(userId, null);
+  }
+
+  private async buildPrincipal(userId: string, deviceId: string | null): Promise<AuthUser | null> {
     const user = await this.loadUser(userId);
     if (!user || user.status !== 'ACTIVE') return null;
-    const device = await this.prisma.device.findFirst({ where: { id: deviceId, userId } });
-    if (!device || device.revokedAt) return null;
+    if (deviceId !== null) {
+      const device = await this.prisma.device.findFirst({ where: { id: deviceId, userId } });
+      if (!device || device.revokedAt) return null;
+    }
     if (user.type === 'STAFF' && user.employee && !user.employee.isActive) return null;
 
     const roles = user.userRoles.map((ur) => ur.role);
@@ -96,7 +103,7 @@ export class AccessService {
       type: user.type,
       employeeId: user.employeeId ?? undefined,
       vendorId: user.vendorContact?.vendorId,
-      deviceId,
+      deviceId: deviceId ?? 'job',
       roles: roles.map((r) => r.code),
       permissions,
       fieldGroups: new Set(roles.flatMap((r) => r.roleFieldGroups.map((g) => g.fieldGroup.code))),

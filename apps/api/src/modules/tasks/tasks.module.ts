@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { EscalationModule } from '../escalation/escalation.module';
 import { OrgModule } from '../org/org.module';
 import { RequirementsModule } from '../requirements/requirements.module';
+import { EmailTaskService } from './email-task.service';
 import { TaskAssignment } from './assignment.service';
 import { TaskActions } from './task-actions.service';
 import { TasksController } from './tasks.controller';
@@ -11,7 +12,7 @@ import { TasksService } from './tasks.service';
 @Module({
   imports: [EscalationModule, OrgModule, RequirementsModule],
   controllers: [TasksController],
-  providers: [TasksService, TaskActions, TaskAssignment],
-  exports: [TasksService],
+  providers: [TasksService, TaskActions, TaskAssignment, EmailTaskService],
+  exports: [TasksService, EmailTaskService],
 })
 export class TasksModule {}

@@ -1,0 +1,20 @@
+{
+  "briefing": {
+    "headline_calm": "आज कुछ ज़रूरी नहीं है",
+    "headline": "{count} मामलों पर ध्यान चाहिए",
+    "plain_note": "सिर्फ़ आँकड़े: AI सार अभी उपलब्ध नहीं है।",
+    "sec_now": "अभी कार्रवाई चाहिए",
+    "sec_work": "खुला काम",
+    "sec_email": "ईमेल",
+    "open_enquiries": "खुली इन्क्वायरी: {n}",
+    "open_placements": "खुले प्लेसमेंट: {n}",
+    "overdue_tasks": "देर वाले टास्क: {n}",
+    "emails_overdue": "जवाब का समय निकल चुके ईमेल: {n}",
+    "emails_due_today": "आज जवाब देने वाले ईमेल: {n}",
+    "red_item": "{ref}: {issue}"
+  },
+  "email": {
+    "fallback_subject": "रोज़ का ईमेल सार",
+    "digest_line": "{overdue} देर से, {dueToday} आज के, {urgent} ज़रूरी, {unanswered} बिना जवाब"
+  }
+}

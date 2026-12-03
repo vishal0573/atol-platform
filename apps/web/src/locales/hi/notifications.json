@@ -62,7 +62,12 @@
       "summary.daily": "रोज़ का सार",
       "system.import": "इम्पोर्ट पूरा हुआ",
       "task.reassigned": "टास्क किसी और को दिया",
-      "escalation.acknowledged": "एस्केलेशन देख लिया गया"
+      "escalation.acknowledged": "एस्केलेशन देख लिया गया",
+      "email.reminder": "ईमेल का जवाब जल्द देना है",
+      "email.reply_overdue": "ईमेल का जवाब देर से",
+      "email.account": "मेलबॉक्स पर ध्यान दें",
+      "ai.budget": "AI बजट",
+      "ai.briefing": "दैनिक ब्रीफिंग"
     }
   },
   "notif": {
@@ -140,6 +145,42 @@
       "acknowledged": {
         "title": "एस्केलेशन स्तर {{level}} देख लिया गया",
         "body": "{{reqNo}}: एस्केलेशन की सूचना देख ली गई।"
+      }
+    },
+    "email": {
+      "assigned": {
+        "title": "नया ईमेल आपको सौंपा गया",
+        "body": "{{sender}} का ईमेल \"{{subject}}\" आपका है। समय में जवाब दें।"
+      },
+      "reminder": {
+        "title": "ईमेल का जवाब जल्द देना है",
+        "body": "{{subject}}: जवाब का ज़्यादातर समय निकल चुका है।"
+      },
+      "reply_overdue": {
+        "title": "ईमेल के जवाब में देर",
+        "body": "{{subject}} जवाब का इंतज़ार कर रहा है (स्तर {{level}})।"
+      },
+      "account": {
+        "title": "मेलबॉक्स पर ध्यान दें",
+        "body": "मेलबॉक्स {{address}}: {{reason}}।"
+      },
+      "summary": {
+        "title": "रोज़ का ईमेल सार",
+        "body": "{{overdue}} देर से, {{dueToday}} आज के, {{urgent}} ज़रूरी।"
+      }
+    },
+    "ai": {
+      "budget_80": {
+        "title": "AI बजट {{percent}} प्रतिशत",
+        "body": "इस महीने AI का खर्च {{limit}} रुपये में से {{spent}} रुपये हुआ है।"
+      },
+      "budget_100": {
+        "title": "AI की मासिक सीमा पूरी",
+        "body": "अगले महीने या ऊँची सीमा तक AI सुविधाएँ हाथ से काम वाले तरीके पर चलेंगी।"
+      },
+      "briefing": {
+        "title": "आपकी रोज़ की ब्रीफिंग तैयार है",
+        "body": "{{headline}}"
       }
     }
   }

@@ -296,6 +296,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_blacklist_entry_open => 'Already blocked or request is open.';
 
   @override
+  String get err_export_limit_reached => 'Too many exports running. Try later.';
+
+  @override
+  String get err_export_too_large =>
+      'Too many rows to export. Narrow the filters.';
+
+  @override
   String get err_escalation_limit_reached => 'Too many escalations. Try later.';
 
   @override
@@ -346,6 +353,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_ai_budget_exhausted => 'Smart suggestions are off for now.';
+
+  @override
+  String get err_ai_disabled => 'Smart suggestions are switched off.';
+
+  @override
+  String get err_ai_not_consented => 'Smart suggestions are not approved here.';
+
+  @override
+  String get err_ai_output_invalid => 'Smart suggestion failed. Try again.';
+
+  @override
+  String get err_mailbox_not_connected => 'Mailbox is not connected.';
+
+  @override
+  String get err_email_domain_not_allowed =>
+      'Only ATOL mailboxes can be connected.';
+
+  @override
+  String get err_language_not_supported =>
+      'Only English and Hindi are supported.';
+
+  @override
+  String get err_draft_already_sent => 'Email was already sent.';
 
   @override
   String get nav_profile => 'Profile';

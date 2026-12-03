@@ -1,0 +1,51 @@
+{
+  "export": {
+    "sheet": {
+      "enquiries": "पूछताछ रजिस्टर",
+      "placements": "प्लेसमेंट रजिस्टर",
+      "failed-placements": "विफल और आंशिक प्लेसमेंट",
+      "lost-business": "खोया हुआ व्यापार",
+      "quotes": "कोट रजिस्टर"
+    },
+    "yes": "हाँ",
+    "no": "नहीं",
+    "col": {
+      "number": "नंबर",
+      "type": "प्रकार",
+      "status": "स्थिति",
+      "outcome": "नतीजा",
+      "client": "ग्राहक",
+      "branch": "शाखा",
+      "owner": "ज़िम्मेदार",
+      "routes": "रूट",
+      "vehicle_types": "गाड़ी के प्रकार",
+      "qty": "गाड़ियाँ",
+      "quotes": "कोट",
+      "created_at": "बनाया गया",
+      "first_quote_at": "पहला कोट",
+      "rate_sent_at": "रेट भेजा",
+      "rate_sent_late": "देर से भेजा",
+      "reason": "कारण",
+      "closed_at": "बंद",
+      "client_rate": "ग्राहक रेट",
+      "route": "रूट",
+      "vehicle_type": "गाड़ी का प्रकार",
+      "qty_required": "ज़रूरत",
+      "qty_confirmed": "पक्की",
+      "loading_at": "लोडिंग",
+      "deadline_at": "समय सीमा",
+      "overdue": "देरी",
+      "vendor_rate_avg": "औसत वेंडर रेट",
+      "margin": "मार्जिन",
+      "marketing_person": "मार्केटिंग व्यक्ति",
+      "requirement": "ज़रूरत",
+      "requirement_type": "ज़रूरत का प्रकार",
+      "vendor": "वेंडर",
+      "vendor_rate": "वेंडर रेट",
+      "late": "देर",
+      "revision": "संशोधन",
+      "received_at": "प्राप्त",
+      "source": "स्रोत"
+    }
+  }
+}

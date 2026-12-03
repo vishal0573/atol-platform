@@ -27,6 +27,11 @@ export const NOTIFICATION_TYPES = {
   'wa.account': { mutable: false },
   'message.failed': { mutable: false },
   'email.assigned': { mutable: true },
+  'email.reminder': { mutable: true },
+  'email.reply_overdue': { mutable: false },
+  'email.account': { mutable: false },
+  'ai.budget': { mutable: false },
+  'ai.briefing': { mutable: true },
   'summary.daily': { mutable: true },
   'system.import': { mutable: false },
 } as const;

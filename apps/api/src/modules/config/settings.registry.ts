@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { AI_EMAIL_DEFS, AiEmailSettingValues } from './ai-email-settings';
 
 export type SettingScopeName = 'GLOBAL' | 'BRANCH';
 
 export interface SettingDef<T = unknown> {
   key: string;
-  group: 'timers' | 'matching' | 'quote' | 'workingHours' | 'app' | 'comms';
+  group: 'timers' | 'matching' | 'quote' | 'workingHours' | 'app' | 'comms' | 'ai' | 'email';
   description: string;
   schema: z.ZodType<T>;
   default: T;
@@ -133,6 +134,18 @@ const workingHours: SettingDef<{ days: number[]; start: string; end: string }> =
   default: { days: [1, 2, 3, 4, 5, 6], start: '09:30', end: '18:30' },
   scopes: ['GLOBAL', 'BRANCH'],
 };
+
+/** Optional funnel target in percent (0-100); null = no target, so no target marker is shown (M20 US-M20-02.3). */
+function targetDef(key: string, description: string): SettingDef<number | null> {
+  return {
+    key,
+    group: 'app',
+    description,
+    schema: z.number().min(0).max(100).nullable(),
+    default: null,
+    scopes: ['GLOBAL', 'BRANCH'],
+  };
+}
 
 const semver = z.string().regex(/^\d+\.\d+\.\d+$/, 'semver x.y.z');
 
@@ -313,6 +326,20 @@ const DEFS: SettingDef[] = [
     'comms',
     false,
   ),
+  // ---- analytics targets (M20 US-M20-13; doc 03 `analytics.config`). A branch value overrides the company value.
+  targetDef(
+    'analytics.target.enquiryConversionPct',
+    'Enquiry conversion target in percent (converted / received); empty = no target',
+  ),
+  targetDef(
+    'analytics.target.placementSuccessPct',
+    'Placement success target in percent (placed / (placed + failed)); empty = no target',
+  ),
+  targetDef(
+    'analytics.target.rateSentInTimePct',
+    'Target share of enquiries with a rate sent to the client in time, percent of enquiries that had a good rate; empty = no target',
+  ),
+  ...AI_EMAIL_DEFS,
   ...APP_MIN_VERSION_FLAVORS.map((flavor): SettingDef => ({
     key: `app.minVersion.${flavor}`,
     group: 'app',
@@ -365,6 +392,10 @@ export type SettingValues = {
   'wa.autoQuoteFromBareReply': boolean;
   'wa.gstPercent': number;
   'wa.firstResponseMin': { placement: number; other: number };
+  'analytics.target.enquiryConversionPct': number | null;
+  'analytics.target.placementSuccessPct': number | null;
+  'analytics.target.rateSentInTimePct': number | null;
 } & Record<TimerKey, TimerValue> &
-  Record<AppMinVersionKey, string>;
+  Record<AppMinVersionKey, string> &
+  AiEmailSettingValues;
 export type SettingKey = keyof SettingValues;

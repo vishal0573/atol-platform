@@ -144,6 +144,10 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Single instance / deep links | Electron app APIs (`requestSingleInstanceLock`, `setAsDefaultProtocolClient`) | built in | - | - |
 | Code signing | OV certificate (+ `signtool` via electron-builder) | - | avoid SmartScreen | unsigned |
 | Tests | `@playwright/test` (`_electron`) | ^1.4x | smoke tests | Spectron (dead) |
+| Unit tests | `vitest` | ^2 | same runner as web; tests the main-process security helpers | Jest |
+| IPC payload validation | `zod` | ^3 | validates every IPC payload in main (already used by web) | hand-written checks |
+| Icon generation | `icon-gen` | ^5 | builds the multi-size Windows .ico from the brand PNG | hand-rolled ICO writer |
+| Image processing (build-time) | `sharp` | ^0.33 | upscales the logo, renders tray and taskbar badge PNGs | hand-drawn PNGs |
 
 ## 6. Mobile (apps/mobile, Flutter 3.22+ / Dart 3.4+)
 

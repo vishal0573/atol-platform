@@ -17,7 +17,9 @@ export type TimerJobName =
   | 'escalate'
   | 'task-pause-due'
   | 'task-sweep'
-  | 'blacklist-effective';
+  | 'blacklist-effective'
+  | 'email-sla-due'
+  | 'email-tick';
 
 export type TimerHandler = (payload: Record<string, unknown>, job: Job) => Promise<void>;
 

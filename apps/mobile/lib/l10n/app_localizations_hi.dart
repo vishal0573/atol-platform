@@ -301,6 +301,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_blacklist_entry_open => 'पहले से ब्लॉक है या अनुरोध खुला है।';
 
   @override
+  String get err_export_limit_reached =>
+      'बहुत सारे एक्सपोर्ट चल रहे हैं। बाद में कोशिश करें।';
+
+  @override
+  String get err_export_too_large =>
+      'एक्सपोर्ट के लिए पंक्तियाँ बहुत ज़्यादा हैं। फ़िल्टर घटाएँ।';
+
+  @override
   String get err_escalation_limit_reached =>
       'बहुत ज़्यादा एस्केलेशन। बाद में कोशिश करें।';
 
@@ -352,6 +360,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get err_ai_budget_exhausted => 'स्मार्ट सुझाव अभी बंद हैं।';
+
+  @override
+  String get err_ai_disabled => 'स्मार्ट सुझाव बंद हैं।';
+
+  @override
+  String get err_ai_not_consented => 'यहाँ स्मार्ट सुझाव मंज़ूर नहीं हैं।';
+
+  @override
+  String get err_ai_output_invalid =>
+      'स्मार्ट सुझाव नहीं मिला। दोबारा कोशिश करें।';
+
+  @override
+  String get err_mailbox_not_connected => 'मेलबॉक्स जुड़ा नहीं है।';
+
+  @override
+  String get err_email_domain_not_allowed =>
+      'सिर्फ़ ATOL के मेलबॉक्स जुड़ सकते हैं।';
+
+  @override
+  String get err_language_not_supported =>
+      'सिर्फ़ अंग्रेज़ी और हिंदी उपलब्ध हैं।';
+
+  @override
+  String get err_draft_already_sent => 'ईमेल पहले ही भेजा जा चुका है।';
 
   @override
   String get nav_profile => 'प्रोफ़ाइल';

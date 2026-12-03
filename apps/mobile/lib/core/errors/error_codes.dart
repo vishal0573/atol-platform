@@ -20,8 +20,7 @@ abstract final class ErrorCodes {
   static const String accountLocked = 'ACCOUNT_LOCKED';
   static const String vendorBlacklisted = 'VENDOR_BLACKLISTED';
   static const String roleSelfEditForbidden = 'ROLE_SELF_EDIT_FORBIDDEN';
-  static const String privilegeEscalationForbidden =
-      'PRIVILEGE_ESCALATION_FORBIDDEN';
+  static const String privilegeEscalationForbidden = 'PRIVILEGE_ESCALATION_FORBIDDEN';
   static const String selfApprovalForbidden = 'SELF_APPROVAL_FORBIDDEN';
   static const String approverNotEligible = 'APPROVER_NOT_ELIGIBLE';
   static const String notFound = 'NOT_FOUND';
@@ -63,13 +62,22 @@ abstract final class ErrorCodes {
   static const String templateNotApproved = 'TEMPLATE_NOT_APPROVED';
   static const String templateVariableMissing = 'TEMPLATE_VARIABLE_MISSING';
   static const String waNoConsent = 'WA_NO_CONSENT';
+  static const String exportTooLarge = 'EXPORT_TOO_LARGE';
   static const String appUpgradeRequired = 'APP_UPGRADE_REQUIRED';
   static const String rateLimited = 'RATE_LIMITED';
   static const String otpThrottled = 'OTP_THROTTLED';
   static const String escalationLimitReached = 'ESCALATION_LIMIT_REACHED';
+  static const String exportLimitReached = 'EXPORT_LIMIT_REACHED';
   static const String internalError = 'INTERNAL_ERROR';
   static const String providerUnavailable = 'PROVIDER_UNAVAILABLE';
   static const String aiBudgetExhausted = 'AI_BUDGET_EXHAUSTED';
+  static const String aiDisabled = 'AI_DISABLED';
+  static const String aiNotConsented = 'AI_NOT_CONSENTED';
+  static const String aiOutputInvalid = 'AI_OUTPUT_INVALID';
+  static const String mailboxNotConnected = 'MAILBOX_NOT_CONNECTED';
+  static const String emailDomainNotAllowed = 'EMAIL_DOMAIN_NOT_ALLOWED';
+  static const String languageNotSupported = 'LANGUAGE_NOT_SUPPORTED';
+  static const String draftAlreadySent = 'DRAFT_ALREADY_SENT';
 
   /// All codes with their HTTP status.
   static const Map<String, int> statusByCode = {
@@ -132,12 +140,21 @@ abstract final class ErrorCodes {
     'TEMPLATE_NOT_APPROVED': 422,
     'TEMPLATE_VARIABLE_MISSING': 422,
     'WA_NO_CONSENT': 422,
+    'EXPORT_TOO_LARGE': 422,
     'APP_UPGRADE_REQUIRED': 426,
     'RATE_LIMITED': 429,
     'OTP_THROTTLED': 429,
     'ESCALATION_LIMIT_REACHED': 429,
+    'EXPORT_LIMIT_REACHED': 429,
     'INTERNAL_ERROR': 500,
     'PROVIDER_UNAVAILABLE': 503,
     'AI_BUDGET_EXHAUSTED': 503,
+    'AI_DISABLED': 503,
+    'AI_NOT_CONSENTED': 422,
+    'AI_OUTPUT_INVALID': 503,
+    'MAILBOX_NOT_CONNECTED': 422,
+    'EMAIL_DOMAIN_NOT_ALLOWED': 422,
+    'LANGUAGE_NOT_SUPPORTED': 422,
+    'DRAFT_ALREADY_SENT': 409,
   };
 }

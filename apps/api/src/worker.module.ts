@@ -4,6 +4,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.service';
 import { AppConfigModule } from './config/config.module';
+import { AnalyticsRefreshModule } from './modules/analytics/analytics-refresh.module';
 import { MessagingModule } from './modules/messaging/messaging.module';
 
 /** Standalone worker process (PM2 app `atol-worker`): queue consumers only, no HTTP. Add new queue modules here. */
@@ -15,6 +16,7 @@ import { MessagingModule } from './modules/messaging/messaging.module';
     RedisModule,
     PrismaModule,
     MessagingModule,
+    AnalyticsRefreshModule,
   ],
 })
 export class WorkerModule {}

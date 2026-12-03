@@ -443,6 +443,12 @@ enum EmailProvider {
   IMAP_SMTP
 }
 
+enum EmailAccountStatus {
+  CONNECTED
+  RECONNECT_NEEDED
+  DISCONNECTED
+}
+
 enum EmailThreadStatus {
   NEW
   IN_PROGRESS
@@ -807,6 +813,9 @@ model Employee {
   emailThreads                    EmailThread[]          @relation("EmailThread_assignedTo")
   emailMessages                   EmailMessage[]         @relation("EmailMessage_sentBy")
   emailPromises                   EmailPromise[]         @relation("EmailPromise_employee")
+  emailAccountAccess              EmailAccountAccess[]   @relation("EmailAccountAccess_employee")
+  emailNotes                      EmailNote[]            @relation("EmailNote_author")
+  emailScorecards                 EmailScorecardDaily[]  @relation("EmailScorecardDaily_employee")
   reportSchedules                 ReportSchedule[]       @relation("ReportSchedule_owner")
 
   @@index([scopeType, scopeId])
@@ -891,6 +900,7 @@ model User {
   notificationPreferences   NotificationPreference[] @relation("NotificationPreference_user")
   announcementReads         AnnouncementRead[]       @relation("AnnouncementRead_user")
   aiRequests                AiRequest[]              @relation("AiRequest_user")
+  aiBriefings               AiBriefing[]             @relation("AiBriefing_user")
   importBatchesAsUploadedBy ImportBatch[]            @relation("ImportBatch_uploadedBy")
   importBatchesAsApprovedBy ImportBatch[]            @relation("ImportBatch_approvedBy")
 
@@ -1665,6 +1675,7 @@ model Enquiry {
   @@index([sourceEmailThreadId])
   @@index([rateSentById])
   @@index([reasonId])
+  @@index([createdAt])
   @@map("enquiries")
 }
 
@@ -1760,6 +1771,7 @@ model Placement {
   @@index([vehicleTypeId])
   @@index([reasonId])
   @@index([sourceEmailThreadId])
+  @@index([createdAt])
   @@map("placements")
 }
 
@@ -1894,6 +1906,7 @@ model Quote {
   @@index([enquiryLineId])
   @@index([vehicleTypeId])
   @@index([enteredById])
+  @@index([receivedAt])
   @@map("quotes")
 }
 
@@ -2573,37 +2586,43 @@ model FollowUp {
 
 /// Connected mailbox
 model EmailAccount {
-  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  address           String         @unique @db.VarChar(150)
-  displayName       String?        @map("display_name") @db.VarChar(100)
-  provider          EmailProvider  @default(ZOHO_API)
-  zohoAccountId     String?        @map("zoho_account_id") @db.VarChar(40)
-  dataCentre        String         @default("in") @map("data_centre") @db.VarChar(10)
-  accessTokenEnc    String?        @map("access_token_enc") @db.Text
-  refreshTokenEnc   String?        @map("refresh_token_enc") @db.Text
-  tokenExpiresAt    DateTime?      @map("token_expires_at") @db.Timestamptz(3)
-  imapHost          String?        @map("imap_host") @db.VarChar(100)
-  smtpHost          String?        @map("smtp_host") @db.VarChar(100)
-  passwordEnc       String?        @map("password_enc") @db.Text
-  ownerEmployeeId   String?        @map("owner_employee_id") @db.Uuid
-  branchId          String?        @map("branch_id") @db.Uuid
-  verticalId        String?        @map("vertical_id") @db.Uuid
-  isShared          Boolean        @default(true) @map("is_shared")
-  isActive          Boolean        @default(true) @map("is_active")
-  aiConsent         Boolean        @default(false) @map("ai_consent")
-  autoAck           Boolean        @default(false) @map("auto_ack")
-  defaultSlaMinutes Int            @default(240) @map("default_sla_minutes")
-  syncCursor        Json?          @map("sync_cursor")
-  lastSyncAt        DateTime?      @map("last_sync_at") @db.Timestamptz(3)
-  lastSyncError     String?        @map("last_sync_error") @db.VarChar(500)
-  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?        @map("created_by") @db.Uuid
-  ownerEmployee     Employee?      @relation("EmailAccount_ownerEmployee", fields: [ownerEmployeeId], references: [id])
-  branch            Branch?        @relation("EmailAccount_branch", fields: [branchId], references: [id])
-  vertical          Vertical?      @relation("EmailAccount_vertical", fields: [verticalId], references: [id])
-  emailThreads      EmailThread[]  @relation("EmailThread_account")
-  emailMessages     EmailMessage[] @relation("EmailMessage_account")
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  address           String               @unique @db.VarChar(150)
+  displayName       String?              @map("display_name") @db.VarChar(100)
+  provider          EmailProvider        @default(ZOHO_API)
+  zohoAccountId     String?              @map("zoho_account_id") @db.VarChar(40)
+  dataCentre        String               @default("in") @map("data_centre") @db.VarChar(10)
+  accessTokenEnc    String?              @map("access_token_enc") @db.Text
+  refreshTokenEnc   String?              @map("refresh_token_enc") @db.Text
+  tokenExpiresAt    DateTime?            @map("token_expires_at") @db.Timestamptz(3)
+  imapHost          String?              @map("imap_host") @db.VarChar(100)
+  smtpHost          String?              @map("smtp_host") @db.VarChar(100)
+  passwordEnc       String?              @map("password_enc") @db.Text
+  ownerEmployeeId   String?              @map("owner_employee_id") @db.Uuid
+  branchId          String?              @map("branch_id") @db.Uuid
+  verticalId        String?              @map("vertical_id") @db.Uuid
+  isShared          Boolean              @default(true) @map("is_shared")
+  isActive          Boolean              @default(true) @map("is_active")
+  aiConsent         Boolean              @default(false) @map("ai_consent")
+  autoAck           Boolean              @default(false) @map("auto_ack")
+  defaultSlaMinutes Int                  @default(240) @map("default_sla_minutes")
+  syncCursor        Json?                @map("sync_cursor")
+  lastSyncAt        DateTime?            @map("last_sync_at") @db.Timestamptz(3)
+  lastSyncError     String?              @map("last_sync_error") @db.VarChar(500)
+  status            EmailAccountStatus   @default(CONNECTED)
+  restricted        Boolean              @default(false)
+  disconnectedAt    DateTime?            @map("disconnected_at") @db.Timestamptz(3)
+  disconnectReason  String?              @map("disconnect_reason") @db.VarChar(300)
+  initialSyncDone   Boolean              @default(false) @map("initial_sync_done")
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?              @map("created_by") @db.Uuid
+  ownerEmployee     Employee?            @relation("EmailAccount_ownerEmployee", fields: [ownerEmployeeId], references: [id])
+  branch            Branch?              @relation("EmailAccount_branch", fields: [branchId], references: [id])
+  vertical          Vertical?            @relation("EmailAccount_vertical", fields: [verticalId], references: [id])
+  emailThreads      EmailThread[]        @relation("EmailThread_account")
+  emailMessages     EmailMessage[]       @relation("EmailMessage_account")
+  accessGrants      EmailAccountAccess[] @relation("EmailAccountAccess_account")
 
   @@index([ownerEmployeeId])
   @@index([branchId])
@@ -2613,42 +2632,63 @@ model EmailAccount {
 
 /// Conversation grouped by Message-ID chain
 model EmailThread {
-  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId        String            @map("account_id") @db.Uuid
-  threadKey        String            @map("thread_key") @db.VarChar(64)
-  subject          String            @db.VarChar(300)
-  clientId         String?           @map("client_id") @db.Uuid
-  vendorId         String?           @map("vendor_id") @db.Uuid
-  enquiryId        String?           @map("enquiry_id") @db.Uuid
-  placementId      String?           @map("placement_id") @db.Uuid
-  assignedToId     String?           @map("assigned_to_id") @db.Uuid
-  status           EmailThreadStatus @default(NEW)
-  urgency          Urgency           @default(NORMAL)
-  aiCategory       AiCategory?       @map("ai_category")
-  summary          String?           @db.Text
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId        String             @map("account_id") @db.Uuid
+  threadKey        String             @map("thread_key") @db.VarChar(64)
+  subject          String             @db.VarChar(300)
+  clientId         String?            @map("client_id") @db.Uuid
+  vendorId         String?            @map("vendor_id") @db.Uuid
+  enquiryId        String?            @map("enquiry_id") @db.Uuid
+  placementId      String?            @map("placement_id") @db.Uuid
+  assignedToId     String?            @map("assigned_to_id") @db.Uuid
+  status           EmailThreadStatus  @default(NEW)
+  urgency          Urgency            @default(NORMAL)
+  aiCategory       AiCategory?        @map("ai_category")
+  summary          String?            @db.Text
   labels           String[]
-  aiExtract        Json?             @map("ai_extract")
-  slaDueAt         DateTime?         @map("sla_due_at") @db.Timestamptz(3)
-  firstRespondedAt DateTime?         @map("first_responded_at") @db.Timestamptz(3)
-  overdue          Boolean           @default(false)
-  lastMessageAt    DateTime?         @map("last_message_at") @db.Timestamptz(3)
-  messageCount     Int               @default(0) @map("message_count")
-  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy        String?           @map("created_by") @db.Uuid
-  account          EmailAccount      @relation("EmailThread_account", fields: [accountId], references: [id])
-  client           Client?           @relation("EmailThread_client", fields: [clientId], references: [id])
-  vendor           Vendor?           @relation("EmailThread_vendor", fields: [vendorId], references: [id])
-  enquiry          Enquiry?          @relation("EmailThread_enquiry", fields: [enquiryId], references: [id])
-  placement        Placement?        @relation("EmailThread_placement", fields: [placementId], references: [id])
-  assignedTo       Employee?         @relation("EmailThread_assignedTo", fields: [assignedToId], references: [id])
-  enquiries        Enquiry[]         @relation("Enquiry_sourceEmailThread")
-  placements       Placement[]       @relation("Placement_sourceEmailThread")
-  tasks            Task[]            @relation("Task_emailThread")
-  emailMessages    EmailMessage[]    @relation("EmailMessage_thread")
-  emailPromises    EmailPromise[]    @relation("EmailPromise_thread")
+  aiExtract        Json?              @map("ai_extract")
+  slaDueAt         DateTime?          @map("sla_due_at") @db.Timestamptz(3)
+  firstRespondedAt DateTime?          @map("first_responded_at") @db.Timestamptz(3)
+  overdue          Boolean            @default(false)
+  lastMessageAt    DateTime?          @map("last_message_at") @db.Timestamptz(3)
+  messageCount     Int                @default(0) @map("message_count")
+  senderAddr       String?            @map("sender_addr") @db.VarChar(150)
+  senderName       String?            @map("sender_name") @db.VarChar(150)
+  aiConfidence     Float?             @map("ai_confidence")
+  categoryByUser   Boolean            @default(false) @map("category_by_user")
+  noReplyNeeded    Boolean            @default(false) @map("no_reply_needed")
+  slaMinutes       Int?               @map("sla_minutes")
+  slaStartedAt     DateTime?          @map("sla_started_at") @db.Timestamptz(3)
+  escalationLevel  Int                @default(0) @map("escalation_level")
+  paused           Boolean            @default(false)
+  pausedAt         DateTime?          @map("paused_at") @db.Timestamptz(3)
+  pauseReason      String?            @map("pause_reason") @db.VarChar(200)
+  pausedTotalSec   Int                @default(0) @map("paused_total_sec")
+  lastInboundAt    DateTime?          @map("last_inbound_at") @db.Timestamptz(3)
+  closedAt         DateTime?          @map("closed_at") @db.Timestamptz(3)
+  deletedAtSource  DateTime?          @map("deleted_at_source") @db.Timestamptz(3)
+  aiAttempted      Boolean            @default(false) @map("ai_attempted")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?            @map("created_by") @db.Uuid
+  account          EmailAccount       @relation("EmailThread_account", fields: [accountId], references: [id])
+  client           Client?            @relation("EmailThread_client", fields: [clientId], references: [id])
+  vendor           Vendor?            @relation("EmailThread_vendor", fields: [vendorId], references: [id])
+  enquiry          Enquiry?           @relation("EmailThread_enquiry", fields: [enquiryId], references: [id])
+  placement        Placement?         @relation("EmailThread_placement", fields: [placementId], references: [id])
+  assignedTo       Employee?          @relation("EmailThread_assignedTo", fields: [assignedToId], references: [id])
+  enquiries        Enquiry[]          @relation("Enquiry_sourceEmailThread")
+  placements       Placement[]        @relation("Placement_sourceEmailThread")
+  tasks            Task[]             @relation("Task_emailThread")
+  emailMessages    EmailMessage[]     @relation("EmailMessage_thread")
+  emailPromises    EmailPromise[]     @relation("EmailPromise_thread")
+  notes            EmailNote[]        @relation("EmailNote_thread")
+  events           EmailThreadEvent[] @relation("EmailThreadEvent_thread")
 
   @@unique([accountId, threadKey])
+  @@index([accountId, status, lastMessageAt(sort: Desc)])
+  @@index([overdue, status])
+  @@index([senderAddr])
   @@index([assignedToId, status, slaDueAt])
   @@index([lastMessageAt(sort: Desc)])
   @@index([clientId])
@@ -2680,6 +2720,11 @@ model EmailMessage {
   sentById         String?           @map("sent_by_id") @db.Uuid
   aiRequestId      String?           @map("ai_request_id") @db.Uuid
   occurredAt       DateTime          @map("occurred_at") @db.Timestamptz(3)
+  aiDraftBody      String?           @map("ai_draft_body") @db.Text
+  autoGenerated    Boolean           @default(false) @map("auto_generated")
+  deliveryStatus   String?           @map("delivery_status") @db.VarChar(20)
+  sendError        String?           @map("send_error") @db.VarChar(300)
+  sentAt           DateTime?         @map("sent_at") @db.Timestamptz(3)
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy        String?           @map("created_by") @db.Uuid
@@ -2715,6 +2760,77 @@ model EmailAttachment {
   @@index([messageId])
   @@index([fileId])
   @@map("email_attachments")
+}
+
+/// Which staff may use a restricted mailbox (accounts with restricted=false are open to every email.inbox holder in scope)
+model EmailAccountAccess {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId  String       @map("account_id") @db.Uuid
+  employeeId String       @map("employee_id") @db.Uuid
+  canSend    Boolean      @default(true) @map("can_send")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?      @map("created_by") @db.Uuid
+  account    EmailAccount @relation("EmailAccountAccess_account", fields: [accountId], references: [id], onDelete: Cascade)
+  employee   Employee     @relation("EmailAccountAccess_employee", fields: [employeeId], references: [id])
+
+  @@unique([accountId, employeeId])
+  @@index([employeeId])
+  @@map("email_account_access")
+}
+
+/// Internal note on a thread (never sent)
+model EmailNote {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId  String      @map("thread_id") @db.Uuid
+  authorId  String      @map("author_id") @db.Uuid
+  body      String      @db.VarChar(4000)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?     @map("created_by") @db.Uuid
+  thread    EmailThread @relation("EmailNote_thread", fields: [threadId], references: [id], onDelete: Cascade)
+  author    Employee    @relation("EmailNote_author", fields: [authorId], references: [id])
+
+  @@index([threadId, createdAt])
+  @@index([authorId])
+  @@map("email_notes")
+}
+
+/// Thread history: assignment, status, pause, escalation (old owners are kept here)
+model EmailThreadEvent {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId  String      @map("thread_id") @db.Uuid
+  type      String      @db.VarChar(30)
+  actorId   String?     @map("actor_id") @db.Uuid
+  data      Json?
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  thread    EmailThread @relation("EmailThreadEvent_thread", fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@map("email_thread_events")
+}
+
+/// Nightly email response scorecard per owner and day
+model EmailScorecardDaily {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date                DateTime @db.Date
+  employeeId          String   @map("employee_id") @db.Uuid
+  branchId            String?  @map("branch_id") @db.Uuid
+  received            Int      @default(0)
+  replied             Int      @default(0)
+  repliedWithinSla    Int      @default(0) @map("replied_within_sla")
+  unanswered          Int      @default(0)
+  overdue             Int      @default(0)
+  medianFirstReplyMin Float?   @map("median_first_reply_min")
+  pausedMin           Int      @default(0) @map("paused_min")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?  @map("created_by") @db.Uuid
+  employee            Employee @relation("EmailScorecardDaily_employee", fields: [employeeId], references: [id])
+
+  @@unique([date, employeeId])
+  @@index([branchId, date])
+  @@map("email_scorecard_dailies")
 }
 
 /// Commitment detected in outgoing mail
@@ -2779,6 +2895,24 @@ model AiRequest {
   @@index([provider, createdAt])
   @@index([userId])
   @@map("ai_requests")
+}
+
+/// Morning briefing generated per user and day (AI narrative or plain numeric fallback)
+model AiBriefing {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  forDate     DateTime @map("for_date") @db.Date
+  language    String   @db.VarChar(2)
+  source      String   @db.VarChar(10)
+  content     Json
+  aiRequestId String?  @map("ai_request_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?  @map("created_by") @db.Uuid
+  user        User     @relation("AiBriefing_user", fields: [userId], references: [id])
+
+  @@unique([userId, forDate])
+  @@map("ai_briefings")
 }
 
 /// Daily AI usage per feature for budget guard
@@ -2962,4 +3096,16 @@ model WaPhoneNumber {
   createdBy     String?  @map("created_by") @db.Uuid
 
   @@map("wa_phone_numbers")
+}
+
+/// Last refresh of each analytics materialized view (migration 20261204200000; read by the dashboards to know which days to compute live)
+model AnalyticsRefreshState {
+  name        String   @id @db.VarChar(60)
+  refreshedAt DateTime @map("refreshed_at") @db.Timestamptz(3)
+  durationMs  Int      @default(0) @map("duration_ms")
+  rowCount    Int      @default(0) @map("row_count")
+  status      String   @default("OK") @db.VarChar(10)
+  error       String?  @db.VarChar(500)
+
+  @@map("analytics_refresh_state")
 }

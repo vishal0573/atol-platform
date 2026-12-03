@@ -28,6 +28,10 @@ import { BlacklistModule } from './modules/blacklist/blacklist.module';
 import { EscalationModule } from './modules/escalation/escalation.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { AuditQueryModule } from './modules/audit/audit-query.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { DashboardsModule } from './modules/dashboards/dashboards.module';
+import { RegistersModule } from './modules/registers/registers.module';
+import { VendorFinderModule } from './modules/vendor-finder/vendor-finder.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { MessagingModule } from './modules/messaging/messaging.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -44,6 +48,8 @@ import { AppVersionMiddleware } from './modules/config/app-version.middleware';
 import { ConfigAdminModule } from './modules/config/config-admin.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
+import { AiModule } from './modules/ai/ai.module';
+import { EmailModule } from './modules/email/email.module';
 
 const headerValue = (v: string | string[] | undefined): string | undefined =>
   Array.isArray(v) ? v[0] : v;
@@ -149,9 +155,15 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     QuotesModule,
     EscalationModule,
     TasksModule,
+    EmailModule,
+    AiModule,
     BlacklistModule,
     AdminQueuesModule,
     AuditQueryModule,
+    AnalyticsModule,
+    DashboardsModule,
+    RegistersModule,
+    VendorFinderModule,
   ],
   providers: [
     // Order matters: throttle -> authenticate -> authorise (doc 09 section 4).

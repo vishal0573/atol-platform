@@ -306,11 +306,31 @@ export class EscalationService implements OnModuleInit, OnApplicationBootstrap {
       payload,
       { type: 'Task', id: task.id },
     );
+    // email reply tasks use the email texts (EV-37); every other task keeps the requirement texts
+    const email = info.kind === 'EMAIL';
     await this.notifier.inApp(notified, {
-      type: level === 0 ? 'task.ack_overdue' : 'escalation.raised',
-      titleKey: level === 0 ? 'notif.task.ack_overdue.title' : 'notif.escalation.raised.title',
-      bodyKey: level === 0 ? 'notif.task.ack_overdue.body' : 'notif.escalation.raised.body',
-      params: { reqNo: info.number ?? '', level },
+      type: email
+        ? level === 0
+          ? 'email.reminder'
+          : 'email.reply_overdue'
+        : level === 0
+          ? 'task.ack_overdue'
+          : 'escalation.raised',
+      titleKey: email
+        ? level === 0
+          ? 'notif.email.reminder.title'
+          : 'notif.email.reply_overdue.title'
+        : level === 0
+          ? 'notif.task.ack_overdue.title'
+          : 'notif.escalation.raised.title',
+      bodyKey: email
+        ? level === 0
+          ? 'notif.email.reminder.body'
+          : 'notif.email.reply_overdue.body'
+        : level === 0
+          ? 'notif.task.ack_overdue.body'
+          : 'notif.escalation.raised.body',
+      params: email ? { subject: info.number ?? '', level } : { reqNo: info.number ?? '', level },
       severity: 'CRITICAL',
       entityType: 'Task',
       entityId: task.id,

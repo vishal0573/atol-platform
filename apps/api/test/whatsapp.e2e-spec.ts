@@ -86,7 +86,10 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
   };
 
   const mkPlacement = async (tag: string) => {
-    const base = await prisma.placement.findFirstOrThrow({ orderBy: { createdAt: 'asc' } });
+    const base = await prisma.placement.findFirstOrThrow({
+      where: { branchId: p1.branchId },
+      orderBy: { createdAt: 'asc' },
+    });
     const p = await prisma.placement.create({
       data: {
         number: `E2E-${sfx}-${tag}`.slice(0, 20),
@@ -180,7 +183,17 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
     quotes = app.get(QuotesService, { strict: false });
     admin = await login(app, ADMIN);
     bm = await login(app, BM);
-    const first = await prisma.placement.findFirstOrThrow({ orderBy: { createdAt: 'asc' } });
+    // the Branch Manager's own branch: other specs seed backdated placements in other branches
+    const bmBranchId = (
+      await prisma.user.findFirstOrThrow({
+        where: { email: BM.identifier },
+        select: { employee: { select: { homeBranchId: true } } },
+      })
+    ).employee?.homeBranchId as string;
+    const first = await prisma.placement.findFirstOrThrow({
+      where: { branchId: bmBranchId },
+      orderBy: { createdAt: 'asc' },
+    });
     p1 = { id: '', branchId: first.branchId, ownerId: first.ownerId };
     otherBranchId = (
       await prisma.branch.findFirstOrThrow({ where: { id: { not: first.branchId } } })
@@ -556,6 +569,13 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
           ratePaise: 1_500_000,
         }),
       );
+      // the handler stores the quote id after submitFromChannel resolves: wait for it, not just for the call
+      await waitUntil(async () => {
+        const m = await prisma.waMessage.findFirst({
+          where: { conversation: { contactPhone: vA.phone }, body: '₹15,000/-' },
+        });
+        return (m?.aiExtract as { quoteId?: string } | null)?.quoteId === 'q-e2e';
+      });
       const wm = await prisma.waMessage.findFirstOrThrow({
         where: { conversation: { contactPhone: vA.phone }, body: '₹15,000/-' },
       });

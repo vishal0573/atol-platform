@@ -620,6 +620,18 @@ abstract class AppLocalizations {
   /// **'Already blocked or request is open.'**
   String get err_blacklist_entry_open;
 
+  /// No description provided for @err_export_limit_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many exports running. Try later.'**
+  String get err_export_limit_reached;
+
+  /// No description provided for @err_export_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many rows to export. Narrow the filters.'**
+  String get err_export_too_large;
+
   /// No description provided for @err_escalation_limit_reached.
   ///
   /// In en, this message translates to:
@@ -709,6 +721,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smart suggestions are off for now.'**
   String get err_ai_budget_exhausted;
+
+  /// No description provided for @err_ai_disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions are switched off.'**
+  String get err_ai_disabled;
+
+  /// No description provided for @err_ai_not_consented.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions are not approved here.'**
+  String get err_ai_not_consented;
+
+  /// No description provided for @err_ai_output_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestion failed. Try again.'**
+  String get err_ai_output_invalid;
+
+  /// No description provided for @err_mailbox_not_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox is not connected.'**
+  String get err_mailbox_not_connected;
+
+  /// No description provided for @err_email_domain_not_allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only ATOL mailboxes can be connected.'**
+  String get err_email_domain_not_allowed;
+
+  /// No description provided for @err_language_not_supported.
+  ///
+  /// In en, this message translates to:
+  /// **'Only English and Hindi are supported.'**
+  String get err_language_not_supported;
+
+  /// No description provided for @err_draft_already_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email was already sent.'**
+  String get err_draft_already_sent;
 
   /// No description provided for @nav_profile.
   ///

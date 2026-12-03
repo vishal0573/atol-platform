@@ -1,0 +1,51 @@
+{
+  "export": {
+    "sheet": {
+      "enquiries": "Enquiry register",
+      "placements": "Placement register",
+      "failed-placements": "Failed and partial placements",
+      "lost-business": "Lost business",
+      "quotes": "Quote register"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "col": {
+      "number": "Number",
+      "type": "Type",
+      "status": "Status",
+      "outcome": "Outcome",
+      "client": "Client",
+      "branch": "Branch",
+      "owner": "Owner",
+      "routes": "Routes",
+      "vehicle_types": "Vehicle types",
+      "qty": "Vehicles",
+      "quotes": "Quotes",
+      "created_at": "Created",
+      "first_quote_at": "First quote",
+      "rate_sent_at": "Rate sent",
+      "rate_sent_late": "Sent late",
+      "reason": "Reason",
+      "closed_at": "Closed",
+      "client_rate": "Client rate",
+      "route": "Route",
+      "vehicle_type": "Vehicle type",
+      "qty_required": "Required",
+      "qty_confirmed": "Confirmed",
+      "loading_at": "Loading",
+      "deadline_at": "Deadline",
+      "overdue": "Overdue",
+      "vendor_rate_avg": "Average vendor rate",
+      "margin": "Margin",
+      "marketing_person": "Marketing person",
+      "requirement": "Requirement",
+      "requirement_type": "Requirement type",
+      "vendor": "Vendor",
+      "vendor_rate": "Vendor rate",
+      "late": "Late",
+      "revision": "Revision",
+      "received_at": "Received",
+      "source": "Source"
+    }
+  }
+}

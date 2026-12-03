@@ -89,6 +89,28 @@ export const envSchema = z
     MESSAGING_MAX_ATTEMPTS: int(5),
     MESSAGING_BACKOFF_MS: int(10_000),
 
+    // AI (ATOL-510): off until ATOL records consent (Q-26); keys never in git.
+    AI_ENABLED: bool.default(false),
+    AI_HTTP_TIMEOUT_MS: int(20_000),
+    GEMINI_API_KEY: optStr,
+    OPENAI_API_KEY: optStr,
+    OPENAI_BASE_URL: optStr,
+    XAI_API_KEY: optStr,
+    XAI_BASE_URL: z.string().default('https://api.x.ai/v1'),
+    // Email (ATOL-501): Zoho Mail (zoho.in) with IMAP/SMTP fallback; nothing connects until configured (Q-25).
+    ZOHO_ENABLED: bool.default(false),
+    ZOHO_DC: z.string().default('in'),
+    ZOHO_CLIENT_ID: optStr,
+    ZOHO_CLIENT_SECRET: optStr,
+    ZOHO_REDIRECT_URI: optStr,
+    ZOHO_API_BASE_URL: optStr,
+    ZOHO_ACCOUNTS_BASE_URL: optStr,
+    EMAIL_POLL_INTERVAL_SEC: int(90),
+    EMAIL_FALLBACK_IMAP: bool.default(false),
+    EMAIL_ALLOWED_DOMAINS: z.string().default('atol.local'),
+    SYSTEM_SMTP_URL: optStr,
+    SYSTEM_MAIL_FROM: z.string().default('ATOL <noreply@atol.local>'),
+
     THROTTLE_DEFAULT_PER_MIN: int(300),
     THROTTLE_LOGIN_PER_MIN: int(10),
     THROTTLE_OTP_PER_10MIN: int(3),

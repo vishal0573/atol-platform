@@ -314,16 +314,22 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /scorecards/refresh | scores.config | on-demand recompute (job) |
 | GET | /leaderboard/vendors | auth (vendor/staff) | partner-visible rank |
 | GET | /analytics/summary | dashboards.view | KPI tiles for scope |
-| GET | /analytics/funnel/enquiries, /analytics/funnel/placements | dashboards.view | `groupBy=branch|region|zone|employee|month`, filters |
-| GET | /analytics/vehicle-share | dashboards.view | own/owner/broker/broker-owner |
-| GET | /analytics/lost-business | dashboards.view | by reason/client/month |
+| GET | /analytics/funnel/enquiries, /analytics/funnel/placements | analytics.funnels | Implemented (Sprint 5). `period=today|week|mtd|last7|last30|lastMonth|ytd` or `from,to` (IST days, max 24 months), `groupBy=none|branch|region|zone|employee`, `branchId,regionId,zoneId,ownerId`, placements `unit=placements|vehicles`. `total` and `data[]` rows carry `counts`, `stages[]` (each with a `drill` = register + filter params), rates and target markers; `freshness` per view |
+| GET | /analytics/vehicle-share | analytics.funnels | Implemented. Confirmed and completed allocation lines by source, `groupBy=none|branch`, `sources[]` ordered by share with `drill` |
+| GET | /analytics/lost-business | analytics.funnels | Implemented. `by=reason|client|month`, `kind=ENQUIRY_LOST|PLACEMENT_FAILED`; whole months |
+| GET, PUT | /analytics/targets | analytics.funnels / analytics.config | Funnel targets (`enquiryConversionPct`, `placementSuccessPct`, `rateSentInTimePct`), company or `branchId` override, stored in the settings registry; `null` clears |
+| GET | /analytics/refresh-status | analytics.config | last refresh of each materialized view |
+| POST | /analytics/refresh | analytics.config | refresh the views now (the BullMQ job `analytics` does it every 15 minutes) |
 | GET | /analytics/heatmap | dashboards.view | `kind=route|demand-hour|delay` |
 | GET | /analytics/league | dashboards.view | branch/employee ranking |
-| GET | /analytics/communication-cost | dashboards.view | channel/template/branch/month |
+| GET | /analytics/communication-cost | comms.cost | Implemented. `from,to` as `YYYY-MM` (max 24 months), `branchId`; rows per month, branch and channel with messages, billable and cost in paise, GST shown separately; scope-filtered |
 | GET | /analytics/app-adoption | dashboards.view | |
-| GET | /analytics/vendor-finder | finder.view | `?routeId&vehicleTypeId&months=6&vendorType&q` -> rows `{vendorId,firm,type,phone,lowestPaise,averagePaise,lastPaise,lastTripAt,trips,quotes,winRate,responseSec,score}`; vendor (buy) rates are visible to all operational roles; client rate/margin columns are never returned |
+| GET | /analytics/vendor-finder | finder.view | Implemented. `?routeId&vehicleTypeId&months=0|1|3|6|12&vendorType&q&branchId&nearby&includeBlacklisted&rank=lowest|average|last|trips|score|name` -> ranked rows `{rank,vendorId,firm,type,trips,sampleSize,lowSample,lastTripAt,quotes,wins,winRatePct,blacklisted,nearby,lowestPaise,averagePaise,lastPaise,contact}`. Rates from completed placements only; the three rate fields and rate ranking need `rates.view` or `placements.allocate`, `contact` needs `finder.contact`; blacklisted vendors are hidden unless `includeBlacklisted` and `blacklist.view`; empty result returns `fallback: MATCHING` |
+| POST | /analytics/vendor-finder/{vendorId}/contact | finder.contact | `{channel: CALL|WHATSAPP}` -> number to use; audited (READ_CONFIDENTIAL) |
 | POST | /analytics/ask | ai.ask | `{question}` -> `{answer, tables[], sources[]}`; AI maps to a whitelist of aggregate queries (never raw SQL) |
-| GET | /dashboards/{role} | dashboards.view | role dashboard payload (`md`, `cmo`, `marketing`, `branch`, `ops`, `zonal`, `management-app`, `partner`) |
+| GET | /dashboards, /dashboards/{kind} | dashboards.view | Implemented. The caller's own dashboard, or `md, cmo, cfo, marketing, branch, ops, zonal, management-app`; `tiles[]` (value, unit, target marker, `drill`), `sections`, `redItems[]`; widgets the role may not see are absent. `partner` stays with the vendor app API |
+| GET | /registers/{name} | reports.registers | Implemented. `name` = `enquiries, placements, failed-placements, lost-business, quotes`; paged, scope-filtered, `columns[]` lists what the role may see |
+| GET | /registers/{name}/export | reports.registers + reports.export | Implemented as a synchronous export: `format=xlsx|csv`, same filters, max 10,000 rows, 3 at a time per user, audited as EXPORT. The asynchronous `/exports/{report}` below stays for bigger sets |
 | GET | /reports | reports.registers | catalogue |
 | POST | /exports/{report} | reports.export | `{format:'xlsx'|'csv'|'pdf', filters}` -> `202 {exportId}`; export honours field groups |
 | GET | /exports/{id} | reports.export | status + signed download URL |

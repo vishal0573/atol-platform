@@ -74,5 +74,41 @@
       "title": "Escalation level {{level}} acknowledged",
       "body": "{{reqNo}}: the escalation notice was seen."
     }
+  },
+  "email": {
+    "assigned": {
+      "title": "New email assigned",
+      "body": "{{subject}} from {{sender}} is yours. Reply within the timer."
+    },
+    "reminder": {
+      "title": "Email reply due soon",
+      "body": "{{subject}}: most of the reply time is used."
+    },
+    "reply_overdue": {
+      "title": "Email reply overdue",
+      "body": "{{subject}} is waiting for a reply (level {{level}})."
+    },
+    "account": {
+      "title": "Mailbox needs attention",
+      "body": "Mailbox {{address}}: {{reason}}."
+    },
+    "summary": {
+      "title": "Daily email summary",
+      "body": "{{overdue}} overdue, {{dueToday}} due today, {{urgent}} urgent."
+    }
+  },
+  "ai": {
+    "budget_80": {
+      "title": "AI budget at {{percent}} percent",
+      "body": "AI usage this month is {{spent}} of {{limit}} rupees."
+    },
+    "budget_100": {
+      "title": "Monthly AI limit reached",
+      "body": "AI features now use the manual fallback until next month or a higher limit."
+    },
+    "briefing": {
+      "title": "Your daily briefing is ready",
+      "body": "{{headline}}"
+    }
   }
 }
