@@ -535,6 +535,38 @@ describe('Email management and AI assistance (e2e)', () => {
       expect(today.body.id).toBe(b2.body.id);
       await X.get('/ai/briefing').expect(403);
     });
+
+    it('never sends subjects of a mailbox without AI consent to the provider in the briefing', async () => {
+      // a unique subject on a thread of this mailbox, first in the briefing's order (overdue, oldest SLA)
+      const probe = `CONSENT-PROBE-${Date.now().toString(36).replace(/[0-9]/g, 'x')}`;
+      const t = await prisma.emailThread.findFirstOrThrow({ where: { accountId } });
+      const saved = {
+        subject: t.subject,
+        overdue: t.overdue,
+        slaDueAt: t.slaDueAt,
+        status: t.status,
+      };
+      await prisma.emailThread.update({
+        where: { id: t.id },
+        data: { subject: probe, overdue: true, slaDueAt: new Date(0), status: 'NEW' },
+      });
+      const sentFor = async () => {
+        const before = ai.calls.length;
+        await B.post('/ai/briefing?force=true', false).expect(200);
+        return ai.calls
+          .slice(before)
+          .map((c) => c.user)
+          .join(' ');
+      };
+      try {
+        expect(await sentFor()).toContain(probe); // control: with consent the subject is used
+        await prisma.emailAccount.update({ where: { id: accountId }, data: { aiConsent: false } });
+        expect(await sentFor()).not.toContain(probe);
+      } finally {
+        await prisma.emailAccount.update({ where: { id: accountId }, data: { aiConsent: true } });
+        await prisma.emailThread.update({ where: { id: t.id }, data: saved });
+      }
+    });
   });
 
   describe('summary and scorecard', () => {

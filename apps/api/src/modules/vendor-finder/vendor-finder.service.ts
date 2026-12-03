@@ -223,8 +223,10 @@ export class VendorFinderService {
             : {}),
           ...(showContact
             ? {
+                // the number itself only comes from POST :vendorId/contact, which is audited
+                // (US-M20-05.4); the list says whether there is one to reveal
                 contact: {
-                  phone: contact?.mobile ?? null,
+                  phoneAvailable: !!contact?.mobile,
                   whatsapp: {
                     available: !!(contact?.whatsapp && !contact.waOptOutAt),
                     reason: !contact?.whatsapp

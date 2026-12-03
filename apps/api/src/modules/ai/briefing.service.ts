@@ -125,12 +125,16 @@ export class BriefingService {
         this.prisma.emailThread.count({
           where: { AND: [open, { overdue: false, slaDueAt: { lte: endOfDay } }] },
         }),
-        this.prisma.emailThread.findMany({
-          where: open,
-          orderBy: [{ overdue: 'desc' }, { slaDueAt: 'asc' }],
-          take: 5,
-          select: { id: true, subject: true, lastInboundAt: true, createdAt: true },
-        }),
+        // Subjects are mail content: only from mailboxes that consented to AI, and only while the
+        // email source is switched on (same gate as triage/summarise/draft). Counts carry no content.
+        (await this.settings.get('ai.sources')).email
+          ? this.prisma.emailThread.findMany({
+              where: { AND: [open, { account: { aiConsent: true } }] },
+              orderBy: [{ overdue: 'desc' }, { slaDueAt: 'asc' }],
+              take: 5,
+              select: { id: true, subject: true, lastInboundAt: true, createdAt: true },
+            })
+          : Promise.resolve([]),
       ]);
       emailsOverdue = overdue;
       emailsDueToday = dueToday;

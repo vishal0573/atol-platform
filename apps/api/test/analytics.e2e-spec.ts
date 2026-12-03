@@ -573,7 +573,8 @@ describe('Analytics, registers, dashboards, finder (e2e)', () => {
         finderFull,
         `/analytics/vendor-finder?${route()}&branchId=${fx.branchA}`,
       ).expect(200);
-      expect(r.body.data[0].contact.phone).toMatch(/^9\d{9}$/);
+      expect(r.body.data[0].contact.phone).toBeUndefined(); // only the audited reveal returns it
+      expect(r.body.data[0].contact.phoneAvailable).toBe(true);
       const c = await request(app.getHttpServer())
         .post(`/api/v1/analytics/vendor-finder/${fx.vendors.v2}/contact`)
         .set(bearer(finderFull))
