@@ -64,6 +64,26 @@ class OutboxRepository {
     return q.map((r) => r.read(count) ?? 0).watchSingle();
   }
 
+  /// Live list of unsent entries (pending + failed), oldest first. Screens
+  /// match them by `path` to show "Not sent" on the right row.
+  Stream<List<OutboxEntry>> watchUnsent() =>
+      (_db.select(_db.outbox)
+            ..where(
+              (t) =>
+                  t.status.equalsValue(OutboxStatus.pending) |
+                  t.status.equalsValue(OutboxStatus.failed),
+            )
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .watch();
+
+  Future<OutboxEntry?> byId(String id) =>
+      (_db.select(_db.outbox)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  /// Removes an entry (the user cancelled it, or it was rejected while the
+  /// user was still on the form and will correct and resend).
+  Future<void> discard(String id) =>
+      (_db.delete(_db.outbox)..where((t) => t.id.equals(id))).go();
+
   Future<void> markSent(String id) =>
       (_db.update(_db.outbox)..where((t) => t.id.equals(id))).write(
         const OutboxCompanion(

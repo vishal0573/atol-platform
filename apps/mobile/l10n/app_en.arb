@@ -240,5 +240,204 @@
     }
   },
   "upgrade_check_again": "I have updated - check again",
-  "upgrade_still_old": "Still the old version. Update the app, then try again."
+  "upgrade_still_old": "Still the old version. Update the app, then try again.",
+  "state_last_updated": "Saved data. Last updated {time}",
+  "@state_last_updated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "state_partial_failed": "Some items could not load. Pull down to refresh.",
+  "outbox_saved_will_send": "Saved. It will be sent when you are online.",
+  "unit_vehicles": "{count, plural, =1{1 vehicle} other{{count} vehicles}}",
+  "@unit_vehicles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priority_urgent": "Urgent",
+  "priority_critical": "Critical",
+  "req_list_title": "Requirements for you",
+  "req_empty_title": "No requirements right now",
+  "req_empty_body": "New requirements will show here.",
+  "req_new": "New",
+  "req_route": "{from} to {to}",
+  "@req_route": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "req_more_lines": "{count, plural, =1{+1 more route} other{+{count} more routes}}",
+  "@req_more_lines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "req_vehicles_of_type": "{count, plural, =1{1 vehicle, {type}} other{{count} vehicles, {type}}}",
+  "@req_vehicles_of_type": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "req_loading_on": "Loading: {when}",
+  "@req_loading_on": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "req_quote_by": "Quote by {when}",
+  "@req_quote_by": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "req_detail_title": "Requirement",
+  "req_quote_deadline": "Quote deadline",
+  "req_loading_point": "Loading point",
+  "req_unloading_point": "Unloading point",
+  "req_remarks": "Remarks",
+  "req_my_vehicles": "Your vehicles",
+  "req_no_allocation": "No vehicle has been given to you on this requirement yet.",
+  "req_line_no": "Route {n}",
+  "@req_line_no": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "req_weight_tonnes": "Weight: {weight} MT",
+  "@req_weight_tonnes": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "req_vehicle_no": "Vehicle {n}",
+  "@req_vehicle_no": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "req_my_rate": "Your agreed rate",
+  "req_vehicle_number": "Vehicle number",
+  "req_driver": "Driver",
+  "req_reporting_time": "Reporting time",
+  "req_details_needed": "Send the vehicle number and driver details.",
+  "req_add_vehicle": "Add vehicle and driver",
+  "req_decline": "We cannot give this vehicle",
+  "req_decline_title": "Decline this vehicle?",
+  "req_decline_body": "ATOL will ask someone else for this vehicle.",
+  "req_decline_confirm": "Yes, decline",
+  "req_decline_done": "Declined",
+  "req_decline_queued": "Decline will be sent when you are online.",
+  "req_vehicle_saved": "Vehicle details sent",
+  "req_vehicle_number_required": "Enter the vehicle number",
+  "req_vehicle_number_invalid": "Enter a valid number, for example MH04AB1234",
+  "req_driver_name": "Driver name",
+  "req_driver_name_required": "Enter the driver name",
+  "req_driver_mobile": "Driver mobile number",
+  "req_send_details": "Send details",
+  "team_requirements_title": "My requirements",
+  "team_enquiries_title": "Enquiries",
+  "team_kind_enquiry": "Enquiry",
+  "team_kind_placement": "Placement",
+  "team_empty_title": "No requirements yet",
+  "team_empty_body": "Enquiries and placements of your branch will show here.",
+  "fleet_title": "Own fleet",
+  "fleet_set_available": "Mark available",
+  "fleet_set_on_trip": "Mark on trip",
+  "fleet_set_maintenance": "Mark maintenance",
+  "fleet_stale": "Not updated for a while. Please check.",
+  "fleet_saved": "Status saved",
+  "fleet_empty_title": "No own vehicles",
+  "fleet_empty_body": "Vehicles of your branch will show here.",
+  "enq_new_button": "New enquiry",
+  "enq_new_title": "Post an enquiry",
+  "enq_client": "Client",
+  "enq_from": "From",
+  "enq_to": "To",
+  "enq_vehicle_type": "Vehicle type",
+  "enq_vehicles_count": "Number of vehicles",
+  "enq_fewer": "One less",
+  "enq_more": "One more",
+  "enq_loading_time": "Loading date and time",
+  "enq_remarks": "Remarks (optional)",
+  "enq_required": "Please choose this",
+  "enq_location_hint": "City name, old name or PIN",
+  "enq_pin_helper": "Know the PIN? Type it to fill the From city.",
+  "enq_pin_no_location": "This PIN has no matching city in the list. Choose From yourself.",
+  "enq_no_route": "There is no route between these two places yet. Ask the office to add it.",
+  "enq_post_button": "Post enquiry",
+  "enq_post_now": "Post now",
+  "enq_saved_not_posted": "The enquiry is saved but not posted yet. Tap Post now.",
+  "enq_duplicate_title": "Similar enquiry exists",
+  "enq_duplicate_body": "A similar enquiry was posted recently. Post this one too?",
+  "enq_post_anyway": "Yes, post",
+  "enq_posted_title": "Enquiry posted",
+  "enq_done": "Done",
+  "enq_post_another": "Post another",
+  "picker_search": "Search",
+  "picker_no_results": "Nothing found",
+  "picker_no_results_body": "Try another spelling.",
+  "pin_label": "PIN code",
+  "pin_found": "{city}, {district}, {state}",
+  "@pin_found": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "district": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "pin_offline_unknown": "No internet and this PIN is not saved on the phone yet.",
+  "push_title": "Notifications",
+  "push_headline": "Get new requirements on time",
+  "push_body": "Allow notifications so ATOL can tell you about new requirements and deadlines. You can change this any time in the phone settings.",
+  "push_point_new": "A new requirement for you",
+  "push_point_deadline": "Quote time is about to end",
+  "push_point_quiet": "No spam. Only what needs your action.",
+  "push_allow": "Allow notifications",
+  "push_not_now": "Not now",
+  "err_confirmation_required": "Please confirm to continue.",
+  "err_pin_not_found": "This PIN was not found.",
+  "err_invalid_pin": "Enter a 6-digit PIN code.",
+  "err_qty_exceeds_remaining": "Not enough vehicles are left on this line.",
+  "err_qty_exceeds_required": "You asked for more vehicles than needed.",
+  "err_not_own_fleet": "This vehicle is not in your own fleet.",
+  "err_invalid_date_range": "The end must be after the start.",
+  "err_invalid_mobile": "Enter a valid 10-digit mobile number.",
+  "err_invalid_reg_no": "Enter a valid vehicle number, for example MH04AB1234.",
+  "err_loading_time_passed": "Loading time has passed.",
+  "err_vehicle_not_available": "This vehicle is not available.",
+  "err_ref_not_found": "One of the chosen items no longer exists.",
+  "err_invalid_transition": "This change is not allowed right now."
 }

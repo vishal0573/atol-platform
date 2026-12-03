@@ -440,4 +440,387 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get upgrade_still_old =>
       'अभी भी पुराना वर्ज़न है। ऐप अपडेट करके फिर कोशिश करें।';
+
+  @override
+  String state_last_updated(String time) {
+    return 'सेव किया हुआ डेटा। आखिरी अपडेट $time';
+  }
+
+  @override
+  String get state_partial_failed =>
+      'कुछ आइटम लोड नहीं हो पाए। रीफ्रेश करने के लिए नीचे खींचें।';
+
+  @override
+  String get outbox_saved_will_send =>
+      'सेव हो गया। इंटरनेट आने पर भेज दिया जाएगा।';
+
+  @override
+  String unit_vehicles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count गाड़ियाँ',
+      one: '1 गाड़ी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get priority_urgent => 'ज़रूरी';
+
+  @override
+  String get priority_critical => 'बहुत ज़रूरी';
+
+  @override
+  String get req_list_title => 'आपके लिए रिक्वायरमेंट';
+
+  @override
+  String get req_empty_title => 'अभी कोई रिक्वायरमेंट नहीं';
+
+  @override
+  String get req_empty_body => 'नई रिक्वायरमेंट यहाँ दिखेंगी।';
+
+  @override
+  String get req_new => 'नई';
+
+  @override
+  String req_route(String from, String to) {
+    return '$from से $to';
+  }
+
+  @override
+  String req_more_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count और रूट',
+      one: '+1 और रूट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String req_vehicles_of_type(int count, String type) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count गाड़ियाँ, $type',
+      one: '1 गाड़ी, $type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String req_loading_on(String when) {
+    return 'लोडिंग: $when';
+  }
+
+  @override
+  String req_quote_by(String when) {
+    return 'कोटेशन का समय: $when';
+  }
+
+  @override
+  String get req_detail_title => 'रिक्वायरमेंट';
+
+  @override
+  String get req_quote_deadline => 'कोटेशन की आखिरी समय-सीमा';
+
+  @override
+  String get req_loading_point => 'लोडिंग की जगह';
+
+  @override
+  String get req_unloading_point => 'उतारने की जगह';
+
+  @override
+  String get req_remarks => 'टिप्पणी';
+
+  @override
+  String get req_my_vehicles => 'आपकी गाड़ियाँ';
+
+  @override
+  String get req_no_allocation =>
+      'इस रिक्वायरमेंट में अभी आपको कोई गाड़ी नहीं मिली है।';
+
+  @override
+  String req_line_no(int n) {
+    return 'रूट $n';
+  }
+
+  @override
+  String req_weight_tonnes(String weight) {
+    return 'वज़न: $weight टन';
+  }
+
+  @override
+  String req_vehicle_no(int n) {
+    return 'गाड़ी $n';
+  }
+
+  @override
+  String get req_my_rate => 'आपका तय रेट';
+
+  @override
+  String get req_vehicle_number => 'गाड़ी नंबर';
+
+  @override
+  String get req_driver => 'ड्राइवर';
+
+  @override
+  String get req_reporting_time => 'रिपोर्टिंग का समय';
+
+  @override
+  String get req_details_needed => 'गाड़ी नंबर और ड्राइवर की जानकारी भेजें।';
+
+  @override
+  String get req_add_vehicle => 'गाड़ी और ड्राइवर जोड़ें';
+
+  @override
+  String get req_decline => 'यह गाड़ी नहीं दे सकते';
+
+  @override
+  String get req_decline_title => 'यह गाड़ी मना करें?';
+
+  @override
+  String get req_decline_body => 'ATOL यह गाड़ी किसी और से मँगवाएगा।';
+
+  @override
+  String get req_decline_confirm => 'हाँ, मना करें';
+
+  @override
+  String get req_decline_done => 'मना कर दिया';
+
+  @override
+  String get req_decline_queued => 'इंटरनेट आने पर मना करने की बात भेजी जाएगी।';
+
+  @override
+  String get req_vehicle_saved => 'गाड़ी की जानकारी भेज दी गई';
+
+  @override
+  String get req_vehicle_number_required => 'गाड़ी नंबर डालें';
+
+  @override
+  String get req_vehicle_number_invalid => 'सही नंबर डालें, जैसे MH04AB1234';
+
+  @override
+  String get req_driver_name => 'ड्राइवर का नाम';
+
+  @override
+  String get req_driver_name_required => 'ड्राइवर का नाम डालें';
+
+  @override
+  String get req_driver_mobile => 'ड्राइवर का मोबाइल नंबर';
+
+  @override
+  String get req_send_details => 'जानकारी भेजें';
+
+  @override
+  String get team_requirements_title => 'मेरी रिक्वायरमेंट';
+
+  @override
+  String get team_enquiries_title => 'पूछताछ';
+
+  @override
+  String get team_kind_enquiry => 'पूछताछ';
+
+  @override
+  String get team_kind_placement => 'प्लेसमेंट';
+
+  @override
+  String get team_empty_title => 'अभी कोई रिक्वायरमेंट नहीं';
+
+  @override
+  String get team_empty_body =>
+      'आपकी शाखा की पूछताछ और प्लेसमेंट यहाँ दिखेंगी।';
+
+  @override
+  String get fleet_title => 'अपनी गाड़ियाँ';
+
+  @override
+  String get fleet_set_available => 'खाली करें';
+
+  @override
+  String get fleet_set_on_trip => 'सफर में करें';
+
+  @override
+  String get fleet_set_maintenance => 'मरम्मत में करें';
+
+  @override
+  String get fleet_stale => 'काफी समय से अपडेट नहीं हुआ। कृपया देखें।';
+
+  @override
+  String get fleet_saved => 'स्थिति सेव हो गई';
+
+  @override
+  String get fleet_empty_title => 'अपनी कोई गाड़ी नहीं';
+
+  @override
+  String get fleet_empty_body => 'आपकी शाखा की गाड़ियाँ यहाँ दिखेंगी।';
+
+  @override
+  String get enq_new_button => 'नई पूछताछ';
+
+  @override
+  String get enq_new_title => 'पूछताछ भेजें';
+
+  @override
+  String get enq_client => 'क्लाइंट';
+
+  @override
+  String get enq_from => 'कहाँ से';
+
+  @override
+  String get enq_to => 'कहाँ तक';
+
+  @override
+  String get enq_vehicle_type => 'गाड़ी का टाइप';
+
+  @override
+  String get enq_vehicles_count => 'गाड़ियों की संख्या';
+
+  @override
+  String get enq_fewer => 'एक कम';
+
+  @override
+  String get enq_more => 'एक ज़्यादा';
+
+  @override
+  String get enq_loading_time => 'लोडिंग की तारीख और समय';
+
+  @override
+  String get enq_remarks => 'टिप्पणी (ज़रूरी नहीं)';
+
+  @override
+  String get enq_required => 'यह चुनें';
+
+  @override
+  String get enq_location_hint => 'शहर का नाम, पुराना नाम या पिन';
+
+  @override
+  String get enq_pin_helper => 'पिन पता है? डालें, कहाँ से का शहर भर जाएगा।';
+
+  @override
+  String get enq_pin_no_location =>
+      'इस पिन का शहर सूची में नहीं है। कहाँ से खुद चुनें।';
+
+  @override
+  String get enq_no_route =>
+      'इन दोनों जगहों के बीच अभी रूट नहीं है। ऑफिस से जुड़वाएँ।';
+
+  @override
+  String get enq_post_button => 'पूछताछ भेजें';
+
+  @override
+  String get enq_post_now => 'अभी भेजें';
+
+  @override
+  String get enq_saved_not_posted =>
+      'पूछताछ सेव है पर अभी भेजी नहीं गई। अभी भेजें दबाएँ।';
+
+  @override
+  String get enq_duplicate_title => 'मिलती-जुलती पूछताछ है';
+
+  @override
+  String get enq_duplicate_body =>
+      'ऐसी ही पूछताछ अभी भेजी जा चुकी है। इसे भी भेजें?';
+
+  @override
+  String get enq_post_anyway => 'हाँ, भेजें';
+
+  @override
+  String get enq_posted_title => 'पूछताछ भेज दी गई';
+
+  @override
+  String get enq_done => 'हो गया';
+
+  @override
+  String get enq_post_another => 'एक और भेजें';
+
+  @override
+  String get picker_search => 'खोजें';
+
+  @override
+  String get picker_no_results => 'कुछ नहीं मिला';
+
+  @override
+  String get picker_no_results_body => 'दूसरी स्पेलिंग से खोजें।';
+
+  @override
+  String get pin_label => 'पिन कोड';
+
+  @override
+  String pin_found(String city, String district, String state) {
+    return '$city, $district, $state';
+  }
+
+  @override
+  String get pin_offline_unknown =>
+      'इंटरनेट नहीं है और यह पिन फ़ोन में सेव नहीं है।';
+
+  @override
+  String get push_title => 'नोटिफिकेशन';
+
+  @override
+  String get push_headline => 'नई रिक्वायरमेंट समय पर पाएँ';
+
+  @override
+  String get push_body =>
+      'नोटिफिकेशन चालू करें ताकि ATOL आपको नई रिक्वायरमेंट और समय-सीमा बता सके। यह फ़ोन की सेटिंग में कभी भी बदल सकते हैं।';
+
+  @override
+  String get push_point_new => 'आपके लिए नई रिक्वायरमेंट';
+
+  @override
+  String get push_point_deadline => 'कोटेशन का समय खत्म होने वाला है';
+
+  @override
+  String get push_point_quiet => 'फालतू मैसेज नहीं। सिर्फ़ ज़रूरी बातें।';
+
+  @override
+  String get push_allow => 'नोटिफिकेशन चालू करें';
+
+  @override
+  String get push_not_now => 'अभी नहीं';
+
+  @override
+  String get err_confirmation_required => 'जारी रखने के लिए पुष्टि करें।';
+
+  @override
+  String get err_pin_not_found => 'यह पिन नहीं मिला।';
+
+  @override
+  String get err_invalid_pin => '6 अंकों का पिन कोड डालें।';
+
+  @override
+  String get err_qty_exceeds_remaining =>
+      'इस लाइन में इतनी गाड़ियाँ बाकी नहीं हैं।';
+
+  @override
+  String get err_qty_exceeds_required =>
+      'ज़रूरत से ज़्यादा गाड़ियाँ माँगी गई हैं।';
+
+  @override
+  String get err_not_own_fleet => 'यह गाड़ी आपकी अपनी गाड़ियों में नहीं है।';
+
+  @override
+  String get err_invalid_date_range =>
+      'खत्म होने का समय शुरू के बाद का होना चाहिए।';
+
+  @override
+  String get err_invalid_mobile => '10 अंकों का सही मोबाइल नंबर डालें।';
+
+  @override
+  String get err_invalid_reg_no => 'सही गाड़ी नंबर डालें, जैसे MH04AB1234।';
+
+  @override
+  String get err_loading_time_passed => 'लोडिंग का समय निकल चुका है।';
+
+  @override
+  String get err_vehicle_not_available => 'यह गाड़ी उपलब्ध नहीं है।';
+
+  @override
+  String get err_ref_not_found => 'चुनी हुई कोई चीज़ अब मौजूद नहीं है।';
+
+  @override
+  String get err_invalid_transition => 'अभी यह बदलाव संभव नहीं है।';
 }

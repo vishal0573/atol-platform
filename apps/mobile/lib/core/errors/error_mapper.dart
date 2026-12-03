@@ -1,5 +1,6 @@
 import 'package:atol_mobile/core/errors/error_codes.dart';
 import 'package:atol_mobile/core/errors/error_messages.g.dart';
+import 'package:atol_mobile/core/errors/extra_error_messages.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
@@ -65,7 +66,9 @@ Failure failureFromDio(DioException e) {
 /// (so offline-queued errors render in the current language).
 String failureMessage(AppLocalizations l, Failure f) {
   if (f is NetworkFailure) return l.err_network;
-  final byCode = f.code == null ? null : errorMessageForCode(l, f.code!);
+  final byCode = f.code == null
+      ? null
+      : errorMessageForCode(l, f.code!) ?? extraErrorMessage(l, f.code!);
   if (byCode != null) return byCode;
   return switch (f) {
     NetworkFailure() => l.err_network,

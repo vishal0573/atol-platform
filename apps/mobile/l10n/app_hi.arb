@@ -188,5 +188,204 @@
     }
   },
   "upgrade_check_again": "मैंने अपडेट कर लिया - फिर जाँचें",
-  "upgrade_still_old": "अभी भी पुराना वर्ज़न है। ऐप अपडेट करके फिर कोशिश करें।"
+  "upgrade_still_old": "अभी भी पुराना वर्ज़न है। ऐप अपडेट करके फिर कोशिश करें।",
+  "state_last_updated": "सेव किया हुआ डेटा। आखिरी अपडेट {time}",
+  "@state_last_updated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "state_partial_failed": "कुछ आइटम लोड नहीं हो पाए। रीफ्रेश करने के लिए नीचे खींचें।",
+  "outbox_saved_will_send": "सेव हो गया। इंटरनेट आने पर भेज दिया जाएगा।",
+  "unit_vehicles": "{count, plural, =1{1 गाड़ी} other{{count} गाड़ियाँ}}",
+  "@unit_vehicles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priority_urgent": "ज़रूरी",
+  "priority_critical": "बहुत ज़रूरी",
+  "req_list_title": "आपके लिए रिक्वायरमेंट",
+  "req_empty_title": "अभी कोई रिक्वायरमेंट नहीं",
+  "req_empty_body": "नई रिक्वायरमेंट यहाँ दिखेंगी।",
+  "req_new": "नई",
+  "req_route": "{from} से {to}",
+  "@req_route": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "req_more_lines": "{count, plural, =1{+1 और रूट} other{+{count} और रूट}}",
+  "@req_more_lines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "req_vehicles_of_type": "{count, plural, =1{1 गाड़ी, {type}} other{{count} गाड़ियाँ, {type}}}",
+  "@req_vehicles_of_type": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "req_loading_on": "लोडिंग: {when}",
+  "@req_loading_on": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "req_quote_by": "कोटेशन का समय: {when}",
+  "@req_quote_by": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "req_detail_title": "रिक्वायरमेंट",
+  "req_quote_deadline": "कोटेशन की आखिरी समय-सीमा",
+  "req_loading_point": "लोडिंग की जगह",
+  "req_unloading_point": "उतारने की जगह",
+  "req_remarks": "टिप्पणी",
+  "req_my_vehicles": "आपकी गाड़ियाँ",
+  "req_no_allocation": "इस रिक्वायरमेंट में अभी आपको कोई गाड़ी नहीं मिली है।",
+  "req_line_no": "रूट {n}",
+  "@req_line_no": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "req_weight_tonnes": "वज़न: {weight} टन",
+  "@req_weight_tonnes": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "req_vehicle_no": "गाड़ी {n}",
+  "@req_vehicle_no": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "req_my_rate": "आपका तय रेट",
+  "req_vehicle_number": "गाड़ी नंबर",
+  "req_driver": "ड्राइवर",
+  "req_reporting_time": "रिपोर्टिंग का समय",
+  "req_details_needed": "गाड़ी नंबर और ड्राइवर की जानकारी भेजें।",
+  "req_add_vehicle": "गाड़ी और ड्राइवर जोड़ें",
+  "req_decline": "यह गाड़ी नहीं दे सकते",
+  "req_decline_title": "यह गाड़ी मना करें?",
+  "req_decline_body": "ATOL यह गाड़ी किसी और से मँगवाएगा।",
+  "req_decline_confirm": "हाँ, मना करें",
+  "req_decline_done": "मना कर दिया",
+  "req_decline_queued": "इंटरनेट आने पर मना करने की बात भेजी जाएगी।",
+  "req_vehicle_saved": "गाड़ी की जानकारी भेज दी गई",
+  "req_vehicle_number_required": "गाड़ी नंबर डालें",
+  "req_vehicle_number_invalid": "सही नंबर डालें, जैसे MH04AB1234",
+  "req_driver_name": "ड्राइवर का नाम",
+  "req_driver_name_required": "ड्राइवर का नाम डालें",
+  "req_driver_mobile": "ड्राइवर का मोबाइल नंबर",
+  "req_send_details": "जानकारी भेजें",
+  "team_requirements_title": "मेरी रिक्वायरमेंट",
+  "team_enquiries_title": "पूछताछ",
+  "team_kind_enquiry": "पूछताछ",
+  "team_kind_placement": "प्लेसमेंट",
+  "team_empty_title": "अभी कोई रिक्वायरमेंट नहीं",
+  "team_empty_body": "आपकी शाखा की पूछताछ और प्लेसमेंट यहाँ दिखेंगी।",
+  "fleet_title": "अपनी गाड़ियाँ",
+  "fleet_set_available": "खाली करें",
+  "fleet_set_on_trip": "सफर में करें",
+  "fleet_set_maintenance": "मरम्मत में करें",
+  "fleet_stale": "काफी समय से अपडेट नहीं हुआ। कृपया देखें।",
+  "fleet_saved": "स्थिति सेव हो गई",
+  "fleet_empty_title": "अपनी कोई गाड़ी नहीं",
+  "fleet_empty_body": "आपकी शाखा की गाड़ियाँ यहाँ दिखेंगी।",
+  "enq_new_button": "नई पूछताछ",
+  "enq_new_title": "पूछताछ भेजें",
+  "enq_client": "क्लाइंट",
+  "enq_from": "कहाँ से",
+  "enq_to": "कहाँ तक",
+  "enq_vehicle_type": "गाड़ी का टाइप",
+  "enq_vehicles_count": "गाड़ियों की संख्या",
+  "enq_fewer": "एक कम",
+  "enq_more": "एक ज़्यादा",
+  "enq_loading_time": "लोडिंग की तारीख और समय",
+  "enq_remarks": "टिप्पणी (ज़रूरी नहीं)",
+  "enq_required": "यह चुनें",
+  "enq_location_hint": "शहर का नाम, पुराना नाम या पिन",
+  "enq_pin_helper": "पिन पता है? डालें, कहाँ से का शहर भर जाएगा।",
+  "enq_pin_no_location": "इस पिन का शहर सूची में नहीं है। कहाँ से खुद चुनें।",
+  "enq_no_route": "इन दोनों जगहों के बीच अभी रूट नहीं है। ऑफिस से जुड़वाएँ।",
+  "enq_post_button": "पूछताछ भेजें",
+  "enq_post_now": "अभी भेजें",
+  "enq_saved_not_posted": "पूछताछ सेव है पर अभी भेजी नहीं गई। अभी भेजें दबाएँ।",
+  "enq_duplicate_title": "मिलती-जुलती पूछताछ है",
+  "enq_duplicate_body": "ऐसी ही पूछताछ अभी भेजी जा चुकी है। इसे भी भेजें?",
+  "enq_post_anyway": "हाँ, भेजें",
+  "enq_posted_title": "पूछताछ भेज दी गई",
+  "enq_done": "हो गया",
+  "enq_post_another": "एक और भेजें",
+  "picker_search": "खोजें",
+  "picker_no_results": "कुछ नहीं मिला",
+  "picker_no_results_body": "दूसरी स्पेलिंग से खोजें।",
+  "pin_label": "पिन कोड",
+  "pin_found": "{city}, {district}, {state}",
+  "@pin_found": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "district": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "pin_offline_unknown": "इंटरनेट नहीं है और यह पिन फ़ोन में सेव नहीं है।",
+  "push_title": "नोटिफिकेशन",
+  "push_headline": "नई रिक्वायरमेंट समय पर पाएँ",
+  "push_body": "नोटिफिकेशन चालू करें ताकि ATOL आपको नई रिक्वायरमेंट और समय-सीमा बता सके। यह फ़ोन की सेटिंग में कभी भी बदल सकते हैं।",
+  "push_point_new": "आपके लिए नई रिक्वायरमेंट",
+  "push_point_deadline": "कोटेशन का समय खत्म होने वाला है",
+  "push_point_quiet": "फालतू मैसेज नहीं। सिर्फ़ ज़रूरी बातें।",
+  "push_allow": "नोटिफिकेशन चालू करें",
+  "push_not_now": "अभी नहीं",
+  "err_confirmation_required": "जारी रखने के लिए पुष्टि करें।",
+  "err_pin_not_found": "यह पिन नहीं मिला।",
+  "err_invalid_pin": "6 अंकों का पिन कोड डालें।",
+  "err_qty_exceeds_remaining": "इस लाइन में इतनी गाड़ियाँ बाकी नहीं हैं।",
+  "err_qty_exceeds_required": "ज़रूरत से ज़्यादा गाड़ियाँ माँगी गई हैं।",
+  "err_not_own_fleet": "यह गाड़ी आपकी अपनी गाड़ियों में नहीं है।",
+  "err_invalid_date_range": "खत्म होने का समय शुरू के बाद का होना चाहिए।",
+  "err_invalid_mobile": "10 अंकों का सही मोबाइल नंबर डालें।",
+  "err_invalid_reg_no": "सही गाड़ी नंबर डालें, जैसे MH04AB1234।",
+  "err_loading_time_passed": "लोडिंग का समय निकल चुका है।",
+  "err_vehicle_not_available": "यह गाड़ी उपलब्ध नहीं है।",
+  "err_ref_not_found": "चुनी हुई कोई चीज़ अब मौजूद नहीं है।",
+  "err_invalid_transition": "अभी यह बदलाव संभव नहीं है।"
 }

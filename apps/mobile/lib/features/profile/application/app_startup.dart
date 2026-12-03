@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:atol_mobile/core/config/app_config_cache.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
+import 'package:atol_mobile/features/notifications/application/push_providers.dart';
 import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,7 +51,7 @@ final appStartupProvider = Provider<void>((ref) {
             .registerCurrentDevice(
               appVersion: ref.read(appVersionProvider),
               name: name,
-              // TODO(ATOL-324): pass the FCM token once firebase_messaging is set up.
+              fcmToken: await ref.read(pushServiceProvider).token(),
             );
       }
     } on Object {

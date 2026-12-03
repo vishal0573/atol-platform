@@ -1,8 +1,12 @@
 import 'package:atol_mobile/app/flavors/flavor_routes.dart';
+import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/home/presentation/home_screen.dart';
+import 'package:atol_mobile/features/notifications/presentation/notification_permission_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
+import 'package:atol_mobile/features/requirements/presentation/partner_requirements_screen.dart';
+import 'package:atol_mobile/features/team_requirements/presentation/team_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +18,22 @@ abstract final class Routes {
   static const home = '/home';
   static const profile = '/profile';
   static const devices = '/devices';
+
+  /// Team: own-branch requirements, enquiries, quick post and own fleet.
+  static const requirements = '/requirements';
+  static const enquiries = '/enquiries';
+  static const enquiryNew = '/enquiries/new';
+  static const fleet = '/fleet';
+
+  /// Explained notification-permission screen (ATOL-324).
+  static const notificationPermission = '/notifications/permission';
+
+  /// Partner: detail of a requirement; [kind] is `enquiry` or `placement`.
+  static String requirement(String kind, String id) =>
+      '/requirements/$kind/$id';
+
+  static String addVehicle(String placementId, int lineNo) =>
+      '/requirements/placement/$placementId/line/$lineNo/vehicle';
 }
 
 /// Notifies go_router when the session changes so `redirect` re-runs.
@@ -85,7 +105,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
-      GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: Routes.home,
+        builder: (_, _) => switch (config.flavor) {
+          Flavor.partner => const PartnerRequirementsScreen(),
+          Flavor.team => const TeamHomeScreen(),
+          Flavor.management => const HomeScreen(),
+        },
+      ),
+      GoRoute(
+        path: Routes.notificationPermission,
+        builder: (_, _) => const NotificationPermissionScreen(),
+      ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       ...flavorRoutes(config.flavor),
     ],

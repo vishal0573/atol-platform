@@ -434,4 +434,389 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get upgrade_still_old =>
       'Still the old version. Update the app, then try again.';
+
+  @override
+  String state_last_updated(String time) {
+    return 'Saved data. Last updated $time';
+  }
+
+  @override
+  String get state_partial_failed =>
+      'Some items could not load. Pull down to refresh.';
+
+  @override
+  String get outbox_saved_will_send =>
+      'Saved. It will be sent when you are online.';
+
+  @override
+  String unit_vehicles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vehicles',
+      one: '1 vehicle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get priority_urgent => 'Urgent';
+
+  @override
+  String get priority_critical => 'Critical';
+
+  @override
+  String get req_list_title => 'Requirements for you';
+
+  @override
+  String get req_empty_title => 'No requirements right now';
+
+  @override
+  String get req_empty_body => 'New requirements will show here.';
+
+  @override
+  String get req_new => 'New';
+
+  @override
+  String req_route(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String req_more_lines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more routes',
+      one: '+1 more route',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String req_vehicles_of_type(int count, String type) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vehicles, $type',
+      one: '1 vehicle, $type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String req_loading_on(String when) {
+    return 'Loading: $when';
+  }
+
+  @override
+  String req_quote_by(String when) {
+    return 'Quote by $when';
+  }
+
+  @override
+  String get req_detail_title => 'Requirement';
+
+  @override
+  String get req_quote_deadline => 'Quote deadline';
+
+  @override
+  String get req_loading_point => 'Loading point';
+
+  @override
+  String get req_unloading_point => 'Unloading point';
+
+  @override
+  String get req_remarks => 'Remarks';
+
+  @override
+  String get req_my_vehicles => 'Your vehicles';
+
+  @override
+  String get req_no_allocation =>
+      'No vehicle has been given to you on this requirement yet.';
+
+  @override
+  String req_line_no(int n) {
+    return 'Route $n';
+  }
+
+  @override
+  String req_weight_tonnes(String weight) {
+    return 'Weight: $weight MT';
+  }
+
+  @override
+  String req_vehicle_no(int n) {
+    return 'Vehicle $n';
+  }
+
+  @override
+  String get req_my_rate => 'Your agreed rate';
+
+  @override
+  String get req_vehicle_number => 'Vehicle number';
+
+  @override
+  String get req_driver => 'Driver';
+
+  @override
+  String get req_reporting_time => 'Reporting time';
+
+  @override
+  String get req_details_needed =>
+      'Send the vehicle number and driver details.';
+
+  @override
+  String get req_add_vehicle => 'Add vehicle and driver';
+
+  @override
+  String get req_decline => 'We cannot give this vehicle';
+
+  @override
+  String get req_decline_title => 'Decline this vehicle?';
+
+  @override
+  String get req_decline_body => 'ATOL will ask someone else for this vehicle.';
+
+  @override
+  String get req_decline_confirm => 'Yes, decline';
+
+  @override
+  String get req_decline_done => 'Declined';
+
+  @override
+  String get req_decline_queued => 'Decline will be sent when you are online.';
+
+  @override
+  String get req_vehicle_saved => 'Vehicle details sent';
+
+  @override
+  String get req_vehicle_number_required => 'Enter the vehicle number';
+
+  @override
+  String get req_vehicle_number_invalid =>
+      'Enter a valid number, for example MH04AB1234';
+
+  @override
+  String get req_driver_name => 'Driver name';
+
+  @override
+  String get req_driver_name_required => 'Enter the driver name';
+
+  @override
+  String get req_driver_mobile => 'Driver mobile number';
+
+  @override
+  String get req_send_details => 'Send details';
+
+  @override
+  String get team_requirements_title => 'My requirements';
+
+  @override
+  String get team_enquiries_title => 'Enquiries';
+
+  @override
+  String get team_kind_enquiry => 'Enquiry';
+
+  @override
+  String get team_kind_placement => 'Placement';
+
+  @override
+  String get team_empty_title => 'No requirements yet';
+
+  @override
+  String get team_empty_body =>
+      'Enquiries and placements of your branch will show here.';
+
+  @override
+  String get fleet_title => 'Own fleet';
+
+  @override
+  String get fleet_set_available => 'Mark available';
+
+  @override
+  String get fleet_set_on_trip => 'Mark on trip';
+
+  @override
+  String get fleet_set_maintenance => 'Mark maintenance';
+
+  @override
+  String get fleet_stale => 'Not updated for a while. Please check.';
+
+  @override
+  String get fleet_saved => 'Status saved';
+
+  @override
+  String get fleet_empty_title => 'No own vehicles';
+
+  @override
+  String get fleet_empty_body => 'Vehicles of your branch will show here.';
+
+  @override
+  String get enq_new_button => 'New enquiry';
+
+  @override
+  String get enq_new_title => 'Post an enquiry';
+
+  @override
+  String get enq_client => 'Client';
+
+  @override
+  String get enq_from => 'From';
+
+  @override
+  String get enq_to => 'To';
+
+  @override
+  String get enq_vehicle_type => 'Vehicle type';
+
+  @override
+  String get enq_vehicles_count => 'Number of vehicles';
+
+  @override
+  String get enq_fewer => 'One less';
+
+  @override
+  String get enq_more => 'One more';
+
+  @override
+  String get enq_loading_time => 'Loading date and time';
+
+  @override
+  String get enq_remarks => 'Remarks (optional)';
+
+  @override
+  String get enq_required => 'Please choose this';
+
+  @override
+  String get enq_location_hint => 'City name, old name or PIN';
+
+  @override
+  String get enq_pin_helper => 'Know the PIN? Type it to fill the From city.';
+
+  @override
+  String get enq_pin_no_location =>
+      'This PIN has no matching city in the list. Choose From yourself.';
+
+  @override
+  String get enq_no_route =>
+      'There is no route between these two places yet. Ask the office to add it.';
+
+  @override
+  String get enq_post_button => 'Post enquiry';
+
+  @override
+  String get enq_post_now => 'Post now';
+
+  @override
+  String get enq_saved_not_posted =>
+      'The enquiry is saved but not posted yet. Tap Post now.';
+
+  @override
+  String get enq_duplicate_title => 'Similar enquiry exists';
+
+  @override
+  String get enq_duplicate_body =>
+      'A similar enquiry was posted recently. Post this one too?';
+
+  @override
+  String get enq_post_anyway => 'Yes, post';
+
+  @override
+  String get enq_posted_title => 'Enquiry posted';
+
+  @override
+  String get enq_done => 'Done';
+
+  @override
+  String get enq_post_another => 'Post another';
+
+  @override
+  String get picker_search => 'Search';
+
+  @override
+  String get picker_no_results => 'Nothing found';
+
+  @override
+  String get picker_no_results_body => 'Try another spelling.';
+
+  @override
+  String get pin_label => 'PIN code';
+
+  @override
+  String pin_found(String city, String district, String state) {
+    return '$city, $district, $state';
+  }
+
+  @override
+  String get pin_offline_unknown =>
+      'No internet and this PIN is not saved on the phone yet.';
+
+  @override
+  String get push_title => 'Notifications';
+
+  @override
+  String get push_headline => 'Get new requirements on time';
+
+  @override
+  String get push_body =>
+      'Allow notifications so ATOL can tell you about new requirements and deadlines. You can change this any time in the phone settings.';
+
+  @override
+  String get push_point_new => 'A new requirement for you';
+
+  @override
+  String get push_point_deadline => 'Quote time is about to end';
+
+  @override
+  String get push_point_quiet => 'No spam. Only what needs your action.';
+
+  @override
+  String get push_allow => 'Allow notifications';
+
+  @override
+  String get push_not_now => 'Not now';
+
+  @override
+  String get err_confirmation_required => 'Please confirm to continue.';
+
+  @override
+  String get err_pin_not_found => 'This PIN was not found.';
+
+  @override
+  String get err_invalid_pin => 'Enter a 6-digit PIN code.';
+
+  @override
+  String get err_qty_exceeds_remaining =>
+      'Not enough vehicles are left on this line.';
+
+  @override
+  String get err_qty_exceeds_required =>
+      'You asked for more vehicles than needed.';
+
+  @override
+  String get err_not_own_fleet => 'This vehicle is not in your own fleet.';
+
+  @override
+  String get err_invalid_date_range => 'The end must be after the start.';
+
+  @override
+  String get err_invalid_mobile => 'Enter a valid 10-digit mobile number.';
+
+  @override
+  String get err_invalid_reg_no =>
+      'Enter a valid vehicle number, for example MH04AB1234.';
+
+  @override
+  String get err_loading_time_passed => 'Loading time has passed.';
+
+  @override
+  String get err_vehicle_not_available => 'This vehicle is not available.';
+
+  @override
+  String get err_ref_not_found => 'One of the chosen items no longer exists.';
+
+  @override
+  String get err_invalid_transition => 'This change is not allowed right now.';
 }

@@ -859,6 +859,666 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Still the old version. Update the app, then try again.'**
   String get upgrade_still_old;
+
+  /// No description provided for @state_last_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved data. Last updated {time}'**
+  String state_last_updated(String time);
+
+  /// No description provided for @state_partial_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items could not load. Pull down to refresh.'**
+  String get state_partial_failed;
+
+  /// No description provided for @outbox_saved_will_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It will be sent when you are online.'**
+  String get outbox_saved_will_send;
+
+  /// No description provided for @unit_vehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 vehicle} other{{count} vehicles}}'**
+  String unit_vehicles(int count);
+
+  /// No description provided for @priority_urgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get priority_urgent;
+
+  /// No description provided for @priority_critical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get priority_critical;
+
+  /// No description provided for @req_list_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements for you'**
+  String get req_list_title;
+
+  /// No description provided for @req_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No requirements right now'**
+  String get req_empty_title;
+
+  /// No description provided for @req_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'New requirements will show here.'**
+  String get req_empty_body;
+
+  /// No description provided for @req_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get req_new;
+
+  /// No description provided for @req_route.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String req_route(String from, String to);
+
+  /// No description provided for @req_more_lines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more route} other{+{count} more routes}}'**
+  String req_more_lines(int count);
+
+  /// No description provided for @req_vehicles_of_type.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 vehicle, {type}} other{{count} vehicles, {type}}}'**
+  String req_vehicles_of_type(int count, String type);
+
+  /// No description provided for @req_loading_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading: {when}'**
+  String req_loading_on(String when);
+
+  /// No description provided for @req_quote_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote by {when}'**
+  String req_quote_by(String when);
+
+  /// No description provided for @req_detail_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement'**
+  String get req_detail_title;
+
+  /// No description provided for @req_quote_deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote deadline'**
+  String get req_quote_deadline;
+
+  /// No description provided for @req_loading_point.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading point'**
+  String get req_loading_point;
+
+  /// No description provided for @req_unloading_point.
+  ///
+  /// In en, this message translates to:
+  /// **'Unloading point'**
+  String get req_unloading_point;
+
+  /// No description provided for @req_remarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get req_remarks;
+
+  /// No description provided for @req_my_vehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicles'**
+  String get req_my_vehicles;
+
+  /// No description provided for @req_no_allocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicle has been given to you on this requirement yet.'**
+  String get req_no_allocation;
+
+  /// No description provided for @req_line_no.
+  ///
+  /// In en, this message translates to:
+  /// **'Route {n}'**
+  String req_line_no(int n);
+
+  /// No description provided for @req_weight_tonnes.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight: {weight} MT'**
+  String req_weight_tonnes(String weight);
+
+  /// No description provided for @req_vehicle_no.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle {n}'**
+  String req_vehicle_no(int n);
+
+  /// No description provided for @req_my_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agreed rate'**
+  String get req_my_rate;
+
+  /// No description provided for @req_vehicle_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle number'**
+  String get req_vehicle_number;
+
+  /// No description provided for @req_driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get req_driver;
+
+  /// No description provided for @req_reporting_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting time'**
+  String get req_reporting_time;
+
+  /// No description provided for @req_details_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the vehicle number and driver details.'**
+  String get req_details_needed;
+
+  /// No description provided for @req_add_vehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vehicle and driver'**
+  String get req_add_vehicle;
+
+  /// No description provided for @req_decline.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot give this vehicle'**
+  String get req_decline;
+
+  /// No description provided for @req_decline_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this vehicle?'**
+  String get req_decline_title;
+
+  /// No description provided for @req_decline_body.
+  ///
+  /// In en, this message translates to:
+  /// **'ATOL will ask someone else for this vehicle.'**
+  String get req_decline_body;
+
+  /// No description provided for @req_decline_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, decline'**
+  String get req_decline_confirm;
+
+  /// No description provided for @req_decline_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get req_decline_done;
+
+  /// No description provided for @req_decline_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline will be sent when you are online.'**
+  String get req_decline_queued;
+
+  /// No description provided for @req_vehicle_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle details sent'**
+  String get req_vehicle_saved;
+
+  /// No description provided for @req_vehicle_number_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the vehicle number'**
+  String get req_vehicle_number_required;
+
+  /// No description provided for @req_vehicle_number_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number, for example MH04AB1234'**
+  String get req_vehicle_number_invalid;
+
+  /// No description provided for @req_driver_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver name'**
+  String get req_driver_name;
+
+  /// No description provided for @req_driver_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the driver name'**
+  String get req_driver_name_required;
+
+  /// No description provided for @req_driver_mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver mobile number'**
+  String get req_driver_mobile;
+
+  /// No description provided for @req_send_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Send details'**
+  String get req_send_details;
+
+  /// No description provided for @team_requirements_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My requirements'**
+  String get team_requirements_title;
+
+  /// No description provided for @team_enquiries_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries'**
+  String get team_enquiries_title;
+
+  /// No description provided for @team_kind_enquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry'**
+  String get team_kind_enquiry;
+
+  /// No description provided for @team_kind_placement.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement'**
+  String get team_kind_placement;
+
+  /// No description provided for @team_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No requirements yet'**
+  String get team_empty_title;
+
+  /// No description provided for @team_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries and placements of your branch will show here.'**
+  String get team_empty_body;
+
+  /// No description provided for @fleet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Own fleet'**
+  String get fleet_title;
+
+  /// No description provided for @fleet_set_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark available'**
+  String get fleet_set_available;
+
+  /// No description provided for @fleet_set_on_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark on trip'**
+  String get fleet_set_on_trip;
+
+  /// No description provided for @fleet_set_maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark maintenance'**
+  String get fleet_set_maintenance;
+
+  /// No description provided for @fleet_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated for a while. Please check.'**
+  String get fleet_stale;
+
+  /// No description provided for @fleet_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Status saved'**
+  String get fleet_saved;
+
+  /// No description provided for @fleet_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No own vehicles'**
+  String get fleet_empty_title;
+
+  /// No description provided for @fleet_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles of your branch will show here.'**
+  String get fleet_empty_body;
+
+  /// No description provided for @enq_new_button.
+  ///
+  /// In en, this message translates to:
+  /// **'New enquiry'**
+  String get enq_new_button;
+
+  /// No description provided for @enq_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Post an enquiry'**
+  String get enq_new_title;
+
+  /// No description provided for @enq_client.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get enq_client;
+
+  /// No description provided for @enq_from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get enq_from;
+
+  /// No description provided for @enq_to.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get enq_to;
+
+  /// No description provided for @enq_vehicle_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle type'**
+  String get enq_vehicle_type;
+
+  /// No description provided for @enq_vehicles_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of vehicles'**
+  String get enq_vehicles_count;
+
+  /// No description provided for @enq_fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'One less'**
+  String get enq_fewer;
+
+  /// No description provided for @enq_more.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get enq_more;
+
+  /// No description provided for @enq_loading_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading date and time'**
+  String get enq_loading_time;
+
+  /// No description provided for @enq_remarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks (optional)'**
+  String get enq_remarks;
+
+  /// No description provided for @enq_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose this'**
+  String get enq_required;
+
+  /// No description provided for @enq_location_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'City name, old name or PIN'**
+  String get enq_location_hint;
+
+  /// No description provided for @enq_pin_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Know the PIN? Type it to fill the From city.'**
+  String get enq_pin_helper;
+
+  /// No description provided for @enq_pin_no_location.
+  ///
+  /// In en, this message translates to:
+  /// **'This PIN has no matching city in the list. Choose From yourself.'**
+  String get enq_pin_no_location;
+
+  /// No description provided for @enq_no_route.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no route between these two places yet. Ask the office to add it.'**
+  String get enq_no_route;
+
+  /// No description provided for @enq_post_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Post enquiry'**
+  String get enq_post_button;
+
+  /// No description provided for @enq_post_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Post now'**
+  String get enq_post_now;
+
+  /// No description provided for @enq_saved_not_posted.
+  ///
+  /// In en, this message translates to:
+  /// **'The enquiry is saved but not posted yet. Tap Post now.'**
+  String get enq_saved_not_posted;
+
+  /// No description provided for @enq_duplicate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar enquiry exists'**
+  String get enq_duplicate_title;
+
+  /// No description provided for @enq_duplicate_body.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar enquiry was posted recently. Post this one too?'**
+  String get enq_duplicate_body;
+
+  /// No description provided for @enq_post_anyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, post'**
+  String get enq_post_anyway;
+
+  /// No description provided for @enq_posted_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry posted'**
+  String get enq_posted_title;
+
+  /// No description provided for @enq_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get enq_done;
+
+  /// No description provided for @enq_post_another.
+  ///
+  /// In en, this message translates to:
+  /// **'Post another'**
+  String get enq_post_another;
+
+  /// No description provided for @picker_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get picker_search;
+
+  /// No description provided for @picker_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get picker_no_results;
+
+  /// No description provided for @picker_no_results_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another spelling.'**
+  String get picker_no_results_body;
+
+  /// No description provided for @pin_label.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code'**
+  String get pin_label;
+
+  /// No description provided for @pin_found.
+  ///
+  /// In en, this message translates to:
+  /// **'{city}, {district}, {state}'**
+  String pin_found(String city, String district, String state);
+
+  /// No description provided for @pin_offline_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet and this PIN is not saved on the phone yet.'**
+  String get pin_offline_unknown;
+
+  /// No description provided for @push_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get push_title;
+
+  /// No description provided for @push_headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Get new requirements on time'**
+  String get push_headline;
+
+  /// No description provided for @push_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications so ATOL can tell you about new requirements and deadlines. You can change this any time in the phone settings.'**
+  String get push_body;
+
+  /// No description provided for @push_point_new.
+  ///
+  /// In en, this message translates to:
+  /// **'A new requirement for you'**
+  String get push_point_new;
+
+  /// No description provided for @push_point_deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote time is about to end'**
+  String get push_point_deadline;
+
+  /// No description provided for @push_point_quiet.
+  ///
+  /// In en, this message translates to:
+  /// **'No spam. Only what needs your action.'**
+  String get push_point_quiet;
+
+  /// No description provided for @push_allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get push_allow;
+
+  /// No description provided for @push_not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get push_not_now;
+
+  /// No description provided for @err_confirmation_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm to continue.'**
+  String get err_confirmation_required;
+
+  /// No description provided for @err_pin_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This PIN was not found.'**
+  String get err_pin_not_found;
+
+  /// No description provided for @err_invalid_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 6-digit PIN code.'**
+  String get err_invalid_pin;
+
+  /// No description provided for @err_qty_exceeds_remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough vehicles are left on this line.'**
+  String get err_qty_exceeds_remaining;
+
+  /// No description provided for @err_qty_exceeds_required.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for more vehicles than needed.'**
+  String get err_qty_exceeds_required;
+
+  /// No description provided for @err_not_own_fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle is not in your own fleet.'**
+  String get err_not_own_fleet;
+
+  /// No description provided for @err_invalid_date_range.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get err_invalid_date_range;
+
+  /// No description provided for @err_invalid_mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit mobile number.'**
+  String get err_invalid_mobile;
+
+  /// No description provided for @err_invalid_reg_no.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid vehicle number, for example MH04AB1234.'**
+  String get err_invalid_reg_no;
+
+  /// No description provided for @err_loading_time_passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading time has passed.'**
+  String get err_loading_time_passed;
+
+  /// No description provided for @err_vehicle_not_available.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle is not available.'**
+  String get err_vehicle_not_available;
+
+  /// No description provided for @err_ref_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the chosen items no longer exists.'**
+  String get err_ref_not_found;
+
+  /// No description provided for @err_invalid_transition.
+  ///
+  /// In en, this message translates to:
+  /// **'This change is not allowed right now.'**
+  String get err_invalid_transition;
 }
 
 class _AppLocalizationsDelegate

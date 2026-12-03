@@ -1,0 +1,130 @@
+import 'package:atol_mobile/core/config/providers.dart';
+import 'package:atol_mobile/core/data/data_providers.dart';
+import 'package:atol_mobile/core/router/app_router.dart';
+import 'package:atol_mobile/core/theme/colors.dart';
+import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
+import 'package:atol_mobile/core/widgets/home_actions.dart';
+import 'package:atol_mobile/core/widgets/language_switch.dart';
+import 'package:atol_mobile/core/widgets/offline_banner.dart';
+import 'package:atol_mobile/features/auth/application/session_controller.dart';
+import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
+import 'package:atol_mobile/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// Team home: four big tiles, one job each (my requirements, enquiries,
+/// new enquiry, own fleet). Own fleet is two taps from here.
+class TeamHomeScreen extends ConsumerWidget {
+  const TeamHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final config = ref.watch(flavorConfigProvider);
+    final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
+    final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
+    final t = Theme.of(context).textTheme;
+    return PushPromptTrigger(
+      child: Scaffold(
+        appBar: AtolAppBar(
+          title: config.appName,
+          actions: homeAppBarActions(context, ref),
+        ),
+        body: Column(
+          children: [
+            const OfflineBanner(),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(
+                    l.home_greeting(name.isEmpty ? config.appName : name),
+                    style: t.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  const LanguageSwitch(),
+                  if (unsent.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l.outbox_pending_count(unsent.length),
+                        style: t.labelMedium,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  _Tile(
+                    icon: Icons.list_alt,
+                    label: l.team_requirements_title,
+                    onTap: () => context.push(Routes.requirements),
+                  ),
+                  _Tile(
+                    icon: Icons.help_outline,
+                    label: l.team_enquiries_title,
+                    onTap: () => context.push(Routes.enquiries),
+                  ),
+                  _Tile(
+                    icon: Icons.add_circle_outline,
+                    label: l.enq_new_button,
+                    onTap: () => context.push(Routes.enquiryNew),
+                  ),
+                  _Tile(
+                    icon: Icons.local_shipping_outlined,
+                    label: l.fleet_title,
+                    onTap: () => context.push(Routes.fleet),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(icon, size: 32, color: AtolColors.blue),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

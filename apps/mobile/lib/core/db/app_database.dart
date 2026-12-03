@@ -30,7 +30,37 @@ class Outbox extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Outbox])
+/// Postal PIN lookups kept on the phone so a known PIN works offline
+/// (ATOL-325). One row per PIN; refreshed whenever the API answers.
+@DataClassName('PinCacheEntry')
+class PinCache extends Table {
+  TextColumn get pin => text()();
+  TextColumn get city => text()();
+  TextColumn get district => text()();
+  TextColumn get state => text()();
+
+  /// Master location with this PIN, when one exists (fills a location field).
+  TextColumn get locationId => text().nullable()();
+  RealColumn get lat => real().nullable()();
+  RealColumn get lng => real().nullable()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {pin};
+}
+
+/// Last good API answer per key (lists and details) for offline viewing.
+@DataClassName('JsonCacheEntry')
+class JsonCache extends Table {
+  TextColumn get key => text()();
+  TextColumn get json => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [Outbox, PinCache, JsonCache])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -51,5 +81,15 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(pinCache);
+        await m.createTable(jsonCache);
+      }
+    },
+  );
 }

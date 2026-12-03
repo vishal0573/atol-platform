@@ -2,6 +2,7 @@ import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/l10n/locale_controller.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/atol_theme.dart';
+import 'package:atol_mobile/features/notifications/application/push_providers.dart';
 import 'package:atol_mobile/features/profile/application/app_startup.dart';
 import 'package:atol_mobile/features/update/presentation/upgrade_required_screen.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
@@ -19,7 +20,9 @@ class AtolApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final router = ref.watch(routerProvider);
     final upgrade = ref.watch(upgradeRequiredProvider);
-    ref.watch(appStartupProvider);
+    ref
+      ..watch(appStartupProvider)
+      ..watch(pushRoutingProvider);
     return MaterialApp.router(
       title: config.appName,
       debugShowCheckedModeBanner: false,
