@@ -5,6 +5,7 @@ import {
   DashboardOutlined,
   FileSearchOutlined,
   LineChartOutlined,
+  MessageOutlined,
   SettingOutlined,
   TruckOutlined,
 } from '@ant-design/icons';
@@ -12,6 +13,8 @@ import type { ReactNode } from 'react';
 import type { PermissionCode } from '@atol/shared';
 import { ACCESS_MENU_CHILDREN } from '@/features/access/menu';
 import { AUDIT_MENU_CHILDREN } from '@/features/audit/menu';
+import { TASKS_MENU_CHILDREN } from '@/features/tasks/menu';
+import { COMMUNICATION_MENU_CHILDREN } from '@/features/whatsapp/menu';
 import { MASTERS_MENU_CHILDREN } from '@/features/masters/menu';
 import { BROKERS_MENU_CHILDREN } from '@/features/supply/menu';
 import { ORG_MENU_CHILDREN } from '@/features/org/menu';
@@ -66,10 +69,19 @@ export const MENU_ENTRIES: MenuEntry[] = [
   },
   {
     key: 'escalations',
-    path: '/escalations',
+    path: '/work', // group only: its children hold the real routes
     labelKey: 'nav.escalations',
     icon: <AlertOutlined />,
     perm: ['tasks.view'],
+    children: TASKS_MENU_CHILDREN,
+  },
+  {
+    key: 'communication',
+    path: '/communication', // group only
+    labelKey: 'nav.communication',
+    icon: <MessageOutlined />,
+    perm: ['wa.inbox', 'comms.templates', 'wa.report'],
+    children: COMMUNICATION_MENU_CHILDREN,
   },
   {
     key: 'reports',

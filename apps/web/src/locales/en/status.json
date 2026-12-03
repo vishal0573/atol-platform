@@ -120,8 +120,8 @@
     "blacklist_entry": {
       "requested": "Requested",
       "approved_scheduled": "Approved, starts later",
-      "active_blacklist": "Active - blacklist (kind BLACKLIST)",
-      "active_suspension": "Active - suspension (kind SUSPENSION)",
+      "active_blacklist": "Blacklisted",
+      "active_suspension": "Suspended",
       "reinstatement_requested": "Reinstatement requested",
       "reinstated": "Reinstated",
       "rejected": "Rejected",

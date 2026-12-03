@@ -1,0 +1,112 @@
+{
+  "blacklist": {
+    "nav": "Blacklist",
+    "title": "Blacklist and suspensions",
+    "intro": "Brokers, owners, vehicles and drivers who are blocked, or waiting to be.",
+    "empty": "Nobody is blacklisted or suspended.",
+    "open": "Open",
+    "still_blocks": "The reinstatement is waiting for approval. Until then this is still blocked.",
+    "history": "Approvals and decisions",
+    "history_empty": "No decisions yet.",
+    "note_required": "Note (required)",
+    "note_optional": "Note (optional)",
+    "filter": {
+      "status": "Status",
+      "kind": "Type",
+      "entity": "Blacklisted item",
+      "pending_mine": "Waiting for me"
+    },
+    "status": {
+      "REQUESTED": "Requested",
+      "APPROVED_SCHEDULED": "Approved, starts later",
+      "ACTIVE": "Active",
+      "REINSTATEMENT_REQUESTED": "Reinstatement requested",
+      "REINSTATED": "Reinstated",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
+    },
+    "entity": {
+      "VENDOR": "Broker or owner",
+      "OWNER": "Owner",
+      "VEHICLE": "Vehicle",
+      "DRIVER": "Driver"
+    },
+    "kind": {
+      "BLACKLIST": "Blacklist",
+      "SUSPENSION": "Suspension"
+    },
+    "col": {
+      "entity": "Who or what",
+      "kind": "Type",
+      "status": "Status",
+      "reason": "Reason",
+      "from": "From",
+      "until": "Until",
+      "requested_by": "Requested by"
+    },
+    "field": {
+      "entity_type": "Applies to",
+      "kind": "Type",
+      "reason": "Reason",
+      "from": "Starts",
+      "until": "Until",
+      "until_optional": "Until (optional)",
+      "until_hint": "A suspension can last at most {{n}} days.",
+      "review_on": "Review on",
+      "requested_by": "Requested by",
+      "approved_by": "Decided by",
+      "remarks": "Details",
+      "remarks_placeholder": "What happened? Include dates and placement numbers."
+    },
+    "request": {
+      "open": "Request blacklist",
+      "title": "Request a blacklist or suspension",
+      "info": "This only sends a request. Nothing is blocked until a manager approves it.",
+      "submit": "Send request",
+      "submitting": "Sending",
+      "sent": "Request sent for approval.",
+      "from_vendor": "Request blacklist"
+    },
+    "pick": {
+      "VEHICLE": "Type a vehicle number",
+      "DRIVER": "Type a driver name or mobile",
+      "none": "Nothing found"
+    },
+    "val": {
+      "until_max": "A suspension can last at most {{n}} days. Choose an earlier date."
+    },
+    "detail": {
+      "title": "Blacklist entry"
+    },
+    "action": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "request_reinstatement": "Ask to reinstate",
+      "reinstate": "Approve reinstatement",
+      "reject_reinstatement": "Keep blocked"
+    },
+    "toast": {
+      "approve": "Request approved.",
+      "reject": "Request rejected.",
+      "request_reinstatement": "Reinstatement request sent.",
+      "reinstate": "Reinstated.",
+      "reject_reinstatement": "Still blocked. The request was declined."
+    },
+    "approval": {
+      "request": "Blacklist request",
+      "lift": "Reinstatement request",
+      "by": "By {{name}}",
+      "status": {
+        "PENDING": "Waiting",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Cancelled"
+      },
+      "decided": {
+        "APPROVED": "Approved by {{name}}",
+        "REJECTED": "Rejected by {{name}}",
+        "CANCELLED": "Cancelled by {{name}}"
+      }
+    }
+  }
+}

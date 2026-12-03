@@ -11,9 +11,15 @@ import { enquiryRoutes } from '@/features/enquiries/routes';
 import { fleetRoutes } from '@/features/fleet/routes';
 import { mastersRoutes } from '@/features/masters/routes';
 import { orgRoutes } from '@/features/org/routes';
+import { blacklistRoutes } from '@/features/blacklist/routes';
 import { placementRoutes } from '@/features/placements/routes';
+import { quoteRoutes } from '@/features/quotes/routes';
+import { rateRoutes } from '@/features/rates/routes';
 import { sessionsRoutes } from '@/features/sessions/routes';
+import { notificationRoutes } from '@/features/notifications/routes';
 import { supplyRoutes } from '@/features/supply/routes';
+import { taskRoutes } from '@/features/tasks/routes';
+import { whatsappRoutes } from '@/features/whatsapp/routes';
 
 // Lazy route modules: each feature becomes its own chunk (doc 10 s2).
 const lazyDefault =
@@ -26,7 +32,10 @@ const placeholderRoutes: RouteObject[] = MENU_ENTRIES.filter(
     m.key !== 'admin' &&
     m.key !== 'brokers' &&
     m.key !== 'enquiries' &&
-    m.key !== 'placements',
+    m.key !== 'placements' &&
+    m.key !== 'rates' &&
+    m.key !== 'escalations' &&
+    m.key !== 'communication',
 ).map((m) => ({
   path: m.path.slice(1),
   element: m.perm ? (
@@ -54,6 +63,12 @@ export const routes: RouteObject[] = [
       ...placeholderRoutes,
       ...enquiryRoutes,
       ...placementRoutes,
+      ...quoteRoutes,
+      ...rateRoutes,
+      ...blacklistRoutes,
+      ...taskRoutes,
+      ...whatsappRoutes,
+      ...notificationRoutes,
       { path: 'admin', lazy: lazyDefault(() => import('./AdminHome')) },
       ...orgRoutes,
       ...accessRoutes,

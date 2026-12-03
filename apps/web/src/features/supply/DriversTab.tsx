@@ -1,3 +1,4 @@
+import { BlacklistBadge } from '@/features/blacklist/BlacklistBadge';
 import { PlusOutlined, WarningOutlined } from '@ant-design/icons';
 import { Button, Select, Space, Tag, Typography } from 'antd';
 import { useState } from 'react';
@@ -173,12 +174,19 @@ export default function DriversTab() {
         onClose={() => setDrawer(null)}
       >
         {(setDirty) => (
-          <DriverForm
-            key={drawer?.editing?.id ?? 'new'}
-            editing={drawer?.editing ?? null}
-            onDone={() => setDrawer(null)}
-            setDirty={setDirty}
-          />
+          <>
+            {drawer?.editing && (
+              <div style={{ marginBottom: 12 }}>
+                <BlacklistBadge entityType="DRIVER" entityId={drawer.editing.id} />
+              </div>
+            )}
+            <DriverForm
+              key={drawer?.editing?.id ?? 'new'}
+              editing={drawer?.editing ?? null}
+              onDone={() => setDrawer(null)}
+              setDirty={setDirty}
+            />
+          </>
         )}
       </FormDrawer>
     </>

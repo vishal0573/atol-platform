@@ -1,0 +1,71 @@
+{
+  "rates": {
+    "title": "Rate history",
+    "intro": "What ATOL actually paid on completed placements, by route and vehicle type.",
+    "filter": {
+      "route": "Route",
+      "vehicle_type": "Vehicle type",
+      "source": "Vehicle source",
+      "internal": "Include own fleet"
+    },
+    "source": {
+      "OWN": "Own fleet",
+      "OWNER": "Lorry owner",
+      "BROKER": "Broker",
+      "BROKER_OWNER": "Broker-cum-owner"
+    },
+    "pick_both": "Choose a route and a vehicle type to see the benchmark and trend.",
+    "bench": {
+      "title": "Benchmark",
+      "empty": "No completed placement yet for this route and vehicle type.",
+      "last": "Last placed rate",
+      "old": "old data",
+      "mtd": "This month so far",
+      "vs_prev": "{{pct}} vs last month",
+      "no_mtd": "No placements this month",
+      "m1": "1-month average",
+      "m3": "3-month average",
+      "m6": "6-month average",
+      "m12": "12-month average",
+      "min": "Lowest in 12 months",
+      "median": "Median in 12 months",
+      "max": "Highest in 12 months",
+      "within_12": "last 12 months",
+      "last_year": "Same month last year",
+      "no_data": "No data"
+    },
+    "chart": {
+      "title": "Average rate by month",
+      "series": "Average rate",
+      "y_title": "Rate (₹ per vehicle)",
+      "empty": "No rates in the last 12 months.",
+      "view_chart": "Chart",
+      "view_table": "Show as table",
+      "summary": "Average rate went from {{a}} in {{from}} to {{b}} in {{to}} ({{pct}}).",
+      "summary_one": "Average rate in {{month}} was {{a}}.",
+      "hollow_note": "Hollow dots are months with fewer than {{n}} trips.",
+      "month": "Month",
+      "avg": "Average rate",
+      "trips": "Trips",
+      "few_trips": "few trips",
+      "n": "n = {{n}} trips"
+    },
+    "unit": {
+      "lakh": "L",
+      "crore": "Cr"
+    },
+    "history": {
+      "title": "Completed placements",
+      "empty": "No completed placements match these filters."
+    },
+    "col": {
+      "date": "Date",
+      "route": "Route",
+      "vehicle": "Vehicle",
+      "vendor": "Broker or owner",
+      "source": "Source",
+      "rate": "Rate",
+      "placement": "Placement"
+    }
+  }
+}

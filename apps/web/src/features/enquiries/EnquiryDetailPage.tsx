@@ -66,6 +66,7 @@ import { ReasonSelect, reasonLabel } from './pickers';
 import { SourceTag } from './SourceTag';
 import { EnquiryStatus, PriorityTag, humanize } from './shared';
 import { formatMobile } from '@/lib/phone';
+import { QuoteGridTab } from '@/features/quotes/QuoteGrid';
 
 type Dialog = 'pause' | 'extend' | 'rate_sent' | 'close' | 'cancel' | 'reopen' | 'convert' | null;
 
@@ -113,6 +114,7 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
   const canRateSent = usePermission('enquiries.rate_sent');
   const canConvertA = usePermission('enquiries.convert');
   const canConvertB = usePermission('placements.create');
+  const canQuotes = usePermission('quotes.view_all');
   const canClientRate = useAuthStore((s) => !!s.me?.fieldGroups?.includes('client_rate'));
   const has = (a: string) => e.actions.includes(a);
 
@@ -389,6 +391,15 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
             label: t('enq.tab.lines'),
             children: <LinesTab e={e} canTarget={canClientRate} />,
           },
+          ...(canQuotes
+            ? [
+                {
+                  key: 'quotes',
+                  label: t('quotes.tab'),
+                  children: <QuoteGridTab kind="enquiry" id={e.id} />,
+                },
+              ]
+            : []),
           {
             key: 'recipients',
             label: t('enq.tab.recipients'),

@@ -1,0 +1,116 @@
+{
+  "notifications": {
+    "title": "सूचनाएँ",
+    "bell_aria": "सूचनाएँ, {{count}} बिना देखी",
+    "mark_all": "सब देख लिया",
+    "all_read": "सभी सूचनाएँ देख ली गईं।",
+    "view_all": "सभी सूचनाएँ देखें",
+    "empty": "आपके पास कोई सूचना नहीं है।",
+    "empty_unread": "कोई बिना देखी सूचना नहीं।",
+    "unread": "नई",
+    "ack": "देख लिया",
+    "acked": "देख लिया गया",
+    "on": "चालू",
+    "off": "बंद",
+    "fallback_title": "अपडेट: {{type}}",
+    "sev": {
+      "INFO": "जानकारी",
+      "WARN": "चेतावनी",
+      "CRITICAL": "गंभीर"
+    },
+    "filter": {
+      "all": "सभी",
+      "unread": "बिना देखी ({{count}})"
+    },
+    "prefs": {
+      "title": "सूचना की सेटिंग",
+      "help": "चुनें कि घंटी में कौन-से अपडेट दिखें। ज़रूरी अलर्ट बंद नहीं किए जा सकते।",
+      "always": "हमेशा चालू",
+      "saved": "सेटिंग सेव हुई।",
+      "channels": "ये सेटिंग पोर्टल की घंटी पर लागू होती हैं। फोन पुश और WhatsApp भूमिका के नियमों से चलते हैं।"
+    },
+    "desktop": {
+      "title": "डेस्कटॉप अलर्ट",
+      "help": "नई सूचना आने पर इस कंप्यूटर पर पॉप-अप दिखाएँ। ब्राउज़र आपसे अनुमति माँगेगा।",
+      "denied": "ब्राउज़र ने अलर्ट की अनुमति नहीं दी। ब्राउज़र की सेटिंग में इस साइट के लिए सूचनाएँ चालू करें।",
+      "electron": "ATOL डेस्कटॉप ऐप से अलर्ट Windows पॉप-अप में दिखते हैं।",
+      "unsupported": "यह ब्राउज़र डेस्कटॉप अलर्ट नहीं दिखा सकता।"
+    },
+    "type": {
+      "requirement.posted": "नई ज़रूरत",
+      "requirement.updated": "ज़रूरत बदली",
+      "requirement.cancelled": "ज़रूरत रद्द",
+      "quote.received": "कोटेशन आया",
+      "quote.revised": "कोटेशन बदला",
+      "quote.withdrawn": "कोटेशन वापस लिया",
+      "quote.not_selected": "कोटेशन नहीं चुना गया",
+      "quote.selected": "कोटेशन चुना गया",
+      "placement.failed": "प्लेसमेंट नहीं हुआ",
+      "task.assigned": "टास्क मिला",
+      "task.ack_overdue": "टास्क देखा नहीं गया",
+      "escalation.raised": "एस्केलेशन हुआ",
+      "approval.requested": "मंज़ूरी माँगी गई",
+      "approval.decided": "मंज़ूरी का फ़ैसला",
+      "wa.message_assigned": "WhatsApp बातचीत सौंपी गई",
+      "wa.reply_overdue": "WhatsApp जवाब में देर",
+      "wa.template": "WhatsApp टेम्पलेट अपडेट",
+      "wa.quality": "WhatsApp नंबर की क्वालिटी",
+      "wa.budget": "WhatsApp बजट",
+      "wa.account": "WhatsApp खाता",
+      "message.failed": "संदेश नहीं पहुँचा",
+      "email.assigned": "ईमेल सौंपा गया",
+      "summary.daily": "रोज़ का सार",
+      "system.import": "इम्पोर्ट पूरा हुआ"
+    }
+  },
+  "notif": {
+    "wa": {
+      "template_blocked": {
+        "title": "WhatsApp टेम्पलेट रुका हुआ है",
+        "body": "टेम्पलेट {{template}} की स्थिति {{status}} है। सिर्फ़ अप्रूव्ड टेम्पलेट भेजे जा सकते हैं।"
+      },
+      "template_variable_missing": {
+        "title": "WhatsApp संदेश रोका गया",
+        "body": "टेम्पलेट {{template}} में {{variable}} की जानकारी चाहिए।"
+      },
+      "template_status": {
+        "title": "WhatsApp टेम्पलेट अपडेट",
+        "body": "टेम्पलेट {{code}} ({{language}}) अब {{status}} है।"
+      },
+      "template_category": {
+        "title": "WhatsApp टेम्पलेट की श्रेणी बदली",
+        "body": "टेम्पलेट {{code}} ({{language}}) अब {{category}} है। संदेश का खर्च देखें।"
+      },
+      "quality": {
+        "title": "WhatsApp नंबर की क्वालिटी: {{rating}}",
+        "body": "WhatsApp नंबर की क्वालिटी रेटिंग {{rating}} है। संदेशों की संख्या और ऑप्ट-आउट देखें।"
+      },
+      "budget_80": {
+        "title": "WhatsApp बजट का 80% इस्तेमाल हो चुका है",
+        "body": "{{month}}: खर्च महीने के बजट के {{percent}}% तक पहुँच गया है।"
+      },
+      "budget_100": {
+        "title": "WhatsApp बजट पूरा हो गया",
+        "body": "{{month}}: खर्च महीने के बजट के {{percent}}% तक पहुँच गया है। भेजना जारी है।"
+      },
+      "account": {
+        "title": "WhatsApp अकाउंट अपडेट",
+        "body": "Meta ने बताया: {{event}}।"
+      },
+      "message_assigned": {
+        "title": "WhatsApp का नया संदेश",
+        "body": "एक WhatsApp बातचीत आपको सौंपी गई है।"
+      },
+      "conversation_assigned": {
+        "title": "WhatsApp बातचीत आपको सौंपी गई",
+        "body": "जवाब देने के लिए इनबॉक्स खोलें।"
+      }
+    },
+    "message": {
+      "failed": {
+        "title": "संदेश नहीं पहुँचा",
+        "body": "आपका भेजा संदेश पहुँचाया नहीं जा सका (कोड {{code}})।"
+      }
+    }
+  }
+}

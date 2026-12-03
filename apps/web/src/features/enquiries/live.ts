@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { useAuthStore } from '@/stores/authStore';
 import { demandKeys } from './api';
@@ -87,4 +87,81 @@ export function useRequirementLive(): { connected: boolean } {
   }, [token, qc]);
 
   return { connected };
+}
+
+type Handler = (payload: never) => void;
+
+/**
+ * Subscribe any screen to named socket events on the shared `/live` connection (tasks, WhatsApp,
+ * notifications). Handlers are hints: callers invalidate queries, REST stays the truth. `onConnect`
+ * runs after every (re)connect so missed events are recovered.
+ */
+export function useLiveEvents(
+  handlers: Record<string, Handler>,
+  onConnect?: () => void,
+): { connected: boolean } {
+  const token = useAuthStore((s) => s.accessToken);
+  const [connected, setConnected] = useState(false);
+  const ref = useRef({ handlers, onConnect });
+  ref.current = { handlers, onConnect };
+  const names = Object.keys(handlers).sort().join('|');
+
+  useEffect(() => {
+    if (!token || typeof WebSocket === 'undefined') return;
+    const s = open();
+    users += 1;
+    setConnected(s.connected);
+    const on = (c: boolean) => setConnected(c);
+    listeners.add(on);
+    const subs = names
+      .split('|')
+      .filter(Boolean)
+      .map((name) => {
+        const fn = (p: unknown) =>
+          (ref.current.handlers[name] as ((x: unknown) => void) | undefined)?.(p);
+        s.on(name, fn);
+        return [name, fn] as const;
+      });
+    const onC = () => ref.current.onConnect?.();
+    s.on('connect', onC);
+    if (!s.connected) s.connect();
+    return () => {
+      listeners.delete(on);
+      subs.forEach(([name, fn]) => s.off(name, fn));
+      s.off('connect', onC);
+      users -= 1;
+      if (users === 0) {
+        s.disconnect();
+        socket = null;
+      }
+    };
+  }, [token, names]);
+
+  return { connected };
+}
+
+/**
+ * Join one requirement room (`requirement:<kind>:<id>`) on the shared connection while a screen is open. Quote events go
+ * only to that room (staff in scope may join it); it is re-joined after every reconnect and left on unmount.
+ */
+export function useLiveRoom(room: string | null): void {
+  const token = useAuthStore((s) => s.accessToken);
+  useEffect(() => {
+    if (!room || !token || typeof WebSocket === 'undefined') return;
+    const s = open();
+    users += 1;
+    const join = () => void s.emit('join', { room });
+    if (s.connected) join();
+    s.on('connect', join);
+    if (!s.connected) s.connect();
+    return () => {
+      s.off('connect', join);
+      if (s.connected) s.emit('leave', { room });
+      users -= 1;
+      if (users === 0) {
+        s.disconnect();
+        socket = null;
+      }
+    };
+  }, [room, token]);
 }

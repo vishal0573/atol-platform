@@ -44,6 +44,7 @@
     "brokers": "Broker network",
     "rates": "Rate history",
     "escalations": "Escalations",
+    "communication": "Communication",
     "reports": "Reports",
     "admin": "Administration",
     "ui_showcase": "UI showcase",

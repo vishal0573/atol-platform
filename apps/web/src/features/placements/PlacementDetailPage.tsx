@@ -40,6 +40,7 @@ import { SourceTag } from '@/features/enquiries/SourceTag';
 import { PriorityTag, humanize } from '@/features/enquiries/shared';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
+import { QuoteGridTab } from '@/features/quotes/QuoteGrid';
 import { formatDateTime } from '@/lib/dates';
 import { statusColours } from '@/theme';
 import { AllocationLines } from './AllocationLines';
@@ -150,6 +151,7 @@ function Detail({ p, refetch }: { p: Placement; refetch: () => void }) {
   const canConfirm = usePermission('placements.confirm');
   const canFail = usePermission('placements.fail');
   const canCreate = usePermission('placements.create');
+  const canQuotes = usePermission('quotes.view_all');
   const has = (a: string) => p.actions.includes(a);
   const q = p.quantities;
 
@@ -295,6 +297,15 @@ function Detail({ p, refetch }: { p: Placement; refetch: () => void }) {
 
       <Tabs
         items={[
+          ...(canQuotes
+            ? [
+                {
+                  key: 'quotes',
+                  label: t('quotes.tab'),
+                  children: <QuoteGridTab kind="placement" id={p.id} />,
+                },
+              ]
+            : []),
           {
             key: 'recipients',
             label: t('enq.tab.recipients'),

@@ -1,0 +1,116 @@
+{
+  "notifications": {
+    "title": "Notifications",
+    "bell_aria": "Notifications, {{count}} unread",
+    "mark_all": "Mark all as read",
+    "all_read": "All notifications marked as read.",
+    "view_all": "See all notifications",
+    "empty": "You have no notifications.",
+    "empty_unread": "No unread notifications.",
+    "unread": "New",
+    "ack": "Acknowledge",
+    "acked": "Acknowledged",
+    "on": "On",
+    "off": "Off",
+    "fallback_title": "Update: {{type}}",
+    "sev": {
+      "INFO": "Info",
+      "WARN": "Warning",
+      "CRITICAL": "Critical"
+    },
+    "filter": {
+      "all": "All",
+      "unread": "Unread ({{count}})"
+    },
+    "prefs": {
+      "title": "Notification settings",
+      "help": "Choose which updates appear in your bell. Important alerts cannot be switched off.",
+      "always": "Always on",
+      "saved": "Setting saved.",
+      "channels": "These settings apply to the bell inside the portal. Phone push and WhatsApp follow the role rules."
+    },
+    "desktop": {
+      "title": "Desktop alerts",
+      "help": "Show a pop-up on this computer when a new notification arrives. Your browser will ask for permission.",
+      "denied": "The browser did not allow alerts. Allow notifications for this site in the browser settings.",
+      "electron": "Alerts appear as Windows pop-ups from the ATOL desktop app.",
+      "unsupported": "This browser cannot show desktop alerts."
+    },
+    "type": {
+      "requirement.posted": "New requirement",
+      "requirement.updated": "Requirement changed",
+      "requirement.cancelled": "Requirement cancelled",
+      "quote.received": "Quote received",
+      "quote.revised": "Quote revised",
+      "quote.withdrawn": "Quote withdrawn",
+      "quote.not_selected": "Quote not selected",
+      "quote.selected": "Quote selected",
+      "placement.failed": "Placement failed",
+      "task.assigned": "Task assigned",
+      "task.ack_overdue": "Task not acknowledged",
+      "escalation.raised": "Escalation raised",
+      "approval.requested": "Approval requested",
+      "approval.decided": "Approval decided",
+      "wa.message_assigned": "WhatsApp conversation assigned",
+      "wa.reply_overdue": "WhatsApp reply overdue",
+      "wa.template": "WhatsApp template update",
+      "wa.quality": "WhatsApp number quality",
+      "wa.budget": "WhatsApp budget",
+      "wa.account": "WhatsApp account",
+      "message.failed": "Message not delivered",
+      "email.assigned": "Email assigned",
+      "summary.daily": "Daily summary",
+      "system.import": "Import finished"
+    }
+  },
+  "notif": {
+    "wa": {
+      "template_blocked": {
+        "title": "WhatsApp template blocked",
+        "body": "Template {{template}} is {{status}}. Only approved templates can be sent."
+      },
+      "template_variable_missing": {
+        "title": "WhatsApp message blocked",
+        "body": "Template {{template}} needs a value for {{variable}}."
+      },
+      "template_status": {
+        "title": "WhatsApp template update",
+        "body": "Template {{code}} ({{language}}) is now {{status}}."
+      },
+      "template_category": {
+        "title": "WhatsApp template category changed",
+        "body": "Template {{code}} ({{language}}) is now {{category}}. Check the message cost."
+      },
+      "quality": {
+        "title": "WhatsApp number quality: {{rating}}",
+        "body": "The quality rating of the WhatsApp number is {{rating}}. Review message volume and opt-outs."
+      },
+      "budget_80": {
+        "title": "WhatsApp budget 80% used",
+        "body": "{{month}}: spend has reached {{percent}}% of the monthly budget."
+      },
+      "budget_100": {
+        "title": "WhatsApp budget fully used",
+        "body": "{{month}}: spend has reached {{percent}}% of the monthly budget. Sending continues."
+      },
+      "account": {
+        "title": "WhatsApp account update",
+        "body": "Meta reported: {{event}}."
+      },
+      "message_assigned": {
+        "title": "New WhatsApp message",
+        "body": "A WhatsApp conversation is assigned to you."
+      },
+      "conversation_assigned": {
+        "title": "WhatsApp conversation assigned to you",
+        "body": "Open the inbox to reply."
+      }
+    },
+    "message": {
+      "failed": {
+        "title": "Message not delivered",
+        "body": "A message you sent could not be delivered (code {{code}})."
+      }
+    }
+  }
+}

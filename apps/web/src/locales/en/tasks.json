@@ -1,0 +1,167 @@
+{
+  "tasks": {
+    "title": "Tasks",
+    "nav": {
+      "tasks": "Tasks",
+      "board": "Escalation board"
+    },
+    "detail": {
+      "title": "Task",
+      "overdue": "This task is overdue. Act now or ask for help."
+    },
+    "scope": {
+      "label": "Whose tasks",
+      "mine": "My tasks",
+      "team": "Team tasks"
+    },
+    "type": {
+      "BRANCH_ACK": "Acknowledge requirement",
+      "QUOTE_COLLECTION": "Collect quotes",
+      "RATE_TO_CLIENT": "Send rate to client",
+      "PLACEMENT_CONFIRM": "Confirm placement",
+      "EMAIL_REPLY": "Reply to email",
+      "WA_REPLY": "Reply on WhatsApp",
+      "PROMISE_FOLLOWUP": "Follow up a promise",
+      "APPROVAL": "Approval",
+      "GENERAL": "General task"
+    },
+    "kind": {
+      "PLACEMENT": "Placement",
+      "ENQUIRY": "Enquiry"
+    },
+    "field": {
+      "task": "Task",
+      "status": "Status",
+      "type": "Type",
+      "requirement": "Requirement",
+      "time_left": "Time left",
+      "due": "Due",
+      "ack_due": "Acknowledge by",
+      "acknowledged": "Acknowledged",
+      "created": "Created",
+      "assignee": "Owner",
+      "backup": "Backup",
+      "branch": "Branch",
+      "actions": "Actions",
+      "level": "Escalation level",
+      "note": "Note (optional)",
+      "pause_reason": "Why are you pausing?",
+      "escalate_reason": "Why do you need help?",
+      "reassign_reason": "Reason for the change"
+    },
+    "overdue": "Overdue",
+    "filter": {
+      "overdue": "Overdue only",
+      "level": "Escalation level",
+      "level_min": "Level {{n}} and above"
+    },
+    "empty": {
+      "mine": "You have no tasks right now.",
+      "team": "Your team has no tasks right now.",
+      "escalations": "This task has not been escalated.",
+      "events": "No history yet."
+    },
+    "timer": {
+      "left": "{{dur}} left",
+      "overdue_by": "Overdue by {{dur}}",
+      "ack": "Acknowledge"
+    },
+    "dur": {
+      "dh": "{{d}} d {{h}} h",
+      "hm": "{{h}} h {{m}} min",
+      "m": "{{m}} min",
+      "lt1": "under 1 min"
+    },
+    "actions": {
+      "label": "Task actions"
+    },
+    "action": {
+      "acknowledge": "Acknowledge",
+      "complete": "Complete",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reassign": "Reassign",
+      "escalate": "Need help",
+      "escalate_send": "Send to manager"
+    },
+    "msg": {
+      "acknowledged": "Task acknowledged.",
+      "resumed": "Clock resumed.",
+      "paused": "Clock paused.",
+      "completed": "Task completed.",
+      "escalated": "Your manager has been informed.",
+      "reassigned": "Task reassigned.",
+      "escalation_acked": "Escalation acknowledged."
+    },
+    "pause": {
+      "help": "The clock stops while the task is paused. Choose the reason."
+    },
+    "complete": {
+      "help": "Mark this task as done?"
+    },
+    "escalate": {
+      "help": "Your manager is told straight away. Say what is blocking you."
+    },
+    "reassign": {
+      "title": "Reassign task",
+      "help": "Tap a person to give them this task. It is now with {{name}}; the clock does not restart.",
+      "search": "Search by name",
+      "pick": "Give task",
+      "default_reason": "Reassigned by manager",
+      "load_failed": "Could not load people. Try again."
+    },
+    "tab": {
+      "escalations": "Escalations",
+      "history": "History"
+    },
+    "esc": {
+      "to": "Sent to {{name}}",
+      "acked": "Acknowledged by {{name}}, {{at}}",
+      "acknowledge": "Acknowledge escalation"
+    },
+    "reason": {
+      "ACK_OVERDUE": "Not acknowledged in time",
+      "QUOTE_OVERDUE": "Quotes overdue",
+      "RATE_NOT_UPDATED": "Rate not updated",
+      "CONFIRM_OVERDUE": "Confirmation overdue",
+      "EMAIL_SLA": "Email reply overdue",
+      "MANUAL": "Raised by hand"
+    },
+    "event": {
+      "CREATED": "Task created",
+      "ACKNOWLEDGED": "Acknowledged",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "PAUSED": "Clock paused",
+      "RESUMED": "Clock resumed",
+      "REASSIGNED": "Reassigned",
+      "ESCALATED": "Escalated",
+      "ESCALATION_ACKNOWLEDGED": "Escalation acknowledged",
+      "ESCALATION_NO_TARGET": "No manager found to escalate to",
+      "PAUSE_LIMIT_ALERT": "Paused for too long",
+      "system": "System"
+    },
+    "board": {
+      "title": "Escalation board",
+      "group_label": "Group by",
+      "by_branch": "By branch",
+      "by_zone": "By zone",
+      "branch": "Branch",
+      "zone": "Zone",
+      "open": "Open",
+      "overdue": "Overdue",
+      "escalated": "Escalated",
+      "critical": "Critical (level 4)",
+      "max_level": "Highest level",
+      "red": "Red",
+      "empty": "No open tasks in your area.",
+      "fired_title": "Escalations that fired",
+      "fired_empty": "No escalations yet.",
+      "target": "Sent to",
+      "reason": "Reason",
+      "fired_at": "Fired",
+      "acknowledged": "Acknowledged",
+      "not_acked": "Not yet"
+    }
+  }
+}

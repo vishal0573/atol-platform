@@ -44,6 +44,8 @@ export interface AdminTableProps<T> {
   empty?: EmptyStateProps;
   /** Open the row (tap on a card, click on a row). */
   onRowClick?: (row: T) => void;
+  /** Extra class per row / card (for example an overdue highlight). */
+  rowClassName?: (row: T) => string;
   ariaLabel?: string;
 }
 
@@ -63,6 +65,7 @@ export function AdminTable<T extends object>({
   onPageChange,
   empty,
   onRowClick,
+  rowClassName,
   ariaLabel,
 }: AdminTableProps<T>) {
   const bp = useBp();
@@ -115,6 +118,7 @@ export function AdminTable<T extends object>({
                   row={row}
                   columns={columns}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={rowClassName?.(row)}
                 />
               )}
             />
@@ -124,6 +128,7 @@ export function AdminTable<T extends object>({
           <ProTable<T>
             aria-label={ariaLabel}
             rowKey={rowKey}
+            rowClassName={rowClassName ? (row) => rowClassName(row) : undefined}
             columns={tableColumns}
             dataSource={d.data}
             search={false}
@@ -148,10 +153,12 @@ function CardRow<T>({
   row,
   columns,
   onClick,
+  className,
 }: {
   row: T;
   columns: AdminColumn<T>[];
   onClick?: () => void;
+  className?: string;
 }) {
   const title = columns.find((c) => c.card === 'title');
   const badge = columns.find((c) => c.card === 'badge');
@@ -160,6 +167,7 @@ function CardRow<T>({
   return (
     <Card
       size="small"
+      className={className}
       style={{ marginBottom: 8, cursor: onClick ? 'pointer' : undefined }}
       onClick={onClick}
     >

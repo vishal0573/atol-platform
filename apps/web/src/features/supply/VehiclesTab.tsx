@@ -14,6 +14,7 @@ import {
   type MasterColumn,
 } from '../masters/shared';
 import { FLEET_STATUSES, useSupplyList, type VehicleRow } from './api';
+import { BlacklistBadge } from '@/features/blacklist/BlacklistBadge';
 import { BlacklistTag, FleetStatusChip, VehicleTypeSelect } from './ui';
 import { VehicleForm } from './VehicleForm';
 
@@ -174,12 +175,19 @@ export default function VehiclesTab() {
         onClose={() => setDrawer(null)}
       >
         {(setDirty) => (
-          <VehicleForm
-            key={drawer?.editing?.id ?? 'new'}
-            editing={drawer?.editing ?? null}
-            onDone={() => setDrawer(null)}
-            setDirty={setDirty}
-          />
+          <>
+            {drawer?.editing && (
+              <div style={{ marginBottom: 12 }}>
+                <BlacklistBadge entityType="VEHICLE" entityId={drawer.editing.id} />
+              </div>
+            )}
+            <VehicleForm
+              key={drawer?.editing?.id ?? 'new'}
+              editing={drawer?.editing ?? null}
+              onDone={() => setDrawer(null)}
+              setDirty={setDirty}
+            />
+          </>
         )}
       </FormDrawer>
     </>

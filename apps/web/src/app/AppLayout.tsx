@@ -17,6 +17,7 @@ import { logout } from '@/api/auth';
 import { api } from '@/api/axios';
 import { ErrorState } from '@/components/ErrorState';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { useBp } from '@/hooks/useBp';
 import { hasPermission, useAuthStore } from '@/stores/authStore';
@@ -58,6 +59,7 @@ export function AppLayout() {
     const visible = MENU_ENTRIES.filter((m) => hasPermission(me, m.perm)).map(toItem);
     const hidden: RouteItem[] = [
       { path: '/me/devices', name: t('sessions.devices.title'), hideInMenu: true },
+      { path: '/notifications', name: t('notifications.title'), hideInMenu: true },
       ...(import.meta.env.DEV
         ? [{ path: '/dev/ui', name: t('nav.ui_showcase'), hideInMenu: true }]
         : []),
@@ -115,6 +117,7 @@ export function AppLayout() {
         },
       }}
       actionsRender={() => [
+        <NotificationBell key="bell" />,
         <LanguageToggle
           key="lang"
           size={isPhone ? 'small' : 'middle'}

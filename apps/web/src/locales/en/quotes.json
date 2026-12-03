@@ -1,0 +1,164 @@
+{
+  "quotes": {
+    "tab": "Quotes",
+    "late": "Late",
+    "revised": "Revised (rev {{n}})",
+    "approved": "Approved",
+    "anomaly": "Check rate",
+    "two_part": "Two-part rate",
+    "entered_by": "Entered by {{name}}",
+    "rates_hidden": "Rates are hidden for your role. You can see who has quoted and in what status.",
+    "live_off": "Live updates are paused. This list refreshes every minute.",
+    "empty": "No quotes yet. Quotes appear here as soon as brokers send them.",
+    "empty_filtered": "No quotes match these filters.",
+    "variance": {
+      "none": "No benchmark to compare with",
+      "tip": "Against {{basis}}",
+      "basis": {
+        "last": "the last placed rate",
+        "m1": "the 1-month average",
+        "m3": "the 3-month average",
+        "m6": "the 6-month average",
+        "m12": "the 12-month average"
+      },
+      "band": {
+        "GREEN": "Within benchmark",
+        "AMBER": "Slightly high",
+        "RED": "High"
+      },
+      "rule": {
+        "GREEN": "at or below",
+        "AMBER": "up to 10% above",
+        "RED": "more than 10% above"
+      }
+    },
+    "bench": {
+      "n": "n = {{n}}",
+      "low_sample": "Few trips",
+      "last": "Last placed rate",
+      "avg3": "3-month average",
+      "last_short": "Last",
+      "avg3_short": "3-mo avg",
+      "on": "Placed {{date}}",
+      "old": "old data",
+      "no_history": "No placement history"
+    },
+    "summary": {
+      "single": "Single quote",
+      "lowest": "Lowest quote",
+      "average": "Average quote",
+      "median": "Median quote",
+      "count": "{{n}} quotes",
+      "target": "Client rate"
+    },
+    "col": {
+      "vendor": "Broker",
+      "rate": "Rate",
+      "variance": "Vs benchmark",
+      "status": "Status",
+      "qty": "Qty",
+      "availability": "Availability",
+      "source": "Source",
+      "contact": "Contact",
+      "bench_at_write": "Benchmark when quoted",
+      "margin": "Margin",
+      "received": "Received",
+      "actions": "Actions"
+    },
+    "action": {
+      "select": "Select",
+      "revise": "Change rate",
+      "revise_for": "Change rate for {{vendor}}",
+      "enter_rate": "Enter rate",
+      "enter_rate_for": "Enter rate",
+      "upload": "Upload Excel",
+      "export": "Export"
+    },
+    "availability": {
+      "NOW": "Available now",
+      "FROM_DATE": "From a date",
+      "NOT_AVAILABLE": "Not available",
+      "from": "From {{date}}"
+    },
+    "source": {
+      "APP": "App",
+      "FLOW": "WhatsApp form",
+      "LINK": "Quote link",
+      "PHONE": "Phone call",
+      "WA_REPLY": "WhatsApp reply",
+      "EXCEL": "Excel"
+    },
+    "filter": {
+      "inactive": "Show withdrawn and declined",
+      "late": "Late quotes only"
+    },
+    "view": {
+      "table": "Table",
+      "cards": "Cards"
+    },
+    "no_quote": {
+      "title": "Not heard from ({{n}})"
+    },
+    "select": {
+      "title": "Select this quote",
+      "confirm": "Select broker",
+      "done": "{{vendor}} selected.",
+      "late_notice": "This quote came after the quote deadline. Choose a reason to select it.",
+      "qty": "Vehicles to take (up to {{max}})",
+      "late_reason": "Reason for accepting a late quote"
+    },
+    "assisted": {
+      "title": "Enter a rate for a broker",
+      "save": "Save rate",
+      "saving": "Saving",
+      "keep_open": "Keep open for the next broker",
+      "no_recipients": "No broker was sent this requirement yet.",
+      "vendor": "Broker",
+      "vendor_hint": "Only brokers who were sent this requirement are listed.",
+      "vendor_placeholder": "Type to search a broker",
+      "quoted_already": "already quoted",
+      "revise": "This broker has already quoted. Saving makes a new revision.",
+      "revise_with_rate": "This broker quoted {{rate}}. Saving makes a new revision.",
+      "line": "Vehicle line",
+      "line_placeholder": "Choose the line",
+      "rate": "Rate per vehicle",
+      "rate_echo": "{{rate}} per vehicle",
+      "rate_hint": "Type the rate the broker told you.",
+      "qty": "Vehicles offered",
+      "vehicles": "vehicles",
+      "source": "How did you get it",
+      "availability": "Availability",
+      "available_on": "Available from",
+      "note": "Note",
+      "note_placeholder": "Call note, or the WhatsApp text",
+      "saved": "Rate saved for {{vendor}}."
+    },
+    "revisions": {
+      "title": "Rate changes: {{vendor}}",
+      "rev": "Revision {{n}}",
+      "first": "First entry",
+      "first_rate": "First entry at {{rate}}",
+      "no_change": "No change in the figures",
+      "reason": "Reason: {{reason}}"
+    },
+    "field": {
+      "ratePaise": "Rate",
+      "rate2Paise": "Second part",
+      "qtyAvailable": "Vehicles offered",
+      "availability": "Availability",
+      "availableAt": "Available from",
+      "remarks": "Remarks"
+    },
+    "import": {
+      "back": "Back to placements",
+      "title": "Import quotes from Excel",
+      "template_title": "Rate sheet template",
+      "template_body": "Download the template, fill one row per broker rate (requirement number, broker, rate, vehicles), then upload it. You check every row before anything is saved.",
+      "committed_toast": "Quotes added to the grid.",
+      "update": "Update the existing quote",
+      "confirm_title": "Add these quotes?",
+      "confirm_body": "{{valid}} rows will be added to the quote grids. Brokers who already quoted get a new revision.",
+      "approve": "Add quotes"
+    }
+  }
+}

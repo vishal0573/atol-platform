@@ -18,6 +18,7 @@ import { applySupplyErrors } from './forms';
 import { ContactsPanel } from './ContactsPanel';
 import { LinksPanel } from './LinksPanel';
 import { RoutesPanel } from './RoutesPanel';
+import { BlacklistBadge } from '@/features/blacklist/BlacklistBadge';
 import { AppStatusChip, BlacklistTag, VendorStatusChip, VendorTypeTag } from './ui';
 import { VendorEditForm } from './VendorForm';
 
@@ -152,6 +153,7 @@ export default function VendorDetailPage() {
   const [sp, setSp] = useSearchParams();
   const canManage = usePermission('vendors.manage');
   const canApprove = usePermission('vendors.approve');
+  const canBlacklist = usePermission('blacklist.request');
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<VendorAction | null>(null);
   const query = useQuery({
@@ -167,7 +169,10 @@ export default function VendorDetailPage() {
           title={v.firm}
           onBack={() => navigate('/brokers/vendors')}
           breadcrumb={undefined}
-          tags={[<VendorStatusChip key="s" status={v.status} />]}
+          tags={[
+            <VendorStatusChip key="s" status={v.status} />,
+            <BlacklistBadge key="b" entityType="VENDOR" entityId={v.id} />,
+          ]}
           extra={
             <Flex gap={8} wrap>
               {canApprove &&
@@ -181,6 +186,13 @@ export default function VendorDetailPage() {
                     {t(`supply.action.${a}`)}
                   </Button>
                 ))}
+              {canBlacklist && !v.blacklisted && (
+                <Link
+                  to={`/blacklist?entityType=VENDOR&entityId=${v.id}&label=${encodeURIComponent(v.firm)}`}
+                >
+                  <Button danger>{t('blacklist.request.from_vendor')}</Button>
+                </Link>
+              )}
               {canManage && (
                 <Button onClick={() => setEditing(true)}>{t('supply.action.edit')}</Button>
               )}

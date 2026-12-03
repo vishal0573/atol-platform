@@ -100,3 +100,71 @@ html[data-lang='hi'] body {
     flex: 1 1 100%;
   }
 }
+
+/* Quotes, rates, blacklist */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.bench-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.quote-cards {
+  display: grid;
+  gap: 8px;
+}
+
+/* Tasks: overdue rows and cards are tinted red; the icon and the word "Overdue" are in the row too (never colour alone). */
+.task-row--overdue > td {
+  background: var(--status-red-bg) !important;
+}
+.task-row--overdue > td:first-child {
+  box-shadow: inset 4px 0 0 var(--status-red-solid);
+}
+[dir='rtl'] .task-row--overdue > td:first-child {
+  box-shadow: inset -4px 0 0 var(--status-red-solid);
+}
+.ant-card.task-row--overdue {
+  background: var(--status-red-bg);
+  border-color: var(--status-red-solid);
+  border-inline-start-width: 4px;
+}
+
+/* WhatsApp inbox: list + thread side by side from 1024px, one pane at a time below. */
+.wa-inbox {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.wa-thread-scroll {
+  max-height: 55vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 4px;
+}
+@media (max-width: 1023.98px) {
+  .wa-inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wa-inbox--thread .wa-inbox__list,
+  .wa-inbox--list .wa-inbox__thread {
+    display: none;
+  }
+}
+.wa-back {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  .wa-back {
+    display: inline-flex;
+  }
+}

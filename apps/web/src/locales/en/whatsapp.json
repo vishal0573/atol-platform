@@ -1,0 +1,209 @@
+{
+  "wa": {
+    "nav": {
+      "inbox": "WhatsApp inbox",
+      "templates": "Templates",
+      "log": "Message log and cost"
+    },
+    "inbox": {
+      "title": "WhatsApp inbox"
+    },
+    "list": {
+      "search": "Search name or number",
+      "all": "All",
+      "mine": "Mine",
+      "unread_only": "Unread",
+      "status": "Status",
+      "empty": "No conversations yet. Vendor replies will appear here.",
+      "more": "Load more",
+      "unread": "{{count}} unread",
+      "you": "You",
+      "overdue": "Reply overdue"
+    },
+    "unknown": "Unknown contact",
+    "unassigned": "Unassigned",
+    "window": {
+      "open": "Can reply",
+      "closed": "24 h window closed"
+    },
+    "thread": {
+      "back": "Back to conversations",
+      "owner": "Owner",
+      "reply_overdue": "This vendor is waiting for a reply.",
+      "messages": "Messages",
+      "older": "Show older messages",
+      "empty": "No messages in this conversation yet.",
+      "window_open": "You can reply with text until {{at}}.",
+      "window_closed": "The 24-hour window is closed. Only an approved template can be sent now.",
+      "pick": "Choose a conversation to read it.",
+      "media": "[{{type}}]"
+    },
+    "msgtype": {
+      "TEXT": "Text",
+      "TEMPLATE": "Template",
+      "IMAGE": "Photo",
+      "DOCUMENT": "Document",
+      "AUDIO": "Voice note",
+      "VIDEO": "Video",
+      "LOCATION": "Location",
+      "INTERACTIVE": "Choice",
+      "FLOW_RESPONSE": "Form reply",
+      "REACTION": "Reaction"
+    },
+    "action": {
+      "assign": "Assign",
+      "link": "Link",
+      "reopen": "Reopen",
+      "resolve": "Resolve",
+      "send_template": "Send template"
+    },
+    "msg": {
+      "reopened": "Conversation reopened.",
+      "template_sent": "Template message queued.",
+      "assigned": "Conversation assigned.",
+      "linked": "Links saved.",
+      "resolved": "Conversation resolved."
+    },
+    "quick": {
+      "placeholder": "Quick reply",
+      "none": "No quick replies."
+    },
+    "reply": {
+      "placeholder": "Type your reply (Ctrl+Enter to send)",
+      "send": "Send",
+      "no_permission": "You can read this conversation but not reply. Ask your manager."
+    },
+    "field": {
+      "note": "Note (optional)"
+    },
+    "lang": {
+      "EN": "English",
+      "HI": "Hindi"
+    },
+    "category": {
+      "UTILITY": "Utility",
+      "MARKETING": "Marketing",
+      "AUTHENTICATION": "Authentication"
+    },
+    "picker": {
+      "title": "Send an approved template",
+      "send": "Send template",
+      "why": "WhatsApp only allows free text within 24 hours of the vendor's last message.",
+      "window_closed": "The 24-hour window has closed. Choose an approved template to continue.",
+      "approved_only": "Only templates approved by Meta can be sent. Others are shown greyed out.",
+      "no_access": "You do not have access to the template list. Ask an administrator to send this message.",
+      "none": "No templates are available yet. Ask an administrator to create and submit one.",
+      "template": "Template",
+      "choose": "Choose a template",
+      "not_approved": "not approved ({{status}})",
+      "preview": "Preview",
+      "fill_all": "Fill in every value to enable Send."
+    },
+    "link": {
+      "title": "Link conversation",
+      "help": "Link this number to a vendor and to the requirement it is about.",
+      "vendor": "Vendor",
+      "vendor_ph": "Search vendor",
+      "current": "Linked to {{name}}",
+      "requirement": "Requirement",
+      "none": "None",
+      "enquiry": "Enquiry",
+      "placement": "Placement",
+      "req_ph": "Search by number"
+    },
+    "assign": {
+      "title": "Assign conversation",
+      "search": "Search by name",
+      "pick": "Assign"
+    },
+    "disabled": {
+      "title": "WhatsApp is switched off",
+      "body": "No Meta credentials are set up, so no WhatsApp message can be sent or received. You can still see saved conversations and templates."
+    },
+    "status": {
+      "title": "WhatsApp connection",
+      "connection": "Connection",
+      "enabled": "On",
+      "disabled": "Off",
+      "quality": "Quality rating",
+      "rating": {
+        "GREEN": "Good",
+        "YELLOW": "Needs attention",
+        "RED": "Poor",
+        "UNKNOWN": "Not known"
+      },
+      "tier": "Messaging limit",
+      "number": "Number",
+      "budget": "Budget used this month",
+      "budget_none": "No budget set",
+      "budget_used": "{{percent}}% used",
+      "updated": "Updated",
+      "load_failed": "Could not load the connection status."
+    },
+    "tpl": {
+      "title": "Message templates",
+      "new": "New template",
+      "edit": "Edit",
+      "preview": "Preview",
+      "submit": "Submit to Meta",
+      "submit_disabled": "WhatsApp is off, so templates cannot be submitted yet.",
+      "submitted": "Submitted. The status will update when Meta replies.",
+      "saved": "Template saved.",
+      "search": "Search by code",
+      "code": "Code",
+      "code_help": "Lower-case letters, digits and underscore, like rate_request.",
+      "language": "Language",
+      "category": "Category",
+      "status": "Status",
+      "body": "Message text",
+      "body_help": "Put values in double braces, like {{example}}.",
+      "variables": "Values to fill",
+      "can_send": "Can be sent?",
+      "sendable": "Approved: can be sent.",
+      "not_sendable_short": "No, not approved yet",
+      "not_sendable": "Cannot be sent: status is {{status}}.",
+      "not_sendable_why": "WhatsApp only delivers templates that Meta has approved. Submit it and wait for approval.",
+      "rejected_reason": "Meta rejected it: {{reason}}",
+      "category_changed": "Meta changed category to {{category}}",
+      "preview_title": "Preview: {{code}}",
+      "close": "Close",
+      "empty": "No templates yet."
+    },
+    "cost": {
+      "month": "Month",
+      "total": "Cost",
+      "gst": "GST ({{gst}}%)",
+      "with_gst": "Total with GST",
+      "sent": "Messages",
+      "budget": "Monthly budget",
+      "budget_none": "No budget is set.",
+      "budget_line": "{{used}} of {{budget}}",
+      "by_branch": "Cost per branch, {{month}}",
+      "by_template": "By template",
+      "view": "View",
+      "view_chart": "Chart",
+      "view_table": "Table",
+      "chart_aria": "Bar chart of cost for {{count}} branches",
+      "messages": "{{count}} messages",
+      "messages_col": "Messages",
+      "amount": "Amount",
+      "none": "No messages this month.",
+      "unattributed": "No branch"
+    },
+    "log": {
+      "title": "Message log and cost",
+      "note": "Numbers of people are partly hidden unless you work in the inbox.",
+      "tab_cost": "Cost",
+      "tab_log": "Delivery log",
+      "channel": "Channel",
+      "when": "When",
+      "to": "To",
+      "retry": "Retry",
+      "retried": "Queued to send again.",
+      "empty": "No messages found."
+    },
+    "val": {
+      "code": "Use lower-case letters, digits and underscore, 3 to 60 characters, starting with a letter."
+    }
+  }
+}
