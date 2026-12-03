@@ -1,3 +1,4 @@
+import { emitRecipientUpdated } from './recipient-events';
 import { Injectable, Logger } from '@nestjs/common';
 import { DeliveryStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -163,7 +164,7 @@ export class StatusHandler {
         data.contactStatus = 'SEEN';
     }
     const updated = await this.prisma.requirementRecipient.update({ where: { id: row.id }, data });
-    this.realtime.toRequirement(kind, msg.entityId, 'recipient.updated', {
+    await emitRecipientUpdated(this.prisma, this.realtime, kind, msg.entityId, {
       requirementId: msg.entityId,
       vendorId: contact.vendorId,
       contactStatus: updated.contactStatus,

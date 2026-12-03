@@ -106,6 +106,7 @@
       "title": "Reassign task",
       "help": "Tap a person to give them this task. It is now with {{name}}; the clock does not restart.",
       "search": "Search by name",
+      "to_me": "Assign to me",
       "pick": "Give task",
       "default_reason": "Reassigned by manager",
       "load_failed": "Could not load people. Try again."

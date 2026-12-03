@@ -7,6 +7,9 @@ describe('notification types', () => {
     expect(isMutableType('escalation.raised')).toBe(false);
     expect(isMutableType('requirement.posted')).toBe(false);
     expect(isMutableType('unknown.type')).toBe(false);
+    expect(isMutableType('task.reassigned')).toBe(true);
+    expect(isMutableType('escalation.acknowledged')).toBe(true);
+    expect(isMutableType('task.ack_overdue')).toBe(false);
     expect(Object.keys(NOTIFICATION_TYPES).length).toBeGreaterThan(10);
   });
 });

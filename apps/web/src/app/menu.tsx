@@ -57,8 +57,20 @@ export const MENU_ENTRIES: MenuEntry[] = [
     path: '/brokers',
     labelKey: 'nav.brokers',
     icon: <ApartmentOutlined />,
-    perm: ['vendors.view', 'ownfleet.update'],
-    children: BROKERS_MENU_CHILDREN,
+    perm: ['vendors.view', 'ownfleet.update', 'wa.inbox', 'comms.templates', 'wa.report'],
+    children: [
+      ...BROKERS_MENU_CHILDREN,
+      {
+        // Brokers are reached on WhatsApp first (doc 05), so the Communication centre sits here and the
+        // sidebar stays at the 8 top-level items of design 08 s1.2 (decision D-36).
+        key: 'communication',
+        path: '/communication', // group only
+        labelKey: 'nav.communication',
+        icon: <MessageOutlined />,
+        perm: ['wa.inbox', 'comms.templates', 'wa.report'],
+        children: COMMUNICATION_MENU_CHILDREN,
+      },
+    ],
   },
   {
     key: 'rates',
@@ -74,14 +86,6 @@ export const MENU_ENTRIES: MenuEntry[] = [
     icon: <AlertOutlined />,
     perm: ['tasks.view'],
     children: TASKS_MENU_CHILDREN,
-  },
-  {
-    key: 'communication',
-    path: '/communication', // group only
-    labelKey: 'nav.communication',
-    icon: <MessageOutlined />,
-    perm: ['wa.inbox', 'comms.templates', 'wa.report'],
-    children: COMMUNICATION_MENU_CHILDREN,
   },
   {
     key: 'reports',

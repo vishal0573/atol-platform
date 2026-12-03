@@ -296,7 +296,7 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 Additional rules:
 - **Timer chip thresholds** (also see the Task timer chip rows): more than 50 percent of the window left = Green "on track"; 25 to 50 percent = Blue; under 25 percent = Amber "due soon"; overdue = Red bold with text "Overdue 8 min / 8 मिनट देर"; paused = Grey. The chip always includes the remaining time as text.
 - **Priority:** Normal = Grey dot, Urgent = Orange with flame icon (`FireOutlined`, `priority_high`), Critical = Red solid with `ExclamationCircleFilled`.
-- **Rate vs benchmark** (variance): within +/-5 percent neutral Grey; +5 to +15 percent Amber with up-arrow; above +15 percent Red with up-arrow; -5 to -15 percent Blue with down-arrow; below -15 percent Indigo with down-arrow and "unusually low" tooltip. Always the signed percentage as text.
+- **Rate vs benchmark** (variance, D-37): at or below the benchmark Green with down-arrow; up to +10 percent above Amber with up-arrow; more than +10 percent above Red with up-arrow; fewer than 5 samples (3 for month-to-date) Grey "low sample" and no band. Always the signed percentage as text. The two-sided 5 / 15 percent steps apply only to the diverging chart palette.
 - **Overlay badges** (Escalated, Overdue) sit beside the main status and never replace it.
 - Row colouring: never colour whole rows; colour the status badge and the timer cell only.
 

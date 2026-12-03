@@ -134,8 +134,58 @@ export async function seedQuotes(prisma: PrismaClient): Promise<void> {
     rate: number,
     opts: { revisedFrom?: number; source?: 'APP' | 'PHONE'; qty?: number } = {},
   ) => {
-    if (await prisma.quote.findUnique({ where: { clientRequestId: key } })) return;
     const source = opts.source ?? 'APP';
+    const seeded = await prisma.quote.findUnique({ where: { clientRequestId: key } });
+    if (seeded) {
+      // re-seeding puts a demo quote back to its seeded rate and revision trail (undoes manual tweaks and tests)
+      const wanted = opts.revisedFrom ? 2 : 1;
+      if (
+        seeded.ratePaise !== rupees(rate) ||
+        seeded.revisionNo !== wanted ||
+        seeded.status !== 'SUBMITTED'
+      ) {
+        await prisma.$transaction([
+          prisma.quoteRevision.deleteMany({ where: { quoteId: seeded.id } }),
+          prisma.quote.update({
+            where: { id: seeded.id },
+            data: {
+              ratePaise: rupees(rate),
+              qtyAvailable: opts.qty ?? 1,
+              source,
+              isAssisted: source === 'PHONE',
+              revisionNo: wanted,
+              status: 'SUBMITTED',
+              lockedAt: null,
+            },
+          }),
+          ...(opts.revisedFrom
+            ? [
+                prisma.quoteRevision.create({
+                  data: {
+                    quoteId: seeded.id,
+                    revisionNo: 1,
+                    ratePaise: rupees(opts.revisedFrom),
+                    qtyAvailable: opts.qty ?? 1,
+                    availability: 'NOW',
+                    source,
+                  },
+                }),
+              ]
+            : []),
+          prisma.quoteRevision.create({
+            data: {
+              quoteId: seeded.id,
+              revisionNo: wanted,
+              ratePaise: rupees(rate),
+              qtyAvailable: opts.qty ?? 1,
+              availability: 'NOW',
+              source,
+            },
+          }),
+        ]);
+      }
+      return;
+    }
     const q = await prisma.quote.create({
       data: {
         ...target,

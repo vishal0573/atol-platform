@@ -26,6 +26,8 @@ export interface AdminColumn<T> {
   renderTable?: (row: T) => ReactNode;
   /** Card layout only (merged into another column in the table). */
   hideInTable?: boolean;
+  /** Leave this column out of the phone card, always or for rows that have nothing to show (no empty rows). */
+  hideInCard?: boolean | ((row: T) => boolean);
   /** 1 = always, 2 = from md, 3 = from lg (design 08 s1.4). Default 1. */
   priority?: 1 | 2 | 3;
   /** Role in the card layout used on phones. */
@@ -163,7 +165,9 @@ function CardRow<T>({
   const title = columns.find((c) => c.card === 'title');
   const badge = columns.find((c) => c.card === 'badge');
   const actions = columns.find((c) => c.card === 'actions');
-  const rest = columns.filter((c) => !c.card);
+  const rest = columns.filter(
+    (c) => !c.card && !(typeof c.hideInCard === 'function' ? c.hideInCard(row) : c.hideInCard),
+  );
   return (
     <Card
       size="small"
@@ -179,9 +183,13 @@ function CardRow<T>({
       </Flex>
       <Flex vertical gap={2} style={{ marginTop: 8 }}>
         {rest.map((c) => (
-          <Flex key={c.key} gap={8} wrap>
-            <Typography.Text type="secondary">{c.title}:</Typography.Text>
-            <span style={{ overflowWrap: 'anywhere' }}>{c.render(row)}</span>
+          <Flex key={c.key} gap={8} align="baseline">
+            {c.title ? (
+              <Typography.Text type="secondary" style={{ flex: 'none' }}>
+                {c.title}:
+              </Typography.Text>
+            ) : null}
+            <span style={{ overflowWrap: 'anywhere', minWidth: 0, flex: 1 }}>{c.render(row)}</span>
           </Flex>
         ))}
       </Flex>

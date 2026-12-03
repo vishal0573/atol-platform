@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { NotificationsService, NotifyInput } from '../notifications/notifications.service';
 import { MessagingService } from '../messaging/messaging.service';
 import { RealtimeService } from '../realtime/realtime.service';
 
@@ -16,6 +17,7 @@ export class TaskNotifier {
     private readonly prisma: PrismaService,
     private readonly messaging: MessagingService,
     private readonly realtime: RealtimeService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async push(
@@ -39,6 +41,25 @@ export class TaskNotifier {
       } catch (e) {
         this.logger.warn(`push ${templateCode} to ${employeeId} failed: ${String(e)}`);
       }
+    }
+  }
+
+  /**
+   * In-app inbox item for each person (doc 05 EV-20 to EV-27) through `NotificationsService.notify`. `dedupeKey` is
+   * mandatory so a retried job collapses to one item per person. Never throws.
+   */
+  async inApp(
+    employeeIds: readonly string[],
+    input: NotifyInput & { dedupeKey: string },
+  ): Promise<void> {
+    try {
+      const users = await this.prisma.user.findMany({
+        where: { employeeId: { in: [...new Set(employeeIds)] }, status: 'ACTIVE' },
+        select: { id: true },
+      });
+      if (users.length) await this.notifications.notify({ userIds: users.map((u) => u.id) }, input);
+    } catch (e) {
+      this.logger.warn(`in-app ${input.type} failed: ${String(e)}`);
     }
   }
 

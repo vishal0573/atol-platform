@@ -306,6 +306,18 @@ export class EscalationService implements OnModuleInit, OnApplicationBootstrap {
       payload,
       { type: 'Task', id: task.id },
     );
+    await this.notifier.inApp(notified, {
+      type: level === 0 ? 'task.ack_overdue' : 'escalation.raised',
+      titleKey: level === 0 ? 'notif.task.ack_overdue.title' : 'notif.escalation.raised.title',
+      bodyKey: level === 0 ? 'notif.task.ack_overdue.body' : 'notif.escalation.raised.body',
+      params: { reqNo: info.number ?? '', level },
+      severity: 'CRITICAL',
+      entityType: 'Task',
+      entityId: task.id,
+      deepLink: `/tasks/${task.id}`,
+      requiresAck: level > 0,
+      dedupeKey: `esc:${task.id}:${level}`,
+    });
     await this.notifier.hint(
       [...notified, task.assigneeId, ...(task.backupId ? [task.backupId] : [])],
       task.branchId,

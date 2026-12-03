@@ -9,7 +9,8 @@ import { RealtimeService } from '../realtime/realtime.service';
 import { WhatsAppConfig } from './core/whatsapp.config';
 import { detectConsentKeyword, isDeclineReply } from './domain/keywords';
 import { parseBareRate } from './domain/rate-reply';
-import { last10 } from './domain/webhook-payload';
+import { emitRecipientUpdated } from './recipient-events';
+import { waE164 } from './domain/webhook-payload';
 import { QUOTE_CHANNEL_SUBMITTER, QuoteChannelSubmitter } from './quote-submitter.port';
 
 interface InboundMessage {
@@ -240,14 +241,14 @@ export class InboundHandler {
     } as Prisma.InputJsonValue;
   }
 
-  /** Vendor contact by phone (last 10 digits against mobile / whatsapp); a number shared by two vendors is not auto-linked. */
+  /** Vendor contact by phone (full E.164 number against mobile / whatsapp); a number shared by two vendors is not auto-linked. */
   private async findVendor(phone: string) {
-    const l10 = last10(phone);
-    if (l10.length < 10) return undefined;
+    const e164 = waE164(phone);
+    if (!e164) return undefined;
     const rows = await this.prisma.vendorContact.findMany({
       where: {
         isActive: true,
-        OR: [{ mobile: { endsWith: l10 } }, { whatsapp: { endsWith: l10 } }],
+        OR: [{ mobile: e164 }, { whatsapp: e164 }],
       },
       select: { id: true, vendorId: true, vendor: { select: { onboardingBranchId: true } } },
       take: 3,
@@ -319,9 +320,10 @@ export class InboundHandler {
   private async consentKeywords(contactPhone: string, body: string | null): Promise<void> {
     const keyword = detectConsentKeyword(body);
     if (!keyword) return;
-    const l10 = last10(contactPhone);
+    const e164 = waE164(contactPhone);
+    if (!e164) return;
     const contacts = await this.prisma.vendorContact.findMany({
-      where: { OR: [{ mobile: { endsWith: l10 } }, { whatsapp: { endsWith: l10 } }] },
+      where: { OR: [{ mobile: e164 }, { whatsapp: e164 }] },
       select: { id: true },
     });
     const now = new Date();
@@ -415,7 +417,7 @@ export class InboundHandler {
       where: { id: row.id },
       data: { contactStatus: 'DECLINED', respondedAt: new Date() },
     });
-    this.realtime.toRequirement(kind, id, 'recipient.updated', {
+    await emitRecipientUpdated(this.prisma, this.realtime, kind, id, {
       requirementId: id,
       vendorId,
       contactStatus: 'DECLINED',

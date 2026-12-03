@@ -4,6 +4,8 @@ import type { Language, PermissionCode } from '@atol/shared';
 /** Shape of GET /me (docs/architecture/03-api-spec.md 6.1). Unknown extras are ignored. */
 export interface Me {
   id: string;
+  /** The signed-in employee (null for non-staff); used for "Assign to me". */
+  employeeId?: string | null;
   name: string;
   email?: string | null;
   mobile?: string | null;

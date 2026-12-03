@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, TemplateCategory } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
 import { paginate } from '../../common/dto/paginate';
@@ -51,6 +51,49 @@ export class TemplatesService {
         this.prisma.messageTemplate.count({ where }),
       ]),
     ).then((p) => ({ ...p, data: p.data.map(present) }));
+  }
+
+  /**
+   * Reply-time picker (`wa.reply`): APPROVED and active templates only, with the fields a replier needs. Templates are
+   * company-wide message masters (no branch scope, nothing confidential); Meta ids and audit fields stay admin-only.
+   */
+  async listApproved(q: { language?: 'EN' | 'HI'; category?: TemplateCategory } = {}) {
+    const rows = await this.prisma.messageTemplate.findMany({
+      where: {
+        providerStatus: 'APPROVED',
+        isActive: true,
+        ...(q.language ? { language: q.language } : {}),
+        ...(q.category ? { category: q.category } : {}),
+      },
+      orderBy: [{ code: 'asc' }, { language: 'asc' }],
+      take: 200,
+      select: {
+        id: true,
+        code: true,
+        language: true,
+        category: true,
+        body: true,
+        variables: true,
+        buttons: true,
+      },
+    });
+    return {
+      data: rows.map((r) => ({
+        ...r,
+        sendable: true,
+        variables: r.variables.length ? r.variables : bodyVariables(r.body),
+      })),
+    };
+  }
+
+  /** Preview of an APPROVED template for a replier; any other template is invisible here (404). */
+  async previewApproved(id: string, dto: PreviewTemplateDto) {
+    const t = await this.prisma.messageTemplate.findFirst({
+      where: { id, providerStatus: 'APPROVED', isActive: true },
+      select: { id: true },
+    });
+    if (!t) throw new AppException('NOT_FOUND');
+    return this.preview(id, dto);
   }
 
   async get(id: string) {

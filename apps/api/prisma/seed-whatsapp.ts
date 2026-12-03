@@ -117,6 +117,15 @@ export async function seedWhatsAppDemo(prisma: PrismaClient): Promise<void> {
   const phoneNumberId = 'demo-phone-number-id';
   const now = Date.now();
 
+  // Demo only: two UTILITY templates (EN + HI) count as Meta-approved so the reply picker has something to show. Only
+  // DRAFT rows without a Meta id are promoted; a real submission, rejection or approval is never overwritten.
+  for (const code of ['requirement_posted', 'inbox_reply_overdue']) {
+    await prisma.messageTemplate.updateMany({
+      where: { code, category: 'UTILITY', providerStatus: 'DRAFT', providerTemplateId: null },
+      data: { providerStatus: 'APPROVED', providerCategory: 'UTILITY' },
+    });
+  }
+
   const vendors = await prisma.vendor.findMany({
     where: { code: { in: ['SV-OWN-1', 'SV-BRK-1'] } },
     include: {
@@ -224,48 +233,78 @@ export async function seedWhatsAppDemo(prisma: PrismaClient): Promise<void> {
     }
   }
 
-  // a few notifications for the demo users (inbox bell)
+  // A few notifications for the demo users (bell and inbox). Idempotent: each demo item is keyed by its type, so a re-run
+  // never duplicates it, and it uses the real event types of the catalogue so mute and filters behave.
   const users = await prisma.user.findMany({
-    where: { OR: [{ email: 'exec.mumbai@atol.local' }, { email: 'admin@atol.local' }] },
-    select: { id: true, email: true },
+    where: {
+      OR: [
+        { email: 'exec.mumbai@atol.local' },
+        { email: 'bm.mumbai@atol.local' },
+        { email: 'admin@atol.local' },
+      ],
+    },
+    select: { id: true },
   });
+  // earlier seeds used a `demo.` type prefix; those rows are replaced by the catalogue types below
+  await prisma.notification.deleteMany({ where: { type: { startsWith: 'demo.' } } });
+  const base = [
+    {
+      type: 'wa.message_assigned',
+      titleKey: 'notif.wa.message_assigned.title',
+      bodyKey: 'notif.wa.message_assigned.body',
+      severity: 'INFO' as const,
+      deepLink: '/whatsapp',
+      ago: 2,
+      read: false,
+    },
+    {
+      type: 'task.assigned',
+      titleKey: 'notif.task.assigned.title',
+      bodyKey: 'notif.task.assigned.body',
+      severity: 'INFO' as const,
+      params: { reqNo: 'PLC-DEMO-001' },
+      deepLink: '/tasks',
+      ago: 5,
+      read: false,
+    },
+    {
+      type: 'escalation.raised',
+      titleKey: 'notif.escalation.raised.title',
+      bodyKey: 'notif.escalation.raised.body',
+      severity: 'CRITICAL' as const,
+      params: { reqNo: 'PLC-DEMO-001', level: 1 },
+      deepLink: '/tasks',
+      ago: 8,
+      read: false,
+    },
+    {
+      type: 'wa.template',
+      titleKey: 'notif.wa.template_status.title',
+      bodyKey: 'notif.wa.template_status.body',
+      severity: 'WARN' as const,
+      params: { code: 'requirement_posted', language: 'HI', status: 'PENDING' },
+      deepLink: '/whatsapp/templates',
+      ago: 26,
+      read: false,
+    },
+    {
+      type: 'wa.budget',
+      titleKey: 'notif.wa.budget_80.title',
+      bodyKey: 'notif.wa.budget_80.body',
+      severity: 'WARN' as const,
+      params: { percent: 80, month: '2026-12' },
+      deepLink: '/whatsapp/log',
+      ago: 50,
+      read: true,
+    },
+  ];
   for (const u of users) {
-    const has = await prisma.notification.count({
-      where: { userId: u.id, type: { startsWith: 'demo.' } },
-    });
-    if (has) continue;
-    const base = [
-      {
-        type: 'demo.wa.message_assigned',
-        titleKey: 'notif.wa.message_assigned.title',
-        bodyKey: 'notif.wa.message_assigned.body',
-        severity: 'INFO' as const,
-        deepLink: '/whatsapp',
-        ago: 2,
-        read: false,
-      },
-      {
-        type: 'demo.wa.template_status',
-        titleKey: 'notif.wa.template_status.title',
-        bodyKey: 'notif.wa.template_status.body',
-        severity: 'WARN' as const,
-        params: { code: 'requirement_posted', language: 'HI', status: 'PENDING' },
-        deepLink: '/settings/whatsapp/templates',
-        ago: 26,
-        read: false,
-      },
-      {
-        type: 'demo.wa.budget',
-        titleKey: 'notif.wa.budget_80.title',
-        bodyKey: 'notif.wa.budget_80.body',
-        severity: 'WARN' as const,
-        params: { percent: 80, month: '2026-12' },
-        deepLink: '/settings/whatsapp/cost',
-        ago: 50,
-        read: true,
-      },
-    ];
+    // the demo marker lives in the entity type so real notifications of the same type are never mistaken for it
     for (const b of base) {
+      const exists = await prisma.notification.count({
+        where: { userId: u.id, type: b.type, entityType: 'DemoSeed' },
+      });
+      if (exists) continue;
       await prisma.notification.create({
         data: {
           userId: u.id,
@@ -275,6 +314,7 @@ export async function seedWhatsAppDemo(prisma: PrismaClient): Promise<void> {
           severity: b.severity,
           params: 'params' in b ? b.params : undefined,
           deepLink: b.deepLink,
+          entityType: 'DemoSeed',
           readAt: b.read ? new Date(now - (b.ago - 1) * HOUR) : null,
           createdAt: new Date(now - b.ago * HOUR),
         },

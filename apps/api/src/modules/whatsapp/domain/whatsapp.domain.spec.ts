@@ -21,6 +21,7 @@ import {
   isEncryptedFlowRequest,
 } from './flows-crypto';
 import { detectConsentKeyword, isDeclineReply } from './keywords';
+import { waE164 } from './webhook-payload';
 import { parseBareRate } from './rate-reply';
 import { computeSignature, verifySignature } from './signature';
 import {
@@ -366,5 +367,16 @@ describe('template rendering', () => {
     });
     expect(sub.components[0].text).toContain('{{1}}');
     expect(sub.components[0].example.body_text[0]).toHaveLength(3);
+  });
+});
+
+describe('waE164 (exact vendor matching)', () => {
+  it('returns the full international number, so a different country code never matches', () => {
+    expect(waE164('919876543210')).toBe('919876543210');
+    expect(waE164('+91 98765 43210')).toBe('919876543210');
+    // same last 10 digits, other country: must not equal the Indian number
+    expect(waE164('449876543210')).not.toBe('919876543210');
+    expect(waE164('12')).toBeNull();
+    expect(waE164('')).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ import { SourceTag } from '@/features/enquiries/SourceTag';
 import { BenchTile, SampleNote, signedPct } from '@/features/quotes/ui';
 import { RouteSelect, VehicleTypeSelect } from '@/features/supply/ui';
 import { useBp } from '@/hooks/useBp';
-import { formatDate } from '@/lib/dates';
+import { formatDate, formatMonthYear } from '@/lib/dates';
 import { statusColours } from '@/theme';
 import {
   VEHICLE_SOURCES,
@@ -44,7 +44,7 @@ const sourceTag = (s: VehicleSource) => <SourceTag source={s === 'OWN' ? 'OWN_FL
 /** Months of rate history behind the trend chart. */
 const CHART_MONTHS = 12;
 
-function monthly(rows: RateHistoryRow[]): MonthPoint[] {
+function monthly(rows: RateHistoryRow[], lang: 'en' | 'hi'): MonthPoint[] {
   const by = new Map<string, number[]>();
   rows.forEach((r) => {
     const k = dayjs(r.placedAt).format('YYYY-MM');
@@ -54,7 +54,7 @@ function monthly(rows: RateHistoryRow[]): MonthPoint[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, rates]) => ({
       month,
-      label: dayjs(`${month}-01`).locale('en').format('MMM YYYY'),
+      label: formatMonthYear(month, lang),
       avgPaise: Math.round(rates.reduce((s, x) => s + x, 0) / rates.length),
       n: rates.length,
     }));
@@ -160,9 +160,12 @@ function BenchmarkTiles({ b }: { b: Benchmark }) {
 }
 
 function Trend({ rows }: { rows: RateHistoryRow[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [view, setView] = useState<'chart' | 'table'>('chart');
-  const points = useMemo(() => monthly(rows), [rows]);
+  const points = useMemo(
+    () => monthly(rows, i18n.language === 'hi' ? 'hi' : 'en'),
+    [rows, i18n.language],
+  );
   if (points.length === 0) return <EmptyState title={t('rates.chart.empty')} />;
   const first = points[0] as MonthPoint;
   const lastP = points[points.length - 1] as MonthPoint;

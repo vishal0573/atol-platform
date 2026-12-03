@@ -36,6 +36,11 @@ export class TemplateListQueryDto extends PageQueryDto {
   @IsOptional() @IsEnum(TemplateCategory) category?: TemplateCategory;
 }
 
+export class ReplyTemplateListQueryDto {
+  @IsOptional() @IsEnum(Language) language?: Language;
+  @IsOptional() @IsEnum(TemplateCategory) category?: TemplateCategory;
+}
+
 export class ButtonDto {
   @IsIn(['FLOW', 'URL', 'CALL', 'QUICK_REPLY']) type!: 'FLOW' | 'URL' | 'CALL' | 'QUICK_REPLY';
   @IsString() @MaxLength(25) text!: string;

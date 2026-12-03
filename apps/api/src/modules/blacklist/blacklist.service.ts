@@ -376,6 +376,20 @@ export class BlacklistService implements OnModuleInit {
     if (open)
       throw new AppException('BLACKLIST_ENTRY_OPEN', { entryId: open.id, status: open.status });
 
+    if (dto.evidenceFileId) {
+      // evidence must be a live file the requester uploaded and that is not already attached elsewhere
+      const file = await this.prisma.fileObject.findFirst({
+        where: {
+          id: dto.evidenceFileId,
+          deletedAt: null,
+          createdBy: user.id,
+          OR: [{ entityType: null }, { entityType: 'BlacklistEntry' }],
+        },
+        select: { id: true },
+      });
+      if (!file) throw fieldError('evidenceFileId', 'REF_NOT_FOUND');
+    }
+
     const created = await this.prisma.$transaction(async (tx) => {
       const e = await tx.blacklistEntry.create({
         data: {

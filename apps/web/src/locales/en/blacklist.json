@@ -96,12 +96,6 @@
       "request": "Blacklist request",
       "lift": "Reinstatement request",
       "by": "By {{name}}",
-      "status": {
-        "PENDING": "Waiting",
-        "APPROVED": "Approved",
-        "REJECTED": "Rejected",
-        "CANCELLED": "Cancelled"
-      },
       "decided": {
         "APPROVED": "Approved by {{name}}",
         "REJECTED": "Rejected by {{name}}",

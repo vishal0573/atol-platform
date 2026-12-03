@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -34,7 +34,7 @@ export class WebhookIngestService {
   verifyChallenge(mode?: string, token?: string, challenge?: string): string {
     if (!this.cfg.enabled) throw new AppException('NOT_FOUND');
     const expected = this.cfg.verifyToken;
-    if (mode !== 'subscribe' || !expected || token !== expected || !challenge)
+    if (mode !== 'subscribe' || !expected || !tokenMatches(token, expected) || !challenge)
       throw new AppException('FORBIDDEN');
     return challenge;
   }
@@ -103,4 +103,12 @@ export class WebhookIngestService {
       this.logger.error(`could not queue webhook event ${webhookEventId}: ${(e as Error).message}`);
     }
   }
+}
+
+/** Constant-time comparison that is safe for different lengths (hashes are not needed: both sides are padded by length check). */
+function tokenMatches(given: string | undefined, expected: string): boolean {
+  if (typeof given !== 'string') return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }

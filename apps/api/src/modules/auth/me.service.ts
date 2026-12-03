@@ -109,6 +109,7 @@ export class MeService {
     return {
       id: user.id,
       type: user.type,
+      employeeId: user.employeeId ?? null,
       name: user.employee?.name ?? user.vendorContact?.name ?? user.email ?? user.mobile,
       email: user.email,
       mobile: user.mobile,

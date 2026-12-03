@@ -90,12 +90,11 @@
       "send": "Send template",
       "why": "WhatsApp only allows free text within 24 hours of the vendor's last message.",
       "window_closed": "The 24-hour window has closed. Choose an approved template to continue.",
-      "approved_only": "Only templates approved by Meta can be sent. Others are shown greyed out.",
+      "approved_only": "Only templates approved by Meta are listed.",
       "no_access": "You do not have access to the template list. Ask an administrator to send this message.",
       "none": "No templates are available yet. Ask an administrator to create and submit one.",
       "template": "Template",
       "choose": "Choose a template",
-      "not_approved": "not approved ({{status}})",
       "preview": "Preview",
       "fill_all": "Fill in every value to enable Send."
     },
@@ -117,8 +116,8 @@
       "pick": "Assign"
     },
     "disabled": {
-      "title": "WhatsApp is switched off",
-      "body": "No Meta credentials are set up, so no WhatsApp message can be sent or received. You can still see saved conversations and templates."
+      "title": "WhatsApp is not connected yet",
+      "body": "WhatsApp messages cannot be sent or received right now. Saved conversations and templates are still visible. Ask your admin to connect WhatsApp."
     },
     "status": {
       "title": "WhatsApp connection",

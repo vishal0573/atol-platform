@@ -96,12 +96,6 @@
       "request": "ब्लैकलिस्ट का अनुरोध",
       "lift": "दोबारा चालू करने का अनुरोध",
       "by": "{{name}} द्वारा",
-      "status": {
-        "PENDING": "इंतज़ार में",
-        "APPROVED": "मंज़ूर",
-        "REJECTED": "नामंज़ूर",
-        "CANCELLED": "रद्द"
-      },
       "decided": {
         "APPROVED": "{{name}} ने मंज़ूर किया",
         "REJECTED": "{{name}} ने नामंज़ूर किया",

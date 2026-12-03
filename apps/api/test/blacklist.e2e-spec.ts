@@ -218,6 +218,54 @@ describe('Blacklist (e2e)', () => {
     await Z.post(`/blacklist/${req.body.id}/approve`).send({}).expect(422);
   });
 
+  it('evidence must be a live file the requester uploaded: unknown, foreign and attached files are refused', async () => {
+    const d = await newDriver();
+    const bmUser = await prisma.user.findFirstOrThrow({
+      where: { email: 'bm.mumbai@atol.local' },
+    });
+    const mk = (createdBy: string | null, entityType: string | null = null) =>
+      prisma.fileObject.create({
+        data: {
+          kind: 'ATTACHMENT',
+          storageKey: `e2e/${randomUUID()}`,
+          fileName: 'evidence.pdf',
+          mime: 'application/pdf',
+          sizeBytes: 10,
+          sha256: 'a'.repeat(64),
+          createdBy,
+          entityType,
+          entityId: entityType ? randomUUID() : null,
+        },
+      });
+    const own = await mk(bmUser.id);
+    const foreign = await mk(randomUUID());
+    const attached = await mk(bmUser.id, 'Enquiry');
+    const body = (evidenceFileId: string) => ({
+      entityType: 'DRIVER',
+      entityId: d.id,
+      reasonCodeId: reasonId,
+      remarks: 'Evidence check',
+      evidenceFileId,
+    });
+    try {
+      for (const bad of [randomUUID(), foreign.id, attached.id]) {
+        const r = await B.post('/blacklist').send(body(bad));
+        expect(r.status).toBe(422);
+        expect(r.body.errors[0]).toMatchObject({
+          field: 'evidenceFileId',
+          code: 'REF_NOT_FOUND',
+        });
+      }
+      const ok = await B.post('/blacklist').send(body(own.id)).expect(201);
+      made.entries.push(ok.body.id);
+    } finally {
+      // the accepted file stays referenced by its entry until the suite cleans the entries up
+      await prisma.fileObject
+        .deleteMany({ where: { id: { in: [foreign.id, attached.id] } } })
+        .catch(() => undefined);
+    }
+  });
+
   it('nobody approves their own request, a rejection needs a reason, RMs only approve, and history stays', async () => {
     const d1 = await newDriver();
     const req = await B.post('/blacklist')

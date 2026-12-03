@@ -287,8 +287,9 @@ void main() {
         }),
       );
       final list = await WaRepository(e.dio).approvedTemplates('HI');
-      final q = e.adapter.requests.single.queryParameters;
-      expect(q['status'], 'APPROVED');
+      final req = e.adapter.requests.single;
+      final q = req.queryParameters;
+      expect(req.path, '/wa/templates/approved');
       expect(q['category'], 'UTILITY');
       expect(q['language'], 'HI');
       expect(list.map((t) => t.code), ['quote_request']);

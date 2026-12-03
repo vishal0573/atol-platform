@@ -86,19 +86,13 @@ class WaRepository {
       });
 
   /// Approved templates the person may send (UTILITY only, the one category
-  /// the reply endpoint accepts). Today the API lists them for template
-  /// managers only (`comms.templates`), so 403 (or 404 while a `wa.reply`
-  /// list is not deployed) means "no template available to you".
+  /// the reply endpoint accepts). Served to `wa.reply` holders; 403/404
+  /// means "no template available to you".
   Future<List<WaTemplate>> approvedTemplates(String language) =>
       guardApi(() async {
         final res = await dio.get<dynamic>(
-          '/message-templates',
-          queryParameters: {
-            'status': 'APPROVED',
-            'category': 'UTILITY',
-            'language': language,
-            'pageSize': 50,
-          },
+          '/wa/templates/approved',
+          queryParameters: {'category': 'UTILITY', 'language': language},
         );
         return [
           for (final m in asJsonList(res.data))

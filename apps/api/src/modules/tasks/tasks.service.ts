@@ -192,6 +192,17 @@ export class TasksService {
       type: 'Task',
       id: task.id,
     });
+    await this.notifier.inApp(people, {
+      type: 'task.assigned',
+      titleKey: 'notif.task.assigned.title',
+      bodyKey: 'notif.task.assigned.body',
+      params: { reqNo: r.number ?? '' },
+      severity: 'INFO',
+      entityType: 'Task',
+      entityId: task.id,
+      deepLink: `/tasks/${task.id}`,
+      dedupeKey: `task:${task.id}:assigned`,
+    });
     await this.notifier.hint(people, branchId, 'task.created', payload);
     return task;
   }

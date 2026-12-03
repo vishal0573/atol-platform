@@ -31,3 +31,14 @@ export function formatTime(value: string | Date | Dayjs): string {
 export function formatDateTime(value: string | Date | Dayjs): string {
   return `${formatDate(value)}, ${formatTime(value)}`;
 }
+
+const hiMonth = new Intl.DateTimeFormat('hi-IN-u-nu-latn', { month: 'short', year: 'numeric' });
+
+/**
+ * Month label for chart axes and tables from a `YYYY-MM` key: `Dec 2026`, Hindi `दिस॰ 2026` (month names localised,
+ * digits stay Latin). Full dates keep Latin month abbreviations (design 04 s2.2); a chart axis has no room for both.
+ */
+export function formatMonthYear(month: string, lang: 'en' | 'hi' = currentLanguage()): string {
+  const d = dayjs(`${month}-01`);
+  return lang === 'hi' ? hiMonth.format(d.toDate()) : d.locale('en').format('MMM YYYY');
+}

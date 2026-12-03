@@ -358,6 +358,24 @@ export class TaskActions {
       payload,
       { type: 'Task', id },
     );
+    const newOwners = [assignee.id, ...(backup ? [backup.id] : [])];
+    const oldOwners = [from.assigneeId, ...(from.backupId ? [from.backupId] : [])].filter(
+      (x) => !newOwners.includes(x),
+    );
+    const inApp = (ids: string[], part: 'to_you' | 'from_you') =>
+      this.notifier.inApp(ids, {
+        type: 'task.reassigned',
+        titleKey: `notif.task.reassigned_${part}.title`,
+        bodyKey: `notif.task.reassigned_${part}.body`,
+        params: { reqNo: info.number ?? '' },
+        severity: 'INFO',
+        entityType: 'Task',
+        entityId: fresh.id,
+        deepLink: `/tasks/${fresh.id}`,
+        dedupeKey: `${key}:reassigned:${part}`,
+      });
+    await inApp(newOwners, 'to_you');
+    await inApp(oldOwners, 'from_you');
     await this.notifier.hint(
       [assignee.id, from.assigneeId, ...(backup ? [backup.id] : [])],
       fresh.branchId,
@@ -418,6 +436,23 @@ export class TaskActions {
         data: { level },
       });
     });
+    const info = await loadRequirementInfo(this.prisma, t);
+    await this.notifier.inApp(
+      [t.assigneeId, ...(t.backupId ? [t.backupId] : []), ...esc.notifiedIds].filter(
+        (x) => x !== me,
+      ),
+      {
+        type: 'escalation.acknowledged',
+        titleKey: 'notif.escalation.acknowledged.title',
+        bodyKey: 'notif.escalation.acknowledged.body',
+        params: { reqNo: info.number ?? '', level },
+        severity: 'INFO',
+        entityType: 'Task',
+        entityId: id,
+        deepLink: `/tasks/${id}`,
+        dedupeKey: `esc:${id}:${level}:acked`,
+      },
+    );
     return this.tasks.get(id, user);
   }
 }

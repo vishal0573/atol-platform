@@ -86,12 +86,18 @@ export default function TasksPage() {
       title: t('tasks.field.status'),
       card: 'badge',
       hideInTable: true,
-      render: (x) => <StatusChip entity="task" status={statusKey(x.status)} />,
+      render: (x) => (
+        <Space size={4} wrap style={{ justifyContent: 'flex-end' }}>
+          <StatusChip entity="task" status={statusKey(x.status)} />
+          {x.escalationLevel > 0 && <EscalationBadge level={levelOf(x.escalationLevel)} compact />}
+        </Space>
+      ),
     },
     {
       key: 'req',
       title: t('tasks.field.requirement'),
       hideInTable: true,
+      hideInCard: (x) => !x.requirement?.number,
       render: (x) =>
         x.requirement ? (
           <Link to={requirementPath(x.requirement)} onClick={(e) => e.stopPropagation()}>
@@ -105,16 +111,12 @@ export default function TasksPage() {
       key: 'state',
       title: t('tasks.field.status'),
       priority: 1,
-      render: (x) => (
-        <Space size={4} wrap>
-          {x.overdue && (
-            <Typography.Text type="danger" strong>
-              <WarningOutlined /> {t('tasks.overdue')}
-            </Typography.Text>
-          )}
-          <StatusChip entity="task" status={statusKey(x.status)} />
-          {x.escalationLevel > 0 && <EscalationBadge level={levelOf(x.escalationLevel)} compact />}
-        </Space>
+      // the card already shows the status chip and level in its header; only "overdue" is added there
+      hideInCard: (x) => !x.overdue,
+      render: () => (
+        <Typography.Text type="danger" strong>
+          <WarningOutlined /> {t('tasks.overdue')}
+        </Typography.Text>
       ),
       renderTable: (x) => (
         <Space direction="vertical" size={2}>

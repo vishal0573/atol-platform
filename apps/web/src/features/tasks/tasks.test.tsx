@@ -191,6 +191,21 @@ describe('TasksPage', () => {
     expect(config.headers['Idempotency-Key']).toBeTruthy();
   });
 
+  it('"Assign to me" gives the task to the signed-in employee in one click', async () => {
+    useAuthStore.setState({
+      me: { id: 'u', employeeId: 'e9', name: 'BM', permissions: ['tasks.view', 'tasks.reassign'] },
+      status: 'authenticated',
+    });
+    mockApi([task({})]);
+    post.mockResolvedValue({ data: {} });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Reassign/ }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: /Assign to me/ }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect((post.mock.calls[0] as [string, Record<string, string>])[1].assigneeId).toBe('e9');
+  });
+
   it('hides the team tab and reassign for someone without tasks.reassign', async () => {
     asUser(['tasks.view', 'tasks.ack']);
     mockApi([task({ actions: { acknowledge: true, reassign: false } })]);

@@ -9,6 +9,8 @@ const COOKIE = BULL_BOARD_COOKIE;
 
 interface Deps {
   jwt: JwtService;
+  /** Accepted JWT algorithms (same as the REST and socket auth), never the token's own header choice. */
+  algorithms: ['HS256' | 'RS256'];
   access: AccessService;
   allowIps: string[];
   secureCookie: boolean;
@@ -44,7 +46,9 @@ export function bullBoardGuard(deps: Deps) {
       const header = req.headers.authorization;
       const token = header?.startsWith('Bearer ') ? header.slice(7) : cookie(req, COOKIE);
       if (!token) return problem(res, 401, 'UNAUTHENTICATED');
-      const payload = await deps.jwt.verifyAsync<{ sub: string; did: string }>(token);
+      const payload = await deps.jwt.verifyAsync<{ sub: string; did: string }>(token, {
+        algorithms: deps.algorithms,
+      });
       if (await deps.access.isDeviceRevoked(payload.did))
         return problem(res, 401, 'DEVICE_REVOKED');
       const user = await deps.access.getPrincipal(payload.sub, payload.did);

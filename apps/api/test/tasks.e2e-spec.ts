@@ -501,6 +501,58 @@ describe('Tasks, timers and escalation (e2e)', () => {
     });
   });
 
+  describe('in-app notifications and /me', () => {
+    const notes = async (entityId: string, userEmployeeId: string, type?: string) => {
+      const u = await prisma.user.findFirstOrThrow({ where: { employeeId: userEmployeeId } });
+      return prisma.notification.findMany({
+        where: { userId: u.id, entityId, ...(type ? { type } : {}) },
+      });
+    };
+
+    it('GET /me carries the employee id for "Assign to me"', async () => {
+      const me = await X.get('/me').expect(200);
+      expect(me.body.employeeId).toBe(execId);
+    });
+
+    it('posting notifies the assignee once; overdue and each escalation level notify the person told; a repeat adds nothing', async () => {
+      const { task } = await postPlacement();
+      expect(await notes(task.id, task.assigneeId, 'task.assigned')).toHaveLength(1);
+      const v = task.timerVersion;
+      await esc.fire(task.id, 0, v);
+      const overdue = await notes(task.id, execId, 'task.ack_overdue');
+      expect(overdue).toHaveLength(1);
+      expect(overdue[0]).toMatchObject({
+        severity: 'CRITICAL',
+        titleKey: 'notif.task.ack_overdue.title',
+      });
+      await esc.fire(task.id, 1, v);
+      expect(await esc.fire(task.id, 1, v)).toMatchObject({ status: 'ALREADY' });
+      const raised = await notes(task.id, bmId, 'escalation.raised');
+      expect(raised).toHaveLength(1);
+      expect(raised[0]?.params).toMatchObject({ level: 1 });
+      expect(raised[0]?.deepLink).toBe(`/tasks/${task.id}`);
+    });
+
+    it('reassigning tells the new and the previous owner; acknowledging an escalation tells the assignee', async () => {
+      const { task } = await postPlacement();
+      await esc.fire(task.id, 1, task.timerVersion);
+      const newExec = await mkEmployee('Notif Exec', 9, 'MUM');
+      await mkUser(newExec.id, 'OPS_EXEC');
+      await B.post(`/tasks/${task.id}/reassign`)
+        .send({ assigneeId: newExec.id, reason: 'Balancing the load' })
+        .expect(200);
+      expect(await notes(task.id, newExec.id, 'task.reassigned')).toHaveLength(1);
+      const old = await notes(task.id, execId, 'task.reassigned');
+      expect(old.some((n) => n.titleKey === 'notif.task.reassigned_from_you.title')).toBe(true);
+
+      const fresh = await prisma.task.findUniqueOrThrow({ where: { id: task.id } });
+      await B.post(`/tasks/${task.id}/escalations/1/acknowledge`).send({}).expect(200);
+      const acked = await notes(task.id, fresh.assigneeId, 'escalation.acknowledged');
+      expect(acked).toHaveLength(1);
+      expect(acked[0]?.params).toMatchObject({ level: 1 });
+    });
+  });
+
   describe('Bull Board (admin only)', () => {
     it('is closed to anonymous users and to non-admin staff, open to an administrator', async () => {
       const http = () => request(app.getHttpServer());

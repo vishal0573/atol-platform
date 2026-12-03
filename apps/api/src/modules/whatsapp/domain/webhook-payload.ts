@@ -1,3 +1,4 @@
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
 /** Splits a Meta WhatsApp webhook body into independently processed, individually deduplicated events. */
 
 export type WaEventKind = 'message' | 'status' | 'template' | 'quality' | 'account';
@@ -83,4 +84,14 @@ export function extractEvents(body: unknown): WaEvent[] {
 }
 
 /** Normalises a WhatsApp id (digits, country code, no plus) and returns the last 10 digits used to match vendor contacts. */
+/**
+ * Full E.164 digits (no plus) of a WhatsApp id such as `919876543210`; used for exact vendor-contact matching.
+ * Null when it is not a valid international number.
+ */
+export const waE164 = (phone: string): string | null => {
+  const digits = phone.replace(/\D/g, '');
+  const parsed = parsePhoneNumberFromString(`+${digits}`);
+  return parsed?.isValid() ? parsed.number.replace(/^\+/, '') : null;
+};
+
 export const last10 = (phone: string): string => phone.replace(/\D/g, '').slice(-10);

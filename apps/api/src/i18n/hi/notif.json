@@ -2,35 +2,35 @@
   "wa": {
     "template_blocked": {
       "title": "WhatsApp टेम्पलेट रुका हुआ है",
-      "body": "टेम्पलेट {template} की स्थिति {status} है। सिर्फ़ अप्रूव्ड टेम्पलेट भेजे जा सकते हैं।"
+      "body": "टेम्पलेट {{template}} की स्थिति {{status}} है। सिर्फ़ अप्रूव्ड टेम्पलेट भेजे जा सकते हैं।"
     },
     "template_variable_missing": {
       "title": "WhatsApp संदेश रोका गया",
-      "body": "टेम्पलेट {template} में {variable} की जानकारी चाहिए।"
+      "body": "टेम्पलेट {{template}} में {{variable}} की जानकारी चाहिए।"
     },
     "template_status": {
       "title": "WhatsApp टेम्पलेट अपडेट",
-      "body": "टेम्पलेट {code} ({language}) अब {status} है।"
+      "body": "टेम्पलेट {{code}} ({{language}}) अब {{status}} है।"
     },
     "template_category": {
       "title": "WhatsApp टेम्पलेट की श्रेणी बदली",
-      "body": "टेम्पलेट {code} ({language}) अब {category} है। संदेश का खर्च देखें।"
+      "body": "टेम्पलेट {{code}} ({{language}}) अब {{category}} है। संदेश का खर्च देखें।"
     },
     "quality": {
-      "title": "WhatsApp नंबर की क्वालिटी: {rating}",
-      "body": "WhatsApp नंबर की क्वालिटी रेटिंग {rating} है। संदेशों की संख्या और ऑप्ट-आउट देखें।"
+      "title": "WhatsApp नंबर की क्वालिटी: {{rating}}",
+      "body": "WhatsApp नंबर की क्वालिटी रेटिंग {{rating}} है। संदेशों की संख्या और ऑप्ट-आउट देखें।"
     },
     "budget_80": {
       "title": "WhatsApp बजट का 80% इस्तेमाल हो चुका है",
-      "body": "{month}: खर्च महीने के बजट के {percent}% तक पहुँच गया है।"
+      "body": "{{month}}: खर्च महीने के बजट के {{percent}}% तक पहुँच गया है।"
     },
     "budget_100": {
       "title": "WhatsApp बजट पूरा हो गया",
-      "body": "{month}: खर्च महीने के बजट के {percent}% तक पहुँच गया है। भेजना जारी है।"
+      "body": "{{month}}: खर्च महीने के बजट के {{percent}}% तक पहुँच गया है। भेजना जारी है।"
     },
     "account": {
       "title": "WhatsApp अकाउंट अपडेट",
-      "body": "Meta ने बताया: {event}।"
+      "body": "Meta ने बताया: {{event}}।"
     },
     "message_assigned": {
       "title": "WhatsApp का नया संदेश",
@@ -44,7 +44,35 @@
   "message": {
     "failed": {
       "title": "संदेश नहीं पहुँचा",
-      "body": "आपका भेजा संदेश पहुँचाया नहीं जा सका (कोड {code})।"
+      "body": "आपका भेजा संदेश पहुँचाया नहीं जा सका (कोड {{code}})।"
+    }
+  },
+  "task": {
+    "assigned": {
+      "title": "आपके लिए नया टास्क",
+      "body": "{{reqNo}}: समय पर देख लिया दबाएँ।"
+    },
+    "reassigned_to_you": {
+      "title": "टास्क अब आपके पास है",
+      "body": "{{reqNo}} अब आपका है। समय पर देख लिया दबाएँ।"
+    },
+    "reassigned_from_you": {
+      "title": "टास्क किसी और को दिया गया",
+      "body": "{{reqNo}} अब आपके पास नहीं है।"
+    },
+    "ack_overdue": {
+      "title": "टास्क देखा नहीं गया",
+      "body": "{{reqNo}} आपका इंतज़ार कर रहा है। अभी देख लिया दबाएँ।"
+    }
+  },
+  "escalation": {
+    "raised": {
+      "title": "एस्केलेशन स्तर {{level}}",
+      "body": "{{reqNo}} पर आपकी कार्रवाई चाहिए।"
+    },
+    "acknowledged": {
+      "title": "एस्केलेशन स्तर {{level}} देख लिया गया",
+      "body": "{{reqNo}}: एस्केलेशन की सूचना देख ली गई।"
     }
   }
 }

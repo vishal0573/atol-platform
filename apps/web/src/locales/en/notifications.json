@@ -60,7 +60,9 @@
       "message.failed": "Message not delivered",
       "email.assigned": "Email assigned",
       "summary.daily": "Daily summary",
-      "system.import": "Import finished"
+      "system.import": "Import finished",
+      "task.reassigned": "Task reassigned",
+      "escalation.acknowledged": "Escalation acknowledged"
     }
   },
   "notif": {
@@ -110,6 +112,34 @@
       "failed": {
         "title": "Message not delivered",
         "body": "A message you sent could not be delivered (code {{code}})."
+      }
+    },
+    "task": {
+      "assigned": {
+        "title": "New task for you",
+        "body": "{{reqNo}}: acknowledge it in time."
+      },
+      "reassigned_to_you": {
+        "title": "Task reassigned to you",
+        "body": "{{reqNo}} is now yours. Acknowledge it in time."
+      },
+      "reassigned_from_you": {
+        "title": "Task moved to someone else",
+        "body": "{{reqNo}} is no longer yours."
+      },
+      "ack_overdue": {
+        "title": "Task not acknowledged",
+        "body": "{{reqNo}} is waiting for you. Acknowledge it now."
+      }
+    },
+    "escalation": {
+      "raised": {
+        "title": "Escalation level {{level}}",
+        "body": "{{reqNo}} needs your action."
+      },
+      "acknowledged": {
+        "title": "Escalation level {{level}} acknowledged",
+        "body": "{{reqNo}}: the escalation notice was seen."
       }
     }
   }

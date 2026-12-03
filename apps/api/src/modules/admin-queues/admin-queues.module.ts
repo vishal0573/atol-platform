@@ -12,6 +12,7 @@ import { AuthModule } from '../auth/auth.module';
 import { MESSAGING_QUEUE } from '../messaging/messaging.types';
 import { TIMERS_QUEUE } from '../requirements/timers.service';
 import { AdminQueuesController } from './admin-queues.controller';
+import { jwtKeyMaterial } from '../auth/jwt.strategy';
 import { bullBoardGuard } from './bull-board.guard';
 
 /**
@@ -33,6 +34,7 @@ import { bullBoardGuard } from './bull-board.guard';
         adapter: ExpressAdapter,
         middleware: bullBoardGuard({
           jwt,
+          algorithms: [jwtKeyMaterial(config).algorithm],
           access,
           allowIps: config
             .get('ADMIN_QUEUES_IP_ALLOWLIST', { infer: true })

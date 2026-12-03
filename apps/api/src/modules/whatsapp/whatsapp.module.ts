@@ -15,7 +15,11 @@ import {
 import { CostService } from './cost.service';
 import { FlowsService } from './flows.service';
 import { InboundHandler } from './inbound.handler';
-import { InboxController, QuickRepliesController } from './inbox.controller';
+import {
+  InboxController,
+  QuickRepliesController,
+  WaInboxSupportController,
+} from './inbox.controller';
 import { InboxService } from './inbox.service';
 import { MessageLogService } from './message-log.service';
 import { QualityService } from './quality.service';
@@ -45,6 +49,7 @@ import { WEBHOOKS_QUEUE } from './whatsapp.constants';
   controllers: [
     WebhooksController,
     InboxController,
+    WaInboxSupportController,
     QuickRepliesController,
     TemplatesController,
     MessagesController,

@@ -90,6 +90,20 @@ for (const l of LANGS) {
     const key = `val.${c.toLowerCase()}`;
     if (!(key in data[l])) problems.push(`field code not localised on web (${l}): ${key}`);
   }
+  // API notif.json mirrors the web `notif.*` keys and uses the same {{x}} placeholders (i18next style, one style everywhere).
+  const apiNotif = flatten(
+    JSON.parse(readFileSync(join(repo, 'apps', 'api', 'src', 'i18n', l, 'notif.json'), 'utf8')),
+    'notif',
+  );
+  for (const [k, v] of Object.entries(apiNotif)) {
+    if (/(?<!{){\w+}(?!})/.test(v)) problems.push(`API notif.json (${l}) ${k} uses {x}; use {{x}}`);
+    if (!(k in data[l])) problems.push(`API notif.json (${l}) key ${k} is missing on web`);
+    else if (placeholders(v) !== placeholders(data[l][k]))
+      problems.push(`API notif.json (${l}) ${k} placeholders differ from web`);
+  }
+  for (const k of Object.keys(data[l]))
+    if (k.startsWith('notif.') && !(k in apiNotif))
+      problems.push(`web ${k} (${l}) is missing in API notif.json`);
   const arb = JSON.parse(
     readFileSync(join(repo, 'apps', 'mobile', 'l10n', `app_${l}.arb`), 'utf8'),
   );

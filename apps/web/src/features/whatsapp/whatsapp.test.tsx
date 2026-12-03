@@ -20,8 +20,9 @@ vi.mock('@/features/enquiries/live', () => ({
 }));
 
 import { AppError } from '@/api/problem';
-import type { Conversation, Template } from './api';
+import type { ApprovedTemplate, Conversation } from './api';
 import { TemplatePicker } from './TemplatePicker';
+import { WaDisabledBanner } from './WhatsAppInboxPage';
 import { Thread } from './Thread';
 
 const asUser = (permissions: string[]) =>
@@ -50,27 +51,17 @@ const conv = (over: Partial<Conversation> = {}): Conversation => ({
   ...over,
 });
 
-const tpl = (over: Partial<Template>): Template => ({
-  id: 't-ok',
-  code: 'reply_overdue',
-  language: 'EN',
-  category: 'UTILITY',
-  body: 'Hello {{name}}, please reply.',
-  variables: ['name'],
-  waTemplateName: null,
-  providerStatus: 'APPROVED',
-  providerCategory: null,
-  rejectionReason: null,
-  buttons: null,
-  isActive: true,
-  sendable: true,
-  categoryMismatch: false,
-  ...over,
-});
-
-const TEMPLATES = [
-  tpl({}),
-  tpl({ id: 't-draft', code: 'draft_one', providerStatus: 'DRAFT', sendable: false }),
+const APPROVED: ApprovedTemplate[] = [
+  {
+    id: 't-ok',
+    code: 'reply_overdue',
+    language: 'EN',
+    category: 'UTILITY',
+    body: 'Hello {{name}}, please reply.',
+    variables: ['name'],
+    buttons: null,
+    sendable: true,
+  },
 ];
 
 function mockApi() {
@@ -80,10 +71,8 @@ function mockApi() {
     if (url === '/wa/conversations/c1/messages')
       return Promise.resolve({ data: { data: [], meta: { nextCursor: null, limit: 40 } } });
     if (url === '/quick-replies') return Promise.resolve({ data: { data: [] } });
-    if (url === '/message-templates')
-      return Promise.resolve({
-        data: { data: TEMPLATES, meta: { page: 1, pageSize: 100, total: 2, totalPages: 1 } },
-      });
+    if (url === '/wa/templates/approved') return Promise.resolve({ data: { data: APPROVED } });
+    if (url === '/wa/status') return Promise.resolve({ data: { connected: false } });
     return Promise.resolve({ data: {} });
   });
   post.mockImplementation((url: string) => {
@@ -151,15 +140,14 @@ describe('inbox reply', () => {
 });
 
 describe('TemplatePicker', () => {
-  it('lists unapproved templates disabled with the reason, and only sends an approved, filled one', async () => {
+  it('lists approved templates from the reply-time endpoint and only sends a filled one', async () => {
     const onSend = vi.fn().mockResolvedValue(undefined);
     renderIn(<TemplatePicker language="EN" onSend={onSend} onClose={() => undefined} />);
     const dialog = await screen.findByRole('dialog');
     const send = within(dialog).getByRole('button', { name: /Send template/ });
     expect(send).toBeDisabled();
     await userEvent.click(await within(dialog).findByRole('combobox'));
-    const draft = await screen.findByText(/draft_one - not approved/);
-    expect(draft.closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled');
+    expect(get.mock.calls.some((c) => c[0] === '/message-templates')).toBe(false);
     await userEvent.click(screen.getAllByText('reply_overdue').at(-1) as HTMLElement);
     // approved but the value is empty: still not sendable
     expect(send).toBeDisabled();
@@ -170,7 +158,23 @@ describe('TemplatePicker', () => {
         'Hello Rahul, please reply.',
       ),
     );
+    expect(post.mock.calls.some((c) => c[0] === '/wa/templates/t-ok/preview')).toBe(true);
     await userEvent.click(send);
     await waitFor(() => expect(onSend).toHaveBeenCalledWith('reply_overdue', { name: 'Rahul' }));
+  });
+});
+
+describe('WaDisabledBanner', () => {
+  it('shows for an inbox holder when WhatsApp is not connected', async () => {
+    renderIn(<WaDisabledBanner />);
+    expect(await screen.findByText(/not connected yet/i)).toBeInTheDocument();
+    expect(get.mock.calls.some((c) => c[0] === '/wa/status')).toBe(true);
+  });
+
+  it('stays hidden when connected', async () => {
+    get.mockImplementation(() => Promise.resolve({ data: { connected: true } }));
+    renderIn(<WaDisabledBanner />);
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(screen.queryByText(/not connected yet/i)).toBeNull();
   });
 });

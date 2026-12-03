@@ -2,35 +2,35 @@
   "wa": {
     "template_blocked": {
       "title": "WhatsApp template blocked",
-      "body": "Template {template} is {status}. Only approved templates can be sent."
+      "body": "Template {{template}} is {{status}}. Only approved templates can be sent."
     },
     "template_variable_missing": {
       "title": "WhatsApp message blocked",
-      "body": "Template {template} needs a value for {variable}."
+      "body": "Template {{template}} needs a value for {{variable}}."
     },
     "template_status": {
       "title": "WhatsApp template update",
-      "body": "Template {code} ({language}) is now {status}."
+      "body": "Template {{code}} ({{language}}) is now {{status}}."
     },
     "template_category": {
       "title": "WhatsApp template category changed",
-      "body": "Template {code} ({language}) is now {category}. Check the message cost."
+      "body": "Template {{code}} ({{language}}) is now {{category}}. Check the message cost."
     },
     "quality": {
-      "title": "WhatsApp number quality: {rating}",
-      "body": "The quality rating of the WhatsApp number is {rating}. Review message volume and opt-outs."
+      "title": "WhatsApp number quality: {{rating}}",
+      "body": "The quality rating of the WhatsApp number is {{rating}}. Review message volume and opt-outs."
     },
     "budget_80": {
       "title": "WhatsApp budget 80% used",
-      "body": "{month}: spend has reached {percent}% of the monthly budget."
+      "body": "{{month}}: spend has reached {{percent}}% of the monthly budget."
     },
     "budget_100": {
       "title": "WhatsApp budget fully used",
-      "body": "{month}: spend has reached {percent}% of the monthly budget. Sending continues."
+      "body": "{{month}}: spend has reached {{percent}}% of the monthly budget. Sending continues."
     },
     "account": {
       "title": "WhatsApp account update",
-      "body": "Meta reported: {event}."
+      "body": "Meta reported: {{event}}."
     },
     "message_assigned": {
       "title": "New WhatsApp message",
@@ -44,7 +44,35 @@
   "message": {
     "failed": {
       "title": "Message not delivered",
-      "body": "A message you sent could not be delivered (code {code})."
+      "body": "A message you sent could not be delivered (code {{code}})."
+    }
+  },
+  "task": {
+    "assigned": {
+      "title": "New task for you",
+      "body": "{{reqNo}}: acknowledge it in time."
+    },
+    "reassigned_to_you": {
+      "title": "Task reassigned to you",
+      "body": "{{reqNo}} is now yours. Acknowledge it in time."
+    },
+    "reassigned_from_you": {
+      "title": "Task moved to someone else",
+      "body": "{{reqNo}} is no longer yours."
+    },
+    "ack_overdue": {
+      "title": "Task not acknowledged",
+      "body": "{{reqNo}} is waiting for you. Acknowledge it now."
+    }
+  },
+  "escalation": {
+    "raised": {
+      "title": "Escalation level {{level}}",
+      "body": "{{reqNo}} needs your action."
+    },
+    "acknowledged": {
+      "title": "Escalation level {{level}} acknowledged",
+      "body": "{{reqNo}}: the escalation notice was seen."
     }
   }
 }

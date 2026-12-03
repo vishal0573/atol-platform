@@ -71,9 +71,7 @@ function ApprovalLine({ a }: { a: ApprovalRow }) {
         <Typography.Text strong>
           {t(`blacklist.approval.${a.type === 'BLACKLIST_LIFT' ? 'lift' : 'request'}`)}
         </Typography.Text>
-        <Typography.Text type="secondary">
-          {t(`blacklist.approval.status.${a.status}`)}
-        </Typography.Text>
+        <StatusChip entity="approval_request" status={a.status.toLowerCase() as 'pending'} />
       </Space>
       <div>
         <Typography.Text type="secondary">

@@ -20,6 +20,7 @@ import { useBp } from '@/hooks/useBp';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
+import { useAuthStore } from '@/stores/authStore';
 import { canDo, taskKeys, useEmployeeSearch, type Task } from './api';
 
 type Dialog = 'pause' | 'escalate' | 'complete' | 'reassign' | null;
@@ -286,6 +287,8 @@ function ReassignModal({
   const people = useEmployeeSearch(q, task.branch.id);
   const rows = (people.data ?? []).filter((e) => e.id !== task.assignee.id);
   const reasonOk = reason.trim().length >= 3;
+  const myId = useAuthStore((s) => s.me?.employeeId);
+  const canTakeIt = !!myId && myId !== task.assignee.id;
 
   return (
     <Modal
@@ -300,6 +303,23 @@ function ReassignModal({
       <Typography.Paragraph type="secondary">
         {t('tasks.reassign.help', { name: task.assignee.name })}
       </Typography.Paragraph>
+      {canTakeIt && (
+        <Button
+          block
+          type="primary"
+          ghost
+          icon={<UserSwitchOutlined />}
+          disabled={!reasonOk || pending}
+          loading={picked === myId}
+          onClick={() => {
+            setPicked(myId);
+            onPick(myId, reason.trim()).catch(() => setPicked(null));
+          }}
+          style={{ marginBottom: 8 }}
+        >
+          {t('tasks.reassign.to_me')}
+        </Button>
+      )}
       <Input
         allowClear
         prefix={<SearchOutlined />}

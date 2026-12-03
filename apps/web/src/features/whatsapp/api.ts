@@ -72,6 +72,18 @@ export interface Template {
   categoryMismatch: boolean;
 }
 
+/** What a replier sees (`GET /wa/templates/approved`, wa.reply): APPROVED and active only, no Meta ids. */
+export interface ApprovedTemplate {
+  id: string;
+  code: string;
+  language: 'EN' | 'HI';
+  category: TemplateCategory;
+  body: string;
+  variables: string[];
+  buttons: { type: string; text: string }[] | null;
+  sendable: true;
+}
+
 export interface TemplatePreview {
   body: string;
   missing: string[];
@@ -159,6 +171,8 @@ export const waKeys = {
   quick: ['wa', 'quick'] as const,
   templates: (p: ListParams) => ['wa', 'templates', p] as const,
   status: ['wa', 'status'] as const,
+  connected: ['wa', 'connected'] as const,
+  approved: ['wa', 'approved'] as const,
   log: (p: Record<string, unknown>) => ['wa', 'log', p] as const,
   cost: (m: string) => ['wa', 'cost', m] as const,
 };
@@ -215,6 +229,30 @@ export const useTemplates = (p: ListParams, enabled = true) =>
     meta: { silent: true },
   });
 
+export const useApprovedTemplates = (enabled = true) =>
+  useQuery({
+    queryKey: waKeys.approved,
+    enabled,
+    staleTime: 60_000,
+    meta: { silent: true },
+    queryFn: async () =>
+      (
+        await api.get<{ data: ApprovedTemplate[] }>('/wa/templates/approved', {
+          params: { category: 'UTILITY' },
+        })
+      ).data.data,
+  });
+
+/** Connection flag for everyone with the inbox (`GET /wa/status`, booleans only). */
+export const useWaConnected = (enabled = true) =>
+  useQuery({
+    queryKey: waKeys.connected,
+    enabled,
+    staleTime: 60_000,
+    meta: { silent: true },
+    queryFn: async () => (await api.get<{ connected: boolean }>('/wa/status')).data,
+  });
+
 export const useWaStatus = (enabled = true) =>
   useQuery({
     queryKey: waKeys.status,
@@ -245,6 +283,9 @@ export const useCostSummary = (month: string, enabled = true) =>
     queryFn: async () =>
       (await api.get<CostSummary>('/messages/cost-summary', { params: { month } })).data,
   });
+
+export const previewApprovedTemplate = async (id: string, vars: Record<string, string>) =>
+  (await api.post<TemplatePreview>(`/wa/templates/${id}/preview`, { vars })).data;
 
 export const previewTemplate = async (id: string, vars: Record<string, string>) =>
   (await api.post<TemplatePreview>(`/message-templates/${id}/preview`, { vars })).data;

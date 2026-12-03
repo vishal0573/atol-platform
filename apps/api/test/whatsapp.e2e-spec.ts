@@ -9,7 +9,17 @@ import { CostService } from '../src/modules/whatsapp/cost.service';
 import { SettingsService } from '../src/modules/config/settings.service';
 import { MessagingService } from '../src/modules/messaging/messaging.service';
 import { QuotesService } from '../src/modules/quotes/quotes.service';
-import { ADMIN, BM, EXEC, bearer, createApp, login, Session } from './helpers';
+import {
+  ADMIN,
+  BM,
+  EXEC,
+  bearer,
+  createApp,
+  createStaffUser,
+  deleteUsers,
+  login,
+  Session,
+} from './helpers';
 import { WA } from './wa-env';
 import {
   decryptFlowResponse,
@@ -253,6 +263,14 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
       await http()
         .get(`${api}/webhooks/whatsapp`)
         .query({ 'hub.mode': 'subscribe', 'hub.verify_token': 'nope', 'hub.challenge': '12345' })
+        .expect(403);
+      await http()
+        .get(`${api}/webhooks/whatsapp`)
+        .query({
+          'hub.mode': 'subscribe',
+          'hub.verify_token': `${WA.verifyToken}x`,
+          'hub.challenge': '12345',
+        })
         .expect(403);
     });
 
@@ -823,6 +841,53 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
   });
 
   // ------------------------------------------------------------------ templates, quality
+  describe('reply-time templates and connection flag', () => {
+    it('wa.reply lists only APPROVED templates (no Meta ids) and previews them; a draft is invisible', async () => {
+      const list = await http().get(`${api}/wa/templates/approved`).set(bearer(bm)).expect(200);
+      const codes = list.body.data.map((t: { code: string }) => t.code);
+      expect(codes).toContain(tplApproved);
+      expect(codes).not.toContain(tplDraft);
+      const row = list.body.data.find((t: { code: string }) => t.code === tplApproved);
+      expect(row).toMatchObject({ sendable: true, language: 'EN', category: 'UTILITY' });
+      expect(row.variables).toEqual(['name', 'route']);
+      const marketing = await http()
+        .get(`${api}/wa/templates/approved`)
+        .query({ category: 'MARKETING', language: 'HI' })
+        .set(bearer(bm))
+        .expect(200);
+      expect(marketing.body.data.some((t: { code: string }) => t.code === tplApproved)).toBe(false);
+      expect(row).not.toHaveProperty('providerTemplateId');
+      expect(row).not.toHaveProperty('createdBy');
+      const pv = await http()
+        .post(`${api}/wa/templates/${row.id}/preview`)
+        .set(bearer(bm))
+        .send({ vars: { name: 'Ramesh', route: 'Pune' } })
+        .expect(200);
+      expect(pv.body).toMatchObject({ body: 'Hello Ramesh, route Pune', sendable: true });
+      const draft = await prisma.messageTemplate.findFirstOrThrow({ where: { code: tplDraft } });
+      await http()
+        .post(`${api}/wa/templates/${draft.id}/preview`)
+        .set(bearer(bm))
+        .send({ vars: {} })
+        .expect(404);
+    });
+
+    it('the template list needs wa.reply and the status flag needs wa.inbox; the flag carries booleans only', async () => {
+      const u = await createStaffUser(app, ['FIN_EXEC']);
+      const s = await login(app, u);
+      try {
+        await http().get(`${api}/wa/templates/approved`).set(bearer(s)).expect(403);
+        await http().get(`${api}/wa/status`).set(bearer(s)).expect(403);
+      } finally {
+        await deleteUsers(app, [u.id]);
+      }
+      const st = await http().get(`${api}/wa/status`).set(bearer(bm)).expect(200);
+      expect(Object.keys(st.body)).toEqual(['connected']);
+      expect(typeof st.body.connected).toBe('boolean');
+      await http().get(`${api}/wa/status`).expect(401);
+    });
+  });
+
   describe('templates and quality (ATOL-421 / 425)', () => {
     it('submits a draft to Meta, follows the approval webhook and alerts on rejection', async () => {
       const code = `e2e_new_${sfx}`;

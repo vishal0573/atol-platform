@@ -8,7 +8,13 @@ import { toAppError } from '@/api/problem';
 import { StatusChip } from '@/components/StatusChip';
 import { useBp } from '@/hooks/useBp';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { bodyVariables, previewTemplate, useTemplates, type Template } from './api';
+import {
+  bodyVariables,
+  previewApprovedTemplate,
+  useApprovedTemplates,
+  type ApprovedTemplate,
+  type Template,
+} from './api';
 
 export const templateStatusKey = (s: Template['providerStatus']) => s.toLowerCase() as 'draft';
 
@@ -16,8 +22,11 @@ const renderLocal = (body: string, vars: Record<string, string>) =>
   body.replace(/{{\s*(\w+)\s*}}/g, (m, k: string) => vars[k]?.trim() || m);
 
 /** Pick the variant of each template code in the contact's language, else English. */
-export function pickVariants(rows: Template[], language: 'EN' | 'HI'): Template[] {
-  const byCode = new Map<string, Template>();
+export function pickVariants<T extends { code: string; language: 'EN' | 'HI' }>(
+  rows: T[],
+  language: 'EN' | 'HI',
+): T[] {
+  const byCode = new Map<string, T>();
   for (const r of rows) {
     const cur = byCode.get(r.code);
     if (!cur || (r.language === language && cur.language !== language)) byCode.set(r.code, r);
@@ -26,8 +35,8 @@ export function pickVariants(rows: Template[], language: 'EN' | 'HI'): Template[
 }
 
 /**
- * Template sender for a closed 24 h window (US-M17-04). Only APPROVED templates can be chosen:
- * the others are listed but disabled with the reason, so people understand why.
+ * Template sender for a closed 24 h window (US-M17-04). The list comes from the reply-time endpoint
+ * (`wa.reply`), which holds APPROVED templates only; the admin register is not needed here.
  */
 export function TemplatePicker({
   language,
@@ -42,26 +51,30 @@ export function TemplatePicker({
 }) {
   const { t } = useTranslation();
   const bp = useBp();
-  const list = useTemplates({ category: 'UTILITY', pageSize: 100 });
+  const list = useApprovedTemplates();
   const [code, setCode] = useState<string>();
   const [vars, setVars] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const variants = useMemo(
-    () => pickVariants(list.data?.data ?? [], language),
+  const variants = useMemo<ApprovedTemplate[]>(
+    () =>
+      pickVariants(
+        (list.data ?? []).filter((r) => r.category === 'UTILITY'),
+        language,
+      ),
     [list.data, language],
   );
   const tpl = variants.find((v) => v.code === code);
   const names = tpl ? (tpl.variables.length ? tpl.variables : bodyVariables(tpl.body)) : [];
   const dVars = useDebouncedValue(vars, 400);
-  const approved = !!tpl && tpl.providerStatus === 'APPROVED' && tpl.isActive;
+  const approved = !!tpl;
   const preview = useQuery({
     queryKey: ['wa', 'preview', tpl?.id, dVars],
     enabled: !!tpl,
     retry: false,
     meta: { silent: true },
-    queryFn: () => previewTemplate(tpl!.id, dVars),
+    queryFn: () => previewApprovedTemplate(tpl!.id, dVars),
   });
   const filled = names.every((n) => (vars[n] ?? '').trim() !== '');
   const text = preview.data?.body ?? (tpl ? renderLocal(tpl.body, vars) : '');
@@ -140,25 +153,13 @@ export function TemplatePicker({
                 setError(null);
               }}
               placeholder={t('wa.picker.choose')}
-              options={variants.map((v) => {
-                const ok = v.providerStatus === 'APPROVED' && v.isActive;
-                return {
-                  value: v.code,
-                  disabled: !ok,
-                  label: ok
-                    ? v.code
-                    : `${v.code} - ${t('wa.picker.not_approved', { status: t(`status.whatsapp_template.${templateStatusKey(v.providerStatus)}`) })}`,
-                };
-              })}
+              options={variants.map((v) => ({ value: v.code, label: v.code }))}
             />
           </Form.Item>
           {tpl && (
             <>
               <Space style={{ marginBottom: 8 }} wrap>
-                <StatusChip
-                  entity="whatsapp_template"
-                  status={templateStatusKey(tpl.providerStatus)}
-                />
+                <StatusChip entity="whatsapp_template" status="approved" />
                 <Typography.Text type="secondary">{t(`wa.lang.${tpl.language}`)}</Typography.Text>
               </Space>
               {names.map((n) => (

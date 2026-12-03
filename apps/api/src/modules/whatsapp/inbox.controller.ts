@@ -20,11 +20,15 @@ import {
   CreateQuickReplyDto,
   LinkDto,
   MessageCursorDto,
+  PreviewTemplateDto,
+  ReplyTemplateListQueryDto,
   QuickReplyQueryDto,
   ReplyDto,
   ResolveDto,
   UpdateQuickReplyDto,
 } from './dto/wa.dto';
+import { TemplatesService } from './templates.service';
+import { WhatsAppConfig } from './core/whatsapp.config';
 import { InboxService } from './inbox.service';
 import { QuickRepliesService } from './quick-replies.service';
 
@@ -144,5 +148,38 @@ export class QuickRepliesController {
   @RequirePermissions('comms.templates')
   async remove(@UuidParam() id: string): Promise<void> {
     await this.svc.remove(id);
+  }
+}
+
+/** Read-only helpers for the inbox: connection flag (`wa.inbox`) and the approved templates a replier may use (`wa.reply`). */
+@ApiTags('whatsapp-inbox')
+@ApiBearerAuth()
+@Controller('wa')
+export class WaInboxSupportController {
+  constructor(
+    private readonly cfg: WhatsAppConfig,
+    private readonly templates: TemplatesService,
+  ) {}
+
+  @Get('status')
+  @RequirePermissions('wa.inbox')
+  @ApiOperation({ summary: 'Is WhatsApp connected? Booleans only, never secrets or ids' })
+  status() {
+    return { connected: this.cfg.enabled && this.cfg.canSend };
+  }
+
+  @Get('templates/approved')
+  @RequirePermissions('wa.reply')
+  @ApiOperation({ summary: 'APPROVED, active templates for replying outside the 24 h window' })
+  approved(@Query() q: ReplyTemplateListQueryDto) {
+    return this.templates.listApproved(q);
+  }
+
+  @Post('templates/:id/preview')
+  @HttpCode(200)
+  @RequirePermissions('wa.reply')
+  @ApiOperation({ summary: 'Render an approved template with the given variables' })
+  preview(@UuidParam() id: string, @Body() dto: PreviewTemplateDto) {
+    return this.templates.previewApproved(id, dto);
   }
 }

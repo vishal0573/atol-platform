@@ -28,7 +28,7 @@ import { statusColours } from '@/theme';
 import {
   CONVERSATION_STATUSES,
   useConversations,
-  useWaStatus,
+  useWaConnected,
   waKeys,
   type Conversation,
 } from './api';
@@ -39,10 +39,9 @@ const statusKey = (s: string) => s.toLowerCase() as 'new';
 /** Shown when the WhatsApp integration is switched off or incomplete (no Meta credentials). */
 export function WaDisabledBanner() {
   const { t } = useTranslation();
-  const canSee = usePermission('comms.templates');
-  const status = useWaStatus(canSee);
-  if (!canSee || !status.data || (status.data.enabled && status.data.configured.credentials))
-    return null;
+  const canSee = usePermission('wa.inbox');
+  const status = useWaConnected(canSee);
+  if (!canSee || !status.data || status.data.connected) return null;
   return (
     <Alert
       type="warning"
