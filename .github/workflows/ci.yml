@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [develop, main]
+  schedule:
+    - cron: '30 20 * * *' # 02:00 IST: nightly browser e2e (job web-e2e)
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -58,6 +61,55 @@ jobs:
         if: hashFiles('apps/api/package.json') != ''
         run: pnpm --filter @atol/api test:e2e
       - run: pnpm build
+
+  # ATOL-433 stub: Playwright critical flows against a throw-away stack on the runner (own database atol_pw, API on
+  # 3100, web on 5273). Nightly and on demand only. Pointing it at staging is a later step (needs a staging base URL and
+  # seeded test users instead of the webServer block in apps/web/playwright.config.ts).
+  web-e2e:
+    name: Web e2e (Playwright)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: atol_app
+          POSTGRES_PASSWORD: atol_dev
+          POSTGRES_DB: atol
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U atol_app -d atol" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://atol_app:atol_dev@127.0.0.1:5432/atol?schema=public
+      SHADOW_DATABASE_URL: postgresql://atol_app:atol_dev@127.0.0.1:5432/atol_shadow
+      REDIS_URL: redis://127.0.0.1:6379/0
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp apps/api/.env.example apps/api/.env
+      - run: pnpm --filter @atol/web exec playwright install --with-deps chromium
+      # builds the API, recreates the atol_pw database (migrate + seed) and runs the specs
+      - run: pnpm --filter @atol/web e2e:web
+      - name: Upload traces, screenshots and the HTML report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            apps/web/e2e/.results
+            apps/web/e2e/.report
+          retention-days: 14
 
   secrets:
     name: Secret scan

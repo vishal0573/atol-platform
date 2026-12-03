@@ -377,6 +377,142 @@ describe('Tasks, timers and escalation (e2e)', () => {
       }
     });
 
+    it('skips a switched-off level (ATOL-434, UAT-M1-03): with the RM level off for the vertical, level 2 goes to the Zonal Head', async () => {
+      const exe = await prisma.employee.findUniqueOrThrow({ where: { id: execId } });
+      const level = await prisma.level.findFirstOrThrow({ where: { rank: 7 } });
+      const key = { verticalId_levelId: { verticalId: exe.verticalId, levelId: level.id } };
+      const before = await prisma.verticalLevel.findUnique({ where: key });
+      const { task } = await postPlacement();
+      await esc.fire(task.id, 1, task.timerVersion);
+      await prisma.verticalLevel.upsert({
+        where: key,
+        update: { isEnabled: false },
+        create: { verticalId: exe.verticalId, levelId: level.id, isEnabled: false },
+      });
+      try {
+        const r = await esc.fire(task.id, 2, task.timerVersion);
+        expect(r).toMatchObject({ status: 'FIRED', targetEmployeeId: zhId });
+        expect(r.targetEmployeeId).not.toBe(rmId);
+        expect(r.skipped).toEqual([{ rank: 7, reason: 'VACANT_OR_OFF' }]);
+        const row = await prisma.taskEscalation.findUniqueOrThrow({
+          where: { taskId_level: { taskId: task.id, level: 2 } },
+        });
+        expect(row.targetEmployeeId).toBe(zhId);
+        expect(row.skippedLevels).toEqual([{ rank: 7, reason: 'VACANT_OR_OFF' }]);
+        // the audit entry records the skip too
+        const audit = await prisma.auditLog.findMany({
+          where: { entity: 'Task', entityId: task.id, actorRole: 'SYSTEM' },
+        });
+        const l2 = audit
+          .map((a) => a.after as Record<string, unknown>)
+          .filter((a) => a?.['level'] === 2);
+        expect(l2).toHaveLength(1);
+        expect(l2[0]).toMatchObject({ action: 'escalate', skipped: [{ rank: 7 }] });
+      } finally {
+        if (before)
+          await prisma.verticalLevel.update({ where: key, data: { isEnabled: before.isEnabled } });
+        else await prisma.verticalLevel.delete({ where: key });
+      }
+    });
+
+    it('every step of the ladder is audited, stored, queued and notified to the person on the current line (ATOL-434)', async () => {
+      const zhEmp = await prisma.employee.findUniqueOrThrow({ where: { id: zhId } });
+      const rmEmp = await prisma.employee.findUniqueOrThrow({ where: { id: rmId } });
+      await mkUser(zhEmp.id, 'OPS_EXEC');
+      await mkUser(rmEmp.id, 'OPS_EXEC');
+      const { task } = await postPlacement();
+      const v = task.timerVersion;
+      const steps = [
+        { level: 1, target: bmId },
+        { level: 2, target: rmId },
+        { level: 3, target: zhId },
+      ];
+      for (const s of steps) {
+        const r = await esc.fire(task.id, s.level, v);
+        expect(r).toMatchObject({ status: 'FIRED', level: s.level, targetEmployeeId: s.target });
+        const row = await prisma.taskEscalation.findUniqueOrThrow({
+          where: { taskId_level: { taskId: task.id, level: s.level } },
+        });
+        expect(row.targetEmployeeId).toBe(s.target);
+        expect(row.notifiedIds).toEqual([s.target]);
+        expect(row.jobId).toBe(taskJobIds.escalate(task.id, s.level, v));
+        const ev = await prisma.taskEvent.findMany({
+          where: { taskId: task.id, event: 'ESCALATED' },
+        });
+        expect(ev.some((e) => (e.data as { level?: number } | null)?.level === s.level)).toBe(true);
+        expect(
+          await prisma.message.count({
+            where: { idempotencyKey: { startsWith: `esc:${task.id}:${s.level}:` } },
+          }),
+        ).toBe(1);
+        const u = await prisma.user.findFirstOrThrow({ where: { employeeId: s.target } });
+        const notes = await prisma.notification.findMany({
+          where: { userId: u.id, entityId: task.id, type: 'escalation.raised' },
+        });
+        expect(notes).toHaveLength(1);
+        expect(notes[0]?.params).toMatchObject({ level: s.level });
+        // the escalation level on the task only goes up
+        expect(
+          (await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).escalationLevel,
+        ).toBe(s.level);
+      }
+      // each fire wrote one system audit entry
+      const audit = await prisma.auditLog.findMany({
+        where: { entity: 'Task', entityId: task.id, actorRole: 'SYSTEM' },
+      });
+      expect(
+        audit.filter((a) => (a.after as { action?: string } | null)?.action === 'escalate'),
+      ).toHaveLength(3);
+      // a replay of any step changes nothing
+      expect(await esc.fire(task.id, 2, v)).toMatchObject({ status: 'ALREADY' });
+      expect(await prisma.taskEscalation.count({ where: { taskId: task.id } })).toBe(3);
+    });
+
+    it('the reminder (level 0) tells the assignee and the backup, and escalations never go to either of them', async () => {
+      const { task } = await postPlacement();
+      const backup = await mkEmployee('E2E Backup', 9, 'MUM', bmId);
+      await prisma.task.update({ where: { id: task.id }, data: { backupId: backup.id } });
+      const r0 = await esc.fire(task.id, 0, task.timerVersion);
+      expect(r0.status).toBe('FIRED');
+      expect([...(r0.notified ?? [])].sort()).toEqual([execId, backup.id].sort());
+      const r1 = await esc.fire(task.id, 1, task.timerVersion);
+      expect(r1.targetEmployeeId).toBe(bmId);
+      expect(r1.notified).not.toContain(backup.id);
+      expect(r1.notified).not.toContain(execId);
+    });
+
+    it('a manager on leave is replaced by the active delegate; once the delegation ended the manager is told again', async () => {
+      const delegate = await mkEmployee('E2E RM Delegate', 7, null);
+      const { task } = await postPlacement();
+      await esc.fire(task.id, 1, task.timerVersion);
+      const d = await prisma.delegation.create({
+        data: {
+          employeeId: rmId,
+          delegateId: delegate.id,
+          fromAt: new Date(Date.now() - 3_600_000),
+          toAt: new Date(Date.now() + 86_400_000),
+        },
+      });
+      await prisma.employee.update({ where: { id: rmId }, data: { status: 'ON_LEAVE' } });
+      try {
+        const r = await esc.fire(task.id, 2, task.timerVersion);
+        expect(r.targetEmployeeId).toBe(delegate.id);
+        expect(r.skipped).toEqual([]);
+        // second task: the delegation has expired, the RM (still on leave) is the target
+        await prisma.delegation.update({
+          where: { id: d.id },
+          data: { toAt: new Date(Date.now() - 60_000) },
+        });
+        const second = await postPlacement();
+        await esc.fire(second.task.id, 1, second.task.timerVersion);
+        const r2 = await esc.fire(second.task.id, 2, second.task.timerVersion);
+        expect(r2.targetEmployeeId).toBe(rmId);
+      } finally {
+        await prisma.delegation.delete({ where: { id: d.id } });
+        await prisma.employee.update({ where: { id: rmId }, data: { status: 'ACTIVE' } });
+      }
+    });
+
     it('a pause suspends the jobs and resume re-times them; paused tasks do not escalate', async () => {
       const { task } = await postPlacement();
       const bad = await X.post(`/tasks/${task.id}/pause`).send({});

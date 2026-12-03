@@ -8,10 +8,15 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "i18n:check": "node scripts/i18n-check.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "e2e:install": "playwright install chromium",
+    "e2e": "playwright test",
+    "e2e:web": "pnpm e2e:build && pnpm e2e:db && playwright test",
+    "e2e:build": "pnpm --filter @atol/api exec nest build",
+    "e2e:db": "pnpm --filter @atol/api exec tsx test/pw-db-setup.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^5.6.1",
@@ -42,6 +47,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
