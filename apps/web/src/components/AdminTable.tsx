@@ -22,6 +22,10 @@ export interface AdminColumn<T> {
   key: string;
   title: ReactNode;
   render: (row: T) => ReactNode;
+  /** Different content for the table cell (cards use `render`). */
+  renderTable?: (row: T) => ReactNode;
+  /** Card layout only (merged into another column in the table). */
+  hideInTable?: boolean;
   /** 1 = always, 2 = from md, 3 = from lg (design 08 s1.4). Default 1. */
   priority?: 1 | 2 | 3;
   /** Role in the card layout used on phones. */
@@ -66,13 +70,16 @@ export function AdminTable<T extends object>({
   const tableColumns = useMemo<ProColumns<T>[]>(
     () =>
       columns
-        .filter((c) => c.card === 'actions' || (c.priority ?? 1) <= (maxPriority[bp] ?? 1))
+        .filter(
+          (c) =>
+            !c.hideInTable && (c.card === 'actions' || (c.priority ?? 1) <= (maxPriority[bp] ?? 1)),
+        )
         .map((c) => ({
           key: c.key,
           title: c.title,
           width: c.width,
           align: c.align,
-          render: (_: unknown, row: T) => c.render(row),
+          render: (_: unknown, row: T) => (c.renderTable ?? c.render)(row),
         })),
     [columns, bp],
   );

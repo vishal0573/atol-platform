@@ -30,6 +30,7 @@ import { QueryState } from '@/components/QueryState';
 import { useBp } from '@/hooks/useBp';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDateTime, pickerDateFormat } from '@/lib/dates';
+import { downloadFile } from '../imports/api';
 import { BranchSelect } from '../supply/ui';
 import {
   AUDIT_ACTIONS,
@@ -38,11 +39,10 @@ import {
   type AuditFilters,
   type AuditPageData,
 } from './api';
+import { ActorSelect } from './ActorSelect';
 import { DiffView } from './DiffView';
-import { downloadAuditXlsx } from './exportXlsx';
 
 const MAX_DAYS = 366;
-const EXPORT_CAP = 5000;
 
 const uuidOrEmpty = z
   .string()
@@ -108,9 +108,9 @@ function Meta({ e }: { e: AuditEntry }) {
   const { t } = useTranslation();
   const rows: [string, string | null][] = [
     ['audit.col.reason', e.reason],
-    ['audit.meta.actor_id', e.actorId],
+    ['audit.meta.actor', e.actorName],
     ['audit.meta.entity_id', e.entityId],
-    ['audit.meta.branch', e.branchId],
+    ['audit.meta.branch', e.branchName],
     ['audit.meta.ip', e.ip],
     ['audit.meta.request', e.requestId],
   ];
@@ -148,7 +148,7 @@ function CardList({ rows }: { rows: AuditEntry[] }) {
             <ActionTag action={e.action} />
           </Flex>
           <Typography.Text type="secondary">
-            {formatDateTime(e.at)} · {e.actorRole ?? t('common.dash')}
+            {formatDateTime(e.at)} · {e.actorName ?? e.actorRole ?? t('common.dash')}
           </Typography.Text>
           <div>
             <Button
@@ -199,40 +199,13 @@ export default function AuditPage() {
   const exportAll = async () => {
     setExporting(true);
     try {
-      const all: AuditEntry[] = [];
-      let cursor: string | undefined;
-      do {
-        const page = await fetchAudit(filters, cursor, 100);
-        all.push(...page.data);
-        cursor = page.meta.nextCursor ?? undefined;
-      } while (cursor && all.length < EXPORT_CAP);
-      await downloadAuditXlsx(
-        all,
-        {
-          headers: [
-            'time',
-            'actor_role',
-            'actor_id',
-            'action',
-            'entity',
-            'entity_id',
-            'branch_id',
-            'reason',
-            'field',
-            'old',
-            'new',
-          ].map((k) => t(`audit.export.col.${k}`)),
-          restricted: t('audit.diff.restricted'),
-          yes: t('audit.value.yes'),
-          no: t('audit.value.no'),
-          sheet: t('audit.title'),
-        },
+      const { rows: count, capped } = await downloadFile(
+        '/audit/export',
         `atol-audit-${dayjs().format('YYYYMMDD-HHmm')}.xlsx`,
+        filters as Record<string, unknown>,
       );
       notify.success(
-        all.length >= EXPORT_CAP
-          ? t('audit.toast.export_capped', { count: EXPORT_CAP })
-          : t('audit.toast.exported', { count: all.length }),
+        capped ? t('audit.toast.export_capped', { count }) : t('audit.toast.exported', { count }),
       );
     } catch (e) {
       notify.error(errorMessage(toAppError(e)));
@@ -324,13 +297,12 @@ export default function AuditPage() {
                 name="actorId"
                 label={t('audit.filter.actor')}
                 render={(f, invalid, id) => (
-                  <Input
+                  <ActorSelect
                     id={id}
-                    {...f}
                     value={f.value as string}
-                    allowClear
-                    status={invalid ? 'error' : undefined}
-                    placeholder="xxxxxxxx-xxxx-..."
+                    onChange={(v) => f.onChange(v ?? '')}
+                    onBlur={f.onBlur}
+                    invalid={invalid}
                   />
                 )}
               />
@@ -440,7 +412,16 @@ export default function AuditPage() {
                     {
                       key: 'actor',
                       title: t('audit.col.actor'),
-                      render: (_v, e) => e.actorRole ?? t('common.dash'),
+                      render: (_v, e) => (
+                        <Space direction="vertical" size={0}>
+                          <Typography.Text strong>
+                            {e.actorName ?? t('common.dash')}
+                          </Typography.Text>
+                          {e.actorRole && (
+                            <Typography.Text type="secondary">{e.actorRole}</Typography.Text>
+                          )}
+                        </Space>
+                      ),
                     },
                     {
                       key: 'action',

@@ -272,6 +272,16 @@ export class RouteListQueryDto extends PageQueryDto {
   isActive?: boolean;
 }
 
+export class ResolveRouteDto {
+  @ApiProperty()
+  @IsUUID()
+  originId: string;
+
+  @ApiProperty()
+  @IsUUID()
+  destinationId: string;
+}
+
 export class DistanceQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

@@ -390,12 +390,21 @@
   "enq_location_hint": "City name, old name or PIN",
   "enq_pin_helper": "Know the PIN? Type it to fill the From city.",
   "enq_pin_no_location": "This PIN has no matching city in the list. Choose From yourself.",
-  "enq_no_route": "There is no route between these two places yet. Ask the office to add it.",
   "enq_post_button": "Post enquiry",
   "enq_post_now": "Post now",
   "enq_saved_not_posted": "The enquiry is saved but not posted yet. Tap Post now.",
   "enq_duplicate_title": "Similar enquiry exists",
   "enq_duplicate_body": "A similar enquiry was posted recently. Post this one too?",
+  "enq_duplicate_body_numbers": "A similar enquiry was posted recently: {numbers}. Post this one too?",
+  "@enq_duplicate_body_numbers": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "enq_no_vendor_body": "No vendor matches this route. It will go to branches only.",
+  "enq_confirm_title": "Please confirm",
   "enq_post_anyway": "Yes, post",
   "enq_posted_title": "Enquiry posted",
   "enq_done": "Done",
@@ -439,5 +448,17 @@
   "err_loading_time_passed": "Loading time has passed.",
   "err_vehicle_not_available": "This vehicle is not available.",
   "err_ref_not_found": "One of the chosen items no longer exists.",
-  "err_invalid_transition": "This change is not allowed right now."
+  "err_role_in_use": "People still hold this role. Remove it from them first.",
+  "err_system_role_protected": "This is a system role. This change would lock people out, so it is not allowed.",
+  "err_dependencies_exist": "This is still in use, so it cannot be deactivated. Move or remove what uses it first.",
+  "err_branch_has_employees": "This branch still has active employees. Move them to another branch first.",
+  "err_level_in_use": "People still hold this level in this vertical. Move them first, then switch it off.",
+  "err_level_locked": "Levels 1 and 2 cannot be switched off.",
+  "err_reporting_loop": "This reporting line would loop back to the same person. Choose another manager.",
+  "err_delegation_overlap": "This person already has a delegate for these dates.",
+  "err_alias_taken": "This alternate name already belongs to another place.",
+  "err_similar_exists": "A very similar entry already exists.",
+  "err_import_has_errors": "The file still has errors. Fix them and upload again.",
+  "err_import_prerequisite_missing": "Load the earlier masters first, then try this import.",
+  "err_import_file_invalid": "The file could not be read. Use the ATOL template."
 }

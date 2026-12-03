@@ -1,6 +1,5 @@
 import 'package:atol_mobile/core/errors/error_codes.dart';
 import 'package:atol_mobile/core/errors/error_messages.g.dart';
-import 'package:atol_mobile/core/errors/extra_error_messages.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
@@ -29,9 +28,12 @@ Failure failureFromDio(DioException e) {
   String? code;
   String? requestId;
   var fieldErrors = <FieldError>[];
+  var params = const <String, dynamic>{};
   if (body is Map) {
     code = body['code'] as String?;
     requestId = body['requestId'] as String?;
+    final p = body['params'];
+    if (p is Map) params = p.cast<String, dynamic>();
     final list = body['errors'];
     if (list is List) {
       fieldErrors = [
@@ -59,16 +61,19 @@ Failure failureFromDio(DioException e) {
   if (status >= 500 || status == 0) {
     return ServerFailure(status: status, code: code, requestId: requestId);
   }
-  return ClientFailure(status: status, code: code, requestId: requestId);
+  return ClientFailure(
+    status: status,
+    code: code,
+    requestId: requestId,
+    params: params,
+  );
 }
 
 /// Message the user sees, in the active language, chosen by error code
 /// (so offline-queued errors render in the current language).
 String failureMessage(AppLocalizations l, Failure f) {
   if (f is NetworkFailure) return l.err_network;
-  final byCode = f.code == null
-      ? null
-      : errorMessageForCode(l, f.code!) ?? extraErrorMessage(l, f.code!);
+  final byCode = f.code == null ? null : errorMessageForCode(l, f.code!);
   if (byCode != null) return byCode;
   return switch (f) {
     NetworkFailure() => l.err_network,

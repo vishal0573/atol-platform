@@ -44,8 +44,8 @@ export default function SettingsPage() {
   const branches = useQuery({
     queryKey: ['settings', 'branches'],
     queryFn: async () =>
-      (await api.get<{ data: BranchOption[] }>('/branches', { params: { pageSize: 100 } })).data
-        .data,
+      (await api.get<{ data: BranchOption[] }>('/lookups/branches', { params: { pageSize: 100 } }))
+        .data.data,
     enabled: scope === 'BRANCH',
     meta: { silent: true },
   });

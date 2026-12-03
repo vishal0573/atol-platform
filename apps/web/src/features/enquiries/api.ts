@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
 import { api } from '@/api/axios';
 import { fetchPage, type ListParams, type Page } from '@/features/masters/api';
@@ -206,13 +206,38 @@ export const useEnquiryRecipients = (id: string, enabled = true) =>
       ).data,
   });
 
+/** Row of GET /lookups/*: what a select needs, for any staff user (no masters / org permission). */
+export interface LookupItem {
+  id: string;
+  code: string | null;
+  name: string;
+  nameHi: string | null;
+}
+
+/** Branches the caller may use (their data scope); for filters and pickers. */
+export const useBranchLookup = () =>
+  useQuery({
+    queryKey: ['lookups', 'branches'],
+    staleTime: 10 * 60_000,
+    meta: { silent: true },
+    queryFn: async () => (await fetchPage<LookupItem>('/lookups/branches', { pageSize: 100 })).data,
+  });
+
 export const useReasonCodes = (type: string, enabled = true) =>
   useQuery({
     queryKey: ['masters', 'reason-codes', type],
     enabled,
     staleTime: 5 * 60_000,
     queryFn: async () =>
-      (await fetchPage<ReasonCode>('/reason-codes', { type, pageSize: 100 })).data,
+      (await fetchPage<LookupItem>('/lookups/reason-codes', { type, pageSize: 100 })).data.map(
+        (r): ReasonCode => ({
+          id: r.id,
+          type,
+          code: r.code ?? '',
+          label: r.name,
+          labelHi: r.nameHi,
+        }),
+      ),
   });
 
 export interface ClientLite {
@@ -245,7 +270,7 @@ export const useVehicleTypes = () =>
     queryKey: ['masters', 'vehicle-type-options'],
     staleTime: 10 * 60_000,
     queryFn: async () =>
-      (await fetchPage<VehicleTypeLite>('/vehicle-types', { isActive: true, pageSize: 100 })).data,
+      (await fetchPage<VehicleTypeLite>('/lookups/vehicle-types', { pageSize: 100 })).data,
   });
 
 export interface RouteLite {
@@ -262,15 +287,21 @@ export const useRouteBetween = (originId?: string, destinationId?: string) =>
     enabled: !!originId && !!destinationId,
     staleTime: 60_000,
     queryFn: async () =>
-      (
-        await fetchPage<RouteLite>('/routes', {
-          originId,
-          destinationId,
-          isActive: true,
-          pageSize: 1,
-        })
-      ).data[0] ?? null,
+      (await fetchPage<RouteLite>('/lookups/routes', { originId, destinationId, pageSize: 1 }))
+        .data[0] ?? null,
   });
+
+/** Find or create the route for two places (staff with enquiries.create / placements.create). */
+export const useResolveRoute = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { originId: string; destinationId: string }) =>
+      (await api.post<RouteLite & { created: boolean }>('/routes/resolve', v)).data,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['masters', 'route-between'] });
+    },
+  });
+};
 
 export interface DuplicateHit {
   id: string;

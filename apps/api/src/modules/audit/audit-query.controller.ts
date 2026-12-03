@@ -1,10 +1,11 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Res, StreamableFile } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
 import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
 import { AuditQueryService } from './audit-query.service';
-import { AuditQueryDto } from './dto/audit.dto';
+import { AuditActorQueryDto, AuditExportQueryDto, AuditQueryDto } from './dto/audit.dto';
 
 @ApiTags('audit')
 @ApiBearerAuth()
@@ -19,6 +20,35 @@ export class AuditQueryController {
   })
   list(@Query() q: AuditQueryDto, @CurrentUser() user: AuthUser) {
     return this.svc.list(q, user);
+  }
+
+  @Get('actors')
+  @RequirePermissions('audit.view')
+  @ApiOperation({ summary: 'Find users by name, mobile or email for the actor filter' })
+  actors(@Query() q: AuditActorQueryDto) {
+    return this.svc.actors(q);
+  }
+
+  @Get('export')
+  @RequirePermissions('audit.view', 'export.run')
+  @ApiOperation({
+    summary:
+      'Excel export of the filtered log (max 5000 entries, masked like the list, audited as EXPORT)',
+  })
+  async export(
+    @Query() q: AuditExportQueryDto,
+    @CurrentUser() user: AuthUser,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const out = await this.svc.exportXlsx(q, user);
+    res.set({
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename="atol-audit.xlsx"',
+      'X-Export-Rows': String(out.rows),
+      'X-Export-Capped': String(out.capped),
+      'Access-Control-Expose-Headers': 'Content-Disposition, X-Export-Rows, X-Export-Capped',
+    });
+    return new StreamableFile(out.buffer);
   }
 
   @Get(':id')

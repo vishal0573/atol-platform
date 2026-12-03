@@ -704,10 +704,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस पिन का शहर सूची में नहीं है। कहाँ से खुद चुनें।';
 
   @override
-  String get enq_no_route =>
-      'इन दोनों जगहों के बीच अभी रूट नहीं है। ऑफिस से जुड़वाएँ।';
-
-  @override
   String get enq_post_button => 'पूछताछ भेजें';
 
   @override
@@ -723,6 +719,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get enq_duplicate_body =>
       'ऐसी ही पूछताछ अभी भेजी जा चुकी है। इसे भी भेजें?';
+
+  @override
+  String enq_duplicate_body_numbers(String numbers) {
+    return 'ऐसी ही पूछताछ अभी भेजी जा चुकी है: $numbers। इसे भी भेजें?';
+  }
+
+  @override
+  String get enq_no_vendor_body =>
+      'इस रूट पर कोई वेंडर नहीं मिला। यह सिर्फ़ ब्रांच को जाएगी।';
+
+  @override
+  String get enq_confirm_title => 'कृपया पक्का करें';
 
   @override
   String get enq_post_anyway => 'हाँ, भेजें';
@@ -822,5 +830,51 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_ref_not_found => 'चुनी हुई कोई चीज़ अब मौजूद नहीं है।';
 
   @override
-  String get err_invalid_transition => 'अभी यह बदलाव संभव नहीं है।';
+  String get err_role_in_use =>
+      'इस रोल पर अभी लोग हैं। पहले उनसे यह रोल हटाएँ।';
+
+  @override
+  String get err_system_role_protected =>
+      'यह सिस्टम रोल है। इस बदलाव से लोग लॉक हो जाएँगे, इसलिए यह नहीं हो सकता।';
+
+  @override
+  String get err_dependencies_exist =>
+      'यह अभी इस्तेमाल में है, इसलिए बंद नहीं हो सकता। पहले इससे जुड़ी चीज़ें हटाएँ या बदलें।';
+
+  @override
+  String get err_branch_has_employees =>
+      'इस ब्रांच में अभी कर्मचारी हैं। पहले उन्हें किसी दूसरी ब्रांच में भेजें।';
+
+  @override
+  String get err_level_in_use =>
+      'इस वर्टिकल में इस स्तर पर अभी लोग हैं। पहले उन्हें हटाएँ, फिर इसे बंद करें।';
+
+  @override
+  String get err_level_locked => 'स्तर 1 और 2 बंद नहीं किए जा सकते।';
+
+  @override
+  String get err_reporting_loop =>
+      'इस रिपोर्टिंग से बात घूमकर उसी व्यक्ति तक आ जाएगी। कोई और मैनेजर चुनें।';
+
+  @override
+  String get err_delegation_overlap =>
+      'इन तारीखों के लिए इस व्यक्ति का प्रतिनिधि पहले से तय है।';
+
+  @override
+  String get err_alias_taken => 'यह दूसरा नाम पहले से किसी और जगह का है।';
+
+  @override
+  String get err_similar_exists => 'इससे मिलती-जुलती एंट्री पहले से मौजूद है।';
+
+  @override
+  String get err_import_has_errors =>
+      'फ़ाइल में अभी भी गलतियाँ हैं। उन्हें ठीक करके फिर अपलोड करें।';
+
+  @override
+  String get err_import_prerequisite_missing =>
+      'पहले पिछले मास्टर लोड करें, फिर यह इम्पोर्ट करें।';
+
+  @override
+  String get err_import_file_invalid =>
+      'फ़ाइल पढ़ी नहीं जा सकी। ATOL टेम्पलेट इस्तेमाल करें।';
 }

@@ -236,12 +236,12 @@ class RequirementCard extends StatelessWidget {
                 if (loading != null)
                   MetaLine(
                     icon: Icons.event,
-                    text: l.req_loading_on(dateTimeText(loading)),
+                    text: l.req_loading_on(dateTimeText(context, loading)),
                   ),
                 if (deadline != null)
                   MetaLine(
                     icon: Icons.timer_outlined,
-                    text: l.req_quote_by(dateTimeText(deadline)),
+                    text: l.req_quote_by(dateTimeText(context, deadline)),
                   ),
                 const SizedBox(height: 12),
                 Wrap(

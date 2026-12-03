@@ -52,6 +52,7 @@ import {
   type EnquiryFormValues,
 } from './schemas';
 import { EnquiryStatus } from './shared';
+import { formatMobile } from '@/lib/phone';
 
 const isImmediate = (t: EnquiryType) => t === 'SINGLE' || t === 'MULTIPLE';
 
@@ -314,7 +315,7 @@ export function EnquiryForm({
                     onChange={(v) => field.onChange(v)}
                     options={(contacts.data ?? []).map((c) => ({
                       value: c.id,
-                      label: c.mobile ? `${c.name} (${c.mobile})` : c.name,
+                      label: c.mobile ? `${c.name} (${formatMobile(c.mobile)})` : c.name,
                     }))}
                     disabled={!clientId}
                     loading={contacts.isFetching}

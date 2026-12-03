@@ -7,21 +7,6 @@
     },
     "search": "Search",
     "reset": "Reset",
-    "export": {
-      "col": {
-        "time": "When",
-        "actor_role": "Role",
-        "actor_id": "User ID",
-        "action": "Action",
-        "entity": "Record type",
-        "entity_id": "Record ID",
-        "branch_id": "Branch ID",
-        "reason": "Reason",
-        "field": "Field",
-        "old": "Old value",
-        "new": "New value"
-      }
-    },
     "empty": "No audit entries for these filters.",
     "end": "End of the list.",
     "load_more": "Load more",
@@ -36,27 +21,29 @@
       "entity": "Record type",
       "entity_placeholder": "For example Vendor",
       "entity_id": "Record ID",
-      "actor": "Done by (user ID)",
+      "actor": "Done by",
       "action": "Action",
       "any": "Any",
       "branch": "Branch",
       "range": "Dates",
-      "range_hint": "Up to 12 months at a time."
+      "range_hint": "Up to 12 months at a time.",
+      "actor_placeholder": "Search by name or mobile",
+      "actor_hint": "Type at least 2 letters"
     },
     "col": {
       "time": "When",
-      "actor": "Role",
+      "actor": "User",
       "action": "Action",
       "record": "Record",
       "changes": "Changes",
       "reason": "Reason"
     },
     "meta": {
-      "actor_id": "User ID",
       "entity_id": "Record ID",
-      "branch": "Branch ID",
+      "branch": "Branch",
       "ip": "IP address",
-      "request": "Request ID"
+      "request": "Request ID",
+      "actor": "User"
     },
     "action": {
       "CREATE": "Created",

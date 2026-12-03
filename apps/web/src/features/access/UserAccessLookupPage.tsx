@@ -7,6 +7,7 @@ import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import { ActiveChip } from '@/features/org/ui';
 import { useUsers, type UserListRow } from './api';
+import { formatMobile } from '@/lib/phone';
 
 /** User directory: search by name, email or mobile, then open a person's roles and devices (ATOL-209/210). */
 export default function UserAccessLookupPage() {
@@ -27,7 +28,7 @@ export default function UserAccessLookupPage() {
       title: t('access.user.email'),
       render: (u) => u.email ?? t('common.dash'),
     },
-    { key: 'mobile', title: t('org.employee.mobile'), render: (u) => u.mobile },
+    { key: 'mobile', title: t('org.employee.mobile'), render: (u) => formatMobile(u.mobile) },
     {
       key: 'type',
       title: t('access.user.type'),

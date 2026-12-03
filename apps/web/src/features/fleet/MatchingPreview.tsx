@@ -10,7 +10,7 @@ import { QueryState } from '@/components/QueryState';
 import { useAuthStore } from '@/stores/authStore';
 import { pickerDateFormat } from '@/lib/dates';
 import { LocationSelect, MasterTable, type MasterColumn } from '../masters/shared';
-import { supplyKey, type VendorDetail, type VehicleRow } from '../supply/api';
+import { supplyKey } from '../supply/api';
 import { BranchSelect, VehicleTypeSelect } from '../supply/ui';
 import type { MatchRecipient, MatchResult } from './api';
 
@@ -29,36 +29,12 @@ const schema = z
   });
 type Values = z.input<typeof schema>;
 
-function VendorName({ id }: { id: string }) {
-  const q = useQuery({
-    queryKey: supplyKey('vendor-name', id),
-    queryFn: async () => (await api.get<VendorDetail>(`/vendors/${id}`)).data.firm,
-    staleTime: 5 * 60_000,
-    meta: { silent: true },
-  });
-  return <>{q.data ?? (q.isError ? id.slice(0, 8) : '...')}</>;
-}
-function VehicleReg({ id }: { id: string }) {
-  const q = useQuery({
-    queryKey: supplyKey('vehicle-reg', id),
-    queryFn: async () => (await api.get<VehicleRow>(`/vehicles/${id}`)).data.regNo,
-    staleTime: 5 * 60_000,
-    meta: { silent: true },
-  });
-  return <>{q.data ?? (q.isError ? id.slice(0, 8) : '...')}</>;
-}
-
 type Row = MatchRecipient & { id: string };
 
 function ResultTable({ rows }: { rows: MatchRecipient[] }) {
   const { t } = useTranslation();
   const data: Row[] = rows.map((r, i) => ({ ...r, id: `${r.vendorId ?? r.vehicleId}-${i}` }));
-  const who = (r: Row) =>
-    r.vendorId ? (
-      <VendorName id={r.vendorId} />
-    ) : r.vehicleId ? (
-      <VehicleReg id={r.vehicleId} />
-    ) : null;
+  const who = (r: Row) => r.vendorName ?? r.vehicleRegNo ?? t('common.dash');
   const tags = (r: Row) => (
     <Space size={4} wrap>
       {r.reasons.map((x) => (

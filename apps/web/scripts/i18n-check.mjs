@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ERROR_CODES } from '@atol/shared';
+import { ERROR_CODES, FIELD_ERROR_CODES } from '@atol/shared';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales');
 const LANGS = ['en', 'hi'];
@@ -63,6 +63,40 @@ for (const code of Object.keys(ERROR_CODES)) {
   const key = `err.${code.toLowerCase()}`;
   for (const l of LANGS)
     if (!(key in data[l])) problems.push(`error code not localised in ${l}: ${key}`);
+}
+
+// Error-code drift: shared catalogue <-> API errors.json <-> web err/val <-> mobile ARB err_*.
+const repo = join(root, '..', '..', '..', '..');
+for (const l of LANGS) {
+  const api = JSON.parse(
+    readFileSync(join(repo, 'apps', 'api', 'src', 'i18n', l, 'errors.json'), 'utf8'),
+  );
+  const business = Object.keys(api).filter((k) => k !== 'detail' && k !== 'fields');
+  const fields = Object.keys(api.fields ?? {});
+  for (const c of Object.keys(ERROR_CODES))
+    if (!business.includes(c)) problems.push(`API errors.json (${l}) lacks business code ${c}`);
+  for (const c of business)
+    if (!(c in ERROR_CODES))
+      problems.push(`API errors.json (${l}) code ${c} is not in shared ERROR_CODES`);
+  for (const c of FIELD_ERROR_CODES)
+    if (!fields.includes(c)) problems.push(`API errors.json (${l}) lacks field code ${c}`);
+  for (const c of fields)
+    if (!FIELD_ERROR_CODES.includes(c))
+      problems.push(`API errors.json (${l}) field code ${c} is not in shared FIELD_ERROR_CODES`);
+  for (const c of Object.keys(api.detail ?? {}))
+    if (!(c in ERROR_CODES))
+      problems.push(`API errors.json (${l}) detail.${c} is not a business code`);
+  for (const c of FIELD_ERROR_CODES) {
+    const key = `val.${c.toLowerCase()}`;
+    if (!(key in data[l])) problems.push(`field code not localised on web (${l}): ${key}`);
+  }
+  const arb = JSON.parse(
+    readFileSync(join(repo, 'apps', 'mobile', 'l10n', `app_${l}.arb`), 'utf8'),
+  );
+  for (const c of Object.keys(ERROR_CODES)) {
+    const key = `err_${c.toLowerCase()}`;
+    if (!(key in arb)) problems.push(`error code missing in mobile app_${l}.arb: ${key}`);
+  }
 }
 
 if (problems.length) {

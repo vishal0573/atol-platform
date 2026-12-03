@@ -325,7 +325,7 @@ export function LocationSelect({
   const q = useDebounced(text.trim(), 300);
   const res = useQuery({
     queryKey: ['masters', 'location-options', q],
-    queryFn: () => fetchPage<Location>('/locations', { q, isActive: true, pageSize: 20 }),
+    queryFn: () => fetchPage<Location>('/lookups/locations', { q, isActive: true, pageSize: 20 }),
     placeholderData: (prev) => prev,
     staleTime: 60_000,
     meta: { silent: true },

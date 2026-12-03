@@ -102,7 +102,6 @@
     "INVALID_OWNER_TYPE": "The owner must be an owner or broker-cum-owner",
     "HOME_BRANCH_REQUIRED": "Own-fleet vehicles need a home branch",
     "NOT_OWN_FLEET": "This vehicle is not part of the own fleet",
-    "INVALID_TRANSITION": "This change is not allowed from the current status",
     "RANGE_TOO_LONG": "The date range is limited to 12 months",
     "DURATION_NEEDS_CONTRACT_OR_RFQ": "A {type} enquiry must be immediate. Choose RFQ or Contract for longer durations",
     "CONTRACT_NEEDS_DURATION": "Choose 3, 6, 12 months or a custom duration for a contract",

@@ -28,6 +28,7 @@ import {
   type Allocation,
   type Placement,
 } from './api';
+import { formatMobile } from '@/lib/phone';
 
 const MOBILE = /^(\+?91)?[6-9]\d{9}$/;
 const REG = /^[A-Za-z0-9 -]{4,20}$/;
@@ -173,7 +174,7 @@ export function AllocationLines({ p, refetch }: { p: Placement; refetch: () => v
     );
   const driverCell = (l: Allocation) =>
     l.driverName || l.driverMobile
-      ? [l.driverName, l.driverMobile].filter(Boolean).join(' · ')
+      ? [l.driverName, formatMobile(l.driverMobile)].filter(Boolean).join(' · ')
       : t('common.dash');
 
   return (

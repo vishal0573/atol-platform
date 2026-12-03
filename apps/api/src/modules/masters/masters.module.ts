@@ -8,6 +8,8 @@ import {
   RoutesController,
   VehicleTypesController,
 } from './masters.controller';
+import { LookupsController } from './lookups.controller';
+import { LookupsService } from './lookups.service';
 import { LocationsService } from './locations.service';
 import { PincodesService } from './pincodes.service';
 import { ReasonCodesService } from './reason-codes.service';
@@ -23,6 +25,7 @@ import { VehicleTypesService } from './vehicle-types.service';
     VehicleTypesController,
     ReasonCodesController,
     ClientsController,
+    LookupsController,
   ],
   providers: [
     LocationsService,
@@ -31,6 +34,7 @@ import { VehicleTypesService } from './vehicle-types.service';
     VehicleTypesService,
     ReasonCodesService,
     ClientsService,
+    LookupsService,
   ],
   exports: [LocationsService],
 })

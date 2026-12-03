@@ -27,11 +27,20 @@ class FieldError {
 /// Typed failure every repository throws instead of raw Dio errors.
 @immutable
 sealed class Failure implements Exception {
-  const Failure({this.code, this.requestId});
+  const Failure({this.code, this.requestId, this.params = const {}});
 
   /// Stable API error code (see [ErrorCodes]); a pseudo code for transport.
   final String? code;
   final String? requestId;
+
+  /// Business parameters of the problem (`params`), e.g. `warnings` and `duplicates`.
+  final Map<String, dynamic> params;
+
+  /// A string list inside [params] (empty when absent), e.g. `duplicates`.
+  List<String> paramList(String key) {
+    final v = params[key];
+    return v is List ? [for (final x in v) x.toString()] : const [];
+  }
 }
 
 /// No connectivity, timeout or DNS failure: offline state, safe to queue.
@@ -75,7 +84,12 @@ class UpgradeRequiredFailure extends Failure {
 
 /// Other 4xx business rejections (404, 409, 410, 422 business, 429).
 class ClientFailure extends Failure {
-  const ClientFailure({required this.status, super.code, super.requestId});
+  const ClientFailure({
+    required this.status,
+    super.code,
+    super.requestId,
+    super.params,
+  });
 
   final int status;
 

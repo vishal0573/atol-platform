@@ -21,6 +21,7 @@ import { type z } from 'zod';
 import { formatInr, formatIndianNumber } from '@atol/shared';
 import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
+import { formatTime } from '@/lib/dates';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import type { SettingEntry } from './api';
 import {
@@ -593,12 +594,8 @@ function WorkingHoursCard({ ctx }: { ctx: PanelCtx }) {
           </div>
           <Typography.Paragraph type="secondary">
             {t('settings.hours.preview', {
-              start: dayjs(`2000-01-01T${form.watch('start') || '00:00'}`)
-                .locale('en')
-                .format('h:mm a'),
-              end: dayjs(`2000-01-01T${form.watch('end') || '00:00'}`)
-                .locale('en')
-                .format('h:mm a'),
+              start: formatTime(dayjs(`2000-01-01T${form.watch('start') || '00:00'}`)),
+              end: formatTime(dayjs(`2000-01-01T${form.watch('end') || '00:00'}`)),
             })}
           </Typography.Paragraph>
         </Form>

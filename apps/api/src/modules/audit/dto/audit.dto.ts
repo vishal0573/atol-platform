@@ -1,3 +1,4 @@
+import { OmitType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -7,6 +8,7 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  MinLength,
 } from 'class-validator';
 import { CursorQueryDto } from '../../../common/dto/pagination.dto';
 import { Trim } from '../../../common/validation/decorators';
@@ -63,4 +65,20 @@ export class AuditQueryDto extends CursorQueryDto {
   )
   @IsBoolean()
   withTotal?: boolean;
+}
+
+/** Same filters as the list; the export has no cursor (it returns the newest rows up to the cap). */
+export class AuditExportQueryDto extends OmitType(AuditQueryDto, [
+  'cursor',
+  'limit',
+  'withTotal',
+] as const) {}
+
+export class AuditActorQueryDto {
+  /** Name, mobile or email fragment (at least 2 characters). */
+  @IsString()
+  @Trim()
+  @MinLength(2)
+  @MaxLength(60)
+  q!: string;
 }

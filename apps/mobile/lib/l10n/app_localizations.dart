@@ -1298,12 +1298,6 @@ abstract class AppLocalizations {
   /// **'This PIN has no matching city in the list. Choose From yourself.'**
   String get enq_pin_no_location;
 
-  /// No description provided for @enq_no_route.
-  ///
-  /// In en, this message translates to:
-  /// **'There is no route between these two places yet. Ask the office to add it.'**
-  String get enq_no_route;
-
   /// No description provided for @enq_post_button.
   ///
   /// In en, this message translates to:
@@ -1333,6 +1327,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A similar enquiry was posted recently. Post this one too?'**
   String get enq_duplicate_body;
+
+  /// No description provided for @enq_duplicate_body_numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'A similar enquiry was posted recently: {numbers}. Post this one too?'**
+  String enq_duplicate_body_numbers(String numbers);
+
+  /// No description provided for @enq_no_vendor_body.
+  ///
+  /// In en, this message translates to:
+  /// **'No vendor matches this route. It will go to branches only.'**
+  String get enq_no_vendor_body;
+
+  /// No description provided for @enq_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm'**
+  String get enq_confirm_title;
 
   /// No description provided for @enq_post_anyway.
   ///
@@ -1514,11 +1526,83 @@ abstract class AppLocalizations {
   /// **'One of the chosen items no longer exists.'**
   String get err_ref_not_found;
 
-  /// No description provided for @err_invalid_transition.
+  /// No description provided for @err_role_in_use.
   ///
   /// In en, this message translates to:
-  /// **'This change is not allowed right now.'**
-  String get err_invalid_transition;
+  /// **'People still hold this role. Remove it from them first.'**
+  String get err_role_in_use;
+
+  /// No description provided for @err_system_role_protected.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a system role. This change would lock people out, so it is not allowed.'**
+  String get err_system_role_protected;
+
+  /// No description provided for @err_dependencies_exist.
+  ///
+  /// In en, this message translates to:
+  /// **'This is still in use, so it cannot be deactivated. Move or remove what uses it first.'**
+  String get err_dependencies_exist;
+
+  /// No description provided for @err_branch_has_employees.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch still has active employees. Move them to another branch first.'**
+  String get err_branch_has_employees;
+
+  /// No description provided for @err_level_in_use.
+  ///
+  /// In en, this message translates to:
+  /// **'People still hold this level in this vertical. Move them first, then switch it off.'**
+  String get err_level_in_use;
+
+  /// No description provided for @err_level_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels 1 and 2 cannot be switched off.'**
+  String get err_level_locked;
+
+  /// No description provided for @err_reporting_loop.
+  ///
+  /// In en, this message translates to:
+  /// **'This reporting line would loop back to the same person. Choose another manager.'**
+  String get err_reporting_loop;
+
+  /// No description provided for @err_delegation_overlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This person already has a delegate for these dates.'**
+  String get err_delegation_overlap;
+
+  /// No description provided for @err_alias_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'This alternate name already belongs to another place.'**
+  String get err_alias_taken;
+
+  /// No description provided for @err_similar_exists.
+  ///
+  /// In en, this message translates to:
+  /// **'A very similar entry already exists.'**
+  String get err_similar_exists;
+
+  /// No description provided for @err_import_has_errors.
+  ///
+  /// In en, this message translates to:
+  /// **'The file still has errors. Fix them and upload again.'**
+  String get err_import_has_errors;
+
+  /// No description provided for @err_import_prerequisite_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the earlier masters first, then try this import.'**
+  String get err_import_prerequisite_missing;
+
+  /// No description provided for @err_import_file_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read. Use the ATOL template.'**
+  String get err_import_file_invalid;
 }
 
 class _AppLocalizationsDelegate

@@ -204,7 +204,7 @@ class TeamRequirementCard extends StatelessWidget {
               MetaLine(
                 icon: Icons.event,
                 text: l.req_loading_on(
-                  '${AtolDates.date(item.at!)} ${AtolDates.time(item.at!)}',
+                  '${AtolDates.date(item.at!)} ${AtolDates.timeOf(context, item.at!)}',
                 ),
               ),
             const SizedBox(height: 12),

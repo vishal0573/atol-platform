@@ -171,7 +171,7 @@ export function RouteSelect({
   const q = useDebouncedValue(text.trim(), 300);
   const res = useQuery({
     queryKey: ['masters', 'route-options', q],
-    queryFn: () => fetchPage<RouteOption>('/routes', { q, isActive: true, pageSize: 30 }),
+    queryFn: () => fetchPage<RouteOption>('/lookups/routes', { q, isActive: true, pageSize: 30 }),
     staleTime: 60_000,
     meta: { silent: true },
   });

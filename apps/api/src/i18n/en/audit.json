@@ -1,0 +1,22 @@
+{
+  "export": {
+    "sheet": "Audit log",
+    "restricted": "Restricted",
+    "yes": "Yes",
+    "no": "No",
+    "col": {
+      "time": "When",
+      "actor": "User",
+      "actor_role": "Role",
+      "action": "Action",
+      "entity": "Record type",
+      "entity_id": "Record ID",
+      "branch": "Branch",
+      "reason": "Reason",
+      "field": "Field",
+      "old": "Old value",
+      "new": "New value"
+    },
+    "capped": "Only the first {max} rows are included. Narrow the filters to see the rest."
+  }
+}

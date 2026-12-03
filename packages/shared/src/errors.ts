@@ -74,7 +74,11 @@ export const ERROR_CODES = {
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 
-/** Field-level codes used in `errors[].code`. */
+/**
+ * Field-level codes used in `errors[].code` (API `errors.json` "fields"). Localised on web as
+ * `val.<lowercased code>`; `pnpm i18n:check` fails when this list, the API catalogue and the
+ * web/mobile texts drift. FIELD_NOT_ALLOWED is also a business code (403) above.
+ */
 export const FIELD_ERROR_CODES = [
   'REQUIRED',
   'MIN',
@@ -85,6 +89,64 @@ export const FIELD_ERROR_CODES = [
   'ENUM',
   'UNIQUE',
   'INVALID_FORMAT',
+  'UNKNOWN_FIELD',
+  'REF_NOT_FOUND',
+  'REF_INACTIVE',
+  'NOT_MARKETING',
+  'NOT_OPERATIONS',
+  'SAME_VALUE',
+  'INVALID_RANGE',
+  'INVALID_MOBILE',
+  'INVALID_GSTIN',
+  'INVALID_PIN',
+  'MOBILE_TAKEN',
+  'DUPLICATE_IN_FILE',
+  'LEVEL_OFF',
+  'REQUIRED_FOR_SCOPE',
+  'INVALID_TIME',
+  'INVALID_DATE_RANGE',
+  'OVERLAP',
+  'MANAGER_NOT_SENIOR',
+  'SAME_BRANCH_REQUIRED',
+  'MOBILE_TAKEN_BY',
+  'INVALID_REG_NO',
+  'LINK_INVALID_TYPES',
+  'ROUTE_REQUIRED',
+  'ONE_PRIMARY',
+  'AT_LEAST_ONE',
+  'REASON_REQUIRED',
+  'OWNER_REQUIRED',
+  'INVALID_OWNER_TYPE',
+  'HOME_BRANCH_REQUIRED',
+  'NOT_OWN_FLEET',
+  'RANGE_TOO_LONG',
+  'DURATION_NEEDS_CONTRACT_OR_RFQ',
+  'CONTRACT_NEEDS_DURATION',
+  'TOO_MANY_LINES',
+  'SINGLE_ONE_LINE',
+  'SINGLE_QTY_TOO_HIGH',
+  'LOADING_TIME_PASSED',
+  'ATTACHMENT_REQUIRED',
+  'CANNOT_CHANGE_AFTER_POST',
+  'QTY_BELOW_ALLOCATED',
+  'QUOTE_AFTER_DEADLINE',
+  'DEADLINE_IN_PAST',
+  'QTY_EXCEEDS_REQUIRED',
+  'SOURCE_MISMATCH',
+  'QUOTE_FULLY_USED',
+  'ONE_VEHICLE_PER_LINE',
+  'VEHICLE_NOT_AVAILABLE',
+  'NO_QUOTE_YET',
+  'RATE_SENT_IN_FUTURE',
+  'RATE_SENT_BEFORE_QUOTE',
+  'SCHEDULE_NOT_FUTURE',
+  'SCHEDULE_AFTER_LOADING',
+  'REASON_TYPE_MISMATCH',
+  'LINE_IN_USE',
+  'QTY_EXCEEDS_REMAINING',
+  'NOT_ENQUIRY_LINE',
+  'NEEDS_LOADING_TIME',
+  'DUPLICATE_REASON',
 ] as const;
 
 export type FieldErrorCode = (typeof FIELD_ERROR_CODES)[number];

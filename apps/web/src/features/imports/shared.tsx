@@ -1,14 +1,14 @@
 import { CheckCircleOutlined, CloseCircleOutlined, WarningOutlined } from '@ant-design/icons';
 import { Tag } from 'antd';
-import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '@/lib/dates';
 import { StatusChip } from '@/components/StatusChip';
 import type { ImportStatus, PreviewRow, RowIssue } from './api';
 
 /** Dates follow the product rule: Latin month names in both languages, 12-hour clock. */
 export const formatWhen = (iso: string | null | undefined): string =>
-  iso ? dayjs(iso).locale('en').format('DD-MMM-YYYY, h:mm a') : '';
+  iso ? formatDateTime(iso) : '';
 
 export function ImportStatusChip({ status }: { status: ImportStatus }) {
   return (

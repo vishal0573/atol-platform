@@ -127,11 +127,7 @@ class _EnquiryQuickPostScreenState
     try {
       var created = _created;
       if (created == null) {
-        final routeId = await repo.findRoute(_from!.id, _to!.id);
-        if (routeId == null) {
-          if (mounted) setState(() => _error = l.enq_no_route);
-          return;
-        }
+        final routeId = await repo.resolveRoute(_from!.id, _to!.id);
         created = await repo.create(
           idempotencyKey: _idempotencyKey,
           clientId: _client!.id,
@@ -147,7 +143,7 @@ class _EnquiryQuickPostScreenState
         await repo.post(created.id, version: created.version);
       } on Failure catch (f) {
         if (!needsConfirmation(f) || !mounted) rethrow;
-        final yes = await _confirmDuplicate(l);
+        final yes = await _confirmPost(l, f);
         if (yes != true) {
           if (mounted) setState(() => _error = l.enq_saved_not_posted);
           return;
@@ -155,7 +151,7 @@ class _EnquiryQuickPostScreenState
         await repo.post(
           created.id,
           version: created.version,
-          confirmDuplicate: true,
+          confirm: f.paramList('warnings'),
         );
       }
       ref
@@ -176,23 +172,42 @@ class _EnquiryQuickPostScreenState
     }
   }
 
-  Future<bool?> _confirmDuplicate(AppLocalizations l) => showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l.enq_duplicate_title),
-      content: Text(l.enq_duplicate_body),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l.common_cancel),
+  /// Shows what the server warned about: the similar enquiry numbers (`duplicates`)
+  /// and, when no vendor matches, that the enquiry goes to branches only.
+  Future<bool?> _confirmPost(AppLocalizations l, Failure f) {
+    final duplicates = f.paramList('duplicates');
+    final warnings = f.paramList('warnings');
+    final lines = <String>[
+      if (duplicates.isNotEmpty || warnings.contains('DUPLICATE'))
+        duplicates.isEmpty
+            ? l.enq_duplicate_body
+            : l.enq_duplicate_body_numbers(duplicates.join(', ')),
+      if (warnings.contains('NO_VENDOR_MATCH')) l.enq_no_vendor_body,
+    ];
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          warnings.contains('DUPLICATE') || duplicates.isNotEmpty
+              ? l.enq_duplicate_title
+              : l.enq_confirm_title,
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l.enq_post_anyway),
+        content: Text(
+          lines.isEmpty ? l.err_confirmation_required : lines.join('\n\n'),
         ),
-      ],
-    ),
-  );
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.common_cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.enq_post_anyway),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _reset() => setState(() {
     _posted = false;

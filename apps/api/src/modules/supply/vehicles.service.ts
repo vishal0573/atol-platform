@@ -202,6 +202,12 @@ export class VehiclesService {
   }
 }
 
+/** Names the UI shows next to ids: the vendor firm and the home branch. */
+const DRIVER_INCLUDE = {
+  vendor: { select: { id: true, firm: true } },
+  homeBranch: { select: { id: true, name: true } },
+} satisfies Prisma.DriverInclude;
+
 @Injectable()
 export class DriversService {
   constructor(
@@ -239,7 +245,7 @@ export class DriversService {
     const where = await this.scope.scoped<Prisma.DriverWhereInput>(user, 'Driver', { AND: and });
     const orderBy = parseSort(q.sort, ['name', 'createdAt'], [{ name: 'asc' }]);
     const [rows, total] = await this.prisma.$transaction([
-      this.prisma.driver.findMany({ where, orderBy, ...toSkipTake(q) }),
+      this.prisma.driver.findMany({ where, orderBy, ...toSkipTake(q), include: DRIVER_INCLUDE }),
       this.prisma.driver.count({ where }),
     ]);
     return toPage(
@@ -253,7 +259,11 @@ export class DriversService {
     const d = await this.scope.requireVisible(
       user,
       'Driver',
-      (where) => this.prisma.driver.findFirst({ where: where as Prisma.DriverWhereInput }),
+      (where) =>
+        this.prisma.driver.findFirst({
+          where: where as Prisma.DriverWhereInput,
+          include: DRIVER_INCLUDE,
+        }),
       { id, deletedAt: null },
     );
     return this.present(d);

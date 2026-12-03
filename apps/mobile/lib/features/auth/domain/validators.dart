@@ -10,3 +10,11 @@ String normaliseMobileInput(String input) {
   if (d.length == 11 && d.startsWith('0')) d = d.substring(1);
   return d;
 }
+
+/// Phone for display (design 04 s2.1): `919811100001` -> `98111 00001`.
+/// Anything that is not an Indian 10-digit number is shown as it came.
+String formatMobile(String? input) {
+  if (input == null || input.trim().isEmpty) return '';
+  final d = normaliseMobileInput(input);
+  return d.length == 10 ? '${d.substring(0, 5)} ${d.substring(5)}' : input;
+}

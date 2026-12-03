@@ -15,7 +15,7 @@ class LastUpdatedNote extends StatelessWidget {
     final at = updatedAt;
     if (at == null) return const SizedBox.shrink();
     final text = AppLocalizations.of(context).state_last_updated(
-      '${AtolDates.date(at)} ${AtolDates.time(at)}',
+      '${AtolDates.date(at)} ${AtolDates.timeOf(context, at)}',
     );
     return Semantics(
       container: true,

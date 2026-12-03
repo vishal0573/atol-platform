@@ -36,7 +36,7 @@ class EnquiryRepository {
   /// Typo-tolerant search over names, aliases (Hindi too) and PIN.
   Future<List<PickOption>> searchLocations(String q) => guardApi(() async {
     final res = await dio.get<dynamic>(
-      '/locations',
+      '/lookups/locations',
       queryParameters: {
         if (q.trim().isNotEmpty) 'q': q.trim(),
         'isActive': true,
@@ -58,7 +58,7 @@ class EnquiryRepository {
 
   Future<List<PickOption>> vehicleTypes(String q) => guardApi(() async {
     final res = await dio.get<dynamic>(
-      '/vehicle-types',
+      '/lookups/vehicle-types',
       queryParameters: {
         if (q.trim().isNotEmpty) 'q': q.trim(),
         'isActive': true,
@@ -71,21 +71,15 @@ class EnquiryRepository {
     ];
   });
 
-  /// The route between two locations, or null when none is defined (an
-  /// enquiry line needs a route id; creating routes is a back-office job).
-  Future<String?> findRoute(String originId, String destinationId) =>
+  /// The route between two locations; created when it does not exist yet
+  /// (`POST /routes/resolve`, allowed for `enquiries.create`).
+  Future<String> resolveRoute(String originId, String destinationId) =>
       guardApi(() async {
-        final res = await dio.get<dynamic>(
-          '/routes',
-          queryParameters: {
-            'originId': originId,
-            'destinationId': destinationId,
-            'isActive': true,
-            'pageSize': 1,
-          },
+        final res = await dio.post<dynamic>(
+          '/routes/resolve',
+          data: {'originId': originId, 'destinationId': destinationId},
         );
-        final list = asJsonList(res.data);
-        return list.isEmpty ? null : list.first['id'] as String;
+        return asJsonMap(res.data)['id'] as String;
       });
 
   /// `POST /enquiries`. [idempotencyKey] is generated once per form so a
@@ -125,19 +119,19 @@ class EnquiryRepository {
     );
   });
 
-  /// `POST /enquiries/:id/post`. [confirmDuplicate] answers the server's
-  /// "similar enquiry exists" question after the user said yes.
+  /// `POST /enquiries/:id/post`. [confirm] lists the warnings (the `warnings`
+  /// of the CONFIRMATION_REQUIRED problem) the user agreed to.
   Future<void> post(
     String id, {
     int? version,
-    bool confirmDuplicate = false,
+    List<String> confirm = const [],
   }) => guardApi(() async {
     await dio.post<dynamic>(
       '/enquiries/$id/post',
       data: {
         'version': ?version,
-        if (confirmDuplicate) ...{
-          'confirm': ['DUPLICATE', 'NO_VENDOR_MATCH'],
+        if (confirm.isNotEmpty) ...{
+          'confirm': confirm,
           'duplicateReason': 'Confirmed on the phone',
         },
       },

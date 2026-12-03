@@ -77,7 +77,10 @@ export default function DriversTab() {
       key: 'source',
       title: t('supply.vehicle.field.source'),
       priority: 3,
-      render: (d) => t(d.isOwnFleet ? 'supply.vehicle.source.OWN' : 'supply.vehicle.source.VENDOR'),
+      render: (d) =>
+        d.isOwnFleet
+          ? t('supply.vehicle.source.OWN')
+          : (d.vendor?.firm ?? t('supply.vehicle.source.VENDOR')),
     },
     {
       key: 'active',
@@ -155,6 +158,9 @@ export default function DriversTab() {
               <Space direction="vertical" size={2} style={{ width: '100%' }}>
                 <Typography.Text strong>{r.name}</Typography.Text>
                 <Typography.Text type="secondary">{formatMobile(r.mobile)}</Typography.Text>
+                {!r.isOwnFleet && r.vendor && (
+                  <Typography.Text type="secondary">{r.vendor.firm}</Typography.Text>
+                )}
                 <LicenceExpiry d={r} />
               </Space>
             )}

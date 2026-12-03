@@ -5,7 +5,6 @@ import 'package:atol_mobile/core/data/outbox_submitter.dart';
 import 'package:atol_mobile/core/db/app_database.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/error_messages.g.dart';
-import 'package:atol_mobile/core/errors/extra_error_messages.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
@@ -20,6 +19,7 @@ import 'package:atol_mobile/core/widgets/rate_cell.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
+import 'package:atol_mobile/features/auth/domain/validators.dart';
 import 'package:atol_mobile/features/requirements/data/requirements_providers.dart';
 import 'package:atol_mobile/features/requirements/data/vendor_requirements_repository.dart';
 import 'package:atol_mobile/features/requirements/domain/vendor_requirement.dart';
@@ -174,9 +174,7 @@ String _resultText(AppLocalizations l, SubmitResult r, {required String sent}) {
 
 /// Localised message for a rejected write (code from the outbox entry).
 String rejectionMessage(AppLocalizations l, String? code) {
-  final byCode = code == null
-      ? null
-      : errorMessageForCode(l, code) ?? extraErrorMessage(l, code);
+  final byCode = code == null ? null : errorMessageForCode(l, code);
   return byCode ?? l.err_unknown;
 }
 
@@ -224,7 +222,7 @@ class DetailBody extends StatelessWidget {
           InfoRow(
             icon: Icons.timer_outlined,
             label: l.req_quote_deadline,
-            value: dateTimeText(d.quoteDeadlineAt!),
+            value: dateTimeText(context, d.quoteDeadlineAt!),
           ),
         if (d.loadingPoint != null)
           InfoRow(
@@ -304,7 +302,7 @@ class _LineCard extends StatelessWidget {
             if (line.loadingAt != null)
               MetaLine(
                 icon: Icons.event,
-                text: l.req_loading_on(dateTimeText(line.loadingAt!)),
+                text: l.req_loading_on(dateTimeText(context, line.loadingAt!)),
               ),
             if (line.material != null)
               MetaLine(icon: Icons.inventory_2_outlined, text: line.material!),
@@ -397,13 +395,15 @@ class _AllocationCard extends StatelessWidget {
               InfoRow(
                 icon: Icons.person_outline,
                 label: l.req_driver,
-                value: mobile == null ? driver : '$driver, $mobile',
+                value: mobile == null
+                    ? driver
+                    : '$driver, ${formatMobile(mobile)}',
               ),
             if (a.reportingAt != null)
               InfoRow(
                 icon: Icons.schedule,
                 label: l.req_reporting_time,
-                value: dateTimeText(a.reportingAt!),
+                value: dateTimeText(context, a.reportingAt!),
               ),
             if (a.isSelected &&
                 !a.detailsReceived &&

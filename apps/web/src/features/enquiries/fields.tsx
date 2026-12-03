@@ -1,6 +1,7 @@
 import { DatePicker } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '@/lib/dates';
 
 interface Props {
   value?: string | null;
@@ -14,7 +15,6 @@ interface Props {
 }
 
 const DISPLAY = 'DD-MMM-YYYY';
-const DISPLAY_TIME = 'DD-MMM-YYYY hh:mm a';
 
 /** Date and time (ISO string in the form, local time on screen). Past days are disabled. */
 export function DateTimeInput({ value, onChange, onBlur, id, invalid, disabled, min }: Props) {
@@ -24,7 +24,7 @@ export function DateTimeInput({ value, onChange, onBlur, id, invalid, disabled, 
     <DatePicker
       id={id}
       showTime={{ format: 'hh:mm a', use12Hours: true, minuteStep: 5 }}
-      format={DISPLAY_TIME}
+      format={(v) => formatDateTime(v)}
       value={value ? dayjs(value) : null}
       onChange={(d) => onChange?.(d ? d.toISOString() : undefined)}
       onBlur={onBlur}

@@ -1,4 +1,5 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { formatMobile } from '@/lib/phone';
 import { errorMessage } from '@/api/errorHandler';
 import { AppError, toAppError } from '@/api/problem';
 import i18n from '@/i18n';
@@ -45,11 +46,7 @@ export function phoneForInput(value: string): string {
 }
 
 /** Display phone as `98765 43210` (design 04 s2.1). */
-export function formatPhone(value: string | null | undefined): string {
-  if (!value) return '';
-  const d = phoneForInput(value).replace(/\D/g, '');
-  return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : phoneForInput(value);
-}
+export const formatPhone = formatMobile;
 
 /** One readable, localised line for an API error: field errors first (`val.*`), else `err.*`. */
 export function describeError(e: unknown): string {

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useBp } from '@/hooks/useBp';
 import type { Recipient, RecipientPreview } from './api';
 import { SourceTag } from './SourceTag';
+import { formatMobile } from '@/lib/phone';
 
 const WARNING_TYPE: Record<string, 'warning' | 'info' | 'error'> = {
   NO_VENDOR_MATCH: 'warning',
@@ -152,7 +153,7 @@ function RecipientList({
                 {r.matchTrace?.approved && <Tag>{t('enq.match.APPROVED')}</Tag>}
                 <Typography.Text type="secondary">
                   {t(`enq.channel.${r.channel}`, { defaultValue: r.channel })}
-                  {r.mobile ? ` · ${r.mobile}` : ''}
+                  {r.mobile ? ` · ${formatMobile(r.mobile)}` : ''}
                 </Typography.Text>
                 {gone && <Tag>{t('enq.recipients.removed')}</Tag>}
               </Space>

@@ -498,28 +498,32 @@ void main() {
       expect(body['type'], 'SINGLE');
     });
 
-    test('route lookup and confirmation', () async {
+    test('route resolve and confirmation with warning params', () async {
       final e = _Env((o) {
-        if (o.path == '/routes') {
-          final empty = o.queryParameters['originId'] == 'none';
-          return jsonResponse(200, {
-            'data': empty
-                ? <Object>[]
-                : [
-                    {'id': 'route1'},
-                  ],
-          });
+        if (o.path == '/routes/resolve') {
+          return jsonResponse(200, {'id': 'route1', 'created': true});
         }
-        return jsonResponse(409, {'code': 'CONFIRMATION_REQUIRED'});
+        return jsonResponse(409, {
+          'code': 'CONFIRMATION_REQUIRED',
+          'params': {
+            'warnings': ['DUPLICATE'],
+            'duplicates': ['EN-2026-0007'],
+          },
+        });
       });
       final repo = EnquiryRepository(e.dio);
-      expect(await repo.findRoute('a', 'b'), 'route1');
-      expect(await repo.findRoute('none', 'b'), isNull);
+      expect(await repo.resolveRoute('a', 'b'), 'route1');
+      expect(e.adapter.requests.single.data, {
+        'originId': 'a',
+        'destinationId': 'b',
+      });
       try {
         await repo.post('e1');
         fail('should throw');
       } on Failure catch (f) {
         expect(needsConfirmation(f), isTrue);
+        expect(f.paramList('duplicates'), ['EN-2026-0007']);
+        expect(f.paramList('warnings'), ['DUPLICATE']);
       }
     });
   });

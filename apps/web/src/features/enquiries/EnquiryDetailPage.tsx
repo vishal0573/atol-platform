@@ -65,6 +65,7 @@ import { useRequirementLive } from './live';
 import { ReasonSelect, reasonLabel } from './pickers';
 import { SourceTag } from './SourceTag';
 import { EnquiryStatus, PriorityTag, humanize } from './shared';
+import { formatMobile } from '@/lib/phone';
 
 type Dialog = 'pause' | 'extend' | 'rate_sent' | 'close' | 'cancel' | 'reopen' | 'convert' | null;
 
@@ -268,7 +269,7 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
               key: 'ct',
               label: t('enq.field.contact'),
               children: e.clientContact
-                ? `${e.clientContact.name}${e.clientContact.mobile ? ` (${e.clientContact.mobile})` : ''}`
+                ? `${e.clientContact.name}${e.clientContact.mobile ? ` (${formatMobile(e.clientContact.mobile)})` : ''}`
                 : t('common.dash'),
             },
             { key: 'b', label: t('enq.field.branch'), children: e.branch.name },

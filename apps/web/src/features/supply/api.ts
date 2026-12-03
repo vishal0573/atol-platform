@@ -115,8 +115,11 @@ export interface DriverRow {
   licenceExpiry: string | null;
   licenceExpiringSoon: boolean;
   vendorId: string | null;
+  /** Owning vendor firm, resolved by the API. */
+  vendor?: { id: string; firm: string } | null;
   isOwnFleet: boolean;
   homeBranchId: string | null;
+  homeBranch?: { id: string; name: string } | null;
   isActive: boolean;
 }
 
@@ -142,13 +145,7 @@ export interface RouteOption {
 export const routeLabel = (r: { origin: { name: string }; destination: { name: string } }) =>
   `${r.origin.name} → ${r.destination.name}`;
 
-/** `919876543210` or `9876543210` -> `98765 43210` (the +91 is implied for Indian numbers). */
-export function formatMobile(m: string | null | undefined): string {
-  if (!m) return '';
-  const d = m.replace(/\D/g, '');
-  const ten = d.length === 12 && d.startsWith('91') ? d.slice(2) : d;
-  return ten.length === 10 ? `${ten.slice(0, 5)} ${ten.slice(5)}` : m;
-}
+export { formatMobile } from '@/lib/phone';
 
 export const primaryContact = (v: { contacts: VendorContact[] }) =>
   v.contacts.find((c) => c.isPrimary) ?? v.contacts[0];
@@ -170,7 +167,7 @@ export function useVehicleTypes() {
   return useQuery({
     queryKey: ['masters', 'vehicle-type-options'],
     queryFn: () =>
-      fetchPage<VehicleTypeOption>('/vehicle-types', { pageSize: 100, isActive: true }),
+      fetchPage<VehicleTypeOption>('/lookups/vehicle-types', { pageSize: 100, isActive: true }),
     staleTime: 10 * 60_000,
     meta: { silent: true },
   });
@@ -178,7 +175,7 @@ export function useVehicleTypes() {
 export function useBranches() {
   return useQuery({
     queryKey: ['org', 'branch-options'],
-    queryFn: () => fetchPage<BranchOption>('/branches', { pageSize: 100 }),
+    queryFn: () => fetchPage<BranchOption>('/lookups/branches', { pageSize: 100 }),
     staleTime: 10 * 60_000,
     meta: { silent: true },
   });

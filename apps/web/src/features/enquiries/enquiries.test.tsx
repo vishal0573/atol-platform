@@ -319,7 +319,7 @@ describe('EnquiryDetailPage actions follow actions[]', () => {
   it('pause requires a reason code and sends the version with an Idempotency-Key', async () => {
     mockEnquiry(enquiry({ actions: ['pause', 'cancel'] }));
     get.mockImplementation((url: string) => {
-      if (url === '/reason-codes')
+      if (url === '/lookups/reason-codes')
         return Promise.resolve({
           data: {
             data: [
@@ -327,8 +327,8 @@ describe('EnquiryDetailPage actions follow actions[]', () => {
                 id: 'rc1',
                 type: 'PAUSE',
                 code: 'X',
-                label: 'Waiting for the client',
-                labelHi: null,
+                name: 'Waiting for the client',
+                nameHi: null,
               },
             ],
             meta: { page: 1, pageSize: 100, total: 1, totalPages: 1 },

@@ -6,7 +6,13 @@ import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { CreateRouteDto, PutStopsDto, RouteListQueryDto, UpdateRouteDto } from './dto/masters.dto';
+import {
+  CreateRouteDto,
+  PutStopsDto,
+  ResolveRouteDto,
+  RouteListQueryDto,
+  UpdateRouteDto,
+} from './dto/masters.dto';
 
 export const MAX_STOPS = 5;
 
@@ -183,6 +189,41 @@ export class RoutesService {
       return forward.id;
     });
     return this.get(id);
+  }
+
+  /**
+   * Find-or-create the route for an origin/destination pair (US-M02 route find-or-create). Open to staff who
+   * post enquiries or placements, so they never need `masters.manage` for a missing route. A new route is created
+   * with its return route and audited like `create`. Returns `created: true` when this call made it.
+   */
+  async resolve(dto: ResolveRouteDto, user: AuthUser) {
+    const allowed = ['masters.manage', 'enquiries.create', 'placements.create'].some((p) =>
+      user.permissions.has(p),
+    );
+    if (!allowed) throw new AppException('FORBIDDEN');
+    const find = () =>
+      this.prisma.route.findUnique({
+        where: {
+          originId_destinationId: { originId: dto.originId, destinationId: dto.destinationId },
+        },
+      });
+    let existing = await find();
+    let created = false;
+    if (!existing) {
+      await this.validateEnds(dto.originId, dto.destinationId, []);
+      try {
+        const route = await this.create({ ...dto, createReturn: true }, user);
+        return { ...route, created: true };
+      } catch (e) {
+        // lost a race with a parallel resolve: use the route that won
+        if (!(e instanceof AppException) || e.code !== 'DUPLICATE') throw e;
+        existing = await find();
+        created = false;
+      }
+    }
+    if (!existing) throw new AppException('NOT_FOUND');
+    if (!existing.isActive) throw this.invalid({ field: 'destinationId', code: 'REF_INACTIVE' });
+    return { ...(await this.get(existing.id)), created };
   }
 
   async update(id: string, dto: UpdateRouteDto) {

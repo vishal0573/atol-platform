@@ -700,10 +700,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This PIN has no matching city in the list. Choose From yourself.';
 
   @override
-  String get enq_no_route =>
-      'There is no route between these two places yet. Ask the office to add it.';
-
-  @override
   String get enq_post_button => 'Post enquiry';
 
   @override
@@ -719,6 +715,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get enq_duplicate_body =>
       'A similar enquiry was posted recently. Post this one too?';
+
+  @override
+  String enq_duplicate_body_numbers(String numbers) {
+    return 'A similar enquiry was posted recently: $numbers. Post this one too?';
+  }
+
+  @override
+  String get enq_no_vendor_body =>
+      'No vendor matches this route. It will go to branches only.';
+
+  @override
+  String get enq_confirm_title => 'Please confirm';
 
   @override
   String get enq_post_anyway => 'Yes, post';
@@ -818,5 +826,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_ref_not_found => 'One of the chosen items no longer exists.';
 
   @override
-  String get err_invalid_transition => 'This change is not allowed right now.';
+  String get err_role_in_use =>
+      'People still hold this role. Remove it from them first.';
+
+  @override
+  String get err_system_role_protected =>
+      'This is a system role. This change would lock people out, so it is not allowed.';
+
+  @override
+  String get err_dependencies_exist =>
+      'This is still in use, so it cannot be deactivated. Move or remove what uses it first.';
+
+  @override
+  String get err_branch_has_employees =>
+      'This branch still has active employees. Move them to another branch first.';
+
+  @override
+  String get err_level_in_use =>
+      'People still hold this level in this vertical. Move them first, then switch it off.';
+
+  @override
+  String get err_level_locked => 'Levels 1 and 2 cannot be switched off.';
+
+  @override
+  String get err_reporting_loop =>
+      'This reporting line would loop back to the same person. Choose another manager.';
+
+  @override
+  String get err_delegation_overlap =>
+      'This person already has a delegate for these dates.';
+
+  @override
+  String get err_alias_taken =>
+      'This alternate name already belongs to another place.';
+
+  @override
+  String get err_similar_exists => 'A very similar entry already exists.';
+
+  @override
+  String get err_import_has_errors =>
+      'The file still has errors. Fix them and upload again.';
+
+  @override
+  String get err_import_prerequisite_missing =>
+      'Load the earlier masters first, then try this import.';
+
+  @override
+  String get err_import_file_invalid =>
+      'The file could not be read. Use the ATOL template.';
 }

@@ -1,15 +1,14 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, Checkbox, Input, Progress, Select, Space } from 'antd';
+import { Button, Checkbox, Input, Progress, Select, Space, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { ListToolbar } from '@/components/ListToolbar';
-import { POLL_MS } from '@/features/enquiries/api';
+import { POLL_MS, useBranchLookup } from '@/features/enquiries/api';
 import { useRequirementLive } from '@/features/enquiries/live';
 import { ClientSelect } from '@/features/enquiries/pickers';
 import { PriorityTag } from '@/features/enquiries/shared';
-import { useBranches } from '@/features/org/api';
 import { toOptions } from '@/features/org/ui';
 import { useListParams } from '@/hooks/useListParams';
 import { usePermission } from '@/hooks/usePermission';
@@ -23,7 +22,7 @@ export default function PlacementsPage() {
   const navigate = useNavigate();
   const canCreate = usePermission('placements.create');
   const lp = useListParams();
-  const branches = useBranches({ pageSize: 100 });
+  const branches = useBranchLookup();
   const { connected } = useRequirementLive();
   const query = usePlacementList(lp.params, connected ? false : POLL_MS);
 
@@ -33,11 +32,21 @@ export default function PlacementsPage() {
       title: t('plc.field.number'),
       card: 'title',
       render: (p) => <Link to={`/placements/${p.id}`}>{p.number}</Link>,
+      renderTable: (p) => (
+        <Space direction="vertical" size={2}>
+          <Link to={`/placements/${p.id}`}>{p.number}</Link>
+          <Space size={4} wrap>
+            <PlacementStatusChip p={p} />
+            <PriorityTag priority={p.priority} />
+          </Space>
+        </Space>
+      ),
     },
     {
       key: 'status',
       title: t('enq.field.status'),
       card: 'badge',
+      hideInTable: true,
       render: (p) => (
         <Space size={4} wrap>
           <PlacementStatusChip p={p} />
@@ -45,17 +54,25 @@ export default function PlacementsPage() {
         </Space>
       ),
     },
-    { key: 'client', title: t('enq.field.client'), render: (p) => p.client.name },
     {
-      key: 'route',
-      title: t('enq.field.route'),
-      render: (p) => `${p.route.origin.name} → ${p.route.destination.name}`,
+      key: 'client',
+      title: `${t('enq.field.client')} / ${t('enq.field.branch')}`,
+      render: (p) => (
+        <Space direction="vertical" size={0}>
+          <span>{p.client.name}</span>
+          <Typography.Text type="secondary">{p.branch.name}</Typography.Text>
+        </Space>
+      ),
     },
     {
-      key: 'vt',
-      title: t('enq.field.vehicle_type'),
-      priority: 2,
-      render: (p) => p.vehicleType.name,
+      key: 'route',
+      title: `${t('enq.field.route')} / ${t('enq.field.vehicle_type')}`,
+      render: (p) => (
+        <Space direction="vertical" size={0}>
+          <span>{`${p.route.origin.name} → ${p.route.destination.name}`}</span>
+          <Typography.Text type="secondary">{p.vehicleType.name}</Typography.Text>
+        </Space>
+      ),
     },
     {
       key: 'progress',
@@ -84,17 +101,15 @@ export default function PlacementsPage() {
     },
     {
       key: 'loading',
-      title: t('plc.field.reporting'),
+      title: `${t('plc.field.reporting')} / ${t('plc.field.deadline')}`,
       priority: 2,
-      render: (p) => formatDateTime(p.loadingAt),
+      render: (p) => (
+        <Space direction="vertical" size={0}>
+          <span>{formatDateTime(p.loadingAt)}</span>
+          <Typography.Text type="secondary">{formatDateTime(p.deadlineAt)}</Typography.Text>
+        </Space>
+      ),
     },
-    {
-      key: 'deadline',
-      title: t('plc.field.deadline'),
-      priority: 3,
-      render: (p) => formatDateTime(p.deadlineAt),
-    },
-    { key: 'branch', title: t('enq.field.branch'), priority: 3, render: (p) => p.branch.name },
   ];
 
   const newButton = canCreate ? (
@@ -135,7 +150,7 @@ export default function PlacementsPage() {
           optionFilterProp="label"
           value={lp.filters.branchId}
           onChange={(v) => lp.setFilter('branchId', v)}
-          options={toOptions(branches.data?.data)}
+          options={toOptions(branches.data)}
           placeholder={t('enq.field.branch')}
           aria-label={t('enq.field.branch')}
           style={{ width: 170 }}

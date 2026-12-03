@@ -22,7 +22,9 @@ import {
   VendorContactInputDto,
   VendorListQueryDto,
 } from './dto/supply.dto';
+import { PrismaService } from '../../common/prisma/prisma.service';
 import { MatchingService } from './matching/matching.service';
+import type { MatchRecipient } from './matching/matching.types';
 import { DriversService, OwnFleetService, VehiclesService } from './vehicles.service';
 import { VendorsService } from './vendors.service';
 
@@ -260,13 +262,43 @@ export class OwnFleetController {
 @ApiBearerAuth()
 @Controller('matching')
 export class MatchingController {
-  constructor(private readonly matching: MatchingService) {}
+  constructor(
+    private readonly matching: MatchingService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  /** Adds the vendor firm and vehicle registration to each recipient so clients never fetch them one by one. */
+  private async named(list: MatchRecipient[]) {
+    const vendorIds = [...new Set(list.map((r) => r.vendorId).filter((x): x is string => !!x))];
+    const vehicleIds = [...new Set(list.map((r) => r.vehicleId).filter((x): x is string => !!x))];
+    const [vendors, vehicles] = await Promise.all([
+      vendorIds.length
+        ? this.prisma.vendor.findMany({
+            where: { id: { in: vendorIds } },
+            select: { id: true, firm: true },
+          })
+        : [],
+      vehicleIds.length
+        ? this.prisma.vehicle.findMany({
+            where: { id: { in: vehicleIds } },
+            select: { id: true, regNo: true },
+          })
+        : [],
+    ]);
+    const firm = new Map(vendors.map((v) => [v.id, v.firm]));
+    const reg = new Map(vehicles.map((v) => [v.id, v.regNo]));
+    return list.map((r) => ({
+      ...r,
+      vendorName: r.vendorId ? (firm.get(r.vendorId) ?? null) : null,
+      vehicleRegNo: r.vehicleId ? (reg.get(r.vehicleId) ?? null) : null,
+    }));
+  }
 
   @Get('preview')
   @RequirePermissions('supply.view_eligible_vendors')
   @ApiOperation({ summary: 'Dry-run the matching engine (recipient preview, no side effects)' })
-  preview(@Query() q: MatchPreviewQueryDto) {
-    return this.matching.matchDetailed({
+  async preview(@Query() q: MatchPreviewQueryDto) {
+    const res = await this.matching.matchDetailed({
       fromLocationId: q.fromLocationId,
       toLocationId: q.toLocationId,
       vehicleTypeId: q.vehicleTypeId,
@@ -274,5 +306,10 @@ export class MatchingController {
       date: q.date ? new Date(q.date) : new Date(),
       approvedListOnly: q.approvedListOnly,
     });
+    return {
+      ...res,
+      recipients: await this.named(res.recipients),
+      notIncluded: await this.named(res.notIncluded),
+    };
   }
 }

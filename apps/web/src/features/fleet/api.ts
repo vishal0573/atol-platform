@@ -30,7 +30,10 @@ export type MatchSource = 'OWN_FLEET' | 'OWNER' | 'BROKER' | 'BROKER_CUM_OWNER';
 export interface MatchRecipient {
   source: MatchSource;
   vendorId?: string;
+  /** Firm name and registration number, resolved by the API (no per-row fetching). */
+  vendorName?: string | null;
   vehicleId?: string;
+  vehicleRegNo?: string | null;
   reason: string;
   reasons: string[];
   approved: boolean;

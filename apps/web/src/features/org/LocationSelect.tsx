@@ -30,7 +30,7 @@ export function LocationSelect({ value, onChange, initial, id, status }: Locatio
     queryKey: ['org', 'locations', q],
     queryFn: async () =>
       (
-        await api.get<Paged<Location>>('/locations', {
+        await api.get<Paged<Location>>('/lookups/locations', {
           params: { q: q || undefined, pageSize: 20, isActive: true },
         })
       ).data,

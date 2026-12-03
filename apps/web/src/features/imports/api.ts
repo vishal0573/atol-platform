@@ -135,8 +135,16 @@ export const rejectImport = async (id: string): Promise<ImportBatch> =>
   ).data;
 
 /** Download a binary endpoint (template, error workbook). Problem bodies come back as blobs: decode them. */
-export async function downloadFile(url: string, fallbackName: string): Promise<void> {
-  const res = await api.get<Blob>(url, { responseType: 'blob', validateStatus: () => true });
+export async function downloadFile(
+  url: string,
+  fallbackName: string,
+  params?: Record<string, unknown>,
+): Promise<{ rows: number; capped: boolean }> {
+  const res = await api.get<Blob>(url, {
+    params,
+    responseType: 'blob',
+    validateStatus: () => true,
+  });
   if (res.status >= 400) {
     let parsed: unknown = null;
     try {
@@ -167,4 +175,8 @@ export async function downloadFile(url: string, fallbackName: string): Promise<v
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  return {
+    rows: Number(res.headers['x-export-rows'] ?? 0),
+    capped: res.headers['x-export-capped'] === 'true',
+  };
 }

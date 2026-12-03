@@ -31,7 +31,8 @@ class RouteHeading extends StatelessWidget {
 String lineSummary(AppLocalizations l, RequirementLine line) =>
     l.req_vehicles_of_type(line.qty, line.vehicleType);
 
-String dateTimeText(DateTime t) => '${AtolDates.date(t)} ${AtolDates.time(t)}';
+String dateTimeText(BuildContext context, DateTime t) =>
+    '${AtolDates.date(t)} ${AtolDates.timeOf(context, t)}';
 
 /// Small secondary line with an icon (loading time, quote deadline).
 class MetaLine extends StatelessWidget {

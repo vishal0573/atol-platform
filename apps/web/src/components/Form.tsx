@@ -48,6 +48,15 @@ export function useZodForm<S extends z.ZodTypeAny>(
   });
 }
 
+/** val.min_length / val.max_length use {{n}}; the API sends { min } / { max }. */
+function serverParams(fe: { code: string; params?: Record<string, unknown> }) {
+  const p = fe.params;
+  if (!p) return p;
+  if (fe.code === 'MIN_LENGTH' && p.min !== undefined) return { ...p, n: p.min };
+  if (fe.code === 'MAX_LENGTH' && p.max !== undefined) return { ...p, n: p.max };
+  return p;
+}
+
 /**
  * Map a 422 problem+json onto fields (design 10 s5): the localised message of the error `code`
  * is shown, never the server's English text. Returns true when at least one field error was set.
@@ -63,7 +72,10 @@ export function applyServerErrors<T extends FieldValues>(
     const key = `val.${fe.code.toLowerCase()}`;
     form.setError(
       fe.field as FieldPath<T>,
-      { type: 'server', message: vmsg(i18n.exists(key) ? key : 'val.server_generic', fe.params) },
+      {
+        type: 'server',
+        message: vmsg(i18n.exists(key) ? key : 'val.server_generic', serverParams(fe)),
+      },
       { shouldFocus: i === 0 },
     );
   });

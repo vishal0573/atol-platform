@@ -55,7 +55,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | HTTP retries | `axios-retry` | ^4 | exponential backoff + jitter; no hand-written retry loops | custom loops |
 | Circuit breaker | `opossum` | ^8 | per-provider breaker | custom state machine |
 | Uploads | `multer` (via `@nestjs/platform-express`), `file-type` | ^1.4 / ^19 | multipart; MIME sniffing | trusting `Content-Type` |
-| Excel / CSV | `exceljs` | ^4.4 | streaming read/write of xlsx/csv, styles; web: lazy-loaded only for the audit-log Excel export (ATOL-323) | `xlsx` (SheetJS, licensing/security history) |
+| Excel / CSV | `exceljs` | ^4.4 | streaming read/write of xlsx/csv, styles; API only: audit-log export (`GET /audit/export`, ATOL-323), imports templates and error workbooks; not used in the browser | `xlsx` (SheetJS, licensing/security history) |
 | Templating (messages/email) | `handlebars` | ^4 | precompiled, safe templates for EN/HI bodies | string concatenation |
 | PDF reports | `pdfmake` | ^0.2 | declarative, Devanagari fonts, small memory | `puppeteer` (Chromium too heavy for one VPS), `pdfkit` (lower-level) |
 | HTML sanitising | `sanitize-html` | ^2 | email HTML before storing/sending | regex stripping |

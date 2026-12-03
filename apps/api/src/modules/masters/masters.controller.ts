@@ -5,6 +5,7 @@ import {
   Authenticated,
   CurrentUser,
   RequirePermissions,
+  StaffOnly,
 } from '../../common/decorators/auth.decorators';
 import { PinParam } from '../../common/decorators/pin-param';
 import { UuidParam } from '../../common/decorators/uuid-param';
@@ -22,6 +23,7 @@ import {
   PinParamDto,
   PutStopsDto,
   ReasonCodeListQueryDto,
+  ResolveRouteDto,
   RouteListQueryDto,
   UpdateClientContactDto,
   UpdateClientDto,
@@ -110,6 +112,17 @@ export class RoutesController {
   })
   create(@Body() dto: CreateRouteDto, @CurrentUser() user: AuthUser) {
     return this.svc.create(dto, user);
+  }
+
+  @Post('resolve')
+  @StaffOnly()
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Find or create the route for origin + destination (masters.manage, enquiries.create or placements.create)',
+  })
+  resolve(@Body() dto: ResolveRouteDto, @CurrentUser() user: AuthUser) {
+    return this.svc.resolve(dto, user);
   }
 
   @Get(':id')

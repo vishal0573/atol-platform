@@ -12,6 +12,7 @@ import { isIndianMobile } from '@/features/auth/schemas';
 import { usePermission } from '@/hooks/usePermission';
 import type { ClientContact } from './api';
 import { FormDrawer, useMasterSave } from './shared';
+import { formatMobile } from '@/lib/phone';
 
 const emailOk = z.string().email();
 
@@ -186,7 +187,9 @@ export function ClientContacts({ clientId }: { clientId: string }) {
                   {c.isPrimary && <Tag color="blue">{t('masters.client.contact.primary_tag')}</Tag>}
                 </Space>
               }
-              description={[c.mobile, c.email].filter(Boolean).join(' · ') || t('common.dash')}
+              description={
+                [formatMobile(c.mobile), c.email].filter(Boolean).join(' · ') || t('common.dash')
+              }
             />
           </List.Item>
         )}

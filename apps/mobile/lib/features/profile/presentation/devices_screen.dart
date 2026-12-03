@@ -139,7 +139,9 @@ class DeviceCard extends StatelessWidget {
     final details = [
       if (device.appVersion != null) l.devices_app_version(device.appVersion!),
       if (last != null)
-        l.devices_last_used('${AtolDates.date(last)}, ${AtolDates.time(last)}'),
+        l.devices_last_used(
+          '${AtolDates.date(last)}, ${AtolDates.timeOf(context, last)}',
+        ),
     ];
     return Card(
       child: Padding(

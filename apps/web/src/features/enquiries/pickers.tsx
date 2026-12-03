@@ -1,12 +1,16 @@
-import { Alert, Select, Space, Spin, Typography } from 'antd';
+import { Alert, Button, Select, Space, Spin, Typography } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toAppError } from '@/api/problem';
+import { notify } from '@/app/notify';
+import { errorMessage } from '@/api/errorHandler';
 import i18n from '@/i18n';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { LocationSelect } from '@/features/masters/shared';
 import {
   useClientSearch,
   useReasonCodes,
+  useResolveRoute,
   useRouteBetween,
   useVehicleTypes,
   type ReasonCode,
@@ -124,6 +128,7 @@ export function RoutePicker({
   const { t } = useTranslation();
   const v = value ?? {};
   const route = useRouteBetween(v.originId, v.destinationId);
+  const resolve = useResolveRoute();
   const resolved = route.data?.id ?? '';
   const loaded = !route.isFetching && !route.isPending;
 
@@ -179,13 +184,36 @@ export function RoutePicker({
         </div>
       </div>
       {v.originId && v.destinationId && route.isFetching && <Spin size="small" />}
-      {resolved && km != null && (
+      {resolved && (
         <Typography.Text type="secondary">
-          {t('enq.route.found', { km: Number(km) })}
+          {km != null ? t('enq.route.found', { km: Number(km) }) : t('enq.route.found_no_km')}
         </Typography.Text>
       )}
       {v.originId && v.destinationId && loaded && !resolved && !route.isError && (
-        <Alert type="warning" showIcon message={t('enq.route.none')} />
+        <Alert
+          type="info"
+          showIcon
+          message={t('enq.route.none')}
+          description={
+            <Button
+              size="small"
+              type="primary"
+              loading={resolve.isPending}
+              disabled={disabled}
+              onClick={() =>
+                resolve.mutate(
+                  { originId: v.originId!, destinationId: v.destinationId! },
+                  {
+                    onSuccess: (r) => onChange?.({ ...v, routeId: r.id }),
+                    onError: (e) => notify.error(errorMessage(toAppError(e))),
+                  },
+                )
+              }
+            >
+              {t('enq.route.add')}
+            </Button>
+          }
+        />
       )}
       {route.isError && <Alert type="error" showIcon message={t('state.error.generic')} />}
     </Space>

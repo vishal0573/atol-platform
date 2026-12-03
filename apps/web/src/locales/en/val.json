@@ -51,7 +51,6 @@
     "field_not_allowed": "This field cannot be set here.",
     "invalid_pan": "Enter a valid 10-character PAN, like ABCDE1234F.",
     "invalid_uuid": "Enter a valid ID (like 3f2a1b4c-5d6e-7f80-9a1b-2c3d4e5f6a7b).",
-    "invalid_transition": "This change is not allowed from the current status.",
     "attachment_required": "Attach the customer email or RFQ file.",
     "cannot_change_after_post": "This cannot be changed after posting.",
     "contract_needs_duration": "Choose the contract length.",
@@ -80,6 +79,9 @@
     "source_mismatch": "This vendor type does not match the source.",
     "too_many_lines": "Too many lines. Use a large (RFQ) enquiry instead.",
     "unknown_field": "This field is not allowed here.",
-    "vehicle_not_available": "This vehicle is not available now."
+    "vehicle_not_available": "This vehicle is not available now.",
+    "level_off": "This level is switched off for this vertical.",
+    "overlap": "This overlaps an existing entry.",
+    "duplicate_reason": "Give a reason to post a duplicate."
   }
 }

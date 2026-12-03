@@ -113,7 +113,9 @@
     },
     "route": {
       "found": "Route found, {{km}} km",
-      "none": "There is no route between these two places yet. Ask an administrator to add it in Masters, Routes."
+      "none": "There is no route between these two places yet. Add it now to continue.",
+      "add": "Add this route",
+      "found_no_km": "Route found"
     },
     "form": {
       "title": "New enquiry",

@@ -51,7 +51,6 @@
     "field_not_allowed": "यहाँ यह जानकारी नहीं भरी जा सकती।",
     "invalid_pan": "सही 10 अक्षर का PAN लिखें, जैसे ABCDE1234F।",
     "invalid_uuid": "सही ID लिखें (जैसे 3f2a1b4c-5d6e-7f80-9a1b-2c3d4e5f6a7b)।",
-    "invalid_transition": "अभी की स्थिति में यह बदलाव नहीं हो सकता।",
     "attachment_required": "क्लाइंट का ईमेल या RFQ फ़ाइल लगाएँ।",
     "cannot_change_after_post": "भेजने के बाद इसे बदला नहीं जा सकता।",
     "contract_needs_duration": "कॉन्ट्रैक्ट की अवधि चुनें।",
@@ -80,6 +79,9 @@
     "source_mismatch": "वेंडर का प्रकार इस स्रोत से मेल नहीं खाता।",
     "too_many_lines": "लाइनें बहुत ज़्यादा हैं। इसके बजाय बड़ी (RFQ) इन्क्वायरी बनाएँ।",
     "unknown_field": "यह जानकारी यहाँ नहीं दी जा सकती।",
-    "vehicle_not_available": "यह गाड़ी अभी उपलब्ध नहीं है।"
+    "vehicle_not_available": "यह गाड़ी अभी उपलब्ध नहीं है।",
+    "level_off": "इस वर्टिकल में यह स्तर बंद है।",
+    "overlap": "यह पहले की एंट्री से टकरा रहा है।",
+    "duplicate_reason": "डुप्लिकेट पोस्ट करने के लिए कारण बताइए।"
   }
 }

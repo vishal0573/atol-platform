@@ -103,7 +103,7 @@ export function EmployeeSelect({
 }
 
 /** Simple option helper for id/name lists. */
-export const toOptions = <T extends { id: string; name: string; code?: string }>(
+export const toOptions = <T extends { id: string; name: string; code?: string | null }>(
   rows: T[] | undefined,
   withCode = false,
 ) =>

@@ -164,6 +164,10 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST/PATCH | /locations | masters.manage | duplicates warn on (name,state) |
 | GET | /pincodes/{pin} | auth | -> `{pin, city, district, state, offices[]}` (local table; Redis-cached) |
 | GET/POST/PATCH | /routes | masters.view / masters.manage | `originId`, `destinationId`; POST auto-creates return route if `createReturn:true`; distance resolved by job |
+| POST | /routes/resolve | staff with masters.manage, enquiries.create or placements.create | `{originId, destinationId}` find-or-create (with return route, audited); returns the route plus `created` |
+| GET | /lookups/{branches,regions,vehicle-types,locations,routes,reason-codes} | any staff user | light picker rows `{id, code, name, nameHi, ...}`; branches/regions follow the data scope; active rows only unless `isActive=false` |
+| GET | /audit/actors | audit.view | `?q=` (2+ chars) people for the actor filter |
+| GET | /audit/export | audit.view + export.run | xlsx of the filtered log, max 5000 entries, masked like the list, writes an EXPORT audit row |
 | GET | /routes/{id}/distance | masters.view | cached Google distance (refresh `?refresh=true` needs manage) |
 | GET/PUT | /routes/{id}/stops | masters.view / manage | |
 | GET/POST/PATCH | /vehicle-types | masters.view / manage | |

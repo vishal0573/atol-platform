@@ -45,11 +45,14 @@ export interface AuditEntry {
   id: string;
   at: string;
   actorId: string | null;
+  /** Resolved by the API: employee or contact name; branch name. */
+  actorName: string | null;
   actorRole: string | null;
   action: AuditAction;
   entity: string;
   entityId: string | null;
   branchId: string | null;
+  branchName: string | null;
   before: unknown;
   after: unknown;
   reason: string | null;

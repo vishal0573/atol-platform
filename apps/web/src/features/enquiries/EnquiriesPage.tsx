@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { ListToolbar } from '@/components/ListToolbar';
-import { useBranches } from '@/features/org/api';
 import { toOptions } from '@/features/org/ui';
 import { useListParams } from '@/hooks/useListParams';
 import { usePermission } from '@/hooks/usePermission';
@@ -15,6 +14,7 @@ import {
   ENQUIRY_TYPES,
   POLL_MS,
   enquiryStatusKey,
+  useBranchLookup,
   useEnquiryList,
   type Enquiry,
 } from './api';
@@ -28,7 +28,7 @@ export default function EnquiriesPage() {
   const navigate = useNavigate();
   const canCreate = usePermission('enquiries.create');
   const lp = useListParams();
-  const branches = useBranches({ pageSize: 100 });
+  const branches = useBranchLookup();
   const { connected } = useRequirementLive();
   const query = useEnquiryList(lp.params, connected ? false : POLL_MS);
 
@@ -128,7 +128,7 @@ export default function EnquiriesPage() {
           optionFilterProp="label"
           value={lp.filters.branchId}
           onChange={(v) => lp.setFilter('branchId', v)}
-          options={toOptions(branches.data?.data)}
+          options={toOptions(branches.data)}
           placeholder={t('enq.field.branch')}
           aria-label={t('enq.field.branch')}
           style={{ width: 170 }}
