@@ -32,6 +32,7 @@ import {
   waKeys,
   type Conversation,
 } from './api';
+import { usePendingCount } from '@/features/ratedrafts/api';
 import { contactName, Thread } from './Thread';
 
 const statusKey = (s: string) => s.toLowerCase() as 'new';
@@ -50,6 +51,17 @@ export function WaDisabledBanner() {
       message={t('wa.disabled.title')}
       description={t('wa.disabled.body')}
     />
+  );
+}
+
+function RateDraftsLink() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const count = usePendingCount(true);
+  return (
+    <Badge count={count.data ?? 0} size="small" overflowCount={99}>
+      <Button onClick={() => navigate('/whatsapp/rate-drafts')}>{t('ratedrafts.nav')}</Button>
+    </Badge>
   );
 }
 
@@ -129,7 +141,7 @@ export default function WhatsAppInboxPage() {
   const filtered = !!status || !!q || scope !== 'all';
 
   return (
-    <PageContainer title={t('wa.inbox.title')}>
+    <PageContainer title={t('wa.inbox.title')} extra={[<RateDraftsLink key="drafts" />]}>
       <WaDisabledBanner />
       <div className={`wa-inbox ${id ? 'wa-inbox--thread' : 'wa-inbox--list'}`}>
         <div className="wa-inbox__list">

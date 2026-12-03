@@ -1,0 +1,50 @@
+{
+  "maps": {
+    "nav": "Map",
+    "title": "Map of vendors and requirements",
+    "map_aria": "Map of vendors and open requirements",
+    "open": "Open",
+    "empty": "Nothing to show on the map yet.",
+    "not_configured": {
+      "title": "Maps are not configured",
+      "body": "The map appears once ATOL provides a Google Maps key. Until then the same vendors and requirements are listed below."
+    },
+    "kind": {
+      "all": "All",
+      "vendors": "Vendors",
+      "requirements": "Requirements"
+    },
+    "filter": {
+      "kind": "Show",
+      "vendor_type": "Vendor type",
+      "branch": "Branch"
+    },
+    "vendor_type": {
+      "OWNER": "Owner",
+      "BROKER": "Broker",
+      "BROKER_OWNER": "Broker-cum-owner"
+    },
+    "req_kind": {
+      "ENQUIRY": "Enquiry",
+      "PLACEMENT": "Placement"
+    },
+    "vendors_list_one": "Vendors ({{count}})",
+    "vendors_list_other": "Vendors ({{count}})",
+    "reqs_list_one": "Open requirements ({{count}})",
+    "reqs_list_other": "Open requirements ({{count}})",
+    "no_vendors": "No vendors with a location for these filters.",
+    "no_reqs": "No open requirements for these filters.",
+    "not_on_map_one": "{{count}} item has no location and is not on the map",
+    "not_on_map_other": "{{count}} items have no location and are not on the map",
+    "col": {
+      "vendor": "Vendor",
+      "type": "Type",
+      "location": "Base location",
+      "score": "Score",
+      "requirement": "Requirement",
+      "kind": "Kind",
+      "route": "Route",
+      "status": "Status"
+    }
+  }
+}

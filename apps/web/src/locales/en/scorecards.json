@@ -1,0 +1,116 @@
+{
+  "scorecards": {
+    "nav": {
+      "league": "Scorecards and league"
+    },
+    "title": "Scorecards and league tables",
+    "intro": "Branch, region, zone and employee league tables, broker scores and brokers who have gone quiet. Counts sit beside every percentage.",
+    "tab": "Scorecard",
+    "view": {
+      "branch": "Branches",
+      "region": "Regions",
+      "zone": "Zones",
+      "employee": "Employees",
+      "broker": "Brokers",
+      "inactive": "Inactive brokers"
+    },
+    "filter": {
+      "view": "League view",
+      "period_type": "Period type",
+      "period_start": "Choose the period",
+      "current_period": "Current period"
+    },
+    "period": {
+      "MONTH": "Month",
+      "WEEK": "Week",
+      "DAY": "Day"
+    },
+    "period_is": "Period: {{period}}",
+    "score": "Score",
+    "rank": "Rank",
+    "not_ranked": "Not ranked",
+    "no_activity": "No activity",
+    "no_activity_help": "No work was recorded in this period, so there is no score and no rank.",
+    "low_sample": "Few tasks",
+    "low_sample_help": "Based on few tasks. The time-based measures can swing a lot with one more task.",
+    "sample": "{{n}} records",
+    "trend": {
+      "up": "Up",
+      "down": "Down",
+      "flat": "Same",
+      "was": "was {{score}}",
+      "title": "Score over time",
+      "summary": "Score trend over {{n}} periods.",
+      "too_few": "Not enough earlier periods to draw a trend yet."
+    },
+    "col": {
+      "branch": "Branch",
+      "region": "Region",
+      "zone": "Zone",
+      "employee": "Employee",
+      "trend": "Trend",
+      "records": "Records",
+      "branches": "Branches",
+      "period": "Period",
+      "inactive_days": "Quiet for",
+      "last_activity": "Last activity",
+      "quotes": "Quotes",
+      "trips": "Trips",
+      "channel": "Reached by"
+    },
+    "days": "{{n}} days",
+    "vendor": {
+      "app": "App",
+      "phone_only": "Phone only",
+      "blacklisted": "This broker is blacklisted."
+    },
+    "chart": {
+      "branch": "Branch league",
+      "region": "Region league",
+      "zone": "Zone league",
+      "employee": "Employee league",
+      "summary": "{{n}} ranked. Top: {{top}} with {{score}}.",
+      "note": "Score out of 100. Click a row to open its scorecard.",
+      "idle_note": "Score out of 100. {{n}} with no activity are listed in the table and not ranked."
+    },
+    "rollup_note": "Region and zone scores are the average of their branches, weighted by records.",
+    "measures": "What makes up the score",
+    "measure": {
+      "ackOnTime": "Acknowledged on time",
+      "slaCompliance": "Within time limit",
+      "quoteCollection": "Three or more quotes",
+      "placementSuccess": "Placement success",
+      "rateSentInTime": "Rate sent in time",
+      "clientRating": "Client rating",
+      "quotedRate": "Quoted when asked",
+      "responseSpeed": "Response speed",
+      "reliability": "Reliability",
+      "priceCompetitiveness": "Competitive price"
+    },
+    "measure_no_data": "No data",
+    "weight_used": "counts for {{w}}% of the score",
+    "weight_left_out": "left out (no data)",
+    "count": {
+      "of": "{{part}} of {{whole}}",
+      "rating": "{{avg}} stars from {{n}} ratings",
+      "minutes": "median {{n}} min",
+      "hours": "median {{n}} h",
+      "none": "no records"
+    },
+    "formula": "Score = the weighted average of the measures that have data, each measure first turned into 0 to 100. A measure with no data is left out and the other weights are scaled up to 100, so nobody is rewarded or penalised for work they did not have. No data at all means no score and no rank.",
+    "formula_weights": "Weights used here: {{list}}.",
+    "paused_excluded": "{{n}} minutes of paused time are left out of the acknowledgement times.",
+    "refresh": "Recompute now",
+    "refresh_all": "Recompute all",
+    "refreshed": "Scorecard recomputed.",
+    "refreshed_all": "All scorecards recomputed.",
+    "search_broker": "Search broker name or code",
+    "inactive_rule": "Listed after {{n}} days with no quote or activity.",
+    "open": "Open",
+    "open_full": "Open the full scorecard",
+    "empty_league": "No scores yet for this period. They are computed every night.",
+    "empty_brokers": "No broker scores for this period.",
+    "empty_inactive": "No inactive brokers. Everyone has been active recently.",
+    "rank_see_league": "see the league table"
+  }
+}

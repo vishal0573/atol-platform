@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_SENTRY_DSN?: string;
   readonly VITE_APP_VERSION?: string;
   readonly VITE_HELPDESK_PHONE?: string;
+  readonly VITE_GOOGLE_MAPS_BROWSER_KEY?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

@@ -1,0 +1,46 @@
+{
+  "feedback": {
+    "nav": "Client feedback",
+    "title": "Client feedback",
+    "empty": "No client ratings yet.",
+    "average": "Average rating",
+    "count_one": "{{count}} rating",
+    "count_other": "{{count}} ratings",
+    "stars": "{{n}} stars",
+    "split": "{{n}} stars: {{c}} ratings",
+    "low": "Low rating",
+    "col": {
+      "client": "Client",
+      "rating": "Rating",
+      "placement": "Placement",
+      "comment": "Comment",
+      "received": "Received"
+    },
+    "filter": {
+      "max": "Rating",
+      "upto": "Up to {{n}} stars",
+      "branch": "Branch",
+      "dates": "Dates"
+    }
+  },
+  "leaderboard": {
+    "nav": "Vendor leaderboard",
+    "title": "Vendor leaderboard",
+    "month": "Month",
+    "last_month": "Last month",
+    "as_of": "updated {{when}}",
+    "rules": "Top 10 by response, price and reliability. Vendors with fewer than {{min}} trips in the month are not ranked. No rates are shown.",
+    "not_ranked_one": "{{count}} vendor is not ranked yet.",
+    "not_ranked_other": "{{count}} vendors are not ranked yet.",
+    "empty": "No ranking for this month yet.",
+    "col": {
+      "rank": "Rank",
+      "vendor": "Vendor",
+      "score": "Score",
+      "response": "Response",
+      "price": "Price",
+      "reliability": "Reliability",
+      "trips": "Trips"
+    }
+  }
+}

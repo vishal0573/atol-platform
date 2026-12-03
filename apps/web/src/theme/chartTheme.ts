@@ -17,6 +17,10 @@ export const categorical = [
 
 /** Single-series bars and lines: slot 1 (ATOL blue, 3.7:1 on white, a graphic not text). */
 export const seriesBlue = brand.blue;
+/** Secondary series next to a blue one: the 200-step tint of the same hue (design 03 s7.1). */
+export const seriesBlueTint = '#9EDCFA';
+/** Sequential single-hue ramp for heatmaps, light (little) to dark (a lot), 5 steps (design 03 s7.1). */
+export const sequentialBlue = ['#E7F6FE', '#9EDCFA', '#34B5F4', '#0078B4', '#004D73'] as const;
 /** Loss branch of a funnel and the "Other" bucket: slate. */
 export const seriesSlate = categorical[7];
 

@@ -14,6 +14,7 @@ import { toAppError } from '@/api/problem';
 import i18n from '@/i18n';
 import { DateInput } from '@/features/enquiries/fields';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { SendQuoteLinkButton } from '@/features/quotelinks/SendQuoteLinkButton';
 import { quoteKeys, type QuoteGrid, type RequirementKind } from './api';
 
 const MAX_RUPEES = 100_000_000;
@@ -182,13 +183,22 @@ function AssistedForm({ onClose, kind, requirementId, grid, presetVendorId }: Om
         submitLabel={t('quotes.assisted.save')}
         submittingLabel={t('quotes.assisted.saving')}
         extra={
-          <Checkbox
-            style={{ alignSelf: 'center' }}
-            checked={keepOpen}
-            onChange={(e) => setKeepOpen(e.target.checked)}
-          >
-            {t('quotes.assisted.keep_open')}
-          </Checkbox>
+          <>
+            <Checkbox
+              style={{ alignSelf: 'center' }}
+              checked={keepOpen}
+              onChange={(e) => setKeepOpen(e.target.checked)}
+            >
+              {t('quotes.assisted.keep_open')}
+            </Checkbox>
+            <SendQuoteLinkButton
+              vendorId={vendorId || undefined}
+              vendorName={vendors.find((x) => x.id === vendorId)?.firm}
+              {...(kind === 'enquiry'
+                ? { enquiryId: requirementId }
+                : { placementId: requirementId })}
+            />
+          </>
         }
       >
         {vendors.length === 0 && (

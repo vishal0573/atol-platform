@@ -1,0 +1,52 @@
+{
+  "help": {
+    "title": "Help",
+    "button_aria": "Help for this screen",
+    "this_screen": "Help for this screen",
+    "none_for_screen": "There is no video for this screen yet.",
+    "open_centre": "Open the help centre",
+    "offline": "Videos need an internet connection. The tour and written help still work.",
+    "play": "Play video",
+    "watch_link": "Watch online",
+    "watch": "Watch",
+    "search": "Search videos",
+    "empty": "No help videos yet.",
+    "show_tour": "Show tour again",
+    "call_helpdesk": "Call helpdesk",
+    "tab": {
+      "videos": "Videos",
+      "manage": "Manage videos"
+    },
+    "tour": {
+      "step": "Step {{n}} of {{total}}",
+      "next": "Next",
+      "prev": "Back",
+      "skip": "Skip",
+      "done": "Finish"
+    },
+    "admin": {
+      "add": "Add video",
+      "edit": "Edit video",
+      "title": "Title",
+      "status": "Status",
+      "screen_key": "Screen ID",
+      "screen_key_hint": "For example V-W-01, from the help content plan.",
+      "language": "Language",
+      "url": "Video link (https)",
+      "url_hint": "Optional. A hosted link; an uploaded file can be added below.",
+      "url_https": "Enter a link that starts with https://",
+      "file": "Video file (MP4, up to 100 MB)",
+      "choose_file": "Choose MP4",
+      "has_file": "A file is already uploaded; choosing another replaces it.",
+      "active": "Active (visible to everyone)",
+      "inactive": "Inactive",
+      "source": "Source",
+      "src_link": "Link",
+      "src_file": "File",
+      "src_none": "None yet",
+      "save": "Save",
+      "saved": "Video saved.",
+      "upload_failed": "The video was saved, but the file could not be uploaded."
+    }
+  }
+}

@@ -14,6 +14,7 @@ export function ChartCard({
   extra,
   note,
   testId,
+  defaultView = 'chart',
 }: {
   title: ReactNode;
   summary: string;
@@ -22,9 +23,10 @@ export function ChartCard({
   extra?: ReactNode;
   note?: ReactNode;
   testId?: string;
+  defaultView?: 'chart' | 'table';
 }) {
   const { t } = useTranslation();
-  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const [view, setView] = useState<'chart' | 'table'>(defaultView);
   return (
     <Card
       size="small"

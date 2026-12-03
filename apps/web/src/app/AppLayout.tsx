@@ -17,6 +17,12 @@ import { logout } from '@/api/auth';
 import { api } from '@/api/axios';
 import { ErrorState } from '@/components/ErrorState';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import {
+  AnnouncementBanner,
+  AnnouncementsBell,
+} from '@/features/announcements/AnnouncementsHeader';
+import { GuidedTour } from '@/features/help/GuidedTour';
+import { HelpButton } from '@/features/help/HelpButton';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { useBp } from '@/hooks/useBp';
@@ -60,6 +66,8 @@ export function AppLayout() {
     const hidden: RouteItem[] = [
       { path: '/me/devices', name: t('sessions.devices.title'), hideInMenu: true },
       { path: '/notifications', name: t('notifications.title'), hideInMenu: true },
+      { path: '/announcements', name: t('announcements.title'), hideInMenu: true },
+      { path: '/help', name: t('help.title'), hideInMenu: true },
       ...(import.meta.env.DEV
         ? [{ path: '/dev/ui', name: t('nav.ui_showcase'), hideInMenu: true }]
         : []),
@@ -117,6 +125,8 @@ export function AppLayout() {
         },
       }}
       actionsRender={() => [
+        <HelpButton key="help" />,
+        <AnnouncementsBell key="ann" />,
         <NotificationBell key="bell" />,
         <LanguageToggle
           key="lang"
@@ -202,6 +212,8 @@ export function AppLayout() {
         {t('nav.skip_to_content')}
       </a>
       <OfflineBanner />
+      <GuidedTour />
+      <AnnouncementBanner />
       <main id="main-content">
         <ErrorBoundary
           resetKeys={[pathname]}

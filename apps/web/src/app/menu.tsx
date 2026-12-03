@@ -23,7 +23,16 @@ import { BROKERS_MENU_CHILDREN } from '@/features/supply/menu';
 import { ORG_MENU_CHILDREN } from '@/features/org/menu';
 import { FUNNEL_MENU_CHILDREN } from '@/features/dashboards/menu';
 import { FINDER_MENU_CHILDREN } from '@/features/finder/menu';
+import { ANNOUNCEMENT_MENU_CHILDREN } from '@/features/announcements/menu';
+import { DOCUMENT_MENU_CHILDREN } from '@/features/documents/menu';
+import { FOLLOWUP_MENU_CHILDREN } from '@/features/followups/menu';
+import { MAP_MENU_CHILDREN } from '@/features/maps/menu';
+import { FEEDBACK_MENU_CHILDREN } from '@/features/feedback/menu';
 import { COST_MENU_CHILDREN, REGISTER_MENU_CHILDREN } from '@/features/registers/menu';
+import { SCORECARD_MENU_CHILDREN } from '@/features/scorecards/menu';
+import { ANALYSIS_MENU_CHILDREN } from '@/features/analysis/menu';
+import { DRILLDOWN_MENU_CHILDREN } from '@/features/drilldown/menu';
+import { SCHEDULE_MENU_CHILDREN } from '@/features/schedules/menu';
 
 export interface MenuEntry {
   key: string;
@@ -73,9 +82,13 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'email.inbox',
       'email.report',
       'email.connect',
+      'docs.manage',
+      'maps.view',
     ],
     children: [
       ...BROKERS_MENU_CHILDREN,
+      ...DOCUMENT_MENU_CHILDREN,
+      ...MAP_MENU_CHILDREN,
       {
         // Brokers are reached on WhatsApp first (doc 05), so the Communication centre sits here and the
         // sidebar stays at the 8 top-level items of design 08 s1.2 (decision D-36).
@@ -91,8 +104,14 @@ export const MENU_ENTRIES: MenuEntry[] = [
           'email.inbox',
           'email.report',
           'email.connect',
+          'announce.send',
         ],
-        children: [...COMMUNICATION_MENU_CHILDREN, ...COST_MENU_CHILDREN, ...EMAIL_MENU_CHILDREN],
+        children: [
+          ...COMMUNICATION_MENU_CHILDREN,
+          ...ANNOUNCEMENT_MENU_CHILDREN,
+          ...COST_MENU_CHILDREN,
+          ...EMAIL_MENU_CHILDREN,
+        ],
       },
     ],
   },
@@ -109,15 +128,34 @@ export const MENU_ENTRIES: MenuEntry[] = [
     labelKey: 'nav.escalations',
     icon: <AlertOutlined />,
     perm: ['tasks.view'],
-    children: TASKS_MENU_CHILDREN,
+    children: [...TASKS_MENU_CHILDREN, ...FOLLOWUP_MENU_CHILDREN],
   },
   {
     key: 'reports',
     path: '/reports', // group only: Registers, Funnels and the Vendor finder are its children (D-36: 8 top-level items)
     labelKey: 'nav.reports',
     icon: <BarChartOutlined />,
-    perm: ['reports.registers', 'analytics.funnels', 'finder.view'],
-    children: [...REGISTER_MENU_CHILDREN, ...FUNNEL_MENU_CHILDREN, ...FINDER_MENU_CHILDREN],
+    perm: [
+      'reports.registers',
+      'analytics.funnels',
+      'finder.view',
+      'scores.league',
+      'scores.view',
+      'rates.analysis',
+      'analytics.advanced',
+      'reports.schedule',
+      'feedback.view',
+    ],
+    children: [
+      ...REGISTER_MENU_CHILDREN,
+      ...FUNNEL_MENU_CHILDREN,
+      ...SCORECARD_MENU_CHILDREN,
+      ...DRILLDOWN_MENU_CHILDREN,
+      ...ANALYSIS_MENU_CHILDREN,
+      ...SCHEDULE_MENU_CHILDREN,
+      ...FINDER_MENU_CHILDREN,
+      ...FEEDBACK_MENU_CHILDREN,
+    ],
   },
   {
     key: 'admin',

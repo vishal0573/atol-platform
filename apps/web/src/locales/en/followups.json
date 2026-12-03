@@ -1,0 +1,64 @@
+{
+  "followups": {
+    "nav": "Follow-ups",
+    "title": "Follow-up calendar",
+    "add": "Add follow-up",
+    "edit": "Reschedule follow-up",
+    "save": "Save",
+    "created": "Follow-up added. You will get a reminder at the due time.",
+    "saved": "Follow-up updated.",
+    "reminder_hint": "A reminder is sent when this time arrives.",
+    "scope": {
+      "mine": "Mine",
+      "all": "Everyone in my area"
+    },
+    "filter": {
+      "status": "Status"
+    },
+    "overdue_count_one": "{{count}} overdue",
+    "overdue_count_other": "{{count}} overdue",
+    "truncated": "Showing the first {{n}} of {{total}} this month. Filter to see the rest.",
+    "day_count_one": "{{count}} follow-up",
+    "day_count_other": "{{count}} follow-ups",
+    "empty_day": "No follow-ups on this day.",
+    "late": "Late",
+    "done": "Mark done",
+    "done_title": "Mark this follow-up done",
+    "done_note": "Note (optional)",
+    "done_ok": "Follow-up done.",
+    "reschedule": "Reschedule",
+    "cancel": "Cancel follow-up",
+    "cancel_title": "Cancel this follow-up?",
+    "cancel_body": "It leaves the active list and no reminder is sent.",
+    "cancel_ok": "Follow-up cancelled.",
+    "keep": "Keep it",
+    "not_found": "That follow-up was not found or is outside your area.",
+    "clear": "Clear",
+    "past": {
+      "title": "This time has already passed",
+      "body": "The due time is in the past, so the reminder will not fire. Save it anyway?",
+      "ok": "Save anyway",
+      "back": "Change time"
+    },
+    "field": {
+      "kind": "Kind",
+      "due": "Due date and time",
+      "client": "Client",
+      "client_pick": "Search a client",
+      "owner": "Assign to",
+      "owner_hint": "Only people in your area. Empty means you.",
+      "owner_me": "Me",
+      "note": "Note"
+    },
+    "kind": {
+      "CALLBACK": "Call back",
+      "PROMISED_RATE": "Promised rate",
+      "CONTRACT_RENEWAL": "Contract renewal",
+      "OTHER": "Other"
+    },
+    "source": {
+      "AUTO_RENEWAL": "Automatic renewal",
+      "AI_PROMISE": "Promise noticed"
+    }
+  }
+}

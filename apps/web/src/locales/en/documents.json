@@ -1,0 +1,85 @@
+{
+  "documents": {
+    "nav": "Documents",
+    "title": "Documents",
+    "detail": "Document",
+    "empty": "No documents yet. Upload an RC, PAN, licence or agreement.",
+    "open": "Open",
+    "save": "Save",
+    "saved": "Document updated.",
+    "archive": "Archive",
+    "archive_title": "Archive this document?",
+    "archive_body": "The file is kept, but its links stop working.",
+    "archived": "Document archived.",
+    "archived_tag": "Archived",
+    "archived_note": "Archived on {{when}}. Links no longer work.",
+    "link_failed": "The link could not be created. You may not have access to this document.",
+    "expired": "Expired",
+    "expiring_one": "Expires in {{count}} day",
+    "expiring_other": "Expires in {{count}} days",
+    "field": {
+      "title": "Title",
+      "type": "Document type",
+      "type_pick": "Choose a type",
+      "belongs": "Belongs to",
+      "vendor": "Vendor",
+      "vendor_pick": "Search a vendor",
+      "client": "Client",
+      "client_pick": "Search a client",
+      "expires": "Expiry date",
+      "expires_hint": "You get a reminder before it expires.",
+      "file": "File",
+      "added": "Added"
+    },
+    "owner": {
+      "vendor": "Vendor",
+      "client": "Client",
+      "none": "General"
+    },
+    "filter": {
+      "expiry": "Expiry",
+      "expired": "Already expired",
+      "within_one": "Within {{count}} day",
+      "within_other": "Within {{count}} days",
+      "archived": "Show archived"
+    },
+    "type": {
+      "RC": "RC",
+      "INSURANCE": "Insurance",
+      "PUC": "PUC",
+      "FITNESS": "Fitness certificate",
+      "PERMIT": "Permit",
+      "DL": "Driving licence",
+      "PAN": "PAN",
+      "GST": "GST certificate",
+      "AGREEMENT": "Agreement",
+      "KYC": "KYC",
+      "OTHER": "Other"
+    },
+    "upload": {
+      "open": "Upload document",
+      "title": "Upload a document",
+      "file": "File",
+      "drop": "Drop a file here or click to choose",
+      "rules": "{{types}}, up to {{max}} MB",
+      "err_type": "This file type is not allowed. Use {{types}}.",
+      "err_size": "The file is larger than {{max}} MB.",
+      "err_empty": "The file is empty.",
+      "err_missing": "Choose a file to upload.",
+      "submit": "Upload",
+      "uploading": "Uploading...",
+      "done": "Document uploaded."
+    },
+    "share": {
+      "action": "Share link",
+      "title": "Share this document",
+      "link": "Document link",
+      "expiry": "This link works for about {{minutes}} minutes (until {{when}}).",
+      "warning": "Anyone who has the link can open the file until it expires. Share it only with people who should see it.",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copy_failed": "Could not copy. Select the link and copy it by hand.",
+      "whatsapp": "Share on WhatsApp"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "schedules": {
+    "nav": "Scheduled reports",
+    "title": "Scheduled reports",
+    "intro": "Send a report by email on a fixed day and time to everyone holding a role.",
+    "timezone_note": "All times are Indian Standard Time.",
+    "rights_note": "Each person gets the report with their own access: someone without the right is skipped, and the spreadsheet goes only to those allowed to export.",
+    "new": "New schedule",
+    "edit": "Edit schedule",
+    "empty": "No scheduled reports yet.",
+    "saved": "Schedule saved.",
+    "field": {
+      "name": "Name",
+      "report": "Report",
+      "cadence": "When",
+      "frequency": "How often",
+      "weekday": "Day of the week",
+      "day_of_month": "Day of the month",
+      "time": "Time",
+      "window": "Period covered",
+      "roles": "Send to roles",
+      "branch": "Branch"
+    },
+    "pick_report": "Choose a report",
+    "report_note": "The report cannot be changed after the schedule is created.",
+    "with_excel": "with Excel",
+    "freq": {
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month"
+    },
+    "weekday": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "day_of_month_hint": "1 to 28, so every month has the day.",
+    "time_hint": "24-hour time, like 07:30.",
+    "window": {
+      "yesterday": "Yesterday",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "lastMonth": "Last month"
+    },
+    "roles_placeholder": "Choose roles",
+    "roles_type_codes": "Type a role code and press Enter",
+    "roles_hint": "Everyone active with one of these roles and an email address receives it.",
+    "branch_hint": "Optional. Each person still sees only what their own access allows.",
+    "all_branches": "All branches",
+    "kinds_error": "Could not load the list of reports. Try again later.",
+    "kind": {
+      "register": {
+        "enquiries": "Enquiry register",
+        "placements": "Placement register",
+        "failed-placements": "Failed placements register",
+        "lost-business": "Lost business register",
+        "quotes": "Quotes register"
+      },
+      "funnel": {
+        "enquiries": "Enquiry funnel",
+        "placements": "Placement funnel"
+      },
+      "league": {
+        "branches": "Branch league table"
+      }
+    },
+    "cadence": {
+      "DAILY": "Every day at {{time}}",
+      "WEEKLY": "Every {{day}} at {{time}}",
+      "MONTHLY": "Day {{day}} of every month at {{time}}"
+    },
+    "col": {
+      "active": "Active",
+      "last_run": "Last run",
+      "when": "Started",
+      "status": "Status",
+      "result": "Result",
+      "why": "Not sent because"
+    },
+    "never": "Never",
+    "on": "On",
+    "off": "Off",
+    "toggle": "Switch {{name}} on or off",
+    "paused": "Schedule paused.",
+    "resumed": "Schedule switched on.",
+    "run_now": "Send now",
+    "run_confirm_title": "Send \"{{name}}\" now?",
+    "run_confirm_body": "It goes to everyone holding the chosen roles, now, besides the normal schedule.",
+    "run_done": "Sent {{sent}}, skipped {{skipped}}, failed {{failed}}.",
+    "runs": "Run log",
+    "runs_title": "Run log: {{name}}",
+    "runs_empty": "This schedule has not run yet.",
+    "run_counts": "{{sent}} sent, {{skipped}} skipped, {{failed}} failed",
+    "run_status": {
+      "DONE": "Done",
+      "PARTIAL": "Partly sent",
+      "FAILED": "Failed",
+      "RUNNING": "Running"
+    },
+    "reason": {
+      "NO_PERMISSION": "no access to this report",
+      "NO_EMAIL": "no email address",
+      "NO_SMTP": "email sending is not set up",
+      "EMAIL_DISABLED": "email channel is off",
+      "INACTIVE_USER": "user is not active",
+      "SEND_ERROR": "sending failed",
+      "SCHEDULE_PAUSED": "schedule was paused",
+      "FAILED": "sending failed"
+    },
+    "edit_button": "Edit"
+  }
+}

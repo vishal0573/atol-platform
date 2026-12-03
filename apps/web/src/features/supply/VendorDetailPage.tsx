@@ -1,7 +1,7 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Flex, Modal, Tabs } from 'antd';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
@@ -21,6 +21,8 @@ import { RoutesPanel } from './RoutesPanel';
 import { BlacklistBadge } from '@/features/blacklist/BlacklistBadge';
 import { AppStatusChip, BlacklistTag, VendorStatusChip, VendorTypeTag } from './ui';
 import { VendorEditForm } from './VendorForm';
+
+const VendorScorecardTab = lazy(() => import('@/features/scorecards/VendorScorecardTab'));
 
 /** Which lifecycle actions the current status allows (mirrors the server's transition table). */
 const ACTIONS: Record<string, VendorAction[]> = {
@@ -152,6 +154,7 @@ export default function VendorDetailPage() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const canManage = usePermission('vendors.manage');
+  const canScore = usePermission('scores.view');
   const canApprove = usePermission('vendors.approve');
   const canBlacklist = usePermission('blacklist.request');
   const [editing, setEditing] = useState(false);
@@ -235,6 +238,19 @@ export default function VendorDetailPage() {
                   label: t('supply.tab.routes'),
                   children: <RoutesPanel vendorId={v.id} canManage={canManage} />,
                 },
+                ...(canScore
+                  ? [
+                      {
+                        key: 'scorecard',
+                        label: t('scorecards.tab'),
+                        children: (
+                          <Suspense fallback={null}>
+                            <VendorScorecardTab vendorId={v.id} />
+                          </Suspense>
+                        ),
+                      },
+                    ]
+                  : []),
                 {
                   key: 'links',
                   label: t('supply.tab.links'),

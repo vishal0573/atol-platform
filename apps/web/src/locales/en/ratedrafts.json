@@ -1,0 +1,49 @@
+{
+  "ratedrafts": {
+    "nav": "Rate drafts",
+    "title": "Rates read from WhatsApp",
+    "never_quote": "A rate read from a message is only a draft. It becomes a quote only when you confirm it.",
+    "flagged_only": "Flagged only",
+    "empty": "No rate drafts waiting.",
+    "status": {
+      "DRAFT": "Waiting",
+      "CONFIRMED": "Confirmed",
+      "DISMISSED": "Dismissed"
+    },
+    "read_rate": "Rate read",
+    "method": {
+      "RULES": "Read by rules",
+      "AI": "Read by AI"
+    },
+    "confidence": "{{pct}} percent sure",
+    "open_chat": "Open chat",
+    "benchmark": "3-month average {{ref}} from {{n}} trips",
+    "outlier": {
+      "warn": "{{pct}}% {{dir}} the 3-month average ({{ref}})",
+      "strong": "Far from normal: {{pct}}% {{dir}} the average ({{ref}})",
+      "LOW_SAMPLE": "Too few trips to compare",
+      "NO_BENCHMARK": "No benchmark yet"
+    },
+    "dir": {
+      "HIGH": "above",
+      "LOW": "below"
+    },
+    "pick_requirement": "Which requirement is this for?",
+    "no_requirement": "No open requirement was found for this vendor. Open the chat and link one.",
+    "correct_rate": "Correct the rate if needed",
+    "confirm": "Confirm as quote",
+    "confirmed": "Quote created from the draft.",
+    "dismiss": "Dismiss",
+    "dismiss_title": "Dismiss this draft?",
+    "dismiss_body": "No quote is created.",
+    "dismissed": "Draft dismissed.",
+    "became_quote": "This draft was confirmed and is now a quote.",
+    "strong_title": "This rate is far from normal",
+    "strong_body": "The rate is {{pct}}% away from the 3-month average. Confirm only if it is correct.",
+    "strong_ok": "Confirm anyway",
+    "strong_back": "Check again",
+    "read_rate_action": "Read rate",
+    "extracted": "A rate draft was created. Please check it.",
+    "nothing_found": "No rate was found in this message."
+  }
+}

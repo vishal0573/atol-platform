@@ -27,6 +27,18 @@ import { whatsappRoutes } from '@/features/whatsapp/routes';
 import { aiRoutes } from '@/features/ai/routes';
 import { emailRoutes } from '@/features/email/routes';
 
+import { scorecardRoutes } from '@/features/scorecards/routes';
+import { analysisRoutes } from '@/features/analysis/routes';
+import { drilldownRoutes } from '@/features/drilldown/routes';
+import { scheduleRoutes } from '@/features/schedules/routes';
+import { announcementRoutes } from '@/features/announcements/routes';
+import { helpRoutes } from '@/features/help/routes';
+import { documentRoutes } from '@/features/documents/routes';
+import { followUpRoutes } from '@/features/followups/routes';
+import { mapRoutes } from '@/features/maps/routes';
+import { rateDraftRoutes } from '@/features/ratedrafts/routes';
+import { feedbackRoutes } from '@/features/feedback/routes';
+
 // Lazy route modules: each feature becomes its own chunk (doc 10 s2).
 const lazyDefault =
   (load: () => Promise<{ default: React.ComponentType }>): RouteObject['lazy'] =>
@@ -71,13 +83,24 @@ export const routes: RouteObject[] = [
       ...enquiryRoutes,
       ...dashboardRoutes,
       ...registerRoutes,
+      ...scorecardRoutes,
+      ...analysisRoutes,
+      ...drilldownRoutes,
+      ...scheduleRoutes,
       ...finderRoutes,
       ...placementRoutes,
       ...quoteRoutes,
       ...rateRoutes,
       ...blacklistRoutes,
       ...taskRoutes,
+      ...rateDraftRoutes,
       ...whatsappRoutes,
+      ...announcementRoutes,
+      ...helpRoutes,
+      ...documentRoutes,
+      ...followUpRoutes,
+      ...mapRoutes,
+      ...feedbackRoutes,
       ...emailRoutes,
       ...aiRoutes,
       ...notificationRoutes,

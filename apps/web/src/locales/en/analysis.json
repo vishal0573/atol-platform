@@ -1,0 +1,224 @@
+{
+  "analysis": {
+    "nav": "Rate analysis",
+    "title": "Rate analysis",
+    "intro": "How vendor rates move through the year, differ by place, and which rates stand out.",
+    "vendor_rates_only": "Every figure here is a vendor rate. Client sell rates are never shown.",
+    "to_history": "Open the rate history",
+    "tab": {
+      "seasonal": "Seasonal",
+      "regional": "Regional",
+      "exceptions": "Exceptions"
+    },
+    "filter": {
+      "route": "Route",
+      "all_routes": "All routes",
+      "vehicle_type": "Vehicle type",
+      "all_vehicle_types": "All vehicle types",
+      "branch": "Branch",
+      "all_branches": "All branches",
+      "years": "Years",
+      "by": "Compare by",
+      "sigma": "Sensitivity"
+    },
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "sigma": "Beyond {{n}} standard deviations",
+    "by": {
+      "region": "Region",
+      "zone": "Zone",
+      "branch": "Branch",
+      "broker": "Broker",
+      "route": "Route"
+    },
+    "y_title": "Average rate (₹ per trip)",
+    "trips": "{{n}} trips",
+    "index": "Seasonal index",
+    "col": {
+      "month": "Month",
+      "avg": "Average",
+      "median": "Median",
+      "min": "Lowest",
+      "max": "Highest",
+      "spread": "Spread",
+      "trips": "Trips",
+      "route": "Route",
+      "vehicle_type": "Vehicle type",
+      "rate": "Rate paid",
+      "mean": "Usual rate",
+      "deviation": "Against usual",
+      "broker": "Broker",
+      "date": "Date",
+      "sample": "Trips in group"
+    },
+    "imported": "Imported",
+    "seasonal": {
+      "title": "Average rate by calendar month",
+      "summary": "One line per year. Highest month: {{high}}. Lowest month: {{low}}.",
+      "note": "Index 100 is the average of the whole period; above 100 is a dearer month. Each year has its own marker shape."
+    },
+    "monthly": {
+      "title": "Average rate, month by month",
+      "summary": "Monthly average over {{n}} months. Hollow points have few trips."
+    },
+    "regional": {
+      "title": "Average rate by {{by}}",
+      "summary": "{{n}} groups. Highest average: {{top}} at {{avg}}.",
+      "note": "{{from}} to {{to}}. The chart shows the 15 highest; the table has all."
+    },
+    "exc": {
+      "rule": "A rate is an exception when it is more than {{sigma}} standard deviations away from the usual rate of its route and vehicle type. Groups with fewer than {{min}} trips are not checked.",
+      "above": "Above usual ({{z}}σ)",
+      "below": "Below usual ({{z}}σ)"
+    },
+    "empty": {
+      "seasonal": "No completed trips in these years for this choice.",
+      "regional": "No rates in the last 12 months for this choice.",
+      "exceptions": "No exceptions. Every rate is close to its usual level."
+    },
+    "unresolved": {
+      "title": "Rows that did not resolve",
+      "intro": "Rows of the historical rate import whose route, vehicle type, branch or broker could not be matched.",
+      "summary": "{{n}} of {{total}} rows have something that did not resolve.",
+      "none": "Every row resolved.",
+      "reason": "Reason",
+      "value": "Value in the file",
+      "rows": "Rows",
+      "row": "Row",
+      "column": "Column",
+      "blocking": "Effect",
+      "error": "Row not imported",
+      "warning": "Imported without it",
+      "back": "Back to rate analysis",
+      "code": {
+        "ROUTE_NOT_FOUND": "Route not found",
+        "LOCATION_NOT_FOUND": "Place not found",
+        "LOCATION_AMBIGUOUS": "Place matches more than one",
+        "VEHICLE_TYPE_NOT_FOUND": "Vehicle type not found",
+        "BRANCH_NOT_FOUND": "Branch not found",
+        "VENDOR_NOT_FOUND": "Broker not found"
+      }
+    }
+  },
+  "drill": {
+    "nav": "Drill-down",
+    "title": "Drill-down analytics",
+    "intro": "Start with the zones, open one to see its branches, open a branch to see its executives. Totals at every level add up.",
+    "company": "Company",
+    "zone": "Zone",
+    "all_branches": "All branches",
+    "level": {
+      "zone": "Zone",
+      "branch": "Branch",
+      "executive": "Executive"
+    },
+    "by": {
+      "zone": "Zones",
+      "branch": "Branches",
+      "executive": "Executives"
+    },
+    "summary": "{{n}} rows at {{level}} level.",
+    "rowhint": "Click a row or a bar to open the {{next}} level.",
+    "open": "{{next}}",
+    "open_register": "Open enquiries",
+    "total": "Total",
+    "empty": "No figures for this period.",
+    "reconciled": "Totals match the sum of the rows",
+    "not_reconciled": "Totals do not match the rows: refresh the data",
+    "metric": {
+      "enquiries": "Enquiries received",
+      "conversion": "Conversion",
+      "requested": "Placements requested",
+      "placed": "Placed",
+      "success": "Placement success"
+    },
+    "compare": {
+      "title": "Two periods side by side",
+      "metric": "Figure",
+      "now": "This period",
+      "before": "Compared with",
+      "change": "Change",
+      "mode": "Compare with",
+      "mode_none": "No comparison",
+      "mode_previous": "The period just before",
+      "mode_yearAgo": "Same dates last year",
+      "mode_custom": "Choose dates",
+      "range": "Dates to compare with",
+      "pick_range": "Choose the dates to compare with."
+    },
+    "delta": {
+      "points": "{{v}} pts",
+      "up": "higher",
+      "down": "lower",
+      "flat": "no change"
+    }
+  },
+  "heatmap": {
+    "nav": "Route heatmap",
+    "title": "Route heatmap",
+    "intro": "Routes down the side, months across. Darker means more.",
+    "kind": {
+      "volume": "Trips per month",
+      "rate": "Average rate"
+    },
+    "filter": {
+      "kind": "What to show",
+      "vehicle_type": "Vehicle type",
+      "pick_vehicle_type": "Choose a vehicle type",
+      "branch": "Branch",
+      "all_branches": "All branches",
+      "months": "Months",
+      "routes": "Routes"
+    },
+    "months": "Last {{n}} months",
+    "routes": "{{n}} busiest routes",
+    "pick_vehicle_type": "Choose a vehicle type to see average rates; rates differ too much between vehicles to mix them.",
+    "empty": "No completed trips for this choice.",
+    "lines": "{{n}} trips",
+    "summary": "{{routes}} routes over {{months}} months. Highest cell: {{peak}}.",
+    "note": "Hover or tap a cell for the exact value. Use the table view for every number.",
+    "rendered": "Drawn in {{ms}} ms.",
+    "col": {
+      "route": "Route"
+    }
+  },
+  "trend": {
+    "nav": "Trend alerts",
+    "title": "Rate trend alerts",
+    "intro": "Routes whose average rate moved by more than the threshold. Checked once a day.",
+    "cfg": {
+      "title": "Alert settings",
+      "edit": "Change settings",
+      "enabled": "Alerts switched on",
+      "on": "On",
+      "off": "Off",
+      "threshold": "Change that raises an alert (%)",
+      "threshold_hint": "Between 1 and 100.",
+      "window": "Recent days compared",
+      "window_hint": "Between 7 and 90 days.",
+      "baseline": "Earlier days used as the base",
+      "baseline_hint": "Between 30 and 365 days.",
+      "min_samples": "Minimum trips in each period",
+      "min_samples_hint": "Routes with fewer trips are skipped.",
+      "roles": "Roles told about an alert",
+      "roles_hint": "The message shows the percentage only, never a rate.",
+      "read_only": "Only people with analytics settings access can change these."
+    },
+    "saved": "Alert settings saved.",
+    "days": "{{n}} days",
+    "last_days": "Last {{n}} days",
+    "filter": {
+      "days": "Alerts from"
+    },
+    "col": {
+      "move": "Move",
+      "day": "Alert day",
+      "averages": "Average before and after",
+      "sample": "Trips (recent / base)"
+    },
+    "up": "Up {{pct}}%",
+    "down": "Down {{pct}}%",
+    "open_heatmap": "See on the heatmap",
+    "empty": "No alerts in this period. Rates are steady."
+  }
+}

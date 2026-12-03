@@ -34,6 +34,7 @@ import {
   type Conversation,
   type WaMessage,
 } from './api';
+import { ExtractRateButton } from '@/features/ratedrafts/ExtractRateButton';
 import { AssignModal, LinkModal } from './LinkModal';
 import { TemplatePicker } from './TemplatePicker';
 
@@ -69,6 +70,7 @@ function Bubble({ m }: { m: WaMessage }) {
         )}
       </div>
       {!out && m.body && <TranslateButton text={m.body} />}
+      {!out && m.body && m.type === 'TEXT' && <ExtractRateButton messageId={m.id} />}
       <Flex
         gap={6}
         wrap

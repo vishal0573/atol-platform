@@ -1,0 +1,113 @@
+{
+  "announcements": {
+    "nav": "Announcements",
+    "title": "Announcements",
+    "detail": "Announcement",
+    "tab": {
+      "inbox": "For me",
+      "sent": "Sent by me"
+    },
+    "unread_only": "Unread only",
+    "empty": "No announcements yet.",
+    "empty_sent": "You have not sent any announcement yet.",
+    "read": "Read",
+    "new": "New",
+    "must_read": "Must read",
+    "attachment": "Attachment",
+    "attachment_failed": "The attachment could not be downloaded. Please try again.",
+    "expires": "Valid until {{when}}",
+    "withdraw": "Withdraw",
+    "withdraw_title": "Withdraw this announcement?",
+    "withdraw_body": "It disappears from everyone's list. Read receipts are kept.",
+    "withdrawn": "Announcement withdrawn.",
+    "bell_aria": "Announcements, {{count}} unread",
+    "banner_more": "and {{count}} more unread",
+    "banner_open": "Open",
+    "banner_read": "Mark as read",
+    "col": {
+      "title": "Title",
+      "state": "State",
+      "status": "Status",
+      "published": "Published",
+      "recipients": "Recipients",
+      "hindi": "Hindi text"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "withdrawn": "Withdrawn"
+    },
+    "vendor_type": {
+      "OWNER": "Owners",
+      "BROKER": "Brokers",
+      "BROKER_OWNER": "Broker-cum-owners"
+    },
+    "manage": {
+      "title": "Sender details",
+      "status": "Status",
+      "recipients": "Recipients",
+      "no_hindi": "No Hindi version",
+      "has_hindi": "Yes",
+      "english_only": "This announcement goes out in English only."
+    },
+    "val": {
+      "audience": "Choose staff, partners or both."
+    },
+    "compose": {
+      "open": "New announcement",
+      "title": "New announcement",
+      "title_en": "Title (English)",
+      "body_en": "Message (English)",
+      "title_hi": "Title (Hindi)",
+      "body_hi": "Message (Hindi)",
+      "hindi_hint": "Add Hindi so partners and staff who use Hindi can read it. You can send without it after a confirmation.",
+      "count": "Up to {{n}} characters.",
+      "audience": "Who should get it",
+      "aud_staff": "Staff",
+      "aud_vendors": "Partners (owners and brokers)",
+      "vendor_types": "Partner type",
+      "vendor_types_all": "All partners",
+      "whatsapp": "Also send on WhatsApp (partners who agreed)",
+      "branches": "Branches",
+      "branches_hint": "Branch managers can only reach their own branches.",
+      "branches_all": "All branches I can reach",
+      "publish_at": "Send at (leave empty to send now)",
+      "publish_hint": "A future time schedules the announcement.",
+      "expires_at": "Show until (optional)",
+      "require_read": "Readers must open it (shows as must-read)",
+      "attach": "Attach a file",
+      "attach_hint": "PDF, JPG or PNG, up to {{max}} MB.",
+      "attach_failed": "The announcement was sent, but the attachment could not be uploaded.",
+      "remove": "Remove",
+      "send": "Send",
+      "sending": "Sending...",
+      "sent": "Announcement sent.",
+      "scheduled": "Announcement scheduled.",
+      "no_hindi_title": "Send without Hindi?",
+      "no_hindi_body": "The Hindi title or message is empty. Everyone will see the English text.",
+      "no_hindi_ok": "Send in English only",
+      "no_hindi_back": "Add Hindi"
+    },
+    "reads": {
+      "open": "Read receipts",
+      "title": "Who has read it",
+      "total": "Total",
+      "read": "Read",
+      "unread": "Not read",
+      "percent": "{{n}} percent read",
+      "remind": "Remind unread",
+      "reminded_one": "Reminder sent to {{count}} person.",
+      "reminded_other": "Reminder sent to {{count}} people.",
+      "name": "Name",
+      "status": "Status",
+      "kind": "Type",
+      "kind_staff": "Staff",
+      "kind_partner": "Partner",
+      "branch": "Branch",
+      "all_branches": "All branches",
+      "read_at": "Read at",
+      "unread_only": "Not read only",
+      "empty": "No one to show for these filters."
+    }
+  }
+}
