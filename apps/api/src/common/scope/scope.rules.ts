@@ -107,7 +107,9 @@ export const SCOPE_RULES: Record<string, ScopeRule> = {
   User: { branch: 'employee.homeBranchId', owner: 'employeeId' },
   Enquiry: { branch: 'branchId', owner: 'ownerId' },
   Placement: { branch: 'branchId', owner: 'ownerId' },
-  Task: { branch: 'branchId', owner: 'assigneeId' },
+  Task: { branch: 'branchId', owner: ['assigneeId', 'backupId'] },
+  // blacklist entries follow the requester's home branch (BM sees own branch; ZH/RM their areas)
+  BlacklistEntry: { branch: 'requestedBy.homeBranchId', owner: 'requestedById' },
   Quote: {
     branch: ['enquiry.branchId', 'placement.branchId'],
     vendor: 'vendorId',

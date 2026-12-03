@@ -22,14 +22,22 @@ import type { Env } from './config/env.schema';
 import { throttleLimits } from './config/throttle-limits';
 import { HealthModule } from './health/health.module';
 import { AccessAdminModule } from './modules/access/access-admin.module';
+import { AdminQueuesModule } from './modules/admin-queues/admin-queues.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BlacklistModule } from './modules/blacklist/blacklist.module';
+import { EscalationModule } from './modules/escalation/escalation.module';
+import { TasksModule } from './modules/tasks/tasks.module';
 import { AuditQueryModule } from './modules/audit/audit-query.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { MessagingModule } from './modules/messaging/messaging.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
 import { MastersModule } from './modules/masters/masters.module';
 import { OrgModule } from './modules/org/org.module';
 import { EnquiriesModule } from './modules/enquiries/enquiries.module';
 import { PlacementsModule } from './modules/placements/placements.module';
+import { QuotesModule } from './modules/quotes/quotes.module';
+import { RatesModule } from './modules/rates/rates.module';
 import { RequirementsModule } from './modules/requirements/requirements.module';
 import { SupplyModule } from './modules/supply/supply.module';
 import { AppVersionMiddleware } from './modules/config/app-version.middleware';
@@ -132,9 +140,17 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     ImportsModule,
     SupplyModule,
     MessagingModule,
+    NotificationsModule,
+    WhatsAppModule,
     RequirementsModule,
     EnquiriesModule,
     PlacementsModule,
+    RatesModule,
+    QuotesModule,
+    EscalationModule,
+    TasksModule,
+    BlacklistModule,
+    AdminQueuesModule,
     AuditQueryModule,
   ],
   providers: [

@@ -286,6 +286,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_driver_blacklisted => 'This driver is blocked.';
 
   @override
+  String get err_self_approval_forbidden =>
+      'You cannot approve your own request.';
+
+  @override
+  String get err_approver_not_eligible => 'Your level cannot approve this.';
+
+  @override
+  String get err_blacklist_entry_open => 'Already blocked or request is open.';
+
+  @override
+  String get err_escalation_limit_reached => 'Too many escalations. Try later.';
+
+  @override
   String get err_missing_vehicle_details => 'Vehicle details are missing.';
 
   @override
@@ -296,6 +309,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_wa_window_closed => 'The WhatsApp reply window is closed.';
+
+  @override
+  String get err_webhook_signature_invalid =>
+      'The webhook signature is not valid.';
+
+  @override
+  String get err_template_not_approved =>
+      'This WhatsApp template is not approved yet.';
+
+  @override
+  String get err_template_variable_missing =>
+      'A value required by the template is missing.';
+
+  @override
+  String get err_wa_no_consent =>
+      'This contact has not agreed to receive WhatsApp messages.';
 
   @override
   String get err_app_upgrade_required => 'Please update the app to continue.';
@@ -802,6 +831,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_qty_exceeds_required =>
       'You asked for more vehicles than needed.';
+
+  @override
+  String get err_vendor_not_recipient =>
+      'This vendor was not sent the requirement.';
 
   @override
   String get err_not_own_fleet => 'This vehicle is not in your own fleet.';

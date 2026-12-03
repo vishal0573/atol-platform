@@ -19,10 +19,12 @@ import { checkVersion, fieldError, requireReason } from '../requirements/guards'
 import { NumberingService } from '../requirements/numbering.service';
 import { plain } from '../requirements/plain';
 import { RequirementAccess, isApprover } from '../requirements/requirement-access.service';
+import { RatesService } from '../rates/rates.service';
 import { RequirementAudit } from '../requirements/requirement-audit.service';
 import { RequirementClock } from '../requirements/requirement-clock.service';
 import { RequirementEvents } from '../requirements/requirement-events.service';
 import { TimersService } from '../requirements/timers.service';
+import { TasksService } from '../tasks/tasks.service';
 import { derivePlacementStatus, deriveSteps, reconcile } from './domain/placement.derive';
 import { ACTIVE_PLACEMENT, LIVE_ALLOCATION, PLACEMENT_MACHINE } from './domain/placement.machine';
 import {
@@ -72,6 +74,8 @@ export class PlacementsService implements OnModuleInit {
     private readonly clock: RequirementClock,
     private readonly timers: TimersService,
     private readonly cls: ClsService,
+    private readonly tasks: TasksService,
+    private readonly rates: RatesService,
   ) {}
 
   onModuleInit(): void {
@@ -713,6 +717,17 @@ export class PlacementsService implements OnModuleInit {
       return { next, recipientIds };
     });
     await this.rescheduleDeadline(p);
+    // M07: one acknowledgement task per recipient branch (executive + backup); never fails the posting
+    await this.tasks.onRequirementPosted({
+      kind: 'PLACEMENT',
+      id,
+      number: p.number,
+      priority: p.priority,
+      branchId: p.branchId,
+      dueAt: result.next.quoteDeadlineAt ?? p.deadlineAt,
+      timerKind: 'placement',
+      createdBy: user.employeeId,
+    });
     await this.distribution.notify(
       { ...desc, version: result.next.version },
       result.recipientIds,
@@ -988,6 +1003,8 @@ export class PlacementsService implements OnModuleInit {
       }
       const partial = qty.confirmed < qty.required;
       const reason = partial ? await requireReason(tx, dto.reasonCodeId, ['CLOSE', 'FAIL']) : null;
+      // M09: completed placements feed rate_history (benchmarks), one row per CONFIRMED line
+      await this.rates.recordCompletion(tx, p, p.placementAllocations);
       return {
         to: 'COMPLETED' as const,
         reasonId: reason?.id,

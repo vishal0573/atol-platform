@@ -1,0 +1,22 @@
+{
+  "flow": {
+    "form_title": "Send your rate",
+    "confirm_title": "Confirm your quote",
+    "submit": "Send quote",
+    "rate_label": "Rate per vehicle (₹)",
+    "qty_label": "Vehicles available",
+    "availability_label": "When can you give the vehicle?",
+    "remarks_label": "Remarks (optional)",
+    "availability": {
+      "NOW": "Available now",
+      "FROM_DATE": "From a later time",
+      "NOT_AVAILABLE": "Not available"
+    },
+    "closed": "This requirement is closed. Thank you.",
+    "blocked": "We could not take this quote right now. Please call ATOL.",
+    "invalid": "Please check the details and try again.",
+    "try_again": "Something went wrong. Please try again in a moment.",
+    "rate_range": "Enter a rate between ₹{min} and ₹{max}.",
+    "qty_range": "Enter a number of vehicles from 1 to {max}."
+  }
+}

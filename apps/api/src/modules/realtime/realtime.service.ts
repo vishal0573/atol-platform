@@ -32,6 +32,23 @@ export class RealtimeService {
     this.emit(Rooms.requirement(kind, id), event, payload);
   }
 
+  /** Requirement room minus the given vendors' own rooms: staff-only hints (e.g. other vendors' quotes). */
+  toRequirementExceptVendors(
+    kind: 'enquiry' | 'placement',
+    id: string,
+    vendorIds: readonly string[],
+    event: string,
+    payload: unknown,
+  ): void {
+    if (!this.namespace) return;
+    const masked = maskConfidential(payload, new Set()).value;
+    const room = this.namespace.to(Rooms.requirement(kind, id));
+    (vendorIds.length ? room.except(vendorIds.map((v) => Rooms.vendor(v))) : room).emit(
+      event,
+      masked,
+    );
+  }
+
   toVendor(vendorId: string, event: string, payload: unknown): void {
     this.emit(Rooms.vendor(vendorId), event, payload);
   }

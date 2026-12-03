@@ -291,6 +291,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_driver_blacklisted => 'यह ड्राइवर ब्लॉक है।';
 
   @override
+  String get err_self_approval_forbidden =>
+      'आप अपना अनुरोध खुद मंज़ूर नहीं कर सकते।';
+
+  @override
+  String get err_approver_not_eligible => 'आपका स्तर इसे मंज़ूर नहीं कर सकता।';
+
+  @override
+  String get err_blacklist_entry_open => 'पहले से ब्लॉक है या अनुरोध खुला है।';
+
+  @override
+  String get err_escalation_limit_reached =>
+      'बहुत ज़्यादा एस्केलेशन। बाद में कोशिश करें।';
+
+  @override
   String get err_missing_vehicle_details => 'गाड़ी की जानकारी बाकी है।';
 
   @override
@@ -301,6 +315,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get err_wa_window_closed => 'WhatsApp जवाब देने का समय खत्म हो गया।';
+
+  @override
+  String get err_webhook_signature_invalid => 'वेबहुक का सिग्नेचर सही नहीं है।';
+
+  @override
+  String get err_template_not_approved =>
+      'यह WhatsApp टेम्पलेट अभी अप्रूव नहीं हुआ है।';
+
+  @override
+  String get err_template_variable_missing =>
+      'टेम्पलेट के लिए ज़रूरी जानकारी नहीं मिली।';
+
+  @override
+  String get err_wa_no_consent =>
+      'इस संपर्क ने WhatsApp संदेश पाने की अनुमति नहीं दी है।';
 
   @override
   String get err_app_upgrade_required =>
@@ -806,6 +835,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get err_qty_exceeds_required =>
       'ज़रूरत से ज़्यादा गाड़ियाँ माँगी गई हैं।';
+
+  @override
+  String get err_vendor_not_recipient =>
+      'इस वेंडर को आवश्यकता भेजी नहीं गई थी।';
 
   @override
   String get err_not_own_fleet => 'यह गाड़ी आपकी अपनी गाड़ियों में नहीं है।';

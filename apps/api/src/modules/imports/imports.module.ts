@@ -9,5 +9,6 @@ import { ImportsService } from './imports.service';
   imports: [MastersModule],
   controllers: [ImportsController],
   providers: [ImportsService, ImportFileStore],
+  exports: [ImportsService],
 })
 export class ImportsModule {}

@@ -25,6 +25,7 @@ import { branchesImporter } from './importers/branches.importer';
 import { clientsImporter } from './importers/clients.importer';
 import { employeesImporter } from './importers/employees.importer';
 import { locationsImporter } from './importers/locations.importer';
+import { quotesImporter } from '../quotes/quotes.importer';
 import { routesImporter } from './importers/routes.importer';
 import { vehicleTypesImporter } from './importers/vehicle-types.importer';
 
@@ -65,6 +66,7 @@ const IMPORTERS: Importer<any, any>[] = [
   routesImporter,
   vehicleTypesImporter,
   clientsImporter,
+  quotesImporter,
 ].sort((a, b) => a.loadOrder - b.loadOrder);
 
 @Injectable()
@@ -204,9 +206,14 @@ export class ImportsService {
   }
 
   // ------------------------------------------------------------------ validation
-  private async validate(imp: Importer<any, any>, buffer: Buffer, kind: 'xlsx' | 'csv') {
+  private async validate(
+    imp: Importer<any, any>,
+    buffer: Buffer,
+    kind: 'xlsx' | 'csv',
+    user?: AuthUser,
+  ) {
     const sheet = await readSheet(buffer, kind, imp.columns);
-    const ctx = await imp.prepare(this.prisma);
+    const ctx = await imp.prepare(this.prisma, user);
     const rows: ParsedRow[] = sheet.rows.map((r) => imp.validateRow(ctx, r.values, r.rowNo));
     imp.crossValidate?.(ctx, rows);
 
@@ -317,7 +324,7 @@ export class ImportsService {
     if (missing.length && !dto.skipPrerequisiteReason)
       throw new AppException('IMPORT_PREREQUISITE_MISSING', { missing: missing.join(', ') });
 
-    const { rows } = await this.validate(imp, file.buffer, kind);
+    const { rows } = await this.validate(imp, file.buffer, kind, user);
     const summary = this.summarise(
       rows,
       imp.columns.map((c) => c.key),
@@ -498,7 +505,7 @@ export class ImportsService {
     const kind = sniffKind(stored.buffer) as 'xlsx' | 'csv';
     try {
       // validate again at commit time: the masters may have changed since the preview
-      const { ctx, rows } = await this.validate(imp, stored.buffer, kind);
+      const { ctx, rows } = await this.validate(imp, stored.buffer, kind, user);
       const errors = rows.filter((r) => r.issues.length);
       if (errors.length) {
         const summary = this.summarise(

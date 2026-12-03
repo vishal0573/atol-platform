@@ -14,18 +14,22 @@ abstract final class ErrorCodes {
   static const String deviceRevoked = 'DEVICE_REVOKED';
   static const String otpInvalid = 'OTP_INVALID';
   static const String otpExpired = 'OTP_EXPIRED';
+  static const String webhookSignatureInvalid = 'WEBHOOK_SIGNATURE_INVALID';
   static const String forbidden = 'FORBIDDEN';
   static const String fieldNotAllowed = 'FIELD_NOT_ALLOWED';
   static const String accountLocked = 'ACCOUNT_LOCKED';
   static const String vendorBlacklisted = 'VENDOR_BLACKLISTED';
   static const String roleSelfEditForbidden = 'ROLE_SELF_EDIT_FORBIDDEN';
   static const String privilegeEscalationForbidden = 'PRIVILEGE_ESCALATION_FORBIDDEN';
+  static const String selfApprovalForbidden = 'SELF_APPROVAL_FORBIDDEN';
+  static const String approverNotEligible = 'APPROVER_NOT_ELIGIBLE';
   static const String notFound = 'NOT_FOUND';
   static const String versionConflict = 'VERSION_CONFLICT';
   static const String duplicate = 'DUPLICATE';
   static const String idempotencyInProgress = 'IDEMPOTENCY_IN_PROGRESS';
   static const String quoteLocked = 'QUOTE_LOCKED';
   static const String alreadyAcknowledged = 'ALREADY_ACKNOWLEDGED';
+  static const String blacklistEntryOpen = 'BLACKLIST_ENTRY_OPEN';
   static const String roleInUse = 'ROLE_IN_USE';
   static const String systemRoleProtected = 'SYSTEM_ROLE_PROTECTED';
   static const String confirmationRequired = 'CONFIRMATION_REQUIRED';
@@ -55,9 +59,13 @@ abstract final class ErrorCodes {
   static const String invalidStateTransition = 'INVALID_STATE_TRANSITION';
   static const String idempotencyKeyReused = 'IDEMPOTENCY_KEY_REUSED';
   static const String waWindowClosed = 'WA_WINDOW_CLOSED';
+  static const String templateNotApproved = 'TEMPLATE_NOT_APPROVED';
+  static const String templateVariableMissing = 'TEMPLATE_VARIABLE_MISSING';
+  static const String waNoConsent = 'WA_NO_CONSENT';
   static const String appUpgradeRequired = 'APP_UPGRADE_REQUIRED';
   static const String rateLimited = 'RATE_LIMITED';
   static const String otpThrottled = 'OTP_THROTTLED';
+  static const String escalationLimitReached = 'ESCALATION_LIMIT_REACHED';
   static const String internalError = 'INTERNAL_ERROR';
   static const String providerUnavailable = 'PROVIDER_UNAVAILABLE';
   static const String aiBudgetExhausted = 'AI_BUDGET_EXHAUSTED';
@@ -75,18 +83,22 @@ abstract final class ErrorCodes {
     'DEVICE_REVOKED': 401,
     'OTP_INVALID': 401,
     'OTP_EXPIRED': 401,
+    'WEBHOOK_SIGNATURE_INVALID': 401,
     'FORBIDDEN': 403,
     'FIELD_NOT_ALLOWED': 403,
     'ACCOUNT_LOCKED': 403,
     'VENDOR_BLACKLISTED': 403,
     'ROLE_SELF_EDIT_FORBIDDEN': 403,
     'PRIVILEGE_ESCALATION_FORBIDDEN': 403,
+    'SELF_APPROVAL_FORBIDDEN': 403,
+    'APPROVER_NOT_ELIGIBLE': 403,
     'NOT_FOUND': 404,
     'VERSION_CONFLICT': 409,
     'DUPLICATE': 409,
     'IDEMPOTENCY_IN_PROGRESS': 409,
     'QUOTE_LOCKED': 409,
     'ALREADY_ACKNOWLEDGED': 409,
+    'BLACKLIST_ENTRY_OPEN': 409,
     'ROLE_IN_USE': 409,
     'SYSTEM_ROLE_PROTECTED': 409,
     'CONFIRMATION_REQUIRED': 409,
@@ -116,9 +128,13 @@ abstract final class ErrorCodes {
     'INVALID_STATE_TRANSITION': 422,
     'IDEMPOTENCY_KEY_REUSED': 422,
     'WA_WINDOW_CLOSED': 422,
+    'TEMPLATE_NOT_APPROVED': 422,
+    'TEMPLATE_VARIABLE_MISSING': 422,
+    'WA_NO_CONSENT': 422,
     'APP_UPGRADE_REQUIRED': 426,
     'RATE_LIMITED': 429,
     'OTP_THROTTLED': 429,
+    'ESCALATION_LIMIT_REACHED': 429,
     'INTERNAL_ERROR': 500,
     'PROVIDER_UNAVAILABLE': 503,
     'AI_BUDGET_EXHAUSTED': 503,

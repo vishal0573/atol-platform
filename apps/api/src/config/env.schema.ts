@@ -42,6 +42,8 @@ export const envSchema = z
     REDIS_URL: z.string().min(1),
     REDIS_CACHE_URL: optStr,
     BULL_PREFIX: z.string().default('atol'),
+    /** Comma list of IPs allowed to open Bull Board (/api/v1/admin/queues); empty = any IP (admin permission still required). */
+    ADMIN_QUEUES_IP_ALLOWLIST: z.string().default(''),
 
     JWT_ACCESS_TTL: duration('15m'),
     JWT_REFRESH_TTL_STAFF: duration('30d'),
@@ -67,6 +69,21 @@ export const envSchema = z
     PUSH_ENABLED: bool.default(false),
     WHATSAPP_ENABLED: bool.default(false),
     SMS_ENABLED: bool.default(false),
+    // WhatsApp Cloud API (ATOL-421..425). Everything WhatsApp (send, webhooks, Flows) is off unless WHATSAPP_ENABLED.
+    WHATSAPP_API_BASE_URL: z.string().url().default('https://graph.facebook.com'),
+    WHATSAPP_GRAPH_VERSION: z.string().default('v20.0'),
+    WHATSAPP_WABA_ID: optStr,
+    WHATSAPP_PHONE_NUMBER_ID: optStr,
+    WHATSAPP_ACCESS_TOKEN: optStr,
+    WHATSAPP_APP_SECRET: optStr,
+    WHATSAPP_VERIFY_TOKEN: optStr,
+    WHATSAPP_FLOW_PRIVATE_KEY_PATH: optStr,
+    /** PEM text alternative to the key file (e.g. from a secret store); the file path wins when both are set. */
+    WHATSAPP_FLOW_PRIVATE_KEY: optStr,
+    WHATSAPP_FLOW_PRIVATE_KEY_PASSPHRASE: optStr,
+    WHATSAPP_HTTP_TIMEOUT_MS: int(10_000),
+    WEBHOOK_MAX_ATTEMPTS: int(6),
+    WEBHOOK_BACKOFF_MS: int(2_000),
     MESSAGING_CONCURRENCY: int(10),
     MESSAGING_RATE_PER_SEC: int(70),
     MESSAGING_MAX_ATTEMPTS: int(5),

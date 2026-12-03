@@ -23,15 +23,6 @@ export class FcmProvider implements MessageProvider {
   }
 }
 
-/** WhatsApp Cloud API (ATOL-326, needs WABA credentials and approved templates). Selected by WHATSAPP_ENABLED=true. */
-@Injectable()
-export class WhatsAppProvider implements MessageProvider {
-  readonly name = 'whatsapp';
-  send(_m: ProviderMessage): Promise<ProviderResult> {
-    return Promise.resolve(notConfigured('WhatsApp'));
-  }
-}
-
 /** MSG91 SMS (Phase 2). Selected by SMS_ENABLED=true. */
 @Injectable()
 export class SmsProvider implements MessageProvider {

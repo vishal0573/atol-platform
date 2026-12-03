@@ -37,7 +37,15 @@
     "MANAGER_INACTIVE": "Manager \"{value}\" is not active",
     "REPORTING_LOOP": "The reporting line forms a loop",
     "MOBILE_TAKEN": "This mobile is already used by {name}",
-    "NO_BRANCH_MANAGER": "No branch manager given; escalations will skip level 8"
+    "NO_BRANCH_MANAGER": "No branch manager given; escalations will skip level 8",
+    "REQUIREMENT_NOT_OPEN": "Requirement \"{value}\" is not open for quotes (or does not exist)",
+    "LINE_NOT_FOUND": "Line {value} does not exist on this enquiry",
+    "VENDOR_NOT_FOUND": "Vendor \"{value}\" was not found",
+    "VENDOR_BLACKLISTED": "{value} is blacklisted",
+    "VENDOR_INACTIVE": "{value} is not active",
+    "VENDOR_NOT_RECIPIENT": "{value} was not sent {number}",
+    "DEADLINE_PASSED": "Quoting on {value} is closed",
+    "LATE_QUOTE": "{value} is past its quote deadline: the quote will be marked late"
   },
   "hint": {
     "REQUIRED": "Fill in {column}",
@@ -71,7 +79,15 @@
     "MANAGER_INACTIVE": "Choose an active manager",
     "REPORTING_LOOP": "Change one manager in the loop",
     "MOBILE_TAKEN": "Use a different mobile",
-    "NO_BRANCH_MANAGER": "Add a manager later from the branch screen"
+    "NO_BRANCH_MANAGER": "Add a manager later from the branch screen",
+    "REQUIREMENT_NOT_OPEN": "Use the ATOL number of a posted enquiry or placement that is still open; RFQ and contract enquiries take no vendor quotes",
+    "LINE_NOT_FOUND": "Use the line number shown on the enquiry (1, 2, ...)",
+    "VENDOR_NOT_FOUND": "Use the vendor code or the registered mobile number",
+    "VENDOR_BLACKLISTED": "Blacklisted vendors cannot quote. Remove the row",
+    "VENDOR_INACTIVE": "Activate the vendor first or remove the row",
+    "VENDOR_NOT_RECIPIENT": "Add the vendor to the requirement recipients first, then upload again",
+    "DEADLINE_PASSED": "Ask the owner to extend the deadline, or remove the row",
+    "LATE_QUOTE": "Late quotes are shown with a Late badge and need a reason to select"
   },
   "col": {
     "locations": {
@@ -284,6 +300,40 @@
       "joined_on": {
         "label": "Joined on",
         "help": "YYYY-MM-DD"
+      }
+    },
+    "quotes": {
+      "requirement_number": {
+        "label": "Requirement number",
+        "help": "ENQ- or PLC- number of an open requirement"
+      },
+      "line_no": {
+        "label": "Line number",
+        "help": "Only for enquiries with several lines"
+      },
+      "vendor": {
+        "label": "Vendor",
+        "help": "Vendor code or registered mobile number"
+      },
+      "rate_rupees": {
+        "label": "Rate (INR)",
+        "help": "Rate per vehicle in rupees, for example 24500"
+      },
+      "qty": {
+        "label": "Vehicles offered",
+        "help": "Leave empty for the full requirement"
+      },
+      "availability": {
+        "label": "Availability",
+        "help": "NOW, FROM_DATE or NOT_AVAILABLE"
+      },
+      "available_at": {
+        "label": "Available from",
+        "help": "Date and time, needed when availability is FROM_DATE"
+      },
+      "remarks": {
+        "label": "Remarks",
+        "help": "Optional note"
       }
     }
   }

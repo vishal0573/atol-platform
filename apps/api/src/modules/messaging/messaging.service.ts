@@ -7,6 +7,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import type { Env } from '../../config/env.schema';
 import { AppException } from '../../common/exceptions/app.exception';
 import { hasConsent } from '../supply/domain/consent';
+import { resolveTemplateCode } from '../whatsapp/domain/template-render';
 import {
   EnqueueMessageInput,
   EnqueueResult,
@@ -16,6 +17,15 @@ import {
   SEND_JOB,
 } from './messaging.types';
 import { ProviderRegistry } from './providers/provider.registry';
+
+/** Opted out and not opted back in since (a free-form session reply is allowed to a contact who never opted in). */
+const hasOptedOut = (c: { waOptInAt: Date | null; waOptOutAt: Date | null }): boolean =>
+  c.waOptOutAt !== null &&
+  (c.waOptInAt === null || c.waOptOutAt.getTime() >= c.waOptInAt.getTime());
+
+/** A staff reply typed inside the 24 h window (inbox): user-initiated, so it needs "not opted out", not opt-in. */
+const isSessionText = (payload: unknown): boolean =>
+  !!payload && typeof (payload as Record<string, unknown>)['sessionText'] === 'string';
 
 export type DeliverOutcome = 'SENT' | 'SKIPPED' | 'SUPPRESSED' | 'FAILED';
 
@@ -53,14 +63,18 @@ export class MessagingService {
       if (existing.status === 'QUEUED') await this.addJob(existing.id, input.delayMs);
       return { messageId: existing.id, status: existing.status, duplicate: true };
     }
-    const { address, language, contactConsent } = await this.resolveRecipient(input);
+    const { address, language, contactConsent, contactOptedOut, branchId } =
+      await this.resolveRecipient(input);
     const template = input.templateCode
       ? await this.prisma.messageTemplate.findFirst({
-          where: { code: input.templateCode, language, isActive: true },
+          where: { code: resolveTemplateCode(input.templateCode), language, isActive: true },
           select: { id: true },
         })
       : null;
-    const suppressed = NEEDS_CONSENT.has(input.channel) && contactConsent === false;
+    const session = isSessionText(input.payload);
+    const suppressed =
+      NEEDS_CONSENT.has(input.channel) &&
+      (session ? contactOptedOut === true : contactConsent === false);
     const payload = {
       ...(input.payload ?? {}),
       ...(input.templateCode ? { templateCode: input.templateCode } : {}),
@@ -77,6 +91,7 @@ export class MessagingService {
           language,
           entityType: input.entityType,
           entityId: input.entityId,
+          branchId,
           payload: payload as Prisma.InputJsonValue,
           idempotencyKey: input.idempotencyKey,
           createdBy: input.createdBy,
@@ -98,14 +113,23 @@ export class MessagingService {
     return { messageId: row.id, status: row.status, duplicate: false };
   }
 
+  /** Puts a FAILED message back in the queue (manual retry from the delivery log). */
+  async retry(messageId: string): Promise<void> {
+    const r = await this.prisma.message.updateMany({
+      where: { id: messageId, status: 'FAILED' },
+      data: { status: 'QUEUED', failedAt: null, error: null, errorCode: null, attempts: 0 },
+    });
+    if (r.count) await this.addJob(messageId, undefined, `r${Date.now()}`);
+  }
+
   /** Redis down must not lose the message: the row stays QUEUED (a sweeper / retry endpoint can re-add it). */
-  private async addJob(messageId: string, delayMs?: number): Promise<void> {
+  private async addJob(messageId: string, delayMs?: number, tag?: string): Promise<void> {
     try {
       await this.queue.add(
         SEND_JOB,
         { messageId },
         {
-          jobId: `msg_${messageId}`,
+          jobId: tag ? `msg_${messageId}_${tag}` : `msg_${messageId}`,
           delay: delayMs,
           attempts: this.maxAttempts,
           backoff: {
@@ -127,6 +151,8 @@ export class MessagingService {
     let language = input.language;
     let address = r.address;
     let contactConsent: boolean | undefined;
+    let contactOptedOut: boolean | undefined;
+    let branchId = input.branchId;
     if (r.vendorContactId) {
       const c = await this.prisma.vendorContact.findUnique({
         where: { id: r.vendorContactId },
@@ -136,13 +162,15 @@ export class MessagingService {
           isActive: true,
           waOptInAt: true,
           waOptOutAt: true,
-          vendor: { select: { language: true } },
+          vendor: { select: { language: true, onboardingBranchId: true } },
           users: { select: { id: true } },
         },
       });
       if (!c) throw new AppException('NOT_FOUND');
       language ??= c.vendor.language;
       contactConsent = c.isActive && hasConsent(c);
+      contactOptedOut = !c.isActive || hasOptedOut(c);
+      branchId ??= c.vendor.onboardingBranchId ?? undefined;
       address ??=
         input.channel === 'PUSH'
           ? c.users
@@ -154,10 +182,16 @@ export class MessagingService {
     } else if (r.employeeId) {
       const e = await this.prisma.employee.findUnique({
         where: { id: r.employeeId },
-        select: { mobile: true, language: true, users: { select: { id: true } } },
+        select: {
+          mobile: true,
+          language: true,
+          homeBranchId: true,
+          users: { select: { id: true } },
+        },
       });
       if (!e) throw new AppException('NOT_FOUND');
       language ??= e.language;
+      branchId ??= e.homeBranchId ?? undefined;
       address ??=
         input.channel === 'PUSH' ? (e.users ? `user:${e.users.id}` : undefined) : e.mobile;
     }
@@ -165,7 +199,24 @@ export class MessagingService {
       throw new AppException('VALIDATION_FAILED', undefined, {
         errors: [{ field: 'recipient', code: 'REQUIRED' }],
       });
-    return { address, language: language ?? 'EN', contactConsent };
+    branchId ??= await this.branchOfEntity(input.entityType, input.entityId);
+    return { address, language: language ?? 'EN', contactConsent, contactOptedOut, branchId };
+  }
+
+  /** Cost / reporting branch of the requirement the message is about. */
+  private async branchOfEntity(type?: string, id?: string): Promise<string | undefined> {
+    if (!type || !id) return undefined;
+    try {
+      const row =
+        type === 'Enquiry'
+          ? await this.prisma.enquiry.findUnique({ where: { id }, select: { branchId: true } })
+          : type === 'Placement'
+            ? await this.prisma.placement.findUnique({ where: { id }, select: { branchId: true } })
+            : null;
+      return row?.branchId;
+    } catch {
+      return undefined; // not a uuid / unknown entity: cost is simply unattributed
+    }
   }
 
   /**
@@ -185,7 +236,9 @@ export class MessagingService {
         where: { id: msg.recipientVendorContactId },
         select: { isActive: true, waOptInAt: true, waOptOutAt: true },
       });
-      if (!c || !c.isActive || !hasConsent(c)) {
+      const allowed =
+        c && c.isActive && (isSessionText(msg.payload) ? !hasOptedOut(c) : hasConsent(c));
+      if (!allowed) {
         await this.prisma.message.update({
           where: { id: msg.id },
           data: { status: 'SUPPRESSED', errorCode: 'NO_CONSENT' },
@@ -215,7 +268,14 @@ export class MessagingService {
           attempts: { increment: 1 },
           error: null,
           errorCode: null,
-          ...(res.costPaise ? { costPaise: BigInt(res.costPaise), billable: true } : {}),
+          ...(res.costCategory ? { costCategory: res.costCategory } : {}),
+          ...((res.billable ?? (res.costPaise ? true : undefined)) !== undefined
+            ? { billable: res.billable ?? true }
+            : {}),
+          ...(res.costPaise !== undefined ? { costPaise: BigInt(res.costPaise) } : {}),
+          ...(res.languageUsed
+            ? { payload: { ...payload, languageUsed: res.languageUsed } as Prisma.InputJsonValue }
+            : {}),
         },
       });
       return 'SENT';

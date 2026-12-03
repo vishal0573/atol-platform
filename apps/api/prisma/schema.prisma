@@ -8,10 +8,10 @@ generator client {
 }
 
 datasource db {
-  provider   = "postgresql"
+  provider          = "postgresql"
   url               = env("DATABASE_URL")
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
-  extensions = [pg_trgm, pgcrypto]
+  extensions        = [pg_trgm, pgcrypto]
 }
 
 enum VerticalCode {
@@ -531,12 +531,12 @@ enum AuditAction {
 /// East / North / South / West
 model Zone {
   id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code           String    @db.VarChar(10) @unique
+  code           String    @unique @db.VarChar(10)
   name           String    @db.VarChar(60)
-  headEmployeeId String?   @db.Uuid @map("head_employee_id")
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?   @db.Uuid @map("created_by")
+  headEmployeeId String?   @map("head_employee_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?   @map("created_by") @db.Uuid
   isActive       Boolean   @default(true) @map("is_active")
   headEmployee   Employee? @relation("Zone_headEmployee", fields: [headEmployeeId], references: [id])
   regions        Region[]  @relation("Region_zone")
@@ -550,13 +550,13 @@ model Zone {
 /// Region under a zone
 model Region {
   id                         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code                       String        @db.VarChar(10) @unique
+  code                       String        @unique @db.VarChar(10)
   name                       String        @db.VarChar(60)
-  zoneId                     String        @db.Uuid @map("zone_id")
-  managerEmployeeId          String?       @db.Uuid @map("manager_employee_id")
-  createdAt                  DateTime      @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt                  DateTime      @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy                  String?       @db.Uuid @map("created_by")
+  zoneId                     String        @map("zone_id") @db.Uuid
+  managerEmployeeId          String?       @map("manager_employee_id") @db.Uuid
+  createdAt                  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                  String?       @map("created_by") @db.Uuid
   isActive                   Boolean       @default(true) @map("is_active")
   zone                       Zone          @relation("Region_zone", fields: [zoneId], references: [id])
   managerEmployee            Employee?     @relation("Region_managerEmployee", fields: [managerEmployeeId], references: [id])
@@ -572,18 +572,18 @@ model Region {
 /// Company branch (30-38 at go-live)
 model Branch {
   id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code                  String                 @db.VarChar(12) @unique
+  code                  String                 @unique @db.VarChar(12)
   name                  String                 @db.VarChar(80)
-  regionId              String                 @db.Uuid @map("region_id")
-  zoneId                String                 @db.Uuid @map("zone_id")
-  locationId            String?                @db.Uuid @map("location_id")
+  regionId              String                 @map("region_id") @db.Uuid
+  zoneId                String                 @map("zone_id") @db.Uuid
+  locationId            String?                @map("location_id") @db.Uuid
   address               String?                @db.Text
   phones                String[]
-  managerEmployeeId     String?                @db.Uuid @map("manager_employee_id")
-  timezone              String                 @db.VarChar(40) @default("Asia/Kolkata")
-  createdAt             DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt             DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy             String?                @db.Uuid @map("created_by")
+  managerEmployeeId     String?                @map("manager_employee_id") @db.Uuid
+  timezone              String                 @default("Asia/Kolkata") @db.VarChar(40)
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?                @map("created_by") @db.Uuid
   isActive              Boolean                @default(true) @map("is_active")
   region                Region                 @relation("Branch_region", fields: [regionId], references: [id])
   zone                  Zone                   @relation("Branch_zone", fields: [zoneId], references: [id])
@@ -607,6 +607,7 @@ model Branch {
   aggDailyEmployees     AggDailyEmployee[]     @relation("AggDailyEmployee_branch")
   aggDailyFunnels       AggDailyFunnel[]       @relation("AggDailyFunnel_branch")
   waConversations       WaConversation[]       @relation("WaConversation_branch")
+  messages              Message[]              @relation("Message_branch")
   emailAccounts         EmailAccount[]         @relation("EmailAccount_branch")
 
   @@index([regionId])
@@ -619,14 +620,14 @@ model Branch {
 /// Per-weekday hours used by timers
 model BranchWorkingHour {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  branchId  String   @db.Uuid @map("branch_id")
+  branchId  String   @map("branch_id") @db.Uuid
   weekday   Int
-  opensAt   String   @db.VarChar(5) @map("opens_at")
-  closesAt  String   @db.VarChar(5) @map("closes_at")
+  opensAt   String   @map("opens_at") @db.VarChar(5)
+  closesAt  String   @map("closes_at") @db.VarChar(5)
   isOff     Boolean  @default(false) @map("is_off")
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?  @db.Uuid @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
   branch    Branch   @relation("BranchWorkingHour_branch", fields: [branchId], references: [id], onDelete: Cascade)
 
   @@unique([branchId, weekday])
@@ -638,11 +639,11 @@ model Holiday {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   date      DateTime @db.Date
   name      String   @db.VarChar(80)
-  zoneId    String?  @db.Uuid @map("zone_id")
-  branchId  String?  @db.Uuid @map("branch_id")
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?  @db.Uuid @map("created_by")
+  zoneId    String?  @map("zone_id") @db.Uuid
+  branchId  String?  @map("branch_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
   isActive  Boolean  @default(true) @map("is_active")
   zone      Zone?    @relation("Holiday_zone", fields: [zoneId], references: [id])
   branch    Branch?  @relation("Holiday_branch", fields: [branchId], references: [id])
@@ -656,12 +657,12 @@ model Holiday {
 /// Locations a branch serves; return hubs get return-vehicle alerts
 model BranchCoverage {
   id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  branchId   String       @db.Uuid @map("branch_id")
-  locationId String       @db.Uuid @map("location_id")
+  branchId   String       @map("branch_id") @db.Uuid
+  locationId String       @map("location_id") @db.Uuid
   role       CoverageRole @default(SERVICE)
-  createdAt  DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt  DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy  String?      @db.Uuid @map("created_by")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?      @map("created_by") @db.Uuid
   branch     Branch       @relation("BranchCoverage_branch", fields: [branchId], references: [id], onDelete: Cascade)
   location   Location     @relation("BranchCoverage_location", fields: [locationId], references: [id])
 
@@ -675,9 +676,9 @@ model Vertical {
   id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   code           VerticalCode    @unique
   name           String          @db.VarChar(40)
-  createdAt      DateTime        @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime        @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?         @db.Uuid @map("created_by")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?         @map("created_by") @db.Uuid
   isActive       Boolean         @default(true) @map("is_active")
   verticalLevels VerticalLevel[] @relation("VerticalLevel_vertical")
   designations   Designation[]   @relation("Designation_vertical")
@@ -693,9 +694,9 @@ model Level {
   id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   rank           Int             @unique
   name           String          @db.VarChar(60)
-  createdAt      DateTime        @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime        @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?         @db.Uuid @map("created_by")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?         @map("created_by") @db.Uuid
   isActive       Boolean         @default(true) @map("is_active")
   verticalLevels VerticalLevel[] @relation("VerticalLevel_level")
   designations   Designation[]   @relation("Designation_level")
@@ -706,13 +707,13 @@ model Level {
 /// Switch a level on/off per vertical (R-43)
 model VerticalLevel {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  verticalId  String   @db.Uuid @map("vertical_id")
-  levelId     String   @db.Uuid @map("level_id")
+  verticalId  String   @map("vertical_id") @db.Uuid
+  levelId     String   @map("level_id") @db.Uuid
   isEnabled   Boolean  @default(true) @map("is_enabled")
-  displayName String?  @db.VarChar(60) @map("display_name")
-  createdAt   DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt   DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy   String?  @db.Uuid @map("created_by")
+  displayName String?  @map("display_name") @db.VarChar(60)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?  @map("created_by") @db.Uuid
   vertical    Vertical @relation("VerticalLevel_vertical", fields: [verticalId], references: [id])
   level       Level    @relation("VerticalLevel_level", fields: [levelId], references: [id])
 
@@ -725,11 +726,11 @@ model VerticalLevel {
 model Designation {
   id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name       String     @db.VarChar(80)
-  levelId    String     @db.Uuid @map("level_id")
-  verticalId String?    @db.Uuid @map("vertical_id")
-  createdAt  DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt  DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy  String?    @db.Uuid @map("created_by")
+  levelId    String     @map("level_id") @db.Uuid
+  verticalId String?    @map("vertical_id") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?    @map("created_by") @db.Uuid
   isActive   Boolean    @default(true) @map("is_active")
   level      Level      @relation("Designation_level", fields: [levelId], references: [id])
   vertical   Vertical?  @relation("Designation_vertical", fields: [verticalId], references: [id])
@@ -743,27 +744,27 @@ model Designation {
 /// Staff member; chain manager -> ... drives escalation
 model Employee {
   id                              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code                            String?                @db.VarChar(20) @unique
+  code                            String?                @unique @db.VarChar(20)
   name                            String                 @db.VarChar(100)
-  mobile                          String                 @db.VarChar(15) @unique
-  email                           String?                @db.VarChar(120) @unique
-  verticalId                      String                 @db.Uuid @map("vertical_id")
-  designationId                   String                 @db.Uuid @map("designation_id")
+  mobile                          String                 @unique @db.VarChar(15)
+  email                           String?                @unique @db.VarChar(120)
+  verticalId                      String                 @map("vertical_id") @db.Uuid
+  designationId                   String                 @map("designation_id") @db.Uuid
   scopeType                       ScopeType              @map("scope_type")
-  scopeId                         String?                @db.Uuid @map("scope_id")
-  homeBranchId                    String?                @db.Uuid @map("home_branch_id")
-  managerId                       String?                @db.Uuid @map("manager_id")
-  backupId                        String?                @db.Uuid @map("backup_id")
-  delegateId                      String?                @db.Uuid @map("delegate_id")
+  scopeId                         String?                @map("scope_id") @db.Uuid
+  homeBranchId                    String?                @map("home_branch_id") @db.Uuid
+  managerId                       String?                @map("manager_id") @db.Uuid
+  backupId                        String?                @map("backup_id") @db.Uuid
+  delegateId                      String?                @map("delegate_id") @db.Uuid
   language                        Language               @default(EN)
   status                          EmployeeStatus         @default(ACTIVE)
-  joinedOn                        DateTime?              @db.Date @map("joined_on")
-  exitedOn                        DateTime?              @db.Date @map("exited_on")
-  createdAt                       DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt                       DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy                       String?                @db.Uuid @map("created_by")
+  joinedOn                        DateTime?              @map("joined_on") @db.Date
+  exitedOn                        DateTime?              @map("exited_on") @db.Date
+  createdAt                       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                       String?                @map("created_by") @db.Uuid
   isActive                        Boolean                @default(true) @map("is_active")
-  deletedAt                       DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  deletedAt                       DateTime?              @map("deleted_at") @db.Timestamptz(3)
   vertical                        Vertical               @relation("Employee_vertical", fields: [verticalId], references: [id])
   designation                     Designation            @relation("Employee_designation", fields: [designationId], references: [id])
   homeBranch                      Branch?                @relation("Employee_homeBranch", fields: [homeBranchId], references: [id])
@@ -821,12 +822,12 @@ model Employee {
 /// Extra branch mappings (R: staff mapped to >1 branch)
 model EmployeeBranch {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  employeeId String   @db.Uuid @map("employee_id")
-  branchId   String   @db.Uuid @map("branch_id")
+  employeeId String   @map("employee_id") @db.Uuid
+  branchId   String   @map("branch_id") @db.Uuid
   isPrimary  Boolean  @default(false) @map("is_primary")
-  createdAt  DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt  DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy  String?  @db.Uuid @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?  @map("created_by") @db.Uuid
   employee   Employee @relation("EmployeeBranch_employee", fields: [employeeId], references: [id], onDelete: Cascade)
   branch     Branch   @relation("EmployeeBranch_branch", fields: [branchId], references: [id])
 
@@ -838,15 +839,15 @@ model EmployeeBranch {
 /// Leave-period delegation
 model Delegation {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  employeeId String   @db.Uuid @map("employee_id")
-  delegateId String   @db.Uuid @map("delegate_id")
-  fromAt     DateTime @db.Timestamptz(3) @map("from_at")
-  toAt       DateTime @db.Timestamptz(3) @map("to_at")
+  employeeId String   @map("employee_id") @db.Uuid
+  delegateId String   @map("delegate_id") @db.Uuid
+  fromAt     DateTime @map("from_at") @db.Timestamptz(3)
+  toAt       DateTime @map("to_at") @db.Timestamptz(3)
   reason     String?  @db.VarChar(200)
   isActive   Boolean  @default(true) @map("is_active")
-  createdAt  DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt  DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy  String?  @db.Uuid @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?  @map("created_by") @db.Uuid
   employee   Employee @relation("Delegation_employee", fields: [employeeId], references: [id])
   delegate   Employee @relation("Delegation_delegate", fields: [delegateId], references: [id])
 
@@ -863,21 +864,21 @@ model Delegation {
 model User {
   id                        String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type                      UserType
-  employeeId                String?                  @db.Uuid @map("employee_id") @unique
-  vendorContactId           String?                  @db.Uuid @map("vendor_contact_id") @unique
+  employeeId                String?                  @unique @map("employee_id") @db.Uuid
+  vendorContactId           String?                  @unique @map("vendor_contact_id") @db.Uuid
   mobile                    String                   @db.VarChar(15)
   email                     String?                  @db.VarChar(120)
-  passwordHash              String?                  @db.VarChar(200) @map("password_hash")
+  passwordHash              String?                  @map("password_hash") @db.VarChar(200)
   twoFactorEnabled          Boolean                  @default(false) @map("two_factor_enabled")
   language                  Language                 @default(EN)
   status                    UserStatus               @default(ACTIVE)
   failedLogins              Int                      @default(0) @map("failed_logins")
-  lockedUntil               DateTime?                @db.Timestamptz(3) @map("locked_until")
-  lastLoginAt               DateTime?                @db.Timestamptz(3) @map("last_login_at")
+  lockedUntil               DateTime?                @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt               DateTime?                @map("last_login_at") @db.Timestamptz(3)
   mustChangePassword        Boolean                  @default(false) @map("must_change_password")
-  createdAt                 DateTime                 @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt                 DateTime                 @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy                 String?                  @db.Uuid @map("created_by")
+  createdAt                 DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                 String?                  @map("created_by") @db.Uuid
   employee                  Employee?                @relation("User_employee", fields: [employeeId], references: [id])
   vendorContact             VendorContact?           @relation("User_vendorContact", fields: [vendorContactId], references: [id])
   userRoles                 UserRole[]               @relation("UserRole_user")
@@ -900,14 +901,14 @@ model User {
 /// Bundle of permissions + default data scope
 model Role {
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code            String           @db.VarChar(40) @unique
+  code            String           @unique @db.VarChar(40)
   name            String           @db.VarChar(80)
   dataScope       DataScope        @map("data_scope")
   isSystem        Boolean          @default(false) @map("is_system")
   description     String?          @db.VarChar(300)
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy       String?          @db.Uuid @map("created_by")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       String?          @map("created_by") @db.Uuid
   isActive        Boolean          @default(true) @map("is_active")
   rolePermissions RolePermission[] @relation("RolePermission_role")
   roleFieldGroups RoleFieldGroup[] @relation("RoleFieldGroup_role")
@@ -920,13 +921,13 @@ model Role {
 /// Permission code e.g. quotes.select
 model Permission {
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code            String           @db.VarChar(80) @unique
+  code            String           @unique @db.VarChar(80)
   module          String           @db.VarChar(40)
   action          String           @db.VarChar(40)
   description     String?          @db.VarChar(200)
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy       String?          @db.Uuid @map("created_by")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       String?          @map("created_by") @db.Uuid
   rolePermissions RolePermission[] @relation("RolePermission_permission")
 
   @@map("permissions")
@@ -935,11 +936,11 @@ model Permission {
 /// Role to permission
 model RolePermission {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  roleId       String     @db.Uuid @map("role_id")
-  permissionId String     @db.Uuid @map("permission_id")
-  createdAt    DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt    DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy    String?    @db.Uuid @map("created_by")
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    String?    @map("created_by") @db.Uuid
   role         Role       @relation("RolePermission_role", fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation("RolePermission_permission", fields: [permissionId], references: [id], onDelete: Cascade)
 
@@ -951,12 +952,12 @@ model RolePermission {
 /// Confidential field group: client_rate, margin, outstanding, other_branch_perf
 model FieldGroup {
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code            String           @db.VarChar(40) @unique
+  code            String           @unique @db.VarChar(40)
   name            String           @db.VarChar(80)
   description     String?          @db.VarChar(300)
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy       String?          @db.Uuid @map("created_by")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       String?          @map("created_by") @db.Uuid
   roleFieldGroups RoleFieldGroup[] @relation("RoleFieldGroup_fieldGroup")
 
   @@map("field_groups")
@@ -965,11 +966,11 @@ model FieldGroup {
 /// Role may see a field group
 model RoleFieldGroup {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  roleId       String     @db.Uuid @map("role_id")
-  fieldGroupId String     @db.Uuid @map("field_group_id")
-  createdAt    DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt    DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy    String?    @db.Uuid @map("created_by")
+  roleId       String     @map("role_id") @db.Uuid
+  fieldGroupId String     @map("field_group_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    String?    @map("created_by") @db.Uuid
   role         Role       @relation("RoleFieldGroup_role", fields: [roleId], references: [id], onDelete: Cascade)
   fieldGroup   FieldGroup @relation("RoleFieldGroup_fieldGroup", fields: [fieldGroupId], references: [id], onDelete: Cascade)
 
@@ -981,13 +982,13 @@ model RoleFieldGroup {
 /// User holds role; optional scope override
 model UserRole {
   id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String     @db.Uuid @map("user_id")
-  roleId    String     @db.Uuid @map("role_id")
+  userId    String     @map("user_id") @db.Uuid
+  roleId    String     @map("role_id") @db.Uuid
   scopeType ScopeType? @map("scope_type")
-  scopeId   String?    @db.Uuid @map("scope_id")
-  createdAt DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?    @db.Uuid @map("created_by")
+  scopeId   String?    @map("scope_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?    @map("created_by") @db.Uuid
   user      User       @relation("UserRole_user", fields: [userId], references: [id], onDelete: Cascade)
   role      Role       @relation("UserRole_role", fields: [roleId], references: [id])
 
@@ -999,19 +1000,19 @@ model UserRole {
 /// Registered device (binding)
 model Device {
   id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId        String         @db.Uuid @map("user_id")
-  deviceId      String         @db.VarChar(80) @map("device_id")
+  userId        String         @map("user_id") @db.Uuid
+  deviceId      String         @map("device_id") @db.VarChar(80)
   platform      DevicePlatform
-  appFlavor     String?        @db.VarChar(20) @map("app_flavor")
-  appVersion    String?        @db.VarChar(20) @map("app_version")
+  appFlavor     String?        @map("app_flavor") @db.VarChar(20)
+  appVersion    String?        @map("app_version") @db.VarChar(20)
   name          String?        @db.VarChar(80)
-  fcmToken      String?        @db.VarChar(300) @map("fcm_token")
-  firstSeenAt   DateTime       @db.Timestamptz(3) @default(now()) @map("first_seen_at")
-  lastSeenAt    DateTime       @db.Timestamptz(3) @default(now()) @map("last_seen_at")
-  revokedAt     DateTime?      @db.Timestamptz(3) @map("revoked_at")
-  createdAt     DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt     DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy     String?        @db.Uuid @map("created_by")
+  fcmToken      String?        @map("fcm_token") @db.VarChar(300)
+  firstSeenAt   DateTime       @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt    DateTime       @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  revokedAt     DateTime?      @map("revoked_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?        @map("created_by") @db.Uuid
   user          User           @relation("Device_user", fields: [userId], references: [id], onDelete: Cascade)
   refreshTokens RefreshToken[] @relation("RefreshToken_device")
 
@@ -1022,18 +1023,18 @@ model Device {
 /// Rotating refresh token; family used for reuse detection
 model RefreshToken {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String    @db.Uuid @map("user_id")
-  deviceId  String?   @db.Uuid @map("device_id")
-  familyId  String    @db.Uuid @map("family_id")
-  tokenHash String    @db.VarChar(64) @map("token_hash") @unique
-  expiresAt DateTime  @db.Timestamptz(3) @map("expires_at")
-  usedAt    DateTime? @db.Timestamptz(3) @map("used_at")
-  revokedAt DateTime? @db.Timestamptz(3) @map("revoked_at")
+  userId    String    @map("user_id") @db.Uuid
+  deviceId  String?   @map("device_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
   ip        String?   @db.VarChar(45)
-  userAgent String?   @db.VarChar(200) @map("user_agent")
-  createdAt DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?   @db.Uuid @map("created_by")
+  userAgent String?   @map("user_agent") @db.VarChar(200)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?   @map("created_by") @db.Uuid
   user      User      @relation("RefreshToken_user", fields: [userId], references: [id], onDelete: Cascade)
   device    Device?   @relation("RefreshToken_device", fields: [deviceId], references: [id], onDelete: Cascade)
 
@@ -1046,19 +1047,19 @@ model RefreshToken {
 /// One-time password challenge (vendor login, staff 2FA)
 model OtpChallenge {
   id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId      String?    @db.Uuid @map("user_id")
+  userId      String?    @map("user_id") @db.Uuid
   mobile      String     @db.VarChar(15)
   purpose     OtpPurpose
   channel     Channel
-  codeHash    String     @db.VarChar(64) @map("code_hash")
-  expiresAt   DateTime   @db.Timestamptz(3) @map("expires_at")
+  codeHash    String     @map("code_hash") @db.VarChar(64)
+  expiresAt   DateTime   @map("expires_at") @db.Timestamptz(3)
   attempts    Int        @default(0)
   maxAttempts Int        @default(5) @map("max_attempts")
-  consumedAt  DateTime?  @db.Timestamptz(3) @map("consumed_at")
+  consumedAt  DateTime?  @map("consumed_at") @db.Timestamptz(3)
   ip          String?    @db.VarChar(45)
-  createdAt   DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt   DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy   String?    @db.Uuid @map("created_by")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?    @map("created_by") @db.Uuid
   user        User?      @relation("OtpChallenge_user", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([mobile, purpose, createdAt(sort: Desc)])
@@ -1070,13 +1071,13 @@ model OtpChallenge {
 model ApprovalRule {
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type           ApprovalType
-  verticalId     String?      @db.Uuid @map("vertical_id")
-  approverRoleId String       @db.Uuid @map("approver_role_id")
+  verticalId     String?      @map("vertical_id") @db.Uuid
+  approverRoleId String       @map("approver_role_id") @db.Uuid
   threshold      Json?
   isActive       Boolean      @default(true) @map("is_active")
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?      @db.Uuid @map("created_by")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?      @map("created_by") @db.Uuid
   vertical       Vertical?    @relation("ApprovalRule_vertical", fields: [verticalId], references: [id])
   approverRole   Role         @relation("ApprovalRule_approverRole", fields: [approverRoleId], references: [id])
 
@@ -1089,18 +1090,18 @@ model ApprovalRule {
 model ApprovalRequest {
   id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type          ApprovalType
-  entityType    String         @db.VarChar(40) @map("entity_type")
-  entityId      String         @db.Uuid @map("entity_id")
-  requestedById String         @db.Uuid @map("requested_by_id")
-  approverId    String?        @db.Uuid @map("approver_id")
+  entityType    String         @map("entity_type") @db.VarChar(40)
+  entityId      String         @map("entity_id") @db.Uuid
+  requestedById String         @map("requested_by_id") @db.Uuid
+  approverId    String?        @map("approver_id") @db.Uuid
   status        ApprovalStatus @default(PENDING)
   reason        String?        @db.Text
-  decisionNote  String?        @db.Text @map("decision_note")
-  decidedAt     DateTime?      @db.Timestamptz(3) @map("decided_at")
+  decisionNote  String?        @map("decision_note") @db.Text
+  decidedAt     DateTime?      @map("decided_at") @db.Timestamptz(3)
   payload       Json?
-  createdAt     DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt     DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy     String?        @db.Uuid @map("created_by")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?        @map("created_by") @db.Uuid
   requestedBy   Employee       @relation("ApprovalRequest_requestedBy", fields: [requestedById], references: [id])
   approver      Employee?      @relation("ApprovalRequest_approver", fields: [approverId], references: [id])
 
@@ -1122,12 +1123,12 @@ model Location {
   district            String?             @db.VarChar(100)
   state               String              @db.VarChar(60)
   pin                 String?             @db.VarChar(6)
-  lat                 Decimal?            @db.Decimal(9,6)
-  lng                 Decimal?            @db.Decimal(9,6)
+  lat                 Decimal?            @db.Decimal(9, 6)
+  lng                 Decimal?            @db.Decimal(9, 6)
   aliases             String[]
-  createdAt           DateTime            @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt           DateTime            @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy           String?             @db.Uuid @map("created_by")
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?             @map("created_by") @db.Uuid
   isActive            Boolean             @default(true) @map("is_active")
   branches            Branch[]            @relation("Branch_location")
   branchCoverages     BranchCoverage[]    @relation("BranchCoverage_location")
@@ -1148,15 +1149,15 @@ model Location {
 model Pincode {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   pin            String   @db.VarChar(6)
-  officeName     String   @db.VarChar(120) @map("office_name")
+  officeName     String   @map("office_name") @db.VarChar(120)
   district       String   @db.VarChar(100)
   state          String   @db.VarChar(60)
-  lat            Decimal? @db.Decimal(9,6)
-  lng            Decimal? @db.Decimal(9,6)
-  datasetVersion String   @db.VarChar(20) @map("dataset_version")
-  createdAt      DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?  @db.Uuid @map("created_by")
+  lat            Decimal? @db.Decimal(9, 6)
+  lng            Decimal? @db.Decimal(9, 6)
+  datasetVersion String   @map("dataset_version") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?  @map("created_by") @db.Uuid
 
   @@unique([pin, officeName])
   @@index([pin])
@@ -1166,15 +1167,15 @@ model Pincode {
 /// Origin -> destination; links to its return route
 model Route {
   id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  originId             String                @db.Uuid @map("origin_id")
-  destinationId        String                @db.Uuid @map("destination_id")
-  returnRouteId        String?               @db.Uuid @map("return_route_id")
-  distanceKm           Decimal?              @db.Decimal(8,1) @map("distance_km")
-  distanceSource       String?               @db.VarChar(20) @map("distance_source")
-  distanceFetchedAt    DateTime?             @db.Timestamptz(3) @map("distance_fetched_at")
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?               @db.Uuid @map("created_by")
+  originId             String                @map("origin_id") @db.Uuid
+  destinationId        String                @map("destination_id") @db.Uuid
+  returnRouteId        String?               @map("return_route_id") @db.Uuid
+  distanceKm           Decimal?              @map("distance_km") @db.Decimal(8, 1)
+  distanceSource       String?               @map("distance_source") @db.VarChar(20)
+  distanceFetchedAt    DateTime?             @map("distance_fetched_at") @db.Timestamptz(3)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?               @map("created_by") @db.Uuid
   isActive             Boolean               @default(true) @map("is_active")
   origin               Location              @relation("Route_origin", fields: [originId], references: [id])
   destination          Location              @relation("Route_destination", fields: [destinationId], references: [id])
@@ -1196,12 +1197,12 @@ model Route {
 /// Intermediate stops
 model RouteStop {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  routeId    String   @db.Uuid @map("route_id")
-  locationId String   @db.Uuid @map("location_id")
+  routeId    String   @map("route_id") @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
   seq        Int
-  createdAt  DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt  DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy  String?  @db.Uuid @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?  @map("created_by") @db.Uuid
   route      Route    @relation("RouteStop_route", fields: [routeId], references: [id], onDelete: Cascade)
   location   Location @relation("RouteStop_location", fields: [locationId], references: [id])
 
@@ -1215,13 +1216,13 @@ model VehicleType {
   id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   category             VehicleCategory
   name                 String                @db.VarChar(60)
-  lengthFt             Decimal?              @db.Decimal(5,1) @map("length_ft")
+  lengthFt             Decimal?              @map("length_ft") @db.Decimal(5, 1)
   body                 String?               @db.VarChar(40)
   axle                 String?               @db.VarChar(20)
-  capacityT            Decimal?              @db.Decimal(6,2) @map("capacity_t")
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?               @db.Uuid @map("created_by")
+  capacityT            Decimal?              @map("capacity_t") @db.Decimal(6, 2)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?               @map("created_by") @db.Uuid
   isActive             Boolean               @default(true) @map("is_active")
   vehicles             Vehicle[]             @relation("Vehicle_vehicleType")
   enquiryLines         EnquiryLine[]         @relation("EnquiryLine_vehicleType")
@@ -1238,18 +1239,18 @@ model VehicleType {
 model Client {
   id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                String           @db.VarChar(150)
-  code                String?          @db.VarChar(20) @unique
-  gstin               String?          @db.VarChar(15) @unique
-  cityId              String?          @db.Uuid @map("city_id")
-  accountOwnerId      String?          @db.Uuid @map("account_owner_id")
+  code                String?          @unique @db.VarChar(20)
+  gstin               String?          @unique @db.VarChar(15)
+  cityId              String?          @map("city_id") @db.Uuid
+  accountOwnerId      String?          @map("account_owner_id") @db.Uuid
   outstandingPaise    BigInt?          @map("outstanding_paise")
-  outstandingSyncedAt DateTime?        @db.Timestamptz(3) @map("outstanding_synced_at")
+  outstandingSyncedAt DateTime?        @map("outstanding_synced_at") @db.Timestamptz(3)
   defaultLanguage     Language         @default(EN) @map("default_language")
-  createdAt           DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt           DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy           String?          @db.Uuid @map("created_by")
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?          @map("created_by") @db.Uuid
   isActive            Boolean          @default(true) @map("is_active")
-  deletedAt           DateTime?        @db.Timestamptz(3) @map("deleted_at")
+  deletedAt           DateTime?        @map("deleted_at") @db.Timestamptz(3)
   city                Location?        @relation("Client_city", fields: [cityId], references: [id])
   accountOwner        Employee?        @relation("Client_accountOwner", fields: [accountOwnerId], references: [id])
   clientContacts      ClientContact[]  @relation("ClientContact_client")
@@ -1268,14 +1269,14 @@ model Client {
 /// Client contact person
 model ClientContact {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clientId  String    @db.Uuid @map("client_id")
+  clientId  String    @map("client_id") @db.Uuid
   name      String    @db.VarChar(100)
   mobile    String?   @db.VarChar(15)
   email     String?   @db.VarChar(120)
   isPrimary Boolean   @default(false) @map("is_primary")
-  createdAt DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?   @db.Uuid @map("created_by")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?   @map("created_by") @db.Uuid
   client    Client    @relation("ClientContact_client", fields: [clientId], references: [id], onDelete: Cascade)
   enquiries Enquiry[] @relation("Enquiry_clientContact")
 
@@ -1289,10 +1290,10 @@ model ReasonCode {
   type                 ReasonType
   code                 String                @db.VarChar(40)
   label                String                @db.VarChar(120)
-  labelHi              String?               @db.VarChar(120) @map("label_hi")
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?               @db.Uuid @map("created_by")
+  labelHi              String?               @map("label_hi") @db.VarChar(120)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?               @map("created_by") @db.Uuid
   isActive             Boolean               @default(true) @map("is_active")
   blacklistEntries     BlacklistEntry[]      @relation("BlacklistEntry_reason")
   enquiries            Enquiry[]             @relation("Enquiry_reason")
@@ -1309,13 +1310,13 @@ model Setting {
   id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   key       String       @db.VarChar(80)
   scope     SettingScope @default(GLOBAL)
-  scopeId   String?      @db.Uuid @map("scope_id")
+  scopeId   String?      @map("scope_id") @db.Uuid
   value     Json
   isSecret  Boolean      @default(false) @map("is_secret")
-  updatedBy String?      @db.Uuid @map("updated_by")
-  createdAt DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?      @db.Uuid @map("created_by")
+  updatedBy String?      @map("updated_by") @db.Uuid
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?      @map("created_by") @db.Uuid
 
   @@unique([key, scope, scopeId])
   @@map("settings")
@@ -1324,12 +1325,12 @@ model Setting {
 /// Runtime feature flags
 model FeatureFlag {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  key       String   @db.VarChar(60) @unique
+  key       String   @unique @db.VarChar(60)
   enabled   Boolean  @default(false)
   rollout   Json?
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?  @db.Uuid @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
 
   @@map("feature_flags")
 }
@@ -1338,18 +1339,18 @@ model FeatureFlag {
 model FileObject {
   id                       String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   kind                     FileKind
-  storageKey               String            @db.VarChar(300) @map("storage_key") @unique
-  fileName                 String            @db.VarChar(200) @map("file_name")
+  storageKey               String            @unique @map("storage_key") @db.VarChar(300)
+  fileName                 String            @map("file_name") @db.VarChar(200)
   mime                     String            @db.VarChar(100)
   sizeBytes                BigInt            @map("size_bytes")
   sha256                   String            @db.VarChar(64)
-  entityType               String?           @db.VarChar(40) @map("entity_type")
-  entityId                 String?           @db.Uuid @map("entity_id")
-  expiresOn                DateTime?         @db.Date @map("expires_on")
-  deletedAt                DateTime?         @db.Timestamptz(3) @map("deleted_at")
-  createdAt                DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt                DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy                String?           @db.Uuid @map("created_by")
+  entityType               String?           @map("entity_type") @db.VarChar(40)
+  entityId                 String?           @map("entity_id") @db.Uuid
+  expiresOn                DateTime?         @map("expires_on") @db.Date
+  deletedAt                DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                String?           @map("created_by") @db.Uuid
   blacklistEntries         BlacklistEntry[]  @relation("BlacklistEntry_evidenceFile")
   waMessages               WaMessage[]       @relation("WaMessage_mediaFile")
   helpVideos               HelpVideo[]       @relation("HelpVideo_file")
@@ -1370,23 +1371,23 @@ model Vendor {
   id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type                       VendorType
   firm                       String                 @db.VarChar(150)
-  code                       String?                @db.VarChar(20) @unique
-  gstin                      String?                @db.VarChar(15) @unique
+  code                       String?                @unique @db.VarChar(20)
+  gstin                      String?                @unique @db.VarChar(15)
   pan                        String?                @db.VarChar(10)
-  baseLocationId             String?                @db.Uuid @map("base_location_id")
-  onboardingBranchId         String?                @db.Uuid @map("onboarding_branch_id")
+  baseLocationId             String?                @map("base_location_id") @db.Uuid
+  onboardingBranchId         String?                @map("onboarding_branch_id") @db.Uuid
   status                     VendorStatus           @default(PENDING_APPROVAL)
   appStatus                  AppStatus              @default(NOT_INVITED) @map("app_status")
   language                   Language               @default(HI)
-  score                      Decimal?               @db.Decimal(5,2)
-  lastActivityAt             DateTime?              @db.Timestamptz(3) @map("last_activity_at")
-  approvedById               String?                @db.Uuid @map("approved_by_id")
-  approvedAt                 DateTime?              @db.Timestamptz(3) @map("approved_at")
-  createdAt                  DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt                  DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy                  String?                @db.Uuid @map("created_by")
+  score                      Decimal?               @db.Decimal(5, 2)
+  lastActivityAt             DateTime?              @map("last_activity_at") @db.Timestamptz(3)
+  approvedById               String?                @map("approved_by_id") @db.Uuid
+  approvedAt                 DateTime?              @map("approved_at") @db.Timestamptz(3)
+  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                  DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                  String?                @map("created_by") @db.Uuid
   isActive                   Boolean                @default(true) @map("is_active")
-  deletedAt                  DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  deletedAt                  DateTime?              @map("deleted_at") @db.Timestamptz(3)
   baseLocation               Location?              @relation("Vendor_baseLocation", fields: [baseLocationId], references: [id])
   onboardingBranch           Branch?                @relation("Vendor_onboardingBranch", fields: [onboardingBranchId], references: [id])
   approvedBy                 Employee?              @relation("Vendor_approvedBy", fields: [approvedById], references: [id])
@@ -1416,17 +1417,17 @@ model Vendor {
 /// Contact person; mobile unique platform-wide
 model VendorContact {
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vendorId        String           @db.Uuid @map("vendor_id")
+  vendorId        String           @map("vendor_id") @db.Uuid
   name            String           @db.VarChar(100)
-  mobile          String           @db.VarChar(15) @unique
+  mobile          String           @unique @db.VarChar(15)
   whatsapp        String?          @db.VarChar(15)
   isPrimary       Boolean          @default(false) @map("is_primary")
   isActive        Boolean          @default(true) @map("is_active")
-  waOptInAt       DateTime?        @db.Timestamptz(3) @map("wa_opt_in_at")
-  waOptOutAt      DateTime?        @db.Timestamptz(3) @map("wa_opt_out_at")
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy       String?          @db.Uuid @map("created_by")
+  waOptInAt       DateTime?        @map("wa_opt_in_at") @db.Timestamptz(3)
+  waOptOutAt      DateTime?        @map("wa_opt_out_at") @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       String?          @map("created_by") @db.Uuid
   vendor          Vendor           @relation("VendorContact_vendor", fields: [vendorId], references: [id], onDelete: Cascade)
   users           User?            @relation("User_vendorContact")
   messages        Message[]        @relation("Message_recipientVendorContact")
@@ -1439,13 +1440,13 @@ model VendorContact {
 /// Owner under a broker (n-n)
 model OwnerBrokerLink {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ownerId   String    @db.Uuid @map("owner_id")
-  brokerId  String    @db.Uuid @map("broker_id")
+  ownerId   String    @map("owner_id") @db.Uuid
+  brokerId  String    @map("broker_id") @db.Uuid
   isActive  Boolean   @default(true) @map("is_active")
   since     DateTime? @db.Date
-  createdAt DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?   @db.Uuid @map("created_by")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?   @map("created_by") @db.Uuid
   owner     Vendor    @relation("OwnerBrokerLink_owner", fields: [ownerId], references: [id])
   broker    Vendor    @relation("OwnerBrokerLink_broker", fields: [brokerId], references: [id])
 
@@ -1457,17 +1458,17 @@ model OwnerBrokerLink {
 /// Approved/eligible coverage: route OR origin/dest region
 model VendorRoute {
   id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vendorId         String   @db.Uuid @map("vendor_id")
-  routeId          String?  @db.Uuid @map("route_id")
-  originRegionId   String?  @db.Uuid @map("origin_region_id")
-  destRegionId     String?  @db.Uuid @map("dest_region_id")
-  vehicleTypeIds   String[] @db.Uuid @map("vehicle_type_ids")
-  approvedBranchId String?  @db.Uuid @map("approved_branch_id")
+  vendorId         String   @map("vendor_id") @db.Uuid
+  routeId          String?  @map("route_id") @db.Uuid
+  originRegionId   String?  @map("origin_region_id") @db.Uuid
+  destRegionId     String?  @map("dest_region_id") @db.Uuid
+  vehicleTypeIds   String[] @map("vehicle_type_ids") @db.Uuid
+  approvedBranchId String?  @map("approved_branch_id") @db.Uuid
   isPreferred      Boolean  @default(false) @map("is_preferred")
   isActive         Boolean  @default(true) @map("is_active")
-  createdAt        DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?  @db.Uuid @map("created_by")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?  @map("created_by") @db.Uuid
   vendor           Vendor   @relation("VendorRoute_vendor", fields: [vendorId], references: [id], onDelete: Cascade)
   route            Route?   @relation("VendorRoute_route", fields: [routeId], references: [id])
   originRegion     Region?  @relation("VendorRoute_originRegion", fields: [originRegionId], references: [id])
@@ -1485,20 +1486,20 @@ model VendorRoute {
 /// Registered vehicle; own fleet or vendor-owned
 model Vehicle {
   id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  regNo                String                @db.VarChar(15) @map("reg_no") @unique
-  vehicleTypeId        String                @db.Uuid @map("vehicle_type_id")
-  ownerVendorId        String?               @db.Uuid @map("owner_vendor_id")
-  arrangedByVendorId   String?               @db.Uuid @map("arranged_by_vendor_id")
+  regNo                String                @unique @map("reg_no") @db.VarChar(15)
+  vehicleTypeId        String                @map("vehicle_type_id") @db.Uuid
+  ownerVendorId        String?               @map("owner_vendor_id") @db.Uuid
+  arrangedByVendorId   String?               @map("arranged_by_vendor_id") @db.Uuid
   isOwnFleet           Boolean               @default(false) @map("is_own_fleet")
-  homeBranchId         String?               @db.Uuid @map("home_branch_id")
-  currentLocationId    String?               @db.Uuid @map("current_location_id")
+  homeBranchId         String?               @map("home_branch_id") @db.Uuid
+  currentLocationId    String?               @map("current_location_id") @db.Uuid
   status               FleetStatus           @default(AVAILABLE)
-  rcExpiry             DateTime?             @db.Date @map("rc_expiry")
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?               @db.Uuid @map("created_by")
+  rcExpiry             DateTime?             @map("rc_expiry") @db.Date
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?               @map("created_by") @db.Uuid
   isActive             Boolean               @default(true) @map("is_active")
-  deletedAt            DateTime?             @db.Timestamptz(3) @map("deleted_at")
+  deletedAt            DateTime?             @map("deleted_at") @db.Timestamptz(3)
   vehicleType          VehicleType           @relation("Vehicle_vehicleType", fields: [vehicleTypeId], references: [id])
   ownerVendor          Vendor?               @relation("Vehicle_ownerVendor", fields: [ownerVendorId], references: [id])
   arrangedByVendor     Vendor?               @relation("Vehicle_arrangedByVendor", fields: [arrangedByVendorId], references: [id])
@@ -1520,16 +1521,16 @@ model Driver {
   id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                 String                @db.VarChar(100)
   mobile               String                @db.VarChar(15)
-  licenceNo            String?               @db.VarChar(30) @map("licence_no")
-  licenceExpiry        DateTime?             @db.Date @map("licence_expiry")
-  vendorId             String?               @db.Uuid @map("vendor_id")
+  licenceNo            String?               @map("licence_no") @db.VarChar(30)
+  licenceExpiry        DateTime?             @map("licence_expiry") @db.Date
+  vendorId             String?               @map("vendor_id") @db.Uuid
   isOwnFleet           Boolean               @default(false) @map("is_own_fleet")
-  homeBranchId         String?               @db.Uuid @map("home_branch_id")
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?               @db.Uuid @map("created_by")
+  homeBranchId         String?               @map("home_branch_id") @db.Uuid
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?               @map("created_by") @db.Uuid
   isActive             Boolean               @default(true) @map("is_active")
-  deletedAt            DateTime?             @db.Timestamptz(3) @map("deleted_at")
+  deletedAt            DateTime?             @map("deleted_at") @db.Timestamptz(3)
   vendor               Vendor?               @relation("Driver_vendor", fields: [vendorId], references: [id])
   homeBranch           Branch?               @relation("Driver_homeBranch", fields: [homeBranchId], references: [id])
   ownFleetStatusLogs   OwnFleetStatusLog[]   @relation("OwnFleetStatusLog_driver")
@@ -1544,14 +1545,14 @@ model Driver {
 /// Availability history of own vehicles
 model OwnFleetStatusLog {
   id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vehicleId  String      @db.Uuid @map("vehicle_id")
+  vehicleId  String      @map("vehicle_id") @db.Uuid
   status     FleetStatus
-  locationId String?     @db.Uuid @map("location_id")
-  driverId   String?     @db.Uuid @map("driver_id")
-  fromAt     DateTime    @db.Timestamptz(3) @map("from_at")
-  toAt       DateTime?   @db.Timestamptz(3) @map("to_at")
-  updatedBy  String?     @db.Uuid @map("updated_by")
-  createdAt  DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+  locationId String?     @map("location_id") @db.Uuid
+  driverId   String?     @map("driver_id") @db.Uuid
+  fromAt     DateTime    @map("from_at") @db.Timestamptz(3)
+  toAt       DateTime?   @map("to_at") @db.Timestamptz(3)
+  updatedBy  String?     @map("updated_by") @db.Uuid
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   vehicle    Vehicle     @relation("OwnFleetStatusLog_vehicle", fields: [vehicleId], references: [id])
   location   Location?   @relation("OwnFleetStatusLog_location", fields: [locationId], references: [id])
   driver     Driver?     @relation("OwnFleetStatusLog_driver", fields: [driverId], references: [id])
@@ -1566,23 +1567,23 @@ model OwnFleetStatusLog {
 model BlacklistEntry {
   id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   entityType     BlacklistEntityType @map("entity_type")
-  entityId       String              @db.Uuid @map("entity_id")
+  entityId       String              @map("entity_id") @db.Uuid
   kind           BlacklistKind       @default(BLACKLIST)
   status         BlacklistStatus     @default(REQUESTED)
-  reasonId       String              @db.Uuid @map("reason_id")
+  reasonId       String              @map("reason_id") @db.Uuid
   remarks        String?             @db.Text
-  evidenceFileId String?             @db.Uuid @map("evidence_file_id")
-  requestedById  String              @db.Uuid @map("requested_by_id")
-  approvedById   String?             @db.Uuid @map("approved_by_id")
-  effectiveFrom  DateTime            @db.Timestamptz(3) @default(now()) @map("effective_from")
+  evidenceFileId String?             @map("evidence_file_id") @db.Uuid
+  requestedById  String              @map("requested_by_id") @db.Uuid
+  approvedById   String?             @map("approved_by_id") @db.Uuid
+  effectiveFrom  DateTime            @default(now()) @map("effective_from") @db.Timestamptz(3)
   until          DateTime?           @db.Timestamptz(3)
-  reviewOn       DateTime?           @db.Date @map("review_on")
-  liftedAt       DateTime?           @db.Timestamptz(3) @map("lifted_at")
-  liftedBy       String?             @db.Uuid @map("lifted_by")
+  reviewOn       DateTime?           @map("review_on") @db.Date
+  liftedAt       DateTime?           @map("lifted_at") @db.Timestamptz(3)
+  liftedBy       String?             @map("lifted_by") @db.Uuid
   active         Boolean             @default(false)
-  createdAt      DateTime            @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime            @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?             @db.Uuid @map("created_by")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?             @map("created_by") @db.Uuid
   reason         ReasonCode          @relation("BlacklistEntry_reason", fields: [reasonId], references: [id])
   evidenceFile   FileObject?         @relation("BlacklistEntry_evidenceFile", fields: [evidenceFileId], references: [id])
   requestedBy    Employee            @relation("BlacklistEntry_requestedBy", fields: [requestedById], references: [id])
@@ -1603,42 +1604,42 @@ model BlacklistEntry {
 /// Rate/capacity request from a client
 model Enquiry {
   id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number                String                 @db.VarChar(20) @unique
+  number                String                 @unique @db.VarChar(20)
   type                  EnquiryType
   duration              EnquiryDuration        @default(IMMEDIATE)
   priority              Priority               @default(NORMAL)
-  clientId              String                 @db.Uuid @map("client_id")
-  clientContactId       String?                @db.Uuid @map("client_contact_id")
-  branchId              String                 @db.Uuid @map("branch_id")
-  ownerId               String                 @db.Uuid @map("owner_id")
+  clientId              String                 @map("client_id") @db.Uuid
+  clientContactId       String?                @map("client_contact_id") @db.Uuid
+  branchId              String                 @map("branch_id") @db.Uuid
+  ownerId               String                 @map("owner_id") @db.Uuid
   status                EnquiryStatus          @default(DRAFT)
   intakeChannel         IntakeChannel          @default(MANUAL) @map("intake_channel")
-  sourceEmailThreadId   String?                @db.Uuid @map("source_email_thread_id")
-  scheduledFor          DateTime?              @db.Timestamptz(3) @map("scheduled_for")
-  postedAt              DateTime?              @db.Timestamptz(3) @map("posted_at")
-  quoteDeadlineAt       DateTime?              @db.Timestamptz(3) @map("quote_deadline_at")
-  rateDueAt             DateTime?              @db.Timestamptz(3) @map("rate_due_at")
-  rateSentAt            DateTime?              @db.Timestamptz(3) @map("rate_sent_at")
-  rateSentById          String?                @db.Uuid @map("rate_sent_by_id")
-  rateSentChannel       String?                @db.VarChar(20) @map("rate_sent_channel")
+  sourceEmailThreadId   String?                @map("source_email_thread_id") @db.Uuid
+  scheduledFor          DateTime?              @map("scheduled_for") @db.Timestamptz(3)
+  postedAt              DateTime?              @map("posted_at") @db.Timestamptz(3)
+  quoteDeadlineAt       DateTime?              @map("quote_deadline_at") @db.Timestamptz(3)
+  rateDueAt             DateTime?              @map("rate_due_at") @db.Timestamptz(3)
+  rateSentAt            DateTime?              @map("rate_sent_at") @db.Timestamptz(3)
+  rateSentById          String?                @map("rate_sent_by_id") @db.Uuid
+  rateSentChannel       String?                @map("rate_sent_channel") @db.VarChar(20)
   rateSentLate          Boolean                @default(false) @map("rate_sent_late")
-  firstQuoteAt          DateTime?              @db.Timestamptz(3) @map("first_quote_at")
+  firstQuoteAt          DateTime?              @map("first_quote_at") @db.Timestamptz(3)
   pausedTotalSec        Int                    @default(0) @map("paused_total_sec")
   clientRatePaise       BigInt?                @map("client_rate_paise")
   outcome               EnquiryOutcome?
-  reasonId              String?                @db.Uuid @map("reason_id")
+  reasonId              String?                @map("reason_id") @db.Uuid
   contractMonths        Int?                   @map("contract_months")
   contractMonthlyQty    Int?                   @map("contract_monthly_qty")
-  contractStartOn       DateTime?              @db.Date @map("contract_start_on")
+  contractStartOn       DateTime?              @map("contract_start_on") @db.Date
   remarks               String?                @db.Text
-  internalRemarks       String?                @db.Text @map("internal_remarks")
+  internalRemarks       String?                @map("internal_remarks") @db.Text
   version               Int                    @default(1)
-  pausedAt              DateTime?              @db.Timestamptz(3) @map("paused_at")
-  closedAt              DateTime?              @db.Timestamptz(3) @map("closed_at")
-  createdAt             DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt             DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy             String?                @db.Uuid @map("created_by")
-  deletedAt             DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  pausedAt              DateTime?              @map("paused_at") @db.Timestamptz(3)
+  closedAt              DateTime?              @map("closed_at") @db.Timestamptz(3)
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?                @map("created_by") @db.Uuid
+  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(3)
   client                Client                 @relation("Enquiry_client", fields: [clientId], references: [id])
   clientContact         ClientContact?         @relation("Enquiry_clientContact", fields: [clientContactId], references: [id])
   branch                Branch                 @relation("Enquiry_branch", fields: [branchId], references: [id])
@@ -1670,20 +1671,20 @@ model Enquiry {
 /// Lane / vehicle line of an enquiry
 model EnquiryLine {
   id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  enquiryId       String      @db.Uuid @map("enquiry_id")
+  enquiryId       String      @map("enquiry_id") @db.Uuid
   lineNo          Int         @map("line_no")
-  routeId         String      @db.Uuid @map("route_id")
-  vehicleTypeId   String      @db.Uuid @map("vehicle_type_id")
+  routeId         String      @map("route_id") @db.Uuid
+  vehicleTypeId   String      @map("vehicle_type_id") @db.Uuid
   qty             Int
   material        String?     @db.VarChar(100)
-  weightT         Decimal?    @db.Decimal(8,2) @map("weight_t")
-  loadingAt       DateTime?   @db.Timestamptz(3) @map("loading_at")
-  specialNeeds    String?     @db.Text @map("special_needs")
+  weightT         Decimal?    @map("weight_t") @db.Decimal(8, 2)
+  loadingAt       DateTime?   @map("loading_at") @db.Timestamptz(3)
+  specialNeeds    String?     @map("special_needs") @db.Text
   stops           Json?
   targetRatePaise BigInt?     @map("target_rate_paise")
-  createdAt       DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt       DateTime    @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy       String?     @db.Uuid @map("created_by")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       String?     @map("created_by") @db.Uuid
   enquiry         Enquiry     @relation("EnquiryLine_enquiry", fields: [enquiryId], references: [id], onDelete: Cascade)
   route           Route       @relation("EnquiryLine_route", fields: [routeId], references: [id])
   vehicleType     VehicleType @relation("EnquiryLine_vehicleType", fields: [vehicleTypeId], references: [id])
@@ -1699,36 +1700,36 @@ model EnquiryLine {
 /// Vehicle(s) needed at a loading point by a time
 model Placement {
   id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  number                String                 @db.VarChar(20) @unique
-  enquiryId             String?                @db.Uuid @map("enquiry_id")
-  enquiryLineId         String?                @db.Uuid @map("enquiry_line_id")
+  number                String                 @unique @db.VarChar(20)
+  enquiryId             String?                @map("enquiry_id") @db.Uuid
+  enquiryLineId         String?                @map("enquiry_line_id") @db.Uuid
   overdue               Boolean                @default(false)
-  clientId              String                 @db.Uuid @map("client_id")
-  branchId              String                 @db.Uuid @map("branch_id")
-  ownerId               String                 @db.Uuid @map("owner_id")
-  routeId               String                 @db.Uuid @map("route_id")
-  vehicleTypeId         String                 @db.Uuid @map("vehicle_type_id")
+  clientId              String                 @map("client_id") @db.Uuid
+  branchId              String                 @map("branch_id") @db.Uuid
+  ownerId               String                 @map("owner_id") @db.Uuid
+  routeId               String                 @map("route_id") @db.Uuid
+  vehicleTypeId         String                 @map("vehicle_type_id") @db.Uuid
   qtyRequired           Int                    @map("qty_required")
   qtyConfirmed          Int                    @default(0) @map("qty_confirmed")
   priority              Priority               @default(NORMAL)
   status                PlacementStatus        @default(DRAFT)
-  loadingAt             DateTime               @db.Timestamptz(3) @map("loading_at")
-  loadingPoint          String?                @db.Text @map("loading_point")
-  unloadingPoint        String?                @db.Text @map("unloading_point")
-  postedAt              DateTime?              @db.Timestamptz(3) @map("posted_at")
-  quoteDeadlineAt       DateTime?              @db.Timestamptz(3) @map("quote_deadline_at")
-  deadlineAt            DateTime               @db.Timestamptz(3) @map("deadline_at")
+  loadingAt             DateTime               @map("loading_at") @db.Timestamptz(3)
+  loadingPoint          String?                @map("loading_point") @db.Text
+  unloadingPoint        String?                @map("unloading_point") @db.Text
+  postedAt              DateTime?              @map("posted_at") @db.Timestamptz(3)
+  quoteDeadlineAt       DateTime?              @map("quote_deadline_at") @db.Timestamptz(3)
+  deadlineAt            DateTime               @map("deadline_at") @db.Timestamptz(3)
   clientRatePaise       BigInt?                @map("client_rate_paise")
-  reasonId              String?                @db.Uuid @map("reason_id")
+  reasonId              String?                @map("reason_id") @db.Uuid
   remarks               String?                @db.Text
-  internalRemarks       String?                @db.Text @map("internal_remarks")
-  sourceEmailThreadId   String?                @db.Uuid @map("source_email_thread_id")
+  internalRemarks       String?                @map("internal_remarks") @db.Text
+  sourceEmailThreadId   String?                @map("source_email_thread_id") @db.Uuid
   version               Int                    @default(1)
-  closedAt              DateTime?              @db.Timestamptz(3) @map("closed_at")
-  createdAt             DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt             DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy             String?                @db.Uuid @map("created_by")
-  deletedAt             DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  closedAt              DateTime?              @map("closed_at") @db.Timestamptz(3)
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?                @map("created_by") @db.Uuid
+  deletedAt             DateTime?              @map("deleted_at") @db.Timestamptz(3)
   enquiry               Enquiry?               @relation("Placement_enquiry", fields: [enquiryId], references: [id])
   enquiryLine           EnquiryLine?           @relation("Placement_enquiryLine", fields: [enquiryLineId], references: [id])
   client                Client                 @relation("Placement_client", fields: [clientId], references: [id])
@@ -1765,28 +1766,28 @@ model Placement {
 /// One row per vehicle line in a placement
 model PlacementAllocation {
   id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  placementId     String           @db.Uuid @map("placement_id")
+  placementId     String           @map("placement_id") @db.Uuid
   lineNo          Int              @map("line_no")
   source          AllocationSource
-  vendorId        String?          @db.Uuid @map("vendor_id")
-  vehicleId       String?          @db.Uuid @map("vehicle_id")
-  driverId        String?          @db.Uuid @map("driver_id")
-  quoteId         String?          @db.Uuid @map("quote_id")
+  vendorId        String?          @map("vendor_id") @db.Uuid
+  vehicleId       String?          @map("vehicle_id") @db.Uuid
+  driverId        String?          @map("driver_id") @db.Uuid
+  quoteId         String?          @map("quote_id") @db.Uuid
   ratePaise       BigInt?          @map("rate_paise")
   isInternalRate  Boolean          @default(false) @map("is_internal_rate")
   status          AllocationStatus @default(PENDING)
-  vehicleRegNo    String?          @db.VarChar(15) @map("vehicle_reg_no")
-  driverName      String?          @db.VarChar(100) @map("driver_name")
-  driverMobile    String?          @db.VarChar(15) @map("driver_mobile")
-  reportingAt     DateTime?        @db.Timestamptz(3) @map("reporting_at")
-  confirmedAt     DateTime?        @db.Timestamptz(3) @map("confirmed_at")
-  confirmedById   String?          @db.Uuid @map("confirmed_by_id")
-  backedOutAt     DateTime?        @db.Timestamptz(3) @map("backed_out_at")
-  completedAt     DateTime?        @db.Timestamptz(3) @map("completed_at")
-  backOutReasonId String?          @db.Uuid @map("back_out_reason_id")
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy       String?          @db.Uuid @map("created_by")
+  vehicleRegNo    String?          @map("vehicle_reg_no") @db.VarChar(15)
+  driverName      String?          @map("driver_name") @db.VarChar(100)
+  driverMobile    String?          @map("driver_mobile") @db.VarChar(15)
+  reportingAt     DateTime?        @map("reporting_at") @db.Timestamptz(3)
+  confirmedAt     DateTime?        @map("confirmed_at") @db.Timestamptz(3)
+  confirmedById   String?          @map("confirmed_by_id") @db.Uuid
+  backedOutAt     DateTime?        @map("backed_out_at") @db.Timestamptz(3)
+  completedAt     DateTime?        @map("completed_at") @db.Timestamptz(3)
+  backOutReasonId String?          @map("back_out_reason_id") @db.Uuid
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy       String?          @map("created_by") @db.Uuid
   placement       Placement        @relation("PlacementAllocation_placement", fields: [placementId], references: [id], onDelete: Cascade)
   vendor          Vendor?          @relation("PlacementAllocation_vendor", fields: [vendorId], references: [id])
   vehicle         Vehicle?         @relation("PlacementAllocation_vehicle", fields: [vehicleId], references: [id])
@@ -1810,27 +1811,27 @@ model PlacementAllocation {
 /// Who a requirement was distributed to (exactly one of enquiry/placement set)
 model RequirementRecipient {
   id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  enquiryId      String?        @db.Uuid @map("enquiry_id")
-  placementId    String?        @db.Uuid @map("placement_id")
+  enquiryId      String?        @map("enquiry_id") @db.Uuid
+  placementId    String?        @map("placement_id") @db.Uuid
   kind           RecipientKind
-  vendorId       String?        @db.Uuid @map("vendor_id")
-  branchId       String?        @db.Uuid @map("branch_id")
-  employeeId     String?        @db.Uuid @map("employee_id")
+  vendorId       String?        @map("vendor_id") @db.Uuid
+  branchId       String?        @map("branch_id") @db.Uuid
+  employeeId     String?        @map("employee_id") @db.Uuid
   channel        Channel?
   rank           Int?
   matchTrace     Json?          @map("match_trace")
   contactStatus  ContactStatus  @default(SENT) @map("contact_status")
   deliveryStatus DeliveryStatus @default(QUEUED) @map("delivery_status")
-  providerMsgId  String?        @db.VarChar(100) @map("provider_msg_id")
-  sentAt         DateTime?      @db.Timestamptz(3) @map("sent_at")
-  deliveredAt    DateTime?      @db.Timestamptz(3) @map("delivered_at")
-  readAt         DateTime?      @db.Timestamptz(3) @map("read_at")
-  openedAt       DateTime?      @db.Timestamptz(3) @map("opened_at")
-  respondedAt    DateTime?      @db.Timestamptz(3) @map("responded_at")
+  providerMsgId  String?        @map("provider_msg_id") @db.VarChar(100)
+  sentAt         DateTime?      @map("sent_at") @db.Timestamptz(3)
+  deliveredAt    DateTime?      @map("delivered_at") @db.Timestamptz(3)
+  readAt         DateTime?      @map("read_at") @db.Timestamptz(3)
+  openedAt       DateTime?      @map("opened_at") @db.Timestamptz(3)
+  respondedAt    DateTime?      @map("responded_at") @db.Timestamptz(3)
   addedManually  Boolean        @default(false) @map("added_manually")
-  createdAt      DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?        @db.Uuid @map("created_by")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?        @map("created_by") @db.Uuid
   enquiry        Enquiry?       @relation("RequirementRecipient_enquiry", fields: [enquiryId], references: [id], onDelete: Cascade)
   placement      Placement?     @relation("RequirementRecipient_placement", fields: [placementId], references: [id], onDelete: Cascade)
   vendor         Vendor?        @relation("RequirementRecipient_vendor", fields: [vendorId], references: [id])
@@ -1852,32 +1853,32 @@ model RequirementRecipient {
 /// Vendor rate for a requirement line
 model Quote {
   id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  enquiryId            String?               @db.Uuid @map("enquiry_id")
-  placementId          String?               @db.Uuid @map("placement_id")
-  enquiryLineId        String?               @db.Uuid @map("enquiry_line_id")
-  vendorId             String                @db.Uuid @map("vendor_id")
-  vehicleTypeId        String?               @db.Uuid @map("vehicle_type_id")
+  enquiryId            String?               @map("enquiry_id") @db.Uuid
+  placementId          String?               @map("placement_id") @db.Uuid
+  enquiryLineId        String?               @map("enquiry_line_id") @db.Uuid
+  vendorId             String                @map("vendor_id") @db.Uuid
+  vehicleTypeId        String?               @map("vehicle_type_id") @db.Uuid
   ratePaise            BigInt                @map("rate_paise")
   rate2Paise           BigInt?               @map("rate2_paise")
   qtyAvailable         Int                   @default(1) @map("qty_available")
   availability         Availability          @default(NOW)
-  availableAt          DateTime?             @db.Timestamptz(3) @map("available_at")
-  validTill            DateTime?             @db.Timestamptz(3) @map("valid_till")
+  availableAt          DateTime?             @map("available_at") @db.Timestamptz(3)
+  validTill            DateTime?             @map("valid_till") @db.Timestamptz(3)
   remarks              String?               @db.Text
   source               QuoteSource
-  enteredById          String?               @db.Uuid @map("entered_by_id")
+  enteredById          String?               @map("entered_by_id") @db.Uuid
   isAssisted           Boolean               @default(false) @map("is_assisted")
   status               QuoteStatus           @default(SUBMITTED)
   isLate               Boolean               @default(false) @map("is_late")
   revisionNo           Int                   @default(1) @map("revision_no")
   benchmark            Json?
   anomalyFlag          Boolean               @default(false) @map("anomaly_flag")
-  clientRequestId      String?               @db.VarChar(64) @map("client_request_id") @unique
-  receivedAt           DateTime              @db.Timestamptz(3) @default(now()) @map("received_at")
-  lockedAt             DateTime?             @db.Timestamptz(3) @map("locked_at")
-  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?               @db.Uuid @map("created_by")
+  clientRequestId      String?               @unique @map("client_request_id") @db.VarChar(64)
+  receivedAt           DateTime              @default(now()) @map("received_at") @db.Timestamptz(3)
+  lockedAt             DateTime?             @map("locked_at") @db.Timestamptz(3)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?               @map("created_by") @db.Uuid
   enquiry              Enquiry?              @relation("Quote_enquiry", fields: [enquiryId], references: [id])
   placement            Placement?            @relation("Quote_placement", fields: [placementId], references: [id])
   enquiryLine          EnquiryLine?          @relation("Quote_enquiryLine", fields: [enquiryLineId], references: [id])
@@ -1899,20 +1900,20 @@ model Quote {
 /// Immutable history of each quote edit
 model QuoteRevision {
   id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  quoteId      String       @db.Uuid @map("quote_id")
+  quoteId      String       @map("quote_id") @db.Uuid
   revisionNo   Int          @map("revision_no")
   ratePaise    BigInt       @map("rate_paise")
   rate2Paise   BigInt?      @map("rate2_paise")
   qtyAvailable Int          @map("qty_available")
   availability Availability
-  availableAt  DateTime?    @db.Timestamptz(3) @map("available_at")
+  availableAt  DateTime?    @map("available_at") @db.Timestamptz(3)
   remarks      String?      @db.Text
   source       QuoteSource
-  changedById  String?      @db.Uuid @map("changed_by_id")
+  changedById  String?      @map("changed_by_id") @db.Uuid
   reason       String?      @db.VarChar(200)
-  createdAt    DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt    DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy    String?      @db.Uuid @map("created_by")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    String?      @map("created_by") @db.Uuid
   quote        Quote        @relation("QuoteRevision_quote", fields: [quoteId], references: [id], onDelete: Cascade)
   changedBy    User?        @relation("QuoteRevision_changedBy", fields: [changedById], references: [id])
 
@@ -1924,16 +1925,16 @@ model QuoteRevision {
 /// Signed single-use quote link / WhatsApp Flow token
 model QuoteToken {
   id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tokenHash   String            @db.VarChar(64) @map("token_hash") @unique
+  tokenHash   String            @unique @map("token_hash") @db.VarChar(64)
   purpose     QuoteTokenPurpose
-  enquiryId   String?           @db.Uuid @map("enquiry_id")
-  placementId String?           @db.Uuid @map("placement_id")
-  vendorId    String            @db.Uuid @map("vendor_id")
-  expiresAt   DateTime          @db.Timestamptz(3) @map("expires_at")
-  usedAt      DateTime?         @db.Timestamptz(3) @map("used_at")
-  createdAt   DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt   DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy   String?           @db.Uuid @map("created_by")
+  enquiryId   String?           @map("enquiry_id") @db.Uuid
+  placementId String?           @map("placement_id") @db.Uuid
+  vendorId    String            @map("vendor_id") @db.Uuid
+  expiresAt   DateTime          @map("expires_at") @db.Timestamptz(3)
+  usedAt      DateTime?         @map("used_at") @db.Timestamptz(3)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?           @map("created_by") @db.Uuid
   enquiry     Enquiry?          @relation("QuoteToken_enquiry", fields: [enquiryId], references: [id])
   placement   Placement?        @relation("QuoteToken_placement", fields: [placementId], references: [id])
   vendor      Vendor            @relation("QuoteToken_vendor", fields: [vendorId], references: [id])
@@ -1947,18 +1948,18 @@ model QuoteToken {
 /// Token for legacy software acceptance (Phase 3)
 model PlacementToken {
   id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  placementId   String               @db.Uuid @map("placement_id")
-  allocationId  String?              @db.Uuid @map("allocation_id") @unique
-  token         String               @db.VarChar(24) @unique
+  placementId   String               @map("placement_id") @db.Uuid
+  allocationId  String?              @unique @map("allocation_id") @db.Uuid
+  token         String               @unique @db.VarChar(24)
   status        TokenStatus          @default(ISSUED)
-  issuedAt      DateTime             @db.Timestamptz(3) @default(now()) @map("issued_at")
-  expiresAt     DateTime?            @db.Timestamptz(3) @map("expires_at")
-  consumedAt    DateTime?            @db.Timestamptz(3) @map("consumed_at")
-  legacyRef     String?              @db.VarChar(80) @map("legacy_ref")
-  revokedReason String?              @db.VarChar(200) @map("revoked_reason")
-  createdAt     DateTime             @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt     DateTime             @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy     String?              @db.Uuid @map("created_by")
+  issuedAt      DateTime             @default(now()) @map("issued_at") @db.Timestamptz(3)
+  expiresAt     DateTime?            @map("expires_at") @db.Timestamptz(3)
+  consumedAt    DateTime?            @map("consumed_at") @db.Timestamptz(3)
+  legacyRef     String?              @map("legacy_ref") @db.VarChar(80)
+  revokedReason String?              @map("revoked_reason") @db.VarChar(200)
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?              @map("created_by") @db.Uuid
   placement     Placement            @relation("PlacementToken_placement", fields: [placementId], references: [id])
   allocation    PlacementAllocation? @relation("PlacementToken_allocation", fields: [allocationId], references: [id])
 
@@ -1974,29 +1975,29 @@ model PlacementToken {
 model Task {
   id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type             TaskType
-  enquiryId        String?          @db.Uuid @map("enquiry_id")
-  placementId      String?          @db.Uuid @map("placement_id")
-  emailThreadId    String?          @db.Uuid @map("email_thread_id")
-  assigneeId       String           @db.Uuid @map("assignee_id")
-  backupId         String?          @db.Uuid @map("backup_id")
-  branchId         String           @db.Uuid @map("branch_id")
+  enquiryId        String?          @map("enquiry_id") @db.Uuid
+  placementId      String?          @map("placement_id") @db.Uuid
+  emailThreadId    String?          @map("email_thread_id") @db.Uuid
+  assigneeId       String           @map("assignee_id") @db.Uuid
+  backupId         String?          @map("backup_id") @db.Uuid
+  branchId         String           @map("branch_id") @db.Uuid
   priority         Priority         @default(NORMAL)
   status           TaskStatus       @default(OPEN)
-  ackDueAt         DateTime?        @db.Timestamptz(3) @map("ack_due_at")
-  dueAt            DateTime         @db.Timestamptz(3) @map("due_at")
-  acknowledgedAt   DateTime?        @db.Timestamptz(3) @map("acknowledged_at")
-  acknowledgedById String?          @db.Uuid @map("acknowledged_by_id")
-  completedAt      DateTime?        @db.Timestamptz(3) @map("completed_at")
+  ackDueAt         DateTime?        @map("ack_due_at") @db.Timestamptz(3)
+  dueAt            DateTime         @map("due_at") @db.Timestamptz(3)
+  acknowledgedAt   DateTime?        @map("acknowledged_at") @db.Timestamptz(3)
+  acknowledgedById String?          @map("acknowledged_by_id") @db.Uuid
+  completedAt      DateTime?        @map("completed_at") @db.Timestamptz(3)
   escalationLevel  Int              @default(0) @map("escalation_level")
   overdue          Boolean          @default(false)
-  pausedAt         DateTime?        @db.Timestamptz(3) @map("paused_at")
+  pausedAt         DateTime?        @map("paused_at") @db.Timestamptz(3)
   pausedTotalSec   Int              @default(0) @map("paused_total_sec")
-  pauseReasonId    String?          @db.Uuid @map("pause_reason_id")
+  pauseReasonId    String?          @map("pause_reason_id") @db.Uuid
   policy           Json
   timerVersion     Int              @default(1) @map("timer_version")
-  createdAt        DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?          @db.Uuid @map("created_by")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?          @map("created_by") @db.Uuid
   enquiry          Enquiry?         @relation("Task_enquiry", fields: [enquiryId], references: [id])
   placement        Placement?       @relation("Task_placement", fields: [placementId], references: [id])
   emailThread      EmailThread?     @relation("Task_emailThread", fields: [emailThreadId], references: [id])
@@ -2024,19 +2025,19 @@ model Task {
 /// One row per escalation level fired
 model TaskEscalation {
   id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  taskId           String           @db.Uuid @map("task_id")
+  taskId           String           @map("task_id") @db.Uuid
   level            Int
   reason           EscalationReason
-  targetEmployeeId String           @db.Uuid @map("target_employee_id")
-  notifiedIds      String[]         @db.Uuid @map("notified_ids")
+  targetEmployeeId String           @map("target_employee_id") @db.Uuid
+  notifiedIds      String[]         @map("notified_ids") @db.Uuid
   skippedLevels    Json?            @map("skipped_levels")
-  jobId            String           @db.VarChar(80) @map("job_id")
-  firedAt          DateTime         @db.Timestamptz(3) @default(now()) @map("fired_at")
-  acknowledgedAt   DateTime?        @db.Timestamptz(3) @map("acknowledged_at")
-  acknowledgedById String?          @db.Uuid @map("acknowledged_by_id")
-  createdAt        DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?          @db.Uuid @map("created_by")
+  jobId            String           @map("job_id") @db.VarChar(80)
+  firedAt          DateTime         @default(now()) @map("fired_at") @db.Timestamptz(3)
+  acknowledgedAt   DateTime?        @map("acknowledged_at") @db.Timestamptz(3)
+  acknowledgedById String?          @map("acknowledged_by_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?          @map("created_by") @db.Uuid
   task             Task             @relation("TaskEscalation_task", fields: [taskId], references: [id], onDelete: Cascade)
   targetEmployee   Employee         @relation("TaskEscalation_targetEmployee", fields: [targetEmployeeId], references: [id])
   acknowledgedBy   Employee?        @relation("TaskEscalation_acknowledgedBy", fields: [acknowledgedById], references: [id])
@@ -2050,11 +2051,11 @@ model TaskEscalation {
 /// Task history
 model TaskEvent {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  taskId    String   @db.Uuid @map("task_id")
+  taskId    String   @map("task_id") @db.Uuid
   event     String   @db.VarChar(30)
-  actorId   String?  @db.Uuid @map("actor_id")
+  actorId   String?  @map("actor_id") @db.Uuid
   data      Json?
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   task      Task     @relation("TaskEvent_task", fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([taskId, createdAt])
@@ -2067,15 +2068,15 @@ model TaskEvent {
 
 /// Completed placements only; range-partitioned by month on placed_at
 model RateHistory {
-  id            String               @db.Uuid @default(dbgenerated("gen_random_uuid()"))
-  placedAt      DateTime             @db.Timestamptz(3) @map("placed_at")
-  placementId   String               @db.Uuid @map("placement_id")
-  allocationId  String?              @db.Uuid @map("allocation_id")
-  routeId       String               @db.Uuid @map("route_id")
-  vehicleTypeId String               @db.Uuid @map("vehicle_type_id")
-  vendorId      String?              @db.Uuid @map("vendor_id")
-  branchId      String               @db.Uuid @map("branch_id")
-  clientId      String?              @db.Uuid @map("client_id")
+  id            String               @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  placedAt      DateTime             @map("placed_at") @db.Timestamptz(3)
+  placementId   String               @map("placement_id") @db.Uuid
+  allocationId  String?              @map("allocation_id") @db.Uuid
+  routeId       String               @map("route_id") @db.Uuid
+  vehicleTypeId String               @map("vehicle_type_id") @db.Uuid
+  vendorId      String?              @map("vendor_id") @db.Uuid
+  branchId      String               @map("branch_id") @db.Uuid
+  clientId      String?              @map("client_id") @db.Uuid
   ratePaise     BigInt               @map("rate_paise")
   qty           Int                  @default(1)
   sourceVehicle VehicleSource        @map("source_vehicle")
@@ -2103,7 +2104,7 @@ model RateHistory {
 model AggDailyBranch {
   id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   date                    DateTime @db.Date
-  branchId                String   @db.Uuid @map("branch_id")
+  branchId                String   @map("branch_id") @db.Uuid
   enquiriesReceived       Int      @default(0) @map("enquiries_received")
   enquiriesGoodRate       Int      @default(0) @map("enquiries_good_rate")
   enquiriesRateSent       Int      @default(0) @map("enquiries_rate_sent")
@@ -2125,9 +2126,9 @@ model AggDailyBranch {
   emailsReplied           Int      @default(0) @map("emails_replied")
   avgEmailReplySec        Int?     @map("avg_email_reply_sec")
   messageCostPaise        BigInt   @default(0) @map("message_cost_paise")
-  createdAt               DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt               DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy               String?  @db.Uuid @map("created_by")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy               String?  @map("created_by") @db.Uuid
   branch                  Branch   @relation("AggDailyBranch_branch", fields: [branchId], references: [id])
 
   @@unique([date, branchId])
@@ -2139,9 +2140,9 @@ model AggDailyBranch {
 model AggDailyVendorRoute {
   id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   date             DateTime    @db.Date
-  vendorId         String      @db.Uuid @map("vendor_id")
-  routeId          String      @db.Uuid @map("route_id")
-  vehicleTypeId    String      @db.Uuid @map("vehicle_type_id")
+  vendorId         String      @map("vendor_id") @db.Uuid
+  routeId          String      @map("route_id") @db.Uuid
+  vehicleTypeId    String      @map("vehicle_type_id") @db.Uuid
   requirementsSent Int         @default(0) @map("requirements_sent")
   responded        Int         @default(0)
   quotes           Int         @default(0)
@@ -2151,9 +2152,9 @@ model AggDailyVendorRoute {
   minRatePaise     BigInt?     @map("min_rate_paise")
   sumRatePaise     BigInt      @default(0) @map("sum_rate_paise")
   avgResponseSec   Int?        @map("avg_response_sec")
-  createdAt        DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime    @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?     @db.Uuid @map("created_by")
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?     @map("created_by") @db.Uuid
   vendor           Vendor      @relation("AggDailyVendorRoute_vendor", fields: [vendorId], references: [id])
   route            Route       @relation("AggDailyVendorRoute_route", fields: [routeId], references: [id])
   vehicleType      VehicleType @relation("AggDailyVendorRoute_vehicleType", fields: [vehicleTypeId], references: [id])
@@ -2169,8 +2170,8 @@ model AggDailyVendorRoute {
 model AggDailyEmployee {
   id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   date                DateTime @db.Date
-  employeeId          String   @db.Uuid @map("employee_id")
-  branchId            String?  @db.Uuid @map("branch_id")
+  employeeId          String   @map("employee_id") @db.Uuid
+  branchId            String?  @map("branch_id") @db.Uuid
   tasksHandled        Int      @default(0) @map("tasks_handled")
   avgAckSec           Int?     @map("avg_ack_sec")
   slaBreaches         Int      @default(0) @map("sla_breaches")
@@ -2179,9 +2180,9 @@ model AggDailyEmployee {
   enquiriesConverted  Int      @default(0) @map("enquiries_converted")
   emailsAnswered      Int      @default(0) @map("emails_answered")
   avgEmailReplySec    Int?     @map("avg_email_reply_sec")
-  createdAt           DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt           DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy           String?  @db.Uuid @map("created_by")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?  @map("created_by") @db.Uuid
   employee            Employee @relation("AggDailyEmployee_employee", fields: [employeeId], references: [id])
   branch              Branch?  @relation("AggDailyEmployee_branch", fields: [branchId], references: [id])
 
@@ -2195,8 +2196,8 @@ model AggDailyEmployee {
 model AggDailyFunnel {
   id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   date                DateTime  @db.Date
-  branchId            String?   @db.Uuid @map("branch_id")
-  employeeId          String?   @db.Uuid @map("employee_id")
+  branchId            String?   @map("branch_id") @db.Uuid
+  employeeId          String?   @map("employee_id") @db.Uuid
   received            Int       @default(0)
   goodRate            Int       @default(0) @map("good_rate")
   rateSent            Int       @default(0) @map("rate_sent")
@@ -2206,9 +2207,9 @@ model AggDailyFunnel {
   placed              Int       @default(0)
   failed              Int       @default(0)
   lostByReason        Json?     @map("lost_by_reason")
-  createdAt           DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt           DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy           String?   @db.Uuid @map("created_by")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?   @map("created_by") @db.Uuid
   branch              Branch?   @relation("AggDailyFunnel_branch", fields: [branchId], references: [id])
   employee            Employee? @relation("AggDailyFunnel_employee", fields: [employeeId], references: [id])
 
@@ -2222,16 +2223,16 @@ model AggDailyFunnel {
 model Scorecard {
   id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   subjectType ScoreSubject @map("subject_type")
-  subjectId   String       @db.Uuid @map("subject_id")
+  subjectId   String       @map("subject_id") @db.Uuid
   periodType  PeriodType   @map("period_type")
-  periodStart DateTime     @db.Date @map("period_start")
-  score       Decimal      @db.Decimal(5,2)
+  periodStart DateTime     @map("period_start") @db.Date
+  score       Decimal      @db.Decimal(5, 2)
   rank        Int?
   sampleSize  Int          @default(0) @map("sample_size")
   metrics     Json
-  createdAt   DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt   DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy   String?      @db.Uuid @map("created_by")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?      @map("created_by") @db.Uuid
 
   @@unique([subjectType, subjectId, periodType, periodStart])
   @@map("scorecards")
@@ -2250,15 +2251,16 @@ model MessageTemplate {
   category           TemplateCategory
   body               String           @db.Text
   variables          String[]
-  waTemplateName     String?          @db.VarChar(100) @map("wa_template_name")
-  providerTemplateId String?          @db.VarChar(60) @map("provider_template_id")
+  waTemplateName     String?          @map("wa_template_name") @db.VarChar(100)
+  providerTemplateId String?          @map("provider_template_id") @db.VarChar(60)
   providerStatus     TemplateStatus   @default(DRAFT) @map("provider_status")
-  rejectionReason    String?          @db.VarChar(300) @map("rejection_reason")
+  providerCategory   String?          @map("provider_category") @db.VarChar(20)
+  rejectionReason    String?          @map("rejection_reason") @db.VarChar(300)
   buttons            Json?
-  flowId             String?          @db.VarChar(60) @map("flow_id")
-  createdAt          DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt          DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy          String?          @db.Uuid @map("created_by")
+  flowId             String?          @map("flow_id") @db.VarChar(60)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy          String?          @map("created_by") @db.Uuid
   isActive           Boolean          @default(true) @map("is_active")
   messages           Message[]        @relation("Message_template")
 
@@ -2270,36 +2272,38 @@ model MessageTemplate {
 model Message {
   id                       String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   channel                  Channel
-  templateId               String?          @db.Uuid @map("template_id")
-  recipientVendorContactId String?          @db.Uuid @map("recipient_vendor_contact_id")
-  recipientEmployeeId      String?          @db.Uuid @map("recipient_employee_id")
-  recipientAddress         String           @db.VarChar(150) @map("recipient_address")
+  templateId               String?          @map("template_id") @db.Uuid
+  recipientVendorContactId String?          @map("recipient_vendor_contact_id") @db.Uuid
+  recipientEmployeeId      String?          @map("recipient_employee_id") @db.Uuid
+  recipientAddress         String           @map("recipient_address") @db.VarChar(150)
   language                 Language         @default(EN)
-  entityType               String?          @db.VarChar(40) @map("entity_type")
-  entityId                 String?          @db.Uuid @map("entity_id")
+  entityType               String?          @map("entity_type") @db.VarChar(40)
+  entityId                 String?          @map("entity_id") @db.Uuid
   payload                  Json?
-  idempotencyKey           String           @db.VarChar(100) @map("idempotency_key") @unique
-  providerMsgId            String?          @db.VarChar(120) @map("provider_msg_id")
+  idempotencyKey           String           @unique @map("idempotency_key") @db.VarChar(100)
+  providerMsgId            String?          @map("provider_msg_id") @db.VarChar(120)
   status                   DeliveryStatus   @default(QUEUED)
   attempts                 Int              @default(0)
-  errorCode                String?          @db.VarChar(40) @map("error_code")
+  errorCode                String?          @map("error_code") @db.VarChar(40)
   error                    String?          @db.VarChar(500)
   billable                 Boolean          @default(false)
-  costCategory             String?          @db.VarChar(20) @map("cost_category")
+  costCategory             String?          @map("cost_category") @db.VarChar(20)
   costPaise                BigInt?          @map("cost_paise")
-  fallbackOfId             String?          @db.Uuid @map("fallback_of_id")
-  queuedAt                 DateTime         @db.Timestamptz(3) @default(now()) @map("queued_at")
-  sentAt                   DateTime?        @db.Timestamptz(3) @map("sent_at")
-  deliveredAt              DateTime?        @db.Timestamptz(3) @map("delivered_at")
-  readAt                   DateTime?        @db.Timestamptz(3) @map("read_at")
-  failedAt                 DateTime?        @db.Timestamptz(3) @map("failed_at")
-  createdAt                DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt                DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy                String?          @db.Uuid @map("created_by")
+  fallbackOfId             String?          @map("fallback_of_id") @db.Uuid
+  branchId                 String?          @map("branch_id") @db.Uuid
+  queuedAt                 DateTime         @default(now()) @map("queued_at") @db.Timestamptz(3)
+  sentAt                   DateTime?        @map("sent_at") @db.Timestamptz(3)
+  deliveredAt              DateTime?        @map("delivered_at") @db.Timestamptz(3)
+  readAt                   DateTime?        @map("read_at") @db.Timestamptz(3)
+  failedAt                 DateTime?        @map("failed_at") @db.Timestamptz(3)
+  createdAt                DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                String?          @map("created_by") @db.Uuid
   template                 MessageTemplate? @relation("Message_template", fields: [templateId], references: [id])
   recipientVendorContact   VendorContact?   @relation("Message_recipientVendorContact", fields: [recipientVendorContactId], references: [id])
   recipientEmployee        Employee?        @relation("Message_recipientEmployee", fields: [recipientEmployeeId], references: [id])
   fallbackOf               Message?         @relation("Message_fallbackOf", fields: [fallbackOfId], references: [id])
+  branch                   Branch?          @relation("Message_branch", fields: [branchId], references: [id])
   messagesAsFallbackOf     Message[]        @relation("Message_fallbackOf")
   waMessages               WaMessage[]      @relation("WaMessage_message")
 
@@ -2311,30 +2315,31 @@ model Message {
   @@index([recipientVendorContactId])
   @@index([recipientEmployeeId])
   @@index([fallbackOfId])
+  @@index([branchId, createdAt])
   @@map("messages")
 }
 
 /// WhatsApp thread with one contact number
 model WaConversation {
   id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  phoneNumberId      String             @db.VarChar(30) @map("phone_number_id")
-  contactPhone       String             @db.VarChar(15) @map("contact_phone")
-  vendorId           String?            @db.Uuid @map("vendor_id")
-  vendorContactId    String?            @db.Uuid @map("vendor_contact_id")
-  assignedToId       String?            @db.Uuid @map("assigned_to_id")
-  branchId           String?            @db.Uuid @map("branch_id")
+  phoneNumberId      String             @map("phone_number_id") @db.VarChar(30)
+  contactPhone       String             @map("contact_phone") @db.VarChar(15)
+  vendorId           String?            @map("vendor_id") @db.Uuid
+  vendorContactId    String?            @map("vendor_contact_id") @db.Uuid
+  assignedToId       String?            @map("assigned_to_id") @db.Uuid
+  branchId           String?            @map("branch_id") @db.Uuid
   status             ConversationStatus @default(NEW)
-  lastInboundAt      DateTime?          @db.Timestamptz(3) @map("last_inbound_at")
-  lastOutboundAt     DateTime?          @db.Timestamptz(3) @map("last_outbound_at")
-  lastMessageAt      DateTime?          @db.Timestamptz(3) @map("last_message_at")
+  lastInboundAt      DateTime?          @map("last_inbound_at") @db.Timestamptz(3)
+  lastOutboundAt     DateTime?          @map("last_outbound_at") @db.Timestamptz(3)
+  lastMessageAt      DateTime?          @map("last_message_at") @db.Timestamptz(3)
   unreadCount        Int                @default(0) @map("unread_count")
-  linkedEnquiryId    String?            @db.Uuid @map("linked_enquiry_id")
-  linkedPlacementId  String?            @db.Uuid @map("linked_placement_id")
-  firstResponseDueAt DateTime?          @db.Timestamptz(3) @map("first_response_due_at")
-  firstRespondedAt   DateTime?          @db.Timestamptz(3) @map("first_responded_at")
-  createdAt          DateTime           @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt          DateTime           @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy          String?            @db.Uuid @map("created_by")
+  linkedEnquiryId    String?            @map("linked_enquiry_id") @db.Uuid
+  linkedPlacementId  String?            @map("linked_placement_id") @db.Uuid
+  firstResponseDueAt DateTime?          @map("first_response_due_at") @db.Timestamptz(3)
+  firstRespondedAt   DateTime?          @map("first_responded_at") @db.Timestamptz(3)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy          String?            @map("created_by") @db.Uuid
   vendor             Vendor?            @relation("WaConversation_vendor", fields: [vendorId], references: [id])
   vendorContact      VendorContact?     @relation("WaConversation_vendorContact", fields: [vendorContactId], references: [id])
   assignedTo         Employee?          @relation("WaConversation_assignedTo", fields: [assignedToId], references: [id])
@@ -2358,21 +2363,22 @@ model WaConversation {
 /// Individual WhatsApp message
 model WaMessage {
   id                   String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversationId       String         @db.Uuid @map("conversation_id")
+  conversationId       String         @map("conversation_id") @db.Uuid
   direction            Direction
   type                 WaMessageType
   body                 String?        @db.Text
-  mediaFileId          String?        @db.Uuid @map("media_file_id")
-  providerMsgId        String?        @db.VarChar(120) @map("provider_msg_id") @unique
-  replyToProviderMsgId String?        @db.VarChar(120) @map("reply_to_provider_msg_id")
+  mediaFileId          String?        @map("media_file_id") @db.Uuid
+  providerMsgId        String?        @unique @map("provider_msg_id") @db.VarChar(120)
+  replyToProviderMsgId String?        @map("reply_to_provider_msg_id") @db.VarChar(120)
   status               DeliveryStatus @default(QUEUED)
-  messageId            String?        @db.Uuid @map("message_id")
-  sentById             String?        @db.Uuid @map("sent_by_id")
+  messageId            String?        @map("message_id") @db.Uuid
+  sentById             String?        @map("sent_by_id") @db.Uuid
   aiExtract            Json?          @map("ai_extract")
+  meta                 Json?
   timestamp            DateTime       @db.Timestamptz(3)
-  createdAt            DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt            DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy            String?        @db.Uuid @map("created_by")
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy            String?        @map("created_by") @db.Uuid
   conversation         WaConversation @relation("WaMessage_conversation", fields: [conversationId], references: [id], onDelete: Cascade)
   mediaFile            FileObject?    @relation("WaMessage_mediaFile", fields: [mediaFileId], references: [id])
   message              Message?       @relation("WaMessage_message", fields: [messageId], references: [id])
@@ -2393,9 +2399,9 @@ model QuickReply {
   channel   Channel  @default(WHATSAPP)
   title     String   @db.VarChar(80)
   body      String   @db.Text
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?  @db.Uuid @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
   isActive  Boolean  @default(true) @map("is_active")
 
   @@unique([code, language, channel])
@@ -2406,16 +2412,16 @@ model QuickReply {
 model WebhookEvent {
   id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   provider       String    @db.VarChar(20)
-  eventId        String    @db.VarChar(150) @map("event_id")
+  eventId        String    @map("event_id") @db.VarChar(150)
   signatureValid Boolean   @map("signature_valid")
   payload        Json
-  status         String    @db.VarChar(15) @default("RECEIVED")
-  receivedAt     DateTime  @db.Timestamptz(3) @default(now()) @map("received_at")
-  processedAt    DateTime? @db.Timestamptz(3) @map("processed_at")
+  status         String    @default("RECEIVED") @db.VarChar(15)
+  receivedAt     DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt    DateTime? @map("processed_at") @db.Timestamptz(3)
   error          String?   @db.VarChar(500)
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?   @db.Uuid @map("created_by")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?   @map("created_by") @db.Uuid
 
   @@unique([provider, eventId])
   @@index([status, receivedAt])
@@ -2425,19 +2431,21 @@ model WebhookEvent {
 /// In-app notification inbox
 model Notification {
   id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId         String    @db.Uuid @map("user_id")
+  userId         String    @map("user_id") @db.Uuid
   type           String    @db.VarChar(40)
-  titleKey       String    @db.VarChar(80) @map("title_key")
+  titleKey       String    @map("title_key") @db.VarChar(80)
+  bodyKey        String?   @map("body_key") @db.VarChar(80)
+  deepLink       String?   @map("deep_link") @db.VarChar(200)
   params         Json?
   severity       Severity  @default(INFO)
-  entityType     String?   @db.VarChar(40) @map("entity_type")
-  entityId       String?   @db.Uuid @map("entity_id")
+  entityType     String?   @map("entity_type") @db.VarChar(40)
+  entityId       String?   @map("entity_id") @db.Uuid
   requiresAck    Boolean   @default(false) @map("requires_ack")
-  acknowledgedAt DateTime? @db.Timestamptz(3) @map("acknowledged_at")
-  readAt         DateTime? @db.Timestamptz(3) @map("read_at")
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?   @db.Uuid @map("created_by")
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.Timestamptz(3)
+  readAt         DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?   @map("created_by") @db.Uuid
   user           User      @relation("Notification_user", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt, createdAt(sort: Desc)])
@@ -2447,13 +2455,13 @@ model Notification {
 /// Mute non-critical events per channel
 model NotificationPreference {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String   @db.Uuid @map("user_id")
-  eventType String   @db.VarChar(40) @map("event_type")
+  userId    String   @map("user_id") @db.Uuid
+  eventType String   @map("event_type") @db.VarChar(40)
   channel   Channel
   muted     Boolean  @default(false)
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?  @db.Uuid @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
   user      User     @relation("NotificationPreference_user", fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventType, channel])
@@ -2464,16 +2472,16 @@ model NotificationPreference {
 model Announcement {
   id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title             String             @db.VarChar(150)
-  titleHi           String?            @db.VarChar(150) @map("title_hi")
+  titleHi           String?            @map("title_hi") @db.VarChar(150)
   body              String             @db.Text
-  bodyHi            String?            @db.Text @map("body_hi")
+  bodyHi            String?            @map("body_hi") @db.Text
   audience          Json
-  publishAt         DateTime           @db.Timestamptz(3) @default(now()) @map("publish_at")
-  expiresAt         DateTime?          @db.Timestamptz(3) @map("expires_at")
+  publishAt         DateTime           @default(now()) @map("publish_at") @db.Timestamptz(3)
+  expiresAt         DateTime?          @map("expires_at") @db.Timestamptz(3)
   requireRead       Boolean            @default(false) @map("require_read")
-  createdAt         DateTime           @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt         DateTime           @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy         String?            @db.Uuid @map("created_by")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?            @map("created_by") @db.Uuid
   announcementReads AnnouncementRead[] @relation("AnnouncementRead_announcement")
 
   @@map("announcements")
@@ -2482,12 +2490,12 @@ model Announcement {
 /// Read receipts
 model AnnouncementRead {
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  announcementId String       @db.Uuid @map("announcement_id")
-  userId         String       @db.Uuid @map("user_id")
-  readAt         DateTime     @db.Timestamptz(3) @default(now()) @map("read_at")
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?      @db.Uuid @map("created_by")
+  announcementId String       @map("announcement_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  readAt         DateTime     @default(now()) @map("read_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?      @map("created_by") @db.Uuid
   announcement   Announcement @relation("AnnouncementRead_announcement", fields: [announcementId], references: [id], onDelete: Cascade)
   user           User         @relation("AnnouncementRead_user", fields: [userId], references: [id], onDelete: Cascade)
 
@@ -2499,14 +2507,14 @@ model AnnouncementRead {
 /// Hindi/English help video per screen
 model HelpVideo {
   id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  screenKey String      @db.VarChar(60) @map("screen_key")
+  screenKey String      @map("screen_key") @db.VarChar(60)
   language  Language
   title     String      @db.VarChar(120)
-  fileId    String?     @db.Uuid @map("file_id")
+  fileId    String?     @map("file_id") @db.Uuid
   url       String?     @db.VarChar(300)
-  createdAt DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime    @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?     @db.Uuid @map("created_by")
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?     @map("created_by") @db.Uuid
   isActive  Boolean     @default(true) @map("is_active")
   file      FileObject? @relation("HelpVideo_file", fields: [fileId], references: [id])
 
@@ -2518,15 +2526,15 @@ model HelpVideo {
 /// Post-placement client rating
 model ClientFeedback {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  placementId String    @db.Uuid @map("placement_id")
-  clientId    String    @db.Uuid @map("client_id")
+  placementId String    @map("placement_id") @db.Uuid
+  clientId    String    @map("client_id") @db.Uuid
   rating      Int
   comment     String?   @db.Text
   alertRaised Boolean   @default(false) @map("alert_raised")
-  receivedAt  DateTime  @db.Timestamptz(3) @default(now()) @map("received_at")
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt   DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy   String?   @db.Uuid @map("created_by")
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?   @map("created_by") @db.Uuid
   placement   Placement @relation("ClientFeedback_placement", fields: [placementId], references: [id])
   client      Client    @relation("ClientFeedback_client", fields: [clientId], references: [id])
 
@@ -2538,17 +2546,17 @@ model ClientFeedback {
 /// Follow-up calendar (call-backs, promised rates, renewals)
 model FollowUp {
   id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ownerId   String         @db.Uuid @map("owner_id")
-  clientId  String?        @db.Uuid @map("client_id")
-  enquiryId String?        @db.Uuid @map("enquiry_id")
+  ownerId   String         @map("owner_id") @db.Uuid
+  clientId  String?        @map("client_id") @db.Uuid
+  enquiryId String?        @map("enquiry_id") @db.Uuid
   kind      FollowUpKind
   status    FollowUpStatus @default(OPEN)
-  dueAt     DateTime       @db.Timestamptz(3) @map("due_at")
+  dueAt     DateTime       @map("due_at") @db.Timestamptz(3)
   note      String?        @db.Text
-  source    String         @db.VarChar(20) @default("MANUAL")
-  createdAt DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?        @db.Uuid @map("created_by")
+  source    String         @default("MANUAL") @db.VarChar(20)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?        @map("created_by") @db.Uuid
   owner     Employee       @relation("FollowUp_owner", fields: [ownerId], references: [id])
   client    Client?        @relation("FollowUp_client", fields: [clientId], references: [id])
   enquiry   Enquiry?       @relation("FollowUp_enquiry", fields: [enquiryId], references: [id])
@@ -2566,31 +2574,31 @@ model FollowUp {
 /// Connected mailbox
 model EmailAccount {
   id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  address           String         @db.VarChar(150) @unique
-  displayName       String?        @db.VarChar(100) @map("display_name")
+  address           String         @unique @db.VarChar(150)
+  displayName       String?        @map("display_name") @db.VarChar(100)
   provider          EmailProvider  @default(ZOHO_API)
-  zohoAccountId     String?        @db.VarChar(40) @map("zoho_account_id")
-  dataCentre        String         @db.VarChar(10) @default("in") @map("data_centre")
-  accessTokenEnc    String?        @db.Text @map("access_token_enc")
-  refreshTokenEnc   String?        @db.Text @map("refresh_token_enc")
-  tokenExpiresAt    DateTime?      @db.Timestamptz(3) @map("token_expires_at")
-  imapHost          String?        @db.VarChar(100) @map("imap_host")
-  smtpHost          String?        @db.VarChar(100) @map("smtp_host")
-  passwordEnc       String?        @db.Text @map("password_enc")
-  ownerEmployeeId   String?        @db.Uuid @map("owner_employee_id")
-  branchId          String?        @db.Uuid @map("branch_id")
-  verticalId        String?        @db.Uuid @map("vertical_id")
+  zohoAccountId     String?        @map("zoho_account_id") @db.VarChar(40)
+  dataCentre        String         @default("in") @map("data_centre") @db.VarChar(10)
+  accessTokenEnc    String?        @map("access_token_enc") @db.Text
+  refreshTokenEnc   String?        @map("refresh_token_enc") @db.Text
+  tokenExpiresAt    DateTime?      @map("token_expires_at") @db.Timestamptz(3)
+  imapHost          String?        @map("imap_host") @db.VarChar(100)
+  smtpHost          String?        @map("smtp_host") @db.VarChar(100)
+  passwordEnc       String?        @map("password_enc") @db.Text
+  ownerEmployeeId   String?        @map("owner_employee_id") @db.Uuid
+  branchId          String?        @map("branch_id") @db.Uuid
+  verticalId        String?        @map("vertical_id") @db.Uuid
   isShared          Boolean        @default(true) @map("is_shared")
   isActive          Boolean        @default(true) @map("is_active")
   aiConsent         Boolean        @default(false) @map("ai_consent")
   autoAck           Boolean        @default(false) @map("auto_ack")
   defaultSlaMinutes Int            @default(240) @map("default_sla_minutes")
   syncCursor        Json?          @map("sync_cursor")
-  lastSyncAt        DateTime?      @db.Timestamptz(3) @map("last_sync_at")
-  lastSyncError     String?        @db.VarChar(500) @map("last_sync_error")
-  createdAt         DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt         DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy         String?        @db.Uuid @map("created_by")
+  lastSyncAt        DateTime?      @map("last_sync_at") @db.Timestamptz(3)
+  lastSyncError     String?        @map("last_sync_error") @db.VarChar(500)
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?        @map("created_by") @db.Uuid
   ownerEmployee     Employee?      @relation("EmailAccount_ownerEmployee", fields: [ownerEmployeeId], references: [id])
   branch            Branch?        @relation("EmailAccount_branch", fields: [branchId], references: [id])
   vertical          Vertical?      @relation("EmailAccount_vertical", fields: [verticalId], references: [id])
@@ -2606,28 +2614,28 @@ model EmailAccount {
 /// Conversation grouped by Message-ID chain
 model EmailThread {
   id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId        String            @db.Uuid @map("account_id")
-  threadKey        String            @db.VarChar(64) @map("thread_key")
+  accountId        String            @map("account_id") @db.Uuid
+  threadKey        String            @map("thread_key") @db.VarChar(64)
   subject          String            @db.VarChar(300)
-  clientId         String?           @db.Uuid @map("client_id")
-  vendorId         String?           @db.Uuid @map("vendor_id")
-  enquiryId        String?           @db.Uuid @map("enquiry_id")
-  placementId      String?           @db.Uuid @map("placement_id")
-  assignedToId     String?           @db.Uuid @map("assigned_to_id")
+  clientId         String?           @map("client_id") @db.Uuid
+  vendorId         String?           @map("vendor_id") @db.Uuid
+  enquiryId        String?           @map("enquiry_id") @db.Uuid
+  placementId      String?           @map("placement_id") @db.Uuid
+  assignedToId     String?           @map("assigned_to_id") @db.Uuid
   status           EmailThreadStatus @default(NEW)
   urgency          Urgency           @default(NORMAL)
   aiCategory       AiCategory?       @map("ai_category")
   summary          String?           @db.Text
   labels           String[]
   aiExtract        Json?             @map("ai_extract")
-  slaDueAt         DateTime?         @db.Timestamptz(3) @map("sla_due_at")
-  firstRespondedAt DateTime?         @db.Timestamptz(3) @map("first_responded_at")
+  slaDueAt         DateTime?         @map("sla_due_at") @db.Timestamptz(3)
+  firstRespondedAt DateTime?         @map("first_responded_at") @db.Timestamptz(3)
   overdue          Boolean           @default(false)
-  lastMessageAt    DateTime?         @db.Timestamptz(3) @map("last_message_at")
+  lastMessageAt    DateTime?         @map("last_message_at") @db.Timestamptz(3)
   messageCount     Int               @default(0) @map("message_count")
-  createdAt        DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?           @db.Uuid @map("created_by")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?           @map("created_by") @db.Uuid
   account          EmailAccount      @relation("EmailThread_account", fields: [accountId], references: [id])
   client           Client?           @relation("EmailThread_client", fields: [clientId], references: [id])
   vendor           Vendor?           @relation("EmailThread_vendor", fields: [vendorId], references: [id])
@@ -2653,28 +2661,28 @@ model EmailThread {
 /// Single email (inbound, outbound, draft)
 model EmailMessage {
   id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  threadId         String            @db.Uuid @map("thread_id")
-  accountId        String            @db.Uuid @map("account_id")
-  providerMsgId    String            @db.VarChar(120) @map("provider_msg_id")
-  messageIdHeader  String            @db.VarChar(300) @map("message_id_header")
-  inReplyTo        String?           @db.VarChar(300) @map("in_reply_to")
+  threadId         String            @map("thread_id") @db.Uuid
+  accountId        String            @map("account_id") @db.Uuid
+  providerMsgId    String            @map("provider_msg_id") @db.VarChar(120)
+  messageIdHeader  String            @map("message_id_header") @db.VarChar(300)
+  inReplyTo        String?           @map("in_reply_to") @db.VarChar(300)
   references       String[]
   direction        Direction
-  fromAddr         String            @db.VarChar(150) @map("from_addr")
+  fromAddr         String            @map("from_addr") @db.VarChar(150)
   toAddrs          String[]          @map("to_addrs")
   ccAddrs          String[]          @map("cc_addrs")
   bccAddrs         String[]          @map("bcc_addrs")
   subject          String            @db.VarChar(300)
-  bodyText         String            @db.Text @map("body_text")
-  bodyHtml         String?           @db.Text @map("body_html")
+  bodyText         String            @map("body_text") @db.Text
+  bodyHtml         String?           @map("body_html") @db.Text
   folder           String?           @db.VarChar(30)
   isDraft          Boolean           @default(false) @map("is_draft")
-  sentById         String?           @db.Uuid @map("sent_by_id")
-  aiRequestId      String?           @db.Uuid @map("ai_request_id")
-  occurredAt       DateTime          @db.Timestamptz(3) @map("occurred_at")
-  createdAt        DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?           @db.Uuid @map("created_by")
+  sentById         String?           @map("sent_by_id") @db.Uuid
+  aiRequestId      String?           @map("ai_request_id") @db.Uuid
+  occurredAt       DateTime          @map("occurred_at") @db.Timestamptz(3)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?           @map("created_by") @db.Uuid
   thread           EmailThread       @relation("EmailMessage_thread", fields: [threadId], references: [id], onDelete: Cascade)
   account          EmailAccount      @relation("EmailMessage_account", fields: [accountId], references: [id])
   sentBy           Employee?         @relation("EmailMessage_sentBy", fields: [sentById], references: [id])
@@ -2693,14 +2701,14 @@ model EmailMessage {
 /// Attachment metadata
 model EmailAttachment {
   id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  messageId String       @db.Uuid @map("message_id")
-  fileId    String       @db.Uuid @map("file_id")
-  fileName  String       @db.VarChar(200) @map("file_name")
+  messageId String       @map("message_id") @db.Uuid
+  fileId    String       @map("file_id") @db.Uuid
+  fileName  String       @map("file_name") @db.VarChar(200)
   mime      String       @db.VarChar(100)
-  contentId String?      @db.VarChar(100) @map("content_id")
-  createdAt DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?      @db.Uuid @map("created_by")
+  contentId String?      @map("content_id") @db.VarChar(100)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?      @map("created_by") @db.Uuid
   message   EmailMessage @relation("EmailAttachment_message", fields: [messageId], references: [id], onDelete: Cascade)
   file      FileObject   @relation("EmailAttachment_file", fields: [fileId], references: [id])
 
@@ -2712,17 +2720,17 @@ model EmailAttachment {
 /// Commitment detected in outgoing mail
 model EmailPromise {
   id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  threadId    String?       @db.Uuid @map("thread_id")
-  messageId   String        @db.Uuid @map("message_id")
-  employeeId  String        @db.Uuid @map("employee_id")
+  threadId    String?       @map("thread_id") @db.Uuid
+  messageId   String        @map("message_id") @db.Uuid
+  employeeId  String        @map("employee_id") @db.Uuid
   text        String        @db.VarChar(500)
-  dueAt       DateTime      @db.Timestamptz(3) @map("due_at")
+  dueAt       DateTime      @map("due_at") @db.Timestamptz(3)
   status      PromiseStatus @default(OPEN)
-  taskId      String?       @db.Uuid @map("task_id")
-  aiRequestId String?       @db.Uuid @map("ai_request_id")
-  createdAt   DateTime      @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt   DateTime      @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy   String?       @db.Uuid @map("created_by")
+  taskId      String?       @map("task_id") @db.Uuid
+  aiRequestId String?       @map("ai_request_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   String?       @map("created_by") @db.Uuid
   thread      EmailThread?  @relation("EmailPromise_thread", fields: [threadId], references: [id])
   message     EmailMessage  @relation("EmailPromise_message", fields: [messageId], references: [id])
   employee    Employee      @relation("EmailPromise_employee", fields: [employeeId], references: [id])
@@ -2747,22 +2755,22 @@ model AiRequest {
   feature          String         @db.VarChar(40)
   provider         String         @db.VarChar(20)
   model            String         @db.VarChar(60)
-  userId           String?        @db.Uuid @map("user_id")
-  entityType       String?        @db.VarChar(40) @map("entity_type")
-  entityId         String?        @db.Uuid @map("entity_id")
+  userId           String?        @map("user_id") @db.Uuid
+  entityType       String?        @map("entity_type") @db.VarChar(40)
+  entityId         String?        @map("entity_id") @db.Uuid
   tokensIn         Int            @default(0) @map("tokens_in")
   tokensOut        Int            @default(0) @map("tokens_out")
   costPaise        BigInt         @default(0) @map("cost_paise")
   latencyMs        Int            @default(0) @map("latency_ms")
-  maskedPromptHash String         @db.VarChar(64) @map("masked_prompt_hash")
+  maskedPromptHash String         @map("masked_prompt_hash") @db.VarChar(64)
   schemaValid      Boolean        @default(true) @map("schema_valid")
   retries          Int            @default(0)
   usedFallback     Boolean        @default(false) @map("used_fallback")
   outcome          AiOutcome      @default(PENDING)
-  errorCode        String?        @db.VarChar(40) @map("error_code")
-  createdAt        DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt        DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy        String?        @db.Uuid @map("created_by")
+  errorCode        String?        @map("error_code") @db.VarChar(40)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?        @map("created_by") @db.Uuid
   user             User?          @relation("AiRequest_user", fields: [userId], references: [id])
   emailMessages    EmailMessage[] @relation("EmailMessage_aiRequest")
   emailPromises    EmailPromise[] @relation("EmailPromise_aiRequest")
@@ -2783,9 +2791,9 @@ model AiUsageDaily {
   tokensIn  BigInt   @default(0) @map("tokens_in")
   tokensOut BigInt   @default(0) @map("tokens_out")
   costPaise BigInt   @default(0) @map("cost_paise")
-  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy String?  @db.Uuid @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
 
   @@unique([date, feature, provider])
   @@map("ai_usage_dailies")
@@ -2797,20 +2805,20 @@ model AiUsageDaily {
 
 /// Append-only; partitioned by month on at; UPDATE/DELETE revoked
 model AuditLog {
-  id        String      @db.Uuid @default(dbgenerated("gen_random_uuid()"))
-  at        DateTime    @db.Timestamptz(3) @default(now())
-  actorId   String?     @db.Uuid @map("actor_id")
-  actorRole String?     @db.VarChar(40) @map("actor_role")
+  id        String      @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  at        DateTime    @default(now()) @db.Timestamptz(3)
+  actorId   String?     @map("actor_id") @db.Uuid
+  actorRole String?     @map("actor_role") @db.VarChar(40)
   action    AuditAction
   entity    String      @db.VarChar(40)
-  entityId  String?     @db.Uuid @map("entity_id")
-  branchId  String?     @db.Uuid @map("branch_id")
+  entityId  String?     @map("entity_id") @db.Uuid
+  branchId  String?     @map("branch_id") @db.Uuid
   before    Json?
   after     Json?
   reason    String?     @db.VarChar(300)
   ip        String?     @db.VarChar(45)
   device    String?     @db.VarChar(120)
-  requestId String?     @db.VarChar(40) @map("request_id")
+  requestId String?     @map("request_id") @db.VarChar(40)
 
   @@id([id, at])
   @@index([entity, entityId, at(sort: Desc)])
@@ -2822,17 +2830,17 @@ model AuditLog {
 model Outbox {
   id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   topic         String       @db.VarChar(60)
-  aggregateType String       @db.VarChar(40) @map("aggregate_type")
-  aggregateId   String       @db.Uuid @map("aggregate_id")
+  aggregateType String       @map("aggregate_type") @db.VarChar(40)
+  aggregateId   String       @map("aggregate_id") @db.Uuid
   payload       Json
   status        OutboxStatus @default(PENDING)
   attempts      Int          @default(0)
-  availableAt   DateTime     @db.Timestamptz(3) @default(now()) @map("available_at")
-  dispatchedAt  DateTime?    @db.Timestamptz(3) @map("dispatched_at")
+  availableAt   DateTime     @default(now()) @map("available_at") @db.Timestamptz(3)
+  dispatchedAt  DateTime?    @map("dispatched_at") @db.Timestamptz(3)
   error         String?      @db.VarChar(500)
-  createdAt     DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt     DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy     String?      @db.Uuid @map("created_by")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?      @map("created_by") @db.Uuid
 
   @@index([status, availableAt])
   @@map("outboxes")
@@ -2845,13 +2853,13 @@ model IdempotencyKey {
   key            String   @db.VarChar(100)
   method         String   @db.VarChar(8)
   path           String   @db.VarChar(200)
-  requestHash    String   @db.VarChar(64) @map("request_hash")
+  requestHash    String   @map("request_hash") @db.VarChar(64)
   responseStatus Int?     @map("response_status")
   responseBody   Json?    @map("response_body")
-  expiresAt      DateTime @db.Timestamptz(3) @map("expires_at")
-  createdAt      DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt      DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy      String?  @db.Uuid @map("created_by")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?  @map("created_by") @db.Uuid
 
   @@unique([scope, key])
   @@index([expiresAt])
@@ -2862,19 +2870,19 @@ model IdempotencyKey {
 model ImportBatch {
   id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type         String       @db.VarChar(30)
-  fileId       String       @db.Uuid @map("file_id")
+  fileId       String       @map("file_id") @db.Uuid
   status       ImportStatus @default(UPLOADED)
   totalRows    Int          @default(0) @map("total_rows")
   validRows    Int          @default(0) @map("valid_rows")
   errorRows    Int          @default(0) @map("error_rows")
-  errorFileId  String?      @db.Uuid @map("error_file_id")
-  uploadedById String       @db.Uuid @map("uploaded_by_id")
-  approvedById String?      @db.Uuid @map("approved_by_id")
-  committedAt  DateTime?    @db.Timestamptz(3) @map("committed_at")
+  errorFileId  String?      @map("error_file_id") @db.Uuid
+  uploadedById String       @map("uploaded_by_id") @db.Uuid
+  approvedById String?      @map("approved_by_id") @db.Uuid
+  committedAt  DateTime?    @map("committed_at") @db.Timestamptz(3)
   summary      Json?
-  createdAt    DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt    DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy    String?      @db.Uuid @map("created_by")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    String?      @map("created_by") @db.Uuid
   file         FileObject   @relation("ImportBatch_file", fields: [fileId], references: [id])
   errorFile    FileObject?  @relation("ImportBatch_errorFile", fields: [errorFileId], references: [id])
   uploadedBy   User         @relation("ImportBatch_uploadedBy", fields: [uploadedById], references: [id])
@@ -2899,13 +2907,13 @@ model LegacySyncLog {
   recordsOk     Int           @default(0) @map("records_ok")
   recordsFailed Int           @default(0) @map("records_failed")
   cursor        String?       @db.VarChar(100)
-  fileName      String?       @db.VarChar(200) @map("file_name")
-  startedAt     DateTime      @db.Timestamptz(3) @default(now()) @map("started_at")
-  finishedAt    DateTime?     @db.Timestamptz(3) @map("finished_at")
+  fileName      String?       @map("file_name") @db.VarChar(200)
+  startedAt     DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt    DateTime?     @map("finished_at") @db.Timestamptz(3)
   error         String?       @db.VarChar(500)
-  createdAt     DateTime      @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt     DateTime      @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy     String?       @db.Uuid @map("created_by")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?       @map("created_by") @db.Uuid
 
   @@index([entity, startedAt(sort: Desc)])
   @@map("legacy_sync_logs")
@@ -2915,17 +2923,17 @@ model LegacySyncLog {
 model ReportSchedule {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   report     String    @db.VarChar(40)
-  format     String    @db.VarChar(8) @default("xlsx")
+  format     String    @default("xlsx") @db.VarChar(8)
   filters    Json?
   cron       String    @db.VarChar(60)
   channel    Channel   @default(EMAIL)
   recipients Json
-  ownerId    String    @db.Uuid @map("owner_id")
+  ownerId    String    @map("owner_id") @db.Uuid
   isActive   Boolean   @default(true) @map("is_active")
-  lastRunAt  DateTime? @db.Timestamptz(3) @map("last_run_at")
-  createdAt  DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt  DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
-  createdBy  String?   @db.Uuid @map("created_by")
+  lastRunAt  DateTime? @map("last_run_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?   @map("created_by") @db.Uuid
   owner      Employee  @relation("ReportSchedule_owner", fields: [ownerId], references: [id])
 
   @@index([ownerId])
@@ -2936,7 +2944,22 @@ model ReportSchedule {
 model NumberCounter {
   key       String   @id @db.VarChar(40)
   value     Int      @default(0)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("number_counters")
+}
+
+/// WhatsApp business phone number state from webhooks / Graph (quality rating and messaging tier).
+model WaPhoneNumber {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phoneNumberId String   @unique @map("phone_number_id") @db.VarChar(30)
+  displayPhone  String?  @map("display_phone") @db.VarChar(25)
+  qualityRating String   @default("UNKNOWN") @map("quality_rating") @db.VarChar(10)
+  messagingTier String?  @map("messaging_tier") @db.VarChar(20)
+  lastEvent     String?  @map("last_event") @db.VarChar(40)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?  @map("created_by") @db.Uuid
+
+  @@map("wa_phone_numbers")
 }

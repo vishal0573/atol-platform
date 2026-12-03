@@ -10,7 +10,7 @@ export class RequirementAudit {
   transition(
     tx: Prisma.TransactionClient,
     p: {
-      entity: 'Enquiry' | 'Placement' | 'PlacementAllocation' | 'RequirementRecipient';
+      entity: 'Enquiry' | 'Placement' | 'PlacementAllocation' | 'RequirementRecipient' | 'Quote';
       id: string;
       branchId?: string | null;
       from?: string | null;

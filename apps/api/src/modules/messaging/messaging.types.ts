@@ -27,6 +27,8 @@ export interface EnqueueMessageInput {
   payload?: Record<string, unknown>;
   entityType?: string;
   entityId?: string;
+  /** Branch the cost is charged to; derived from the entity or recipient when omitted. */
+  branchId?: string;
   delayMs?: number;
   createdBy?: string;
 }
@@ -51,6 +53,11 @@ export interface ProviderMessage {
 export interface ProviderResult {
   providerMsgId: string;
   costPaise?: number;
+  /** Known at send time only for free session messages (`service`, not billable); template cost arrives by webhook. */
+  costCategory?: string;
+  billable?: boolean;
+  /** Template actually used when the requested language fell back (logged on the message payload). */
+  languageUsed?: string;
 }
 
 export interface MessageProvider {

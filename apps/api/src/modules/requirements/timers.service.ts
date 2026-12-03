@@ -12,7 +12,12 @@ export type TimerJobName =
   | 'quote-deadline'
   | 'enquiry-expire'
   | 'scheduled-post'
-  | 'placement-deadline-missed';
+  | 'placement-deadline-missed'
+  | 'task-ack-due'
+  | 'escalate'
+  | 'task-pause-due'
+  | 'task-sweep'
+  | 'blacklist-effective';
 
 export type TimerHandler = (payload: Record<string, unknown>, job: Job) => Promise<void>;
 
@@ -111,6 +116,26 @@ export class TimersService implements OnModuleInit, OnModuleDestroy {
       return true;
     } catch (e) {
       this.logger.error(`Could not schedule ${name} ${jobId}: ${String(e)}`);
+      return false;
+    }
+  }
+
+  /** Repeating job (BullMQ job scheduler, idempotent per `schedulerId`): used by sweepers. Soft-fails like `schedule`. */
+  async scheduleRepeat(
+    name: TimerJobName,
+    schedulerId: string,
+    everyMs: number,
+    payload: Record<string, unknown> = {},
+  ): Promise<boolean> {
+    try {
+      await this.getQueue().upsertJobScheduler(
+        schedulerId,
+        { every: everyMs },
+        { name, data: payload },
+      );
+      return true;
+    } catch (e) {
+      this.logger.error(`Could not schedule repeat ${name} ${schedulerId}: ${String(e)}`);
       return false;
     }
   }

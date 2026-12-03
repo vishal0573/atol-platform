@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type { PermissionCode } from '@atol/shared';
+import type { AuthUser } from '../../common/auth-user';
 import type { PrismaService } from '../../common/prisma/prisma.service';
 
 /** Limits (docs M15 US-M15-01 and api spec 4): 10 MB or 20,000 rows. */
@@ -84,7 +85,8 @@ export interface Importer<T = unknown, Ctx = unknown> {
   loadOrder: number;
   columns: readonly ImportColumn[];
   prerequisites: readonly Prerequisite[];
-  prepare(prisma: PrismaService): Promise<Ctx>;
+  /** `user` is the uploader / approver (importers whose rows depend on who imports, e.g. quotes). */
+  prepare(prisma: PrismaService, user?: AuthUser): Promise<Ctx>;
   validateRow(ctx: Ctx, raw: Record<string, string>, rowNo: number): ParsedRow<T>;
   /** Whole-file checks after every row is validated (reporting loops ...) */
   crossValidate?(ctx: Ctx, rows: ParsedRow<T>[]): void;

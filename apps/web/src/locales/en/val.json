@@ -68,6 +68,7 @@
     "qty_exceeds_required": "Too many. Only {{pending}} vehicles are still needed.",
     "quote_after_deadline": "The quote time must be before the placement deadline.",
     "quote_fully_used": "All vehicles in this quote are already used.",
+    "vendor_not_recipient": "This vendor was not sent the requirement. Add the vendor to the recipients first.",
     "rate_not_updated": "The rate is not updated.",
     "rate_sent_before_quote": "The rate cannot be sent before the first quote.",
     "rate_sent_in_future": "The sent time cannot be in the future.",

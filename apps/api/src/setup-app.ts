@@ -1,4 +1,6 @@
+import type { IncomingMessage } from 'node:http';
 import { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
@@ -20,6 +22,13 @@ export function configureApp(app: INestApplication): void {
     config.get('TRUST_PROXY', { infer: true }),
   );
   app.setGlobalPrefix(API_PREFIX);
+  // Webhook signatures are computed over the exact bytes Meta sent: keep the raw body for /webhooks/* only
+  // (replaces Nest's default JSON parser; every other route is parsed exactly as before).
+  (app as NestExpressApplication).useBodyParser('json', {
+    verify: (req: IncomingMessage & { rawBody?: Buffer }, _res: unknown, buf: Buffer) => {
+      if ((req.url ?? '').includes('/webhooks/')) req.rawBody = buf;
+    },
+  });
   app.use(helmet({ contentSecurityPolicy: production ? undefined : false }));
   app.use(compression());
   app.enableCors({

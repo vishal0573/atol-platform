@@ -1,0 +1,50 @@
+{
+  "wa": {
+    "template_blocked": {
+      "title": "WhatsApp template blocked",
+      "body": "Template {template} is {status}. Only approved templates can be sent."
+    },
+    "template_variable_missing": {
+      "title": "WhatsApp message blocked",
+      "body": "Template {template} needs a value for {variable}."
+    },
+    "template_status": {
+      "title": "WhatsApp template update",
+      "body": "Template {code} ({language}) is now {status}."
+    },
+    "template_category": {
+      "title": "WhatsApp template category changed",
+      "body": "Template {code} ({language}) is now {category}. Check the message cost."
+    },
+    "quality": {
+      "title": "WhatsApp number quality: {rating}",
+      "body": "The quality rating of the WhatsApp number is {rating}. Review message volume and opt-outs."
+    },
+    "budget_80": {
+      "title": "WhatsApp budget 80% used",
+      "body": "{month}: spend has reached {percent}% of the monthly budget."
+    },
+    "budget_100": {
+      "title": "WhatsApp budget fully used",
+      "body": "{month}: spend has reached {percent}% of the monthly budget. Sending continues."
+    },
+    "account": {
+      "title": "WhatsApp account update",
+      "body": "Meta reported: {event}."
+    },
+    "message_assigned": {
+      "title": "New WhatsApp message",
+      "body": "A WhatsApp conversation is assigned to you."
+    },
+    "conversation_assigned": {
+      "title": "WhatsApp conversation assigned to you",
+      "body": "Open the inbox to reply."
+    }
+  },
+  "message": {
+    "failed": {
+      "title": "Message not delivered",
+      "body": "A message you sent could not be delivered (code {code})."
+    }
+  }
+}

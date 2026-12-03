@@ -64,4 +64,42 @@ export class RequirementEvents {
       this.realtime.toVendor(vendorId, 'allocation.updated', { placementId, lineNo, status });
     }
   }
+
+  /**
+   * Quote hints (doc 03 s7). Staff (requirement room, vendor sockets excluded) get ids and revision only, no rates;
+   * the quoting vendor gets its own event, so a vendor never learns about another vendor's quote.
+   */
+  async quote(
+    kind: 'enquiry' | 'placement',
+    requirementId: string,
+    event:
+      | 'quote.created'
+      | 'quote.revised'
+      | 'quote.withdrawn'
+      | 'quote.declined'
+      | 'quote.selected'
+      | 'quote.status',
+    q: { quoteId: string; vendorId: string; revisionNo: number; status: string },
+  ): Promise<void> {
+    try {
+      const where =
+        kind === 'enquiry' ? { enquiryId: requirementId } : { placementId: requirementId };
+      const rows = await this.prisma.requirementRecipient.findMany({
+        where: { ...where, vendorId: { not: null } },
+        select: { vendorId: true },
+      });
+      const vendorIds = rows.map((r) => r.vendorId as string);
+      const base = {
+        quoteId: q.quoteId,
+        requirementKind: kind,
+        requirementId,
+        revisionNo: q.revisionNo,
+        status: q.status,
+      };
+      this.realtime.toRequirementExceptVendors(kind, requirementId, vendorIds, event, base);
+      this.realtime.toVendor(q.vendorId, event, base);
+    } catch {
+      /* sockets are hints only */
+    }
+  }
 }

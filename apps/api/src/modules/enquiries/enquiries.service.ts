@@ -30,6 +30,7 @@ import { RequirementAudit } from '../requirements/requirement-audit.service';
 import { RequirementClock } from '../requirements/requirement-clock.service';
 import { RequirementEvents } from '../requirements/requirement-events.service';
 import { TimersService } from '../requirements/timers.service';
+import { TasksService } from '../tasks/tasks.service';
 import {
   AddRecipientsDto,
   CancelEnquiryDto,
@@ -95,6 +96,7 @@ export class EnquiriesService implements OnModuleInit {
     private readonly timers: TimersService,
     private readonly placements: PlacementsService,
     private readonly cls: ClsService,
+    private readonly tasks: TasksService,
   ) {}
 
   onModuleInit(): void {
@@ -337,6 +339,14 @@ export class EnquiriesService implements OnModuleInit {
       next = await this.prisma.enquiry.update({ where: { id: e.id }, data: patch });
     } else return;
     await this.scheduleClocks(next);
+    await this.emit('requirement.status', next);
+  }
+
+  /** Hook for the quotes module: a quote was selected, so the evaluation has started (POSTED/QUOTING -> UNDER_EVALUATION). */
+  async onQuoteSelected(enquiryId: string): Promise<void> {
+    const e = await this.prisma.enquiry.findUnique({ where: { id: enquiryId } });
+    if (!e || !ENQUIRY_MACHINE.can(e.status, 'review')) return;
+    const next = await this.move(e, 'review', { system: true, data: { reason: 'quote_selected' } });
     await this.emit('requirement.status', next);
   }
 
@@ -979,6 +989,16 @@ export class EnquiriesService implements OnModuleInit {
       return { row, ids };
     });
     await this.scheduleClocks(result.row);
+    // M07: one acknowledgement task per recipient branch (executive + backup); never fails the posting
+    await this.tasks.onRequirementPosted({
+      kind: 'ENQUIRY',
+      id: e.id,
+      number: e.number,
+      priority: e.priority,
+      branchId: e.branchId,
+      dueAt: result.row.quoteDeadlineAt ?? quoteDeadlineAt,
+      timerKind: kind,
+    });
     await this.distribution.notify({ ...desc, version: result.row.version }, result.ids, 'POST');
     await this.emit('requirement.status', result.row);
     return this.load(e.id);

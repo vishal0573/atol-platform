@@ -1,10 +1,13 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { getQueueToken } from '@nestjs/bullmq';
 import { INestApplication, Type } from '@nestjs/common';
+import type { Queue } from 'bullmq';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma/prisma.service';
 import { PasswordService } from '../src/modules/auth/password.service';
+import { MESSAGING_QUEUE } from '../src/modules/messaging/messaging.types';
 import { configureApp } from '../src/setup-app';
 
 export const ADMIN = { identifier: 'admin@atol.local', password: 'Admin@12345' };
@@ -76,4 +79,15 @@ export async function createStaffUser(app: INestApplication, roleCodes: string[]
 export async function deleteUsers(app: INestApplication, ids: string[]): Promise<void> {
   if (!ids.length) return;
   await app.get(PrismaService).user.deleteMany({ where: { id: { in: ids } } });
+}
+
+/** Waits until the messaging worker has no waiting or active jobs, so closing the app never cuts a job off mid-flight. */
+export async function drainMessaging(app: INestApplication, timeoutMs = 10_000): Promise<void> {
+  const queue = app.get<Queue>(getQueueToken(MESSAGING_QUEUE));
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    const c = await queue.getJobCounts('waiting', 'active', 'delayed');
+    if (!c['waiting'] && !c['active']) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
 }

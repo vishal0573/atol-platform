@@ -26,6 +26,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_otp_invalid;
     case 'OTP_EXPIRED':
       return l.err_otp_expired;
+    case 'WEBHOOK_SIGNATURE_INVALID':
+      return l.err_webhook_signature_invalid;
     case 'FORBIDDEN':
       return l.err_forbidden;
     case 'FIELD_NOT_ALLOWED':
@@ -38,6 +40,10 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_role_self_edit_forbidden;
     case 'PRIVILEGE_ESCALATION_FORBIDDEN':
       return l.err_privilege_escalation_forbidden;
+    case 'SELF_APPROVAL_FORBIDDEN':
+      return l.err_self_approval_forbidden;
+    case 'APPROVER_NOT_ELIGIBLE':
+      return l.err_approver_not_eligible;
     case 'NOT_FOUND':
       return l.err_not_found;
     case 'VERSION_CONFLICT':
@@ -50,6 +56,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_quote_locked;
     case 'ALREADY_ACKNOWLEDGED':
       return l.err_already_acknowledged;
+    case 'BLACKLIST_ENTRY_OPEN':
+      return l.err_blacklist_entry_open;
     case 'ROLE_IN_USE':
       return l.err_role_in_use;
     case 'SYSTEM_ROLE_PROTECTED':
@@ -108,12 +116,20 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_idempotency_key_reused;
     case 'WA_WINDOW_CLOSED':
       return l.err_wa_window_closed;
+    case 'TEMPLATE_NOT_APPROVED':
+      return l.err_template_not_approved;
+    case 'TEMPLATE_VARIABLE_MISSING':
+      return l.err_template_variable_missing;
+    case 'WA_NO_CONSENT':
+      return l.err_wa_no_consent;
     case 'APP_UPGRADE_REQUIRED':
       return l.err_app_upgrade_required;
     case 'RATE_LIMITED':
       return l.err_rate_limited;
     case 'OTP_THROTTLED':
       return l.err_otp_throttled;
+    case 'ESCALATION_LIMIT_REACHED':
+      return l.err_escalation_limit_reached;
     case 'INTERNAL_ERROR':
       return l.err_internal_error;
     case 'PROVIDER_UNAVAILABLE':
@@ -136,6 +152,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_loading_time_passed;
     case 'QTY_EXCEEDS_REQUIRED':
       return l.err_qty_exceeds_required;
+    case 'VENDOR_NOT_RECIPIENT':
+      return l.err_vendor_not_recipient;
     case 'VEHICLE_NOT_AVAILABLE':
       return l.err_vehicle_not_available;
     case 'QTY_EXCEEDS_REMAINING':

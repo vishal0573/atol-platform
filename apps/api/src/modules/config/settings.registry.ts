@@ -4,7 +4,7 @@ export type SettingScopeName = 'GLOBAL' | 'BRANCH';
 
 export interface SettingDef<T = unknown> {
   key: string;
-  group: 'timers' | 'matching' | 'quote' | 'workingHours' | 'app';
+  group: 'timers' | 'matching' | 'quote' | 'workingHours' | 'app' | 'comms';
   description: string;
   schema: z.ZodType<T>;
   default: T;
@@ -234,10 +234,84 @@ const DEFS: SettingDef[] = [
     default: 120,
     scopes: ['GLOBAL'],
   },
+  {
+    key: 'timers.escalation.placementStepMin',
+    group: 'timers',
+    description:
+      'Minutes between the placement escalation levels after the acknowledgement time (10: reminder at 10, levels 1-3 at 20, 30, 40)',
+    schema: int(1, 120),
+    default: 10,
+    scopes: ['GLOBAL', 'BRANCH'],
+  },
+  {
+    key: 'tasks.pauseAlertMin',
+    group: 'timers',
+    description: 'A task paused longer than this many minutes alerts the Branch Manager',
+    schema: int(15, 2880),
+    default: 240,
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'tasks.manualEscalationsPerHour',
+    group: 'timers',
+    description: 'Manual escalations ("need help") allowed per task per hour',
+    schema: int(1, 20),
+    default: 3,
+    scopes: ['GLOBAL'],
+  },
   bool(
     'placement.requireVehicleDetails',
     'Vehicle number and driver mobile are mandatory before an allocation line is CONFIRMED (Q-07)',
     'app',
+  ),
+  // ---- WhatsApp / communication (ATOL-421..425; doc 05 section 1.6)
+  {
+    key: 'wa.rateCardPaise',
+    group: 'comms',
+    description:
+      'WhatsApp price per delivered message by category, in paise before GST (indicative India rates; re-confirm with Meta)',
+    schema: z
+      .object({
+        utility: z.number().min(0).max(10000),
+        authentication: z.number().min(0).max(10000),
+        marketing: z.number().min(0).max(10000),
+        service: z.number().min(0).max(10000),
+      })
+      .strict(),
+    default: { utility: 11.5, authentication: 11.5, marketing: 86.31, service: 0 },
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'wa.monthlyBudgetPaise',
+    group: 'comms',
+    description:
+      'Monthly WhatsApp budget in paise (before GST); administrators are alerted at 80 and 100 percent. 0 = no budget',
+    schema: int(0, 100_000_000_000),
+    default: 0,
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'wa.gstPercent',
+    group: 'comms',
+    description: 'GST percent shown separately on message cost reports',
+    schema: int(0, 40),
+    default: 18,
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'wa.firstResponseMin',
+    group: 'comms',
+    description:
+      'Minutes to the first reply to an inbound WhatsApp message: for vendors with an open placement, and otherwise',
+    schema: z.object({ placement: int(1, 1440), other: int(1, 2880) }).strict(),
+    default: { placement: 15, other: 60 },
+    scopes: ['GLOBAL'],
+  },
+  bool(
+    'wa.autoQuoteFromBareReply',
+    'A vendor reply that is only a rate (for example 15000) on a requirement with exactly one open candidate is recorded as a quote (source WA_REPLY). Off (default, M17: quotes are never auto-created) = the reply waits in the inbox',
+    'comms',
+    false,
   ),
   ...APP_MIN_VERSION_FLAVORS.map((flavor): SettingDef => ({
     key: `app.minVersion.${flavor}`,
@@ -277,7 +351,20 @@ export type SettingValues = {
   'timers.enquiry.expireGraceMin': number;
   'timers.enquiry.extensionLimitMin': number;
   'timers.placement.extensionLimitMin': number;
+  'timers.escalation.placementStepMin': number;
+  'tasks.pauseAlertMin': number;
+  'tasks.manualEscalationsPerHour': number;
   'placement.requireVehicleDetails': boolean;
+  'wa.rateCardPaise': {
+    utility: number;
+    authentication: number;
+    marketing: number;
+    service: number;
+  };
+  'wa.monthlyBudgetPaise': number;
+  'wa.autoQuoteFromBareReply': boolean;
+  'wa.gstPercent': number;
+  'wa.firstResponseMin': { placement: number; other: number };
 } & Record<TimerKey, TimerValue> &
   Record<AppMinVersionKey, string>;
 export type SettingKey = keyof SettingValues;

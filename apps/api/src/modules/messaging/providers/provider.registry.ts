@@ -3,7 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../../config/env.schema';
 import type { MessageChannel, MessageProvider } from '../messaging.types';
 import { LogProvider } from './log.provider';
-import { FcmProvider, SmsProvider, WhatsAppProvider } from './stub.providers';
+import { WhatsAppProvider } from '../../whatsapp/core/whatsapp.provider';
+import { FcmProvider, SmsProvider } from './stub.providers';
 
 /** Picks the provider per channel from env flags; every flag defaults to off, which means the LogProvider. */
 @Injectable()

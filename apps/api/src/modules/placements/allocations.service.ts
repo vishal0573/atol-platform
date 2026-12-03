@@ -236,7 +236,8 @@ export class AllocationsService {
       status: string;
       isActive: boolean;
     } | null = null;
-    let quote: { id: string; ratePaise: bigint; qtyAvailable: number } | null = null;
+    let quote: { id: string; ratePaise: bigint; qtyAvailable: number; revisionNo: number } | null =
+      null;
     let allocQty = qty;
 
     if (own) {
@@ -273,7 +274,7 @@ export class AllocationsService {
     if (dto.quoteId) {
       const q = await this.prisma.quote.findFirst({
         where: { id: dto.quoteId, placementId, vendorId: dto.vendorId ?? undefined },
-        select: { id: true, ratePaise: true, qtyAvailable: true, status: true },
+        select: { id: true, ratePaise: true, qtyAvailable: true, status: true, revisionNo: true },
       });
       if (!q || !['SUBMITTED', 'SELECTED'].includes(q.status))
         throw fieldError('quoteId', 'REF_NOT_FOUND');
@@ -420,9 +421,38 @@ export class AllocationsService {
           await this.setVehicleOnTrip(tx, vehicleId as string, driverId, user.id);
         }
       }
-      if (quote) await tx.quote.update({ where: { id: quote.id }, data: { status: 'SELECTED' } });
+      if (quote) {
+        // selecting locks the quote (M06 US-10); once every vehicle is taken the other live quotes close
+        await tx.quote.update({
+          where: { id: quote.id },
+          data: { status: 'SELECTED', lockedAt: new Date() },
+        });
+        await this.audit.transition(tx, {
+          entity: 'Quote',
+          id: quote.id,
+          branchId: p.branchId,
+          from: 'SUBMITTED',
+          to: 'SELECTED',
+          action: 'select',
+          data: { placementId, lines: allocQty },
+        });
+        if (rec.confirmed + rec.selected + allocQty >= rec.required) {
+          await tx.quote.updateMany({
+            where: { placementId, status: 'SUBMITTED', id: { not: quote.id } },
+            data: { status: 'NOT_SELECTED' },
+          });
+        }
+      }
       await this.placements.syncFromLines(tx, placementId);
     });
+    if (quote && vendor) {
+      await this.events.quote('placement', placementId, 'quote.selected', {
+        quoteId: quote.id,
+        vendorId: vendor.id,
+        revisionNo: quote.revisionNo,
+        status: 'SELECTED',
+      });
+    }
     for (const l of createdLines)
       this.events.allocation(placementId, l.lineNo, own ? 'CONFIRMED' : 'SELECTED', vendor?.id);
     const next = await this.placements.load(placementId);
@@ -606,6 +636,12 @@ export class AllocationsService {
       errs,
     );
     if (errs.length) throw new AppException('VALIDATION_FAILED', undefined, { errors: errs });
+    // a vendor, vehicle, owner or driver blacklisted after selection must not be confirmed (M11 US-05)
+    await this.blacklist.assertNotBlacklisted({
+      vendorId: l.vendorId,
+      vehicleId: d.vehicleId ?? l.vehicleId,
+      driverId: d.driverId ?? l.driverId,
+    });
     await this.requireDetails(p, d);
     const override = await this.assertNoOverlap(tx, p, d.vehicleRegNo, l.id, dto?.overrideReason);
     await tx.placementAllocation.update({

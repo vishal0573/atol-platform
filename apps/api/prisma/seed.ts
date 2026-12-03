@@ -3,8 +3,11 @@
 import * as argon2 from 'argon2';
 import { DataScope, Employee, PrismaClient, VerticalCode } from '@prisma/client';
 import { seedDemand } from './seed-demand';
+import { seedQuotes } from './seed-quotes';
 import { seedMasters } from './seed-masters';
 import { seedSupply } from './seed-supply';
+import { seedWhatsAppDemo, seedWhatsAppReference } from './seed-whatsapp';
+import { seedTasks } from './seed-tasks';
 import { PERMISSIONS } from '@atol/shared';
 
 try {
@@ -98,6 +101,7 @@ const ROLES: RoleDef[] = [
         'announce.read',
         'announce.send',
         'dashboards.view',
+        'wa.report',
       ),
     ),
     fieldGroups: ['outstanding'],
@@ -127,6 +131,7 @@ const ROLES: RoleDef[] = [
         'rates.analysis',
         'quotes.view_all',
         'comms.cost',
+        'wa.report',
       ),
     ),
     fieldGroups: ['client_rate', 'margin', 'outstanding', 'other_branch_perf'],
@@ -312,6 +317,7 @@ const ROLES: RoleDef[] = [
         'supply.view_eligible_vendors',
         'wa.inbox',
         'wa.reply',
+        'wa.report',
         'email.inbox',
       ),
     ),
@@ -450,6 +456,11 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
     groupIds.set(g.code, row.id);
   }
   const roleIds = new Map<string, string>();
+  // doc 03 section 4.4: rate benchmarks / vendor rates (rates.view) for every staff role except System Admin and the partner
+  for (const r of ROLES) {
+    if (r.code !== 'ADMIN' && r.code !== 'VENDOR' && !r.permissions.includes('rates.view'))
+      r.permissions = [...r.permissions, 'rates.view'];
+  }
   for (const r of ROLES) {
     const role = await prisma.role.upsert({
       where: { code: r.code },
@@ -726,6 +737,7 @@ async function main(): Promise<void> {
   const roleIds = await seedRoles(permissionIds);
   const org = await seedOrg();
   await seedMasters(prisma, org);
+  await seedWhatsAppReference(prisma);
   // Demo users have published passwords: never create them in production.
   if (process.env.NODE_ENV === 'production') {
     console.log('NODE_ENV=production: skipping demo users. Create the first admin manually.');
@@ -733,6 +745,9 @@ async function main(): Promise<void> {
     await seedUsers(roleIds, org);
     await seedSupply(prisma, org);
     await seedDemand(prisma, roleIds, hash);
+    await seedWhatsAppDemo(prisma);
+    await seedTasks(prisma, roleIds);
+    await seedQuotes(prisma);
   }
   console.log(
     `Seed complete: ${PERMISSIONS.length} permissions, ${ROLES.length} roles, ${LEVELS.length} levels, zones E/N/S/W, demo users ready.`,

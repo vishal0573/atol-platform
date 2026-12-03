@@ -43,7 +43,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Tracing (optional) | `@opentelemetry/sdk-node` + auto-instrumentations | ^0.5x | traces when we outgrow logs | - |
 | Health | `@nestjs/terminus` | ^10 | DB/Redis/disk/queue indicators | hand-rolled endpoint |
 | Queues | `@nestjs/bullmq`, `bullmq` | ^11 / ^5 (v12 is ESM-only; pinned to 11 for Nest 10 + jest) | delayed jobs, retries, schedulers | Agenda/pg-boss (not chosen), `bull` (legacy) |
-| Queue UI | `@bull-board/nestjs`, `@bull-board/api`, `@bull-board/express` | ^6 | admin dead-letter handling | custom UI |
+| Queue UI | `@bull-board/nestjs`, `@bull-board/api`, `@bull-board/express` | ^9.14 (installed; mounted at `/api/v1/admin/queues`, `config.manage` only) | admin dead-letter handling | custom UI |
 | Redis client | `ioredis` | ^5 | required by BullMQ, adapter, cache | `node-redis` (BullMQ needs ioredis) |
 | Cache | `@nestjs/cache-manager`, `cache-manager`, `@keyv/redis` | ^2 / ^5 / ^4 | TTL cache with Redis store | manual Redis get/set |
 | Version compare | `semver` | ^7 | minimum app version check (`X-App-Version`) | string compare |

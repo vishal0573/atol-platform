@@ -1,0 +1,77 @@
+/**
+ * Picks who is notified at an escalation level (docs/architecture/04 section 4.5, product 04 section 3). The people list
+ * comes from the org resolver (`GET /org/escalation-chain/:employeeId`: off levels and vacant posts already removed,
+ * leave replaced by delegates) plus branch / region / zone head fallbacks. Pure functions, unit tested.
+ */
+export interface ChainPerson {
+  employeeId: string;
+  name: string;
+  /** Level.rank: 9 executive ... 8 BM, 7 RM, 6 Zonal Head, 5 GM, 4 VP ... 1 MD. */
+  levelRank: number;
+  mobile?: string | null;
+}
+
+export interface SkippedRank {
+  rank: number;
+  reason: 'VACANT_OR_OFF';
+}
+
+export interface PickResult {
+  person: ChainPerson | null;
+  /** Ladder ranks nobody holds (vacant or switched off) between the wanted rank and the person chosen. */
+  skipped: SkippedRank[];
+  /** True when nobody above the wanted rank is left: the highest person is re-notified (ESCALATION_CHAIN_EXHAUSTED). */
+  exhausted: boolean;
+}
+
+/**
+ * Merges the resolver's steps with fallbacks and orders by authority (rank descending = BM first). A fallback only
+ * fills a rank nobody in the chain holds. A person appears once.
+ */
+export function mergeChain(
+  steps: readonly ChainPerson[],
+  fallbacks: readonly ChainPerson[],
+  exclude: ReadonlySet<string> = new Set(),
+): ChainPerson[] {
+  const out: ChainPerson[] = [];
+  const seen = new Set<string>(exclude);
+  const ranks = new Set<number>();
+  for (const s of steps) {
+    if (seen.has(s.employeeId)) continue;
+    seen.add(s.employeeId);
+    ranks.add(s.levelRank);
+    out.push(s);
+  }
+  for (const f of fallbacks) {
+    if (seen.has(f.employeeId) || ranks.has(f.levelRank)) continue;
+    seen.add(f.employeeId);
+    ranks.add(f.levelRank);
+    out.push(f);
+  }
+  return out
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => b.p.levelRank - a.p.levelRank || a.i - b.i)
+    .map((x) => x.p);
+}
+
+/**
+ * First person whose rank is the wanted `rank` or higher (smaller number) and who has not been notified for this task.
+ * `people` must be ordered by authority ascending (see `mergeChain`).
+ */
+export function pickTarget(
+  people: readonly ChainPerson[],
+  rank: number,
+  notified: ReadonlySet<string>,
+): PickResult {
+  const candidate = people.find((p) => p.levelRank <= rank && !notified.has(p.employeeId));
+  if (candidate) {
+    const skipped: SkippedRank[] = [];
+    for (let r = rank; r > candidate.levelRank; r--) {
+      if (!people.some((p) => p.levelRank === r))
+        skipped.push({ rank: r, reason: 'VACANT_OR_OFF' });
+    }
+    return { person: candidate, skipped, exhausted: false };
+  }
+  const highest = [...people].sort((a, b) => a.levelRank - b.levelRank)[0] ?? null;
+  return { person: highest, skipped: [], exhausted: true };
+}

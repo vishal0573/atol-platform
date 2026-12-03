@@ -602,6 +602,30 @@ abstract class AppLocalizations {
   /// **'This driver is blocked.'**
   String get err_driver_blacklisted;
 
+  /// No description provided for @err_self_approval_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot approve your own request.'**
+  String get err_self_approval_forbidden;
+
+  /// No description provided for @err_approver_not_eligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level cannot approve this.'**
+  String get err_approver_not_eligible;
+
+  /// No description provided for @err_blacklist_entry_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Already blocked or request is open.'**
+  String get err_blacklist_entry_open;
+
+  /// No description provided for @err_escalation_limit_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many escalations. Try later.'**
+  String get err_escalation_limit_reached;
+
   /// No description provided for @err_missing_vehicle_details.
   ///
   /// In en, this message translates to:
@@ -625,6 +649,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The WhatsApp reply window is closed.'**
   String get err_wa_window_closed;
+
+  /// No description provided for @err_webhook_signature_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The webhook signature is not valid.'**
+  String get err_webhook_signature_invalid;
+
+  /// No description provided for @err_template_not_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'This WhatsApp template is not approved yet.'**
+  String get err_template_not_approved;
+
+  /// No description provided for @err_template_variable_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'A value required by the template is missing.'**
+  String get err_template_variable_missing;
+
+  /// No description provided for @err_wa_no_consent.
+  ///
+  /// In en, this message translates to:
+  /// **'This contact has not agreed to receive WhatsApp messages.'**
+  String get err_wa_no_consent;
 
   /// No description provided for @err_app_upgrade_required.
   ///
@@ -1483,6 +1531,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You asked for more vehicles than needed.'**
   String get err_qty_exceeds_required;
+
+  /// No description provided for @err_vendor_not_recipient.
+  ///
+  /// In en, this message translates to:
+  /// **'This vendor was not sent the requirement.'**
+  String get err_vendor_not_recipient;
 
   /// No description provided for @err_not_own_fleet.
   ///
