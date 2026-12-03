@@ -214,6 +214,43 @@ const TOURS: TourSeed[] = [
     ],
   },
   {
+    code: 'tour.web.v1',
+    app: 'web',
+    roleKey: 'all',
+    steps: [
+      step(
+        1,
+        'W-DSH-01',
+        'यह आपका डैशबोर्ड है। आज की मुख्य संख्याएँ यहाँ दिखती हैं; किसी भी संख्या को दबाकर सूची खोलें।',
+        "This is your dashboard. Today's key numbers are here; click any number to open its list.",
+      ),
+      step(
+        2,
+        'W-MENU',
+        'बाईं ओर का मेनू आपके काम के हिसाब से है। यहाँ से पूछताछ, प्लेसमेंट, रेट और रिपोर्ट खोलें।',
+        'The menu on the left follows your role. Open enquiries, placements, rates and reports from here.',
+      ),
+      step(
+        3,
+        'W-BELL',
+        'ऊपर की घंटी में नई सूचनाएँ आती हैं। लाल संख्या का मतलब है कि कुछ देखना बाकी है।',
+        'The bell at the top shows new notifications. A red number means something needs a look.',
+      ),
+      step(
+        4,
+        'W-HELP',
+        'किसी भी समय "?" बटन दबाएँ। मदद के वीडियो और हेल्पडेस्क का नंबर वहाँ मिलेगा।',
+        'Press the "?" button any time for help videos and the helpdesk number.',
+      ),
+      step(
+        5,
+        'W-LANG',
+        'ऊपर EN / हिन्दी बटन से भाषा बदलें। यह पूरे पोर्टल पर लागू होती है।',
+        'Use the EN / हिन्दी switch at the top to change language across the portal.',
+      ),
+    ],
+  },
+  {
     code: 'tour.mgmt.v1',
     app: 'management',
     roleKey: 'all',

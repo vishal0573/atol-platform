@@ -177,7 +177,7 @@ export class HelpService {
       where: { userId_tourCode: { userId: user.id, tourCode: tour.code } },
     });
     const seen = !!state && state.version >= tour.version;
-    const lang = user.language === 'hi' ? 'hi' : 'en';
+    const lang = q.lang ?? (user.language === 'hi' ? 'hi' : 'en');
     const steps = (tour.steps as unknown as TourStep[]).map((s) => ({
       n: s.n,
       screen: s.screen,

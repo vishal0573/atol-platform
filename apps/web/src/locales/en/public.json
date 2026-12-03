@@ -1,0 +1,110 @@
+{
+  "public": {
+    "header": {
+      "home_aria": "ATOL"
+    },
+    "footer": "Adhunik Transport Organisation Ltd",
+    "loading": "Opening your link...",
+    "offline": "No internet. Nothing can be sent until you are back online.",
+    "retry": "Try again",
+    "back": "Back",
+    "problem": {
+      "invalid": {
+        "title": "This link is not valid",
+        "body": "Please open the latest link you got on WhatsApp, or ask ATOL to send a new one."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "body": "The time for this request is over. Ask ATOL for a new link if you still want to reply."
+      },
+      "used": {
+        "title": "This link was already used",
+        "body": "Your reply has already reached ATOL. Thank you. You do not need to do anything more."
+      },
+      "closed": {
+        "title": "This requirement is closed",
+        "body": "ATOL is not taking quotes for this load any more."
+      },
+      "network": {
+        "title": "No connection",
+        "body": "We could not reach ATOL. Nothing was sent. Check your internet and try again."
+      },
+      "error": {
+        "title": "Something went wrong",
+        "body": "Please try again. If it keeps happening, call your ATOL contact."
+      }
+    },
+    "quote": {
+      "title": "Send your rate",
+      "lead": "ATOL needs a rate from you for this load.",
+      "details": "Load details",
+      "number": "Requirement no.",
+      "route": "Route",
+      "vehicle": "Vehicle type",
+      "qty": "Vehicles needed",
+      "deadline": "Send your rate before",
+      "send_rate": "Send my rate",
+      "cannot": "I cannot supply",
+      "rate_title": "Your rate",
+      "rate_label": "Rate for 1 vehicle (₹)",
+      "rate_help": "Type the rate for one vehicle only, in rupees.",
+      "qty_label": "How many vehicles can you give?",
+      "qty_help": "ATOL needs {{count}}.",
+      "remarks_label": "Note for ATOL (optional)",
+      "remarks_placeholder": "For example: vehicle is in Pune",
+      "per_vehicle": "{{rate}} for each vehicle",
+      "total": "Total for {{count}} vehicles: {{total}}",
+      "check": "Please check before you send",
+      "submit": "Send my rate",
+      "sending": "Sending...",
+      "not_sent_title": "Not sent",
+      "not_sent_body": "Your rate has not reached ATOL. It is safe to try again.",
+      "done_title": "Quote sent",
+      "done_body": "Thank you. ATOL has your rate.",
+      "done_rate": "Your rate",
+      "done_close": "You can close this page now. This link works only once.",
+      "decline_title": "Cannot supply this load?",
+      "decline_lead": "ATOL will be told that you cannot give a vehicle for this load.",
+      "reason_label": "Reason (optional)",
+      "reason_placeholder": "For example: no vehicle free",
+      "decline_submit": "Yes, I cannot supply",
+      "declined_title": "Reply sent",
+      "declined_body": "ATOL has been told that you cannot supply this load. Thank you.",
+      "err": {
+        "rate_required": "Enter your rate.",
+        "rate_max": "This rate is too high. Check the amount.",
+        "qty_range": "Enter a number from 1 to 500.",
+        "remarks_long": "Please keep the note under 300 letters.",
+        "reason_long": "Please keep the reason under 200 letters."
+      }
+    },
+    "feedback": {
+      "title": "How was our service?",
+      "lead": "Your rating helps us serve you better.",
+      "rating_group": "Your rating",
+      "star": "{{count}} out of 5",
+      "label": {
+        "1": "Very poor",
+        "2": "Poor",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Excellent"
+      },
+      "pick": "Tap a star to rate.",
+      "comment_label": "Anything to add? (optional)",
+      "comment_placeholder": "Tell us what went well or what we should fix",
+      "submit": "Send feedback",
+      "sending": "Sending...",
+      "rating_required": "Please choose 1 to 5 stars.",
+      "comment_long": "Please keep your comment under 500 letters.",
+      "not_sent_title": "Not sent",
+      "not_sent_body": "Your feedback has not reached ATOL. It is safe to try again.",
+      "done_title": "Thank you",
+      "done_body": "We have received your feedback.",
+      "done_close": "You can close this page now.",
+      "f_number": "Booking no.",
+      "f_route": "Route",
+      "f_client": "Client"
+    }
+  }
+}

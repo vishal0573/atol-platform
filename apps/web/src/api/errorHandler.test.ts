@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setLanguage } from '@/i18n';
-import { errorMessage } from './errorHandler';
+import { notify } from '@/app/notify';
+import { errorMessage, handleApiError, resetErrorDedupe } from './errorHandler';
 import { AppError } from './problem';
 
 afterEach(async () => {
@@ -27,5 +28,17 @@ describe('errorMessage with problem params', () => {
     expect(errorMessage(e)).toContain('रोल');
     const bare = new AppError({ status: 409, code: 'ROLE_IN_USE' });
     expect(errorMessage(bare)).not.toContain('{{');
+  });
+});
+
+describe('handleApiError toasts', () => {
+  it('does not toast CONFIRMATION_REQUIRED (the call site shows a modal) but toasts other 409s', () => {
+    resetErrorDedupe();
+    const spy = vi.spyOn(notify, 'error').mockImplementation(() => undefined);
+    handleApiError(new AppError({ status: 409, code: 'CONFIRMATION_REQUIRED' }));
+    expect(spy).not.toHaveBeenCalled();
+    handleApiError(new AppError({ status: 409, code: 'ROLE_IN_USE' }));
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 });

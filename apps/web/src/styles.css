@@ -206,3 +206,10 @@ html[data-lang='hi'] body {
 .row-muted {
   color: #5b6b7f;
 }
+
+/* Public token pages: the EN / Hindi switch needs a 48px touch target (vendors use phones). */
+.public-lang .ant-segmented-item-label {
+  min-height: 44px;
+  line-height: 44px;
+  font-size: 16px;
+}

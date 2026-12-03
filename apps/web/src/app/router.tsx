@@ -38,6 +38,7 @@ import { followUpRoutes } from '@/features/followups/routes';
 import { mapRoutes } from '@/features/maps/routes';
 import { rateDraftRoutes } from '@/features/ratedrafts/routes';
 import { feedbackRoutes } from '@/features/feedback/routes';
+import { publicRoutes } from '@/features/public/routes';
 
 // Lazy route modules: each feature becomes its own chunk (doc 10 s2).
 const lazyDefault =
@@ -67,6 +68,7 @@ const placeholderRoutes: RouteObject[] = MENU_ENTRIES.filter(
 }));
 
 export const routes: RouteObject[] = [
+  ...publicRoutes,
   { path: '/login', lazy: lazyDefault(() => import('@/features/auth/LoginPage')) },
   {
     path: '/',

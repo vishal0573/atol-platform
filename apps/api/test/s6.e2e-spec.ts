@@ -413,6 +413,22 @@ describe('Sprint 6 (e2e)', () => {
     });
   });
 
+  describe('web portal tour', () => {
+    it('serves the web tour in the requested language and rejects unknown apps', async () => {
+      const en = await A.get('/help/tour?app=web&force=true&lang=en').expect(200);
+      expect(en.body.tour.code).toBe('tour.web.v1');
+      expect(en.body.tour.steps.length).toBeGreaterThanOrEqual(4);
+      expect(en.body.tour.steps[0].text).toContain('dashboard');
+      const hi = await A.get('/help/tour?app=web&force=true&lang=hi').expect(200);
+      expect(hi.body.tour.steps[0].text).toContain('डैशबोर्ड');
+      // no lang: falls back to the profile language, never undefined
+      const dflt = await A.get('/help/tour?app=web&force=true').expect(200);
+      expect(typeof dflt.body.tour.steps[0].text).toBe('string');
+      await A.get('/help/tour?app=web&lang=fr').expect(422);
+      await A.get('/help/tour?app=desktop').expect(422);
+    });
+  });
+
   // ------------------------------------------------------------------ quote links
   describe('one-time quote link (ATOL-623)', () => {
     it('issues, shows the load only, accepts one quote, then refuses', async () => {

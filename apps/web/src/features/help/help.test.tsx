@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { App as AntdApp } from 'antd';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setLanguage } from '@/i18n';
 import { useAuthStore } from '@/stores/authStore';
 
 const get = vi.fn();
@@ -23,7 +24,7 @@ import { screenKeyFor } from './api';
 const tour = (show: boolean) => ({
   data: {
     tour: {
-      code: 'tour.mgmt.v1',
+      code: 'tour.web.v1',
       version: 1,
       seen: !show,
       status: null,
@@ -67,12 +68,12 @@ describe('guided tour', () => {
     get.mockResolvedValue(tour(true));
     renderTour();
     expect(await screen.findByText('Your area at a glance.')).toBeInTheDocument();
-    expect(get.mock.calls[0]![1]).toEqual({ params: { app: 'management' } });
+    expect(get.mock.calls[0]![1]).toEqual({ params: { app: 'web', lang: 'en' } });
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText('Approvals in one tap.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
-    expect(post.mock.calls[0]![0]).toBe('/help/tour/tour.mgmt.v1/finish');
+    expect(post.mock.calls[0]![0]).toBe('/help/tour/tour.web.v1/finish');
     expect(post.mock.calls[0]![1]).toEqual({ status: 'DONE' });
     await waitFor(() => expect(screen.queryByText('Approvals in one tap.')).toBeNull());
   });
@@ -93,6 +94,17 @@ describe('guided tour', () => {
     await waitFor(() => expect(get).toHaveBeenCalled());
     expect(screen.queryByText('Your area at a glance.')).toBeNull();
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe('guided tour language', () => {
+  it('asks for the web tour in the current UI language', async () => {
+    await setLanguage('hi');
+    get.mockResolvedValue(tour(false));
+    renderTour();
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(get.mock.calls[0]![1]).toEqual({ params: { app: 'web', lang: 'hi' } });
+    await setLanguage('en');
   });
 });
 

@@ -29,6 +29,8 @@ export function handleApiError(e: unknown, opts: { silent?: boolean } = {}): App
   if (opts.silent || isFormHandled(err)) return err;
   // Session end is announced once by the auth flow (redirect to login).
   if (err.status === 401) return err;
+  // Always answered by a confirmation modal at the call site, never by a toast.
+  if (err.code === 'CONFIRMATION_REQUIRED') return err;
 
   const now = Date.now();
   const last = recent.get(err.code);

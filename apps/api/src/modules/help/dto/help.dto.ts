@@ -35,9 +35,17 @@ export class UpdateHelpVideoDto {
 }
 
 export class TourQueryDto {
-  @ApiProperty({ enum: ['partner', 'team', 'management'] })
-  @IsIn(['partner', 'team', 'management'])
+  @ApiProperty({ enum: ['partner', 'team', 'management', 'web'] })
+  @IsIn(['partner', 'team', 'management', 'web'])
   app!: string;
+  @ApiPropertyOptional({
+    enum: ['en', 'hi'],
+    description:
+      'Step text language; defaults to the user profile language (web sends its UI language)',
+  })
+  @IsOptional()
+  @IsIn(['en', 'hi'])
+  lang?: 'en' | 'hi';
   @ApiPropertyOptional({
     description: 'Return the tour even when already seen (re-open from Help)',
   })

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { ListToolbar } from '@/components/ListToolbar';
 import { QueryState } from '@/components/QueryState';
+import { StatusChip } from '@/components/StatusChip';
 import { useBranches } from '@/features/supply/api';
 import {
   entityPath,
@@ -159,7 +160,17 @@ function Lists({
       title: t('maps.col.route'),
       render: (r) => `${r.origin.name} - ${r.destination.name}`,
     },
-    { key: 'status', title: t('maps.col.status'), priority: 2, render: (r) => r.status },
+    {
+      key: 'status',
+      title: t('maps.col.status'),
+      priority: 2,
+      render: (r) => (
+        <StatusChip
+          entity={r.kind === 'ENQUIRY' ? 'enquiry' : 'placement'}
+          status={r.status.toLowerCase() as 'draft'}
+        />
+      ),
+    },
   ];
   return (
     <>

@@ -28,8 +28,8 @@ export interface TourData {
   helpdeskPhone: string | null;
 }
 
-/** The web portal is a management-style app for the tour API (`partner`, `team`, `management`). */
-export const TOUR_APP = 'management';
+/** The web portal has its own tour in the tour API (`partner`, `team`, `management`, `web`). */
+export const TOUR_APP = 'web';
 
 export const helpKeys = {
   all: ['help'] as const,
@@ -77,7 +77,7 @@ export const useTour = (enabled: boolean, force = false) =>
     queryFn: async () =>
       (
         await api.get<{ tour: TourData | null }>('/help/tour', {
-          params: { app: TOUR_APP, ...(force ? { force: true } : {}) },
+          params: { app: TOUR_APP, lang: currentLanguage(), ...(force ? { force: true } : {}) },
         })
       ).data.tour,
   });

@@ -76,6 +76,8 @@ describe('maps', () => {
     expect(await screen.findByTestId('maps-disabled')).toHaveTextContent('Maps are not configured');
     expect(await screen.findByText('Maa Durga Logistics')).toBeInTheDocument();
     expect(screen.getByText('PL-1042')).toBeInTheDocument();
+    expect(screen.getByText('Posted')).toBeInTheDocument();
+    expect(screen.queryByText('POSTED')).toBeNull();
     expect(screen.getByText(/1 item has no location/)).toBeInTheDocument();
     expect(screen.getByText('No Pin Traders')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /Map of vendors/ })).toBeNull();

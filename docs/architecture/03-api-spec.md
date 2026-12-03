@@ -441,7 +441,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /announcements/{id}/read | auth | read receipt (idempotent) |
 | GET/POST | /announcements/{id}/reads, /remind, /withdraw, /attachment | announce.send | attachment download is auth |
 | GET/POST/PATCH | /help-videos, /help-videos/all, /help-videos/{id}, /help-videos/{id}/file | auth (list, file) / announce.send | |
-| GET/POST | /help/tour, /help/tour/{code}/finish, /help/helpdesk | auth | |
+| GET/POST | /help/tour, /help/tour/{code}/finish, /help/helpdesk | auth | `GET /help/tour?app=partner\|team\|management\|web[&lang=en\|hi][&force=true]`. `web` is the portal tour (role `all`). `lang` picks the step text; it defaults to the user's profile language, and the web sends its current UI language |
 | POST | /quote-links | quotes.assist | issue one-time link (vendor must be a recipient) |
 | GET | /wa/rate-drafts | wa.inbox | |
 | POST | /wa/messages/{id}/extract-rate, /wa/rate-drafts/{id}/dismiss | wa.reply | |
