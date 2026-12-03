@@ -19,7 +19,7 @@ import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, useZodForm } from '@/components/Form';
@@ -36,9 +36,11 @@ import {
   ifMatch,
   useDuplicateCheck,
   useEnquiry,
+  useVehicleTypes,
   type Enquiry,
   type EnquiryType,
 } from './api';
+import { emailKeys } from '@/features/email/api';
 import { DateInput, DateTimeInput } from './fields';
 import { applyDemandErrors } from './formErrors';
 import { ClientSelect, RoutePicker, VehicleTypeSelect } from './pickers';
@@ -52,7 +54,15 @@ import {
   type EnquiryFormValues,
 } from './schemas';
 import { EnquiryStatus } from './shared';
+import { readPrefillState, resolvePrefill, type EmailPrefillState } from './prefill';
 import { formatMobile } from '@/lib/phone';
+
+const UNMATCHED_LABEL = {
+  client: 'enq.field.client',
+  route: 'enq.field.route',
+  vehicle_type: 'enq.field.vehicle_type',
+  qty: 'enq.field.vehicles',
+} as const;
 
 const isImmediate = (t: EnquiryType) => t === 'SINGLE' || t === 'MULTIPLE';
 
@@ -93,19 +103,21 @@ export function toFormValues(e: Enquiry, canClientRate: boolean): EnquiryFormVal
 /** W-ENQ-02..04: new enquiry (single, multiple, RFQ, contractual) or edit of a draft. */
 export default function EnquiryFormPage() {
   const { id = '' } = useParams();
+  const location = useLocation();
+  const fromEmail = id ? null : readPrefillState(location.state);
   const [sp] = useSearchParams();
   const { t } = useTranslation();
   const query = useEnquiry(id);
   const typeParam = sp.get('type');
   const initialType: EnquiryType = (ENQUIRY_TYPES as readonly string[]).includes(typeParam ?? '')
     ? (typeParam as EnquiryType)
-    : 'SINGLE';
+    : (fromEmail?.prefill.type ?? 'SINGLE');
   const title = t(id ? 'enq.form.edit_title' : 'enq.form.title');
 
   if (!id) {
     return (
       <PageContainer title={title}>
-        <EnquiryForm initialType={initialType} />
+        <EnquiryForm initialType={initialType} fromEmail={fromEmail ?? undefined} />
       </PageContainer>
     );
   }
@@ -127,9 +139,12 @@ export default function EnquiryFormPage() {
 export function EnquiryForm({
   initialType,
   enquiry,
+  fromEmail,
 }: {
   initialType: EnquiryType;
   enquiry?: Enquiry;
+  /** Suggestions from the email thread; saving then links the enquiry to that thread. */
+  fromEmail?: EmailPrefillState;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -146,6 +161,26 @@ export function EnquiryForm({
   const clientId = useWatch({ control, name: 'clientId' });
   const firstLine = useWatch({ control, name: 'lines.0' });
   const [alertMessages, setAlertMessages] = useState<string[]>([]);
+  const [prefillNote, setPrefillNote] = useState<string[] | null>(null);
+  const [prefillClient, setPrefillClient] = useState<{ id: string; name: string } | null>(null);
+  const vehicleTypes = useVehicleTypes();
+  const prefillDone = useRef(false);
+
+  // email prefill: applied once, as editable suggestions; never overwrites what the user already typed
+  useEffect(() => {
+    if (!fromEmail || enquiry || prefillDone.current || !vehicleTypes.data) return;
+    prefillDone.current = true;
+    void resolvePrefill(fromEmail, vehicleTypes.data).then((r) => {
+      const touched = form.formState.dirtyFields;
+      (Object.keys(r.values) as (keyof EnquiryFormValues)[]).forEach((k) => {
+        if (touched[k]) return;
+        setValue(k, r.values[k] as never, { shouldDirty: false });
+      });
+      if (r.client) setPrefillClient(r.client);
+      setPrefillNote(r.unmatched.map((u) => t(UNMATCHED_LABEL[u])));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromEmail, enquiry, vehicleTypes.data]);
   const next = useRef<'review' | 'draft'>('review');
 
   // keep type-dependent defaults in step when the type changes
@@ -183,16 +218,28 @@ export function EnquiryForm({
 
   const save = useIdempotentMutation<Record<string, unknown>, Enquiry>({
     mutationFn: async (body, config) =>
-      enquiry
-        ? (
-            await api.patch<Enquiry>(
-              `/enquiries/${enquiry.id}`,
-              { ...body, version: enquiry.version },
-              ifMatch(enquiry.version, config),
+      fromEmail && !enquiry
+        ? // the documented path: creates the enquiry and links the thread in one idempotent call
+          (
+            await api.post<Enquiry>(
+              `/email/threads/${fromEmail.emailThreadId}/create-enquiry`,
+              body,
+              config,
             )
           ).data
-        : (await api.post<Enquiry>('/enquiries', body, config)).data,
-    invalidate: [demandKeys.enquiries as unknown as string[]],
+        : enquiry
+          ? (
+              await api.patch<Enquiry>(
+                `/enquiries/${enquiry.id}`,
+                { ...body, version: enquiry.version },
+                ifMatch(enquiry.version, config),
+              )
+            ).data
+          : (await api.post<Enquiry>('/enquiries', body, config)).data,
+    invalidate: [
+      demandKeys.enquiries as unknown as string[],
+      ...(fromEmail ? [emailKeys.all as unknown as string[]] : []),
+    ],
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -233,6 +280,21 @@ export function EnquiryForm({
           void onSubmit(e);
         }}
       >
+        {fromEmail && !enquiry && (
+          <Alert
+            type="info"
+            showIcon
+            role="status"
+            data-testid="prefill-hint"
+            style={{ marginBottom: 16 }}
+            message={t('enq.form.prefilled_email')}
+            description={
+              prefillNote && prefillNote.length > 0
+                ? t('enq.form.prefilled_unmatched', { fields: prefillNote.join(', ') })
+                : undefined
+            }
+          />
+        )}
         {alertMessages.length > 0 && (
           <Alert
             type="error"
@@ -298,7 +360,7 @@ export function EnquiryForm({
                     onBlur={field.onBlur}
                     invalid={invalid}
                     disabled={!!enquiry}
-                    seed={enquiry ? enquiry.client : undefined}
+                    seed={enquiry ? enquiry.client : prefillClient}
                   />
                 )}
               />

@@ -764,6 +764,54 @@ abstract class AppLocalizations {
   /// **'Email was already sent.'**
   String get err_draft_already_sent;
 
+  /// No description provided for @err_signed_url_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This download link has expired. Open the document again.'**
+  String get err_signed_url_invalid;
+
+  /// No description provided for @err_maps_daily_cap_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily map limit reached. Try tomorrow.'**
+  String get err_maps_daily_cap_reached;
+
+  /// No description provided for @err_ai_question_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'This question cannot be answered here.'**
+  String get err_ai_question_refused;
+
+  /// No description provided for @err_audience_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one matches this audience.'**
+  String get err_audience_empty;
+
+  /// No description provided for @err_legacy_token_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This token is not recognised'**
+  String get err_legacy_token_not_found;
+
+  /// No description provided for @err_legacy_token_unusable.
+  ///
+  /// In en, this message translates to:
+  /// **'This token cannot be used'**
+  String get err_legacy_token_unusable;
+
+  /// No description provided for @err_legacy_disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'The legacy integration is switched off'**
+  String get err_legacy_disabled;
+
+  /// No description provided for @err_legacy_sync_not_retryable.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a failed sync can be retried'**
+  String get err_legacy_sync_not_retryable;
+
   /// No description provided for @nav_profile.
   ///
   /// In en, this message translates to:

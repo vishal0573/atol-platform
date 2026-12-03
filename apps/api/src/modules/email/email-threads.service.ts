@@ -164,8 +164,23 @@ export class EmailThreadsService {
       },
     });
     const viewers = await this.touchViewer(id, user);
+    // actor name only (no email or phone); null for system events
+    const actorIds = [...new Set(t.events.map((e) => e.actorId).filter((a): a is string => !!a))];
+    const actors = actorIds.length
+      ? await this.prisma.user.findMany({
+          where: { id: { in: actorIds } },
+          select: { id: true, employee: { select: { name: true } } },
+        })
+      : [];
+    const actorById = new Map(
+      actors.map((u) => [u.id, { id: u.id, name: u.employee?.name ?? '' }]),
+    );
     return {
       ...t,
+      events: t.events.map((e) => ({
+        ...e,
+        actor: e.actorId ? (actorById.get(e.actorId) ?? null) : null,
+      })),
       emailMessages: t.emailMessages.map((m) => ({
         ...m,
         emailAttachments: m.emailAttachments.map((a) => ({

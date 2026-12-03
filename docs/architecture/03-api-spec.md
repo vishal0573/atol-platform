@@ -303,16 +303,33 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /rates/route-trend | rates.view | monthly averages (seasonal view), `years=2` |
 | GET | /rates/exceptions | rates.view | placements above benchmark with selector |
 | GET | /rates/variance | rates.view | by branch/employee |
-| POST | /rates/import | rates.import | historical rates -> `ImportBatch(type=RATES)` |
+| POST | /imports/rates | import.run + rates.import | Implemented (Sprint 6, ATOL-633). Historical rates (12 to 24 months) through the import centre (upload, preview, `POST /imports/{id}/approve`); columns `date, origin, origin_state, destination, destination_state, vehicle_type, vendor, branch, rate_rupees, qty`; route, vehicle type or branch not found = error row, vendor not found = warning (row imported with no vendor); rows land in `rate_history` flagged `is_imported` |
+| GET | /rates/import/{batchId}/unresolved | rates.import | Implemented. Rows of a rates import that did not resolve, grouped by unresolved value |
+| GET | /rates/analysis/seasonal | rates.analysis + rates.view | Implemented. `routeId,vehicleTypeId,years=1..3,includeInternal`; monthly `{month,avgPaise,minPaise,maxPaise,n}` and the seasonal index by calendar month |
+| GET | /rates/analysis/summary | rates.analysis + rates.view | Implemented. `by=region|zone|branch|broker|route`, `from,to`; `{key,label,n,avgPaise,medianPaise,minPaise,maxPaise,stdPaise}`; scope-filtered, own fleet excluded unless `includeInternal` |
+| GET | /rates/analysis/exceptions | rates.analysis + rates.view | Implemented. Rates beyond `sigma` (default setting, 2) sample standard deviations of their route and vehicle type (groups of at least 5); `{ratedPaise,meanPaise,stdPaise,z,direction=ABOVE|BELOW,sample,imported}`; paged |
 
 ### 6.12 Scorecards and analytics (`analytics`)
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET | /scorecards | scores.view | `subjectType=VENDOR|BRANCH|EMPLOYEE`, `periodType`, `periodStart`, `rank` |
-| GET | /scorecards/{subjectType}/{subjectId} | scores.view | trend |
-| POST | /scorecards/refresh | scores.config | on-demand recompute (job) |
-| GET | /leaderboard/vendors | auth (vendor/staff) | partner-visible rank |
+| GET | /scorecards | scores.view | Implemented (Sprint 6, ATOL-601). `subjectType=VENDOR|BRANCH|EMPLOYEE`, `periodType=DAY|WEEK|MONTH` + `periodStart`, or a custom `from,to` (computed live), `branchId`, `q`; ranked inside the viewer's scope; row `{subjectId,name,score,rank,sampleSize,noActivity,lowVolume,metrics}`; `source=SNAPSHOT|LIVE`, `asOf` |
+| GET | /scorecards/{subjectType}/{subjectId} | scores.view | Implemented. One scorecard with the per-measure `metrics`, `trend[]` (`history` periods) and the paused-time footnote; vendors add `vendor{status,blacklisted,blacklistReason}` (reason needs `blacklist.view`); 404 outside the scope |
+| GET | /vendors/{id}/scorecard | vendors.view + scores.view | Implemented. Same as the vendor detail above |
+| POST | /scorecards/{subjectType}/{subjectId}/refresh | scores.view | Implemented. On-demand recompute of one entity, 1 per minute per user (`RATE_LIMITED`), updates the stored snapshot |
+| POST | /scorecards/refresh | scores.config | Implemented. Runs the nightly job now (all snapshots; idempotent) |
+| GET | /scorecards/config | staff | Implemented. Measures, current and default weights, thresholds |
+| PUT | /scorecards/config | scores.config | Implemented. `{subject: employee|branch|vendor, weights:{measure:n}}`, must total 100; audited |
+| GET | /scorecards/league | scores.league | Implemented (ATOL-602). `level=branch|region|zone|employee`, period as above; `{rank,id,name,score,sampleSize,noActivity,trend=up|down|flat|none,previousScore,drill}`; region and zone rows are the sample-weighted mean of their branches |
+| GET | /scorecards/inactive-brokers | scores.view + vendors.view | Implemented. `days` (default setting 180), `q`; brokers with no quote or activity, inside the viewer's scope |
+| GET | /scorecards/me | partner | Implemented. Own score, rank and quote speed for the month |
+| GET | /leaderboard/vendors | auth (vendor/staff with scores.league) | Implemented (ATOL-615). `month=YYYY-MM`; top 10 vendors, blacklisted excluded, vendors under 5 trips listed as not ranked; no rates |
+| POST | /placements/{id}/feedback-request | placements.view | Implemented (ATOL-615). COMPLETED placements only; returns `{requestId,token,path,expiresAt}` (token stored as SHA-256, valid 14 days, a newer link voids the older one) |
+| GET, POST | /public/feedback/{token} | public (throttled) | Implemented. GET shows placement number, route and client; POST `{rating:1..5,comment?}`; second use `LINK_USED` (410), expired `LINK_EXPIRED` (410). A rating of 2 or less alerts the placement owner |
+| GET | /feedback | feedback.view | Implemented. Inside the placement scope; `branchId,clientId,maxRating,from,to`; `summary{count,average,byRating}` |
+| GET | /analytics/drill | analytics.advanced | Implemented (ATOL-609). `level=zone|branch|executive` (`zoneId` / `branchId` parents), period as the funnels, `compare=none|previous|yearAgo|custom` (+ `compareFrom,compareTo`); `rows[]` and `total` with enquiry and placement counts, `comparison{delta}` and a `reconciliation` block proving child sums equal the total |
+| GET | /analytics/trend-alerts | analytics.advanced | Implemented (ATOL-610). `days`; rate moves beyond the threshold in routes the viewer has history for; averages only with `rates.view` |
+| GET, PUT | /analytics/trend-alerts/config | analytics.advanced / analytics.config | Implemented. `{enabled,thresholdPct,windowDays,baselineDays,minSamples,roles[]}` |
 | GET | /analytics/summary | dashboards.view | KPI tiles for scope |
 | GET | /analytics/funnel/enquiries, /analytics/funnel/placements | analytics.funnels | Implemented (Sprint 5). `period=today|week|mtd|last7|last30|lastMonth|ytd` or `from,to` (IST days, max 24 months), `groupBy=none|branch|region|zone|employee`, `branchId,regionId,zoneId,ownerId`, placements `unit=placements|vehicles`. `total` and `data[]` rows carry `counts`, `stages[]` (each with a `drill` = register + filter params), rates and target markers; `freshness` per view |
 | GET | /analytics/vehicle-share | analytics.funnels | Implemented. Confirmed and completed allocation lines by source, `groupBy=none|branch`, `sources[]` ordered by share with `drill` |
@@ -320,8 +337,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET, PUT | /analytics/targets | analytics.funnels / analytics.config | Funnel targets (`enquiryConversionPct`, `placementSuccessPct`, `rateSentInTimePct`), company or `branchId` override, stored in the settings registry; `null` clears |
 | GET | /analytics/refresh-status | analytics.config | last refresh of each materialized view |
 | POST | /analytics/refresh | analytics.config | refresh the views now (the BullMQ job `analytics` does it every 15 minutes) |
-| GET | /analytics/heatmap | dashboards.view | `kind=route|demand-hour|delay` |
-| GET | /analytics/league | dashboards.view | branch/employee ranking |
+| GET | /analytics/heatmap | analytics.advanced | Implemented (ATOL-610). Route x month matrix, `kind=volume|rate` (rate needs `rates.view` and `vehicleTypeId`), `months` up to 24, `routes` busiest (default 30), `branchId`; `{months[],routes[],data[[monthIdx,routeIdx,value]],cells[],min,max}` (ECharts shape) |
 | GET | /analytics/communication-cost | comms.cost | Implemented. `from,to` as `YYYY-MM` (max 24 months), `branchId`; rows per month, branch and channel with messages, billable and cost in paise, GST shown separately; scope-filtered |
 | GET | /analytics/app-adoption | dashboards.view | |
 | GET | /analytics/vendor-finder | finder.view | Implemented. `?routeId&vehicleTypeId&months=0|1|3|6|12&vendorType&q&branchId&nearby&includeBlacklisted&rank=lowest|average|last|trips|score|name` -> ranked rows `{rank,vendorId,firm,type,trips,sampleSize,lowSample,lastTripAt,quotes,wins,winRatePct,blacklisted,nearby,lowestPaise,averagePaise,lastPaise,contact}`. Rates from completed placements only; the three rate fields and rate ranking need `rates.view` or `placements.allocate`, `contact` needs `finder.contact`; blacklisted vendors are hidden unless `includeBlacklisted` and `blacklist.view`; empty result returns `fallback: MATCHING` |
@@ -333,7 +349,11 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /reports | reports.registers | catalogue |
 | POST | /exports/{report} | reports.export | `{format:'xlsx'|'csv'|'pdf', filters}` -> `202 {exportId}`; export honours field groups |
 | GET | /exports/{id} | reports.export | status + signed download URL |
-| GET/POST/PATCH/DELETE | /report-schedules | reports.schedule | cron + recipients + channel |
+| GET, POST | /report-schedules | reports.schedule | Implemented (ATOL-607). POST `{name,report,frequency=DAILY|WEEKLY|MONTHLY,time,weekday,dayOfMonth,window=yesterday|last7|last30|lastMonth,roles[],branchId?,zoneId?,regionId?}`; IST cron; the caller must hold the report's own permissions; company scope lists all, others their own |
+| GET | /report-schedules/kinds | reports.schedule | Report kinds the caller may schedule |
+| PATCH, DELETE | /report-schedules/{id} | reports.schedule | Change or deactivate (history kept) |
+| POST | /report-schedules/{id}/run | reports.schedule | Send now (manual slot) |
+| GET | /report-schedules/{id}/runs | reports.schedule | Run log, per recipient sent, skipped (`NO_PERMISSION`, `NO_EMAIL`, `NO_SMTP`, `EMAIL_DISABLED`) or failed. Each recipient's report is built with their own permissions and scope; the Excel attachment only with `reports.registers` + `reports.export`
 
 ### 6.13 Communication (`comms`)
 
@@ -405,8 +425,32 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | Method | Path | Permission | Notes |
 |---|---|---|---|
 | GET | /geo/pin/{pin} | auth | alias of `/pincodes/{pin}` |
-| GET | /geo/distance | auth | `?originId&destinationId` cached route distance |
-| GET | /geo/map-points | masters.view | branches / vendor base locations / routes for map view |
+| GET | /geo/distance | maps.view | `?routeId` cached route distance; `refresh=true` needs masters.manage; 503 until Google Maps is enabled |
+| GET | /geo/map-points | maps.view | vendors by base location, open requirements with coordinates, `notOnMap` list; scoped; no vendor rates |
+
+### 6.16a Sprint 6 additions
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| POST/GET/PATCH/DELETE | /documents, /documents/{id} | docs.manage (staff) / own vendor | multipart upload (sniffed), list with `expiringInDays`, archive |
+| GET | /documents/{id}/link | as above | signed 5-minute URL, audited |
+| GET | /files/signed/{token} | public | HMAC token; 403 when invalid or expired |
+| GET/POST/PATCH | /follow-ups, /follow-ups/{id} | tasks.view | past due needs `confirmPast` (409 CONFIRMATION_REQUIRED) |
+| POST | /follow-ups/{id}/done, /cancel | tasks.view | |
+| POST/GET/PATCH | /announcements, /announcements/manage, /announcements/{id} | announce.send (create, manage); auth (feed) | EN+HI, audience frozen at publish, schedule via `publishAt` |
+| POST | /announcements/{id}/read | auth | read receipt (idempotent) |
+| GET/POST | /announcements/{id}/reads, /remind, /withdraw, /attachment | announce.send | attachment download is auth |
+| GET/POST/PATCH | /help-videos, /help-videos/all, /help-videos/{id}, /help-videos/{id}/file | auth (list, file) / announce.send | |
+| GET/POST | /help/tour, /help/tour/{code}/finish, /help/helpdesk | auth | |
+| POST | /quote-links | quotes.assist | issue one-time link (vendor must be a recipient) |
+| GET | /wa/rate-drafts | wa.inbox | |
+| POST | /wa/messages/{id}/extract-rate, /wa/rate-drafts/{id}/dismiss | wa.reply | |
+| POST | /quotes/from-whatsapp | quotes.assist | confirm a draft (`confirmOutlier` for strong outliers) |
+| GET | /ai/vendor-suggestions | ai.ask | flag `ai.extras.vendorSuggest` |
+| POST | /analytics/ask | ai.ask | flag `ai.extras.ask`; four allow-listed metrics |
+| POST | /ai/promises/detect, /ai/promises/confirm | ai.use | flag `ai.extras.promises` |
+| GET | /rates/outlook | rates.view | flag `ai.extras.rateOutlook`; seasonal, indicative |
+| POST | /webhooks/msg91 | public (shared secret header) | SMS delivery reports |
 
 ### 6.17 Files (`files`)
 
@@ -428,7 +472,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /imports/{id}/approve | import.run | commits all-or-nothing (job) |
 | POST | /imports/{id}/reject | import.run | |
 | POST | /integration/legacy/tokens/validate | service token (`X-Api-Key`) | `{token, entryRef?, consume?:true}` -> `{valid, placement:{number, route, vehicleType, vendor, vehicleRegNo, driverMobile, qty}, status}`; idempotent consume; IP allow-listed, rate-limited |
-| POST | /integration/legacy/tokens/{token}/consume | service token | marks `CONSUMED` with `legacyRef` |
+| POST | /integration/legacy/tokens/consume | service token | `{token, legacyRef}`; marks `CONSUMED` (token in the body, never in the path: ADR-009, D-68) |
 | POST | /integration/legacy/sync/{entity} | service token | push of vendors/vehicles/customers/outstanding (batch, idempotent per `externalId`) |
 | GET | /integration/legacy/sync/{entity} | service token | `?since=` outcomes/placements for legacy to pull |
 | POST | /integration/legacy/files | service token | file-based fallback: upload CSV/XLSX drop (see doc 05) |

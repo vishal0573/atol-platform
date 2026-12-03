@@ -72,6 +72,6 @@ import { WEBHOOKS_QUEUE } from './whatsapp.constants';
     // one-tap quote and bare-rate replies go through QuotesService.submitFromChannel
     { provide: QUOTE_CHANNEL_SUBMITTER, useExisting: QuotesService },
   ],
-  exports: [InboxService, CostService],
+  exports: [InboxService, CostService, InboundHandler],
 })
 export class WhatsAppModule {}

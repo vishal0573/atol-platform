@@ -67,7 +67,17 @@
       "email.reply_overdue": "Email reply overdue",
       "email.account": "Mailbox needs attention",
       "ai.budget": "AI budget",
-      "ai.briefing": "Daily briefing"
+      "ai.briefing": "Daily briefing",
+      "legacy.sync_failed": "Legacy sync failed",
+      "analytics.trend": "Rate trend alert",
+      "feedback.low": "Low client rating",
+      "announcement.new": "New announcement",
+      "announcement.reminder": "Announcement reminder",
+      "followup.due": "Follow-up due",
+      "followup.overdue": "Follow-up overdue",
+      "doc.expiring": "Document expiring",
+      "wa.rate_draft": "Rate read from WhatsApp",
+      "maps.alert": "Maps usage alert"
     }
   },
   "notif": {
@@ -111,6 +121,14 @@
       "conversation_assigned": {
         "title": "WhatsApp conversation assigned to you",
         "body": "Open the inbox to reply."
+      },
+      "rate_draft": {
+        "title": "Rate read from WhatsApp",
+        "body": "{{vendor}} replied with a rate of {{rate}}. Confirm or ignore it."
+      },
+      "rate_draft_flagged": {
+        "title": "Check this rate before confirming",
+        "body": "{{vendor}} quoted {{rate}}, {{variance}} percent from the usual rate."
       }
     },
     "message": {
@@ -181,6 +199,68 @@
       "briefing": {
         "title": "Your daily briefing is ready",
         "body": "{{headline}}"
+      }
+    },
+    "announcement": {
+      "new": {
+        "title": "New announcement",
+        "body": "{{title}}"
+      },
+      "reminder": {
+        "title": "Please read the announcement",
+        "body": "{{title}}"
+      }
+    },
+    "followup": {
+      "due": {
+        "title": "Follow-up due",
+        "body": "{{note}}"
+      },
+      "overdue": {
+        "title": "Follow-up missed",
+        "body": "{{owner}} has a follow-up that is overdue: {{note}}"
+      },
+      "renewal": {
+        "title": "Contract renewal follow-up",
+        "body": "Contract {{number}} for {{client}} ends on {{date}}. Contact the client about renewal."
+      }
+    },
+    "doc": {
+      "expiring": {
+        "title": "Document expiring soon",
+        "body": "{{title}} expires on {{date}}."
+      }
+    },
+    "maps": {
+      "cap": {
+        "title": "Map distance lookups paused",
+        "body": "The daily limit of {{cap}} lookups is reached. Routes keep their saved distance."
+      },
+      "budget": {
+        "title": "Map cost at {{percent}} percent of the free credit",
+        "body": "This month: {{spent}} of {{credit}} rupees."
+      }
+    },
+    "legacy": {
+      "sync_failed": {
+        "title": "Legacy sync failed",
+        "body": "The {{entity}} sync failed after all retries ({{error}}). Open the integration monitor."
+      }
+    },
+    "analytics": {
+      "trend_up": {
+        "title": "Rates are rising on {{route}}",
+        "body": "{{vehicleType}} rates on {{route}} are up {{pct}}% over the last {{days}} days."
+      },
+      "trend_down": {
+        "title": "Rates are falling on {{route}}",
+        "body": "{{vehicleType}} rates on {{route}} are down {{pct}}% over the last {{days}} days."
+      }
+    },
+    "feedback": {
+      "low": {
+        "title": "Low rating from {{client}}",
+        "body": "{{client}} rated placement {{placement}} {{rating}} out of 5. Please follow up."
       }
     }
   }

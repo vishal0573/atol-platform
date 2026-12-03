@@ -115,7 +115,8 @@
     },
     "history": {
       "title": "History",
-      "none": "Nothing yet."
+      "none": "Nothing yet.",
+      "by": "by {{name}}"
     },
     "event": {
       "assigned": "Owner changed",

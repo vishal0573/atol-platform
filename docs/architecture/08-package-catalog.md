@@ -70,7 +70,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | AI - xAI (Grok) | `openai` with `baseURL=https://api.x.ai/v1` | - | API is OpenAI-compatible; no extra dependency | separate SDK |
 | Maps | `@googlemaps/google-maps-services-js` | ^3 | official Distance Matrix/Geocoding client | raw HTTP |
 | Phone numbers | `libphonenumber-js` | ^1.11 | parsing, validation, E.164, text search for masking | regex |
-| IDs for tokens | `nanoid` | ^5 | custom-alphabet tokens (placement tokens) | `Math.random` |
+| IDs for tokens | `nanoid` | ^3 (CommonJS; v5 is ESM-only and breaks the Nest build) | custom-alphabet tokens (placement tokens) | `Math.random` |
 | Dates / tz | `date-fns`, `date-fns-tz` | ^3 / ^3 | IST/working-hours arithmetic | moment, manual offset math |
 | Money | integers (paise) + `Intl.NumberFormat('en-IN')`; `dinero.js` rejected | - | integer paise needs no library | decimal.js (not needed) |
 | GSTIN/PAN/IFSC | validator regexes via `class-validator` `@Matches` + `validator` (`isIdentityCard`/`isIFSC` etc. where present) | ^13 | maintained validators | custom regex copies |

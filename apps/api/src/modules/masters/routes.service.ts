@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
@@ -6,6 +6,7 @@ import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { MapsDistanceService } from '../maps/maps-distance.service';
 import {
   CreateRouteDto,
   PutStopsDto,
@@ -30,6 +31,7 @@ export class RoutesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly maps?: MapsDistanceService,
   ) {}
 
   private invalid(...errors: RawFieldError[]): AppException {
@@ -188,6 +190,8 @@ export class RoutesService {
       }
       return forward.id;
     });
+    // ATOL-629: fetch the road distance in the background (cached per route; off until the key is set)
+    if (dto.distanceKm === undefined) await this.maps?.enqueue(id);
     return this.get(id);
   }
 
@@ -282,14 +286,14 @@ export class RoutesService {
     return this.getStops(id);
   }
 
-  /** Cached distance. Recalculation needs the Google Maps integration (ATOL-629) and is not available yet. */
+  /** Cached distance. Recalculation is queued through the Google Maps integration (ATOL-629) and answers PROVIDER_UNAVAILABLE while it is disabled. */
   async distance(id: string, refresh: boolean, user: AuthUser) {
     const r = await this.prisma.route.findUnique({ where: { id } });
     if (!r) throw new AppException('NOT_FOUND');
     if (refresh) {
       if (!user.permissions.has('masters.manage')) throw new AppException('FORBIDDEN');
-      // TODO(ATOL-629): enqueue the distance job; PROVIDER_UNAVAILABLE until the maps client exists.
-      throw new AppException('PROVIDER_UNAVAILABLE');
+      if (!this.maps?.enabled) throw new AppException('PROVIDER_UNAVAILABLE');
+      await this.maps.enqueue(id, true);
     }
     return {
       routeId: r.id,

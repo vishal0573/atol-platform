@@ -256,6 +256,11 @@
       "hollow_note": "Hollow marker: fewer than {{n}} trips.",
       "margin_y": "Margin (₹)",
       "rate_y": "Rate (₹ per vehicle)"
+    },
+    "entity": {
+      "ENQUIRY": "Enquiry",
+      "PLACEMENT": "Placement",
+      "EMAIL": "Email"
     }
   }
 }

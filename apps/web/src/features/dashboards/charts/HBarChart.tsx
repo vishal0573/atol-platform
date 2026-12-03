@@ -92,6 +92,7 @@ export default function HBarChart({
       xAxis: {
         type: 'value',
         min: 0,
+        minInterval: 1,
         max,
         axisLabel: { color: chartInk.secondary, fontSize: 12, formatter: axisFormatter },
         splitLine: { lineStyle: { color: chartInk.grid } },

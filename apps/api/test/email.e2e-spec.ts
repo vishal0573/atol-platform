@@ -474,6 +474,11 @@ describe('Email management and AI assistance (e2e)', () => {
       expect((await prisma.emailThread.findUniqueOrThrow({ where: { id: t3.id } })).enquiryId).toBe(
         e.id,
       );
+      // the timeline names who did it (name only, no contact details)
+      const detail = await M.get(`/email/threads/${t3.id}`).expect(200);
+      const ev = detail.body.events.find((x: { type: string }) => x.type === 'ENQUIRY_CREATED');
+      expect(ev.actor).toEqual({ id: expect.any(String), name: expect.any(String) });
+      expect(Object.keys(ev.actor).sort()).toEqual(['id', 'name']);
     });
   });
 

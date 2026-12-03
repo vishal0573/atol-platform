@@ -78,7 +78,19 @@ export interface RedItem {
     branch: string | null;
     owner: string | null;
     since: Date | null;
+    /** Task items only: what the task is (TaskType) and which record it belongs to. */
+    taskType?: string;
+    entity?: 'ENQUIRY' | 'PLACEMENT' | 'EMAIL' | null;
   }[];
+}
+
+/** Which kind of record a task belongs to (for a readable reference when it has no enquiry or placement number). */
+export function taskEntity(t: {
+  enquiry: { number: string } | null;
+  placement: { number: string } | null;
+  emailThreadId: string | null;
+}): 'ENQUIRY' | 'PLACEMENT' | 'EMAIL' | null {
+  return t.enquiry ? 'ENQUIRY' : t.placement ? 'PLACEMENT' : t.emailThreadId ? 'EMAIL' : null;
 }
 
 const ACTIVE_ENQUIRY = [
@@ -688,6 +700,7 @@ export class DashboardsService {
               id: true,
               dueAt: true,
               type: true,
+              emailThreadId: true,
               enquiry: { select: { number: true } },
               placement: { select: { number: true } },
               branch: { select: { name: true } },
@@ -709,6 +722,8 @@ export class DashboardsService {
             branch: r.branch.name,
             owner: r.assignee.name,
             since: r.dueAt,
+            taskType: r.type,
+            entity: taskEntity(r),
           })),
         });
       }
@@ -833,6 +848,8 @@ export class DashboardsService {
         task: {
           select: {
             id: true,
+            type: true,
+            emailThreadId: true,
             branch: { select: { name: true } },
             enquiry: { select: { number: true } },
             placement: { select: { number: true } },
@@ -858,6 +875,8 @@ export class DashboardsService {
           firedAt: r.firedAt,
           branch: r.task.branch.name,
           number: r.task.enquiry?.number ?? r.task.placement?.number ?? null,
+          taskType: r.task.type,
+          entity: taskEntity(r.task),
         })),
       },
     };

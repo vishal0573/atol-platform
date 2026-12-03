@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { AI_EMAIL_DEFS, AiEmailSettingValues } from './ai-email-settings';
+import { S6_DEFS, S6SettingValues } from './s6-settings';
+import { ANALYTICS_DEFS, AnalyticsSettingValues } from './analytics-settings';
+import { LEGACY_DEFS } from '../legacy/legacy-settings';
 
 export type SettingScopeName = 'GLOBAL' | 'BRANCH';
 
@@ -340,6 +343,9 @@ const DEFS: SettingDef[] = [
     'Target share of enquiries with a rate sent to the client in time, percent of enquiries that had a good rate; empty = no target',
   ),
   ...AI_EMAIL_DEFS,
+  ...S6_DEFS,
+  ...ANALYTICS_DEFS,
+  ...LEGACY_DEFS,
   ...APP_MIN_VERSION_FLAVORS.map((flavor): SettingDef => ({
     key: `app.minVersion.${flavor}`,
     group: 'app',
@@ -397,5 +403,7 @@ export type SettingValues = {
   'analytics.target.rateSentInTimePct': number | null;
 } & Record<TimerKey, TimerValue> &
   Record<AppMinVersionKey, string> &
-  AiEmailSettingValues;
+  AiEmailSettingValues &
+  S6SettingValues &
+  AnalyticsSettingValues;
 export type SettingKey = keyof SettingValues;

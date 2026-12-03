@@ -35,6 +35,20 @@ interface InboundMessage {
   context?: { id?: string };
 }
 
+/** Reads a vendor reply that is not a bare rate (ATOL-620); registered by the rate-reading module. */
+export interface InboundRateReader {
+  (input: {
+    waMessageId: string;
+    conversationId: string;
+    vendorId: string;
+    body: string | null;
+    receivedAt: Date;
+    linkedEnquiryId?: string | null;
+    linkedPlacementId?: string | null;
+    assignedToId?: string | null;
+  }): Promise<void>;
+}
+
 interface OpenRequirement {
   kind: 'enquiry' | 'placement';
   id: string;
@@ -75,6 +89,12 @@ export class InboundHandler {
     private readonly cfg: WhatsAppConfig,
     @Optional() @Inject(QUOTE_CHANNEL_SUBMITTER) private readonly quotes?: QuoteChannelSubmitter,
   ) {}
+
+  private rateReader?: InboundRateReader;
+
+  setRateReader(fn: InboundRateReader): void {
+    this.rateReader = fn;
+  }
 
   async handle(
     phoneNumberIdRaw: string | undefined,
@@ -190,7 +210,7 @@ export class InboundHandler {
 
     // ---- side effects (each safe to skip on replay: the message row above is the idempotency gate)
     if (m.type === 'text' || type === 'TEXT') await this.consentKeywords(contactPhone, body);
-    await this.replyActions(m, body, link?.vendorId, open, result, wtype);
+    await this.replyActions(m, body, link?.vendorId, open, result, wtype, sentAt);
 
     const room = result.branchId ? `branch:${result.branchId}` : 'mgmt:company';
     this.realtime.emit(room, 'wa.message', {
@@ -346,8 +366,10 @@ export class InboundHandler {
       waMessageId: string;
       linkedEnquiryId: string | null;
       linkedPlacementId: string | null;
+      assignedToId?: string | null;
     },
     wtype: WaMessageType,
+    receivedAt: Date = new Date(),
   ): Promise<void> {
     if (!vendorId || (wtype !== 'TEXT' && wtype !== 'INTERACTIVE')) return;
     const target = this.unambiguous(open, conv);
@@ -369,8 +391,26 @@ export class InboundHandler {
       return;
     }
     const rate = parseBareRate(body);
+    const auto =
+      !!rate &&
+      !!target &&
+      !!this.quotes &&
+      (await this.settings.get('wa.autoQuoteFromBareReply').catch(() => false));
+    if (!auto) {
+      // anything that is not auto-quoted is offered to the rate reader: a DRAFT for a person to confirm (ATOL-620)
+      await this.rateReader?.({
+        waMessageId: conv.waMessageId,
+        conversationId: conv.conversationId,
+        vendorId,
+        body,
+        receivedAt,
+        linkedEnquiryId: conv.linkedEnquiryId,
+        linkedPlacementId: conv.linkedPlacementId,
+        assignedToId: conv.assignedToId,
+      }).catch((e) => this.logger.warn(`rate reader: ${String(e)}`));
+      return;
+    }
     if (!rate || !target || !this.quotes) return;
-    if (!(await this.settings.get('wa.autoQuoteFromBareReply').catch(() => false))) return;
     try {
       const out = await this.quotes.submitFromChannel({
         vendorId,

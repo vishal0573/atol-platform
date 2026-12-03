@@ -9,6 +9,7 @@ import { seedSupply } from './seed-supply';
 import { seedWhatsAppDemo, seedWhatsAppReference } from './seed-whatsapp';
 import { seedTasks } from './seed-tasks';
 import { seedEmail } from './seed-email';
+import { S6_GRANTS, seedS6 } from './seed-s6';
 import { PERMISSIONS } from '@atol/shared';
 
 try {
@@ -423,6 +424,22 @@ const ROLES: RoleDef[] = [
   },
 ];
 
+/** Sprint 6 analytics grants (doc 03 section 4.5; decision D-57): scorecards, league, rate analysis and import, scheduled reports, feedback. */
+const S6_ANALYTICS_GRANTS: Record<string, string[]> = (() => {
+  const exec = ['MD', 'DIRECTOR', 'CMO', 'VP', 'GM', 'ZONAL_HEAD', 'RM'];
+  const g: Record<string, string[]> = {};
+  const give = (roles: string[], ...codes: string[]) => {
+    for (const r of roles) g[r] = [...(g[r] ?? []), ...codes];
+  };
+  give([...exec, 'BRANCH_MANAGER', 'OPS_EXEC', 'MKT_EXEC'], 'scores.view');
+  give(exec, 'scores.league');
+  give([...exec, 'BRANCH_MANAGER', 'MKT_EXEC', 'FIN_EXEC', 'CFO'], 'rates.analysis');
+  give([...exec, 'CFO'], 'reports.schedule', 'analytics.advanced');
+  give(['ADMIN'], 'scores.config', 'rates.import', 'reports.schedule');
+  give([...exec, 'BRANCH_MANAGER', 'MKT_EXEC'], 'feedback.view');
+  return g;
+})();
+
 /** Sprint 5 additions per role (doc 03 section 4.4): registers, exports, funnels, analytics, finder contact, cost report. */
 const SPRINT5_GRANTS: Record<string, string[]> = {
   ADMIN: ['analytics.config'],
@@ -522,7 +539,12 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
   }
   // doc 03 section 4.4 (Sprint 5): dashboards, registers, exports, funnels, finder and cost report grants that were not seeded yet
   for (const r of ROLES) {
-    const extra = [...(SPRINT5_GRANTS[r.code] ?? []), ...(EMAIL_AI_GRANTS[r.code] ?? [])];
+    const extra = [
+      ...(SPRINT5_GRANTS[r.code] ?? []),
+      ...(EMAIL_AI_GRANTS[r.code] ?? []),
+      ...(S6_GRANTS[r.code] ?? []),
+      ...(S6_ANALYTICS_GRANTS[r.code] ?? []),
+    ];
     r.permissions = [...new Set([...r.permissions, ...extra])];
   }
   for (const r of ROLES) {
@@ -817,6 +839,7 @@ async function main(): Promise<void> {
   const org = await seedOrg();
   await seedMasters(prisma, org);
   await seedWhatsAppReference(prisma);
+  await seedS6(prisma);
   // Demo users have published passwords: never create them in production.
   if (process.env.NODE_ENV === 'production') {
     console.log('NODE_ENV=production: skipping demo users. Create the first admin manually.');

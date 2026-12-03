@@ -154,6 +154,22 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_language_not_supported;
     case 'DRAFT_ALREADY_SENT':
       return l.err_draft_already_sent;
+    case 'SIGNED_URL_INVALID':
+      return l.err_signed_url_invalid;
+    case 'MAPS_DAILY_CAP_REACHED':
+      return l.err_maps_daily_cap_reached;
+    case 'AI_QUESTION_REFUSED':
+      return l.err_ai_question_refused;
+    case 'AUDIENCE_EMPTY':
+      return l.err_audience_empty;
+    case 'LEGACY_TOKEN_NOT_FOUND':
+      return l.err_legacy_token_not_found;
+    case 'LEGACY_TOKEN_UNUSABLE':
+      return l.err_legacy_token_unusable;
+    case 'LEGACY_DISABLED':
+      return l.err_legacy_disabled;
+    case 'LEGACY_SYNC_NOT_RETRYABLE':
+      return l.err_legacy_sync_not_retryable;
     case 'REF_NOT_FOUND':
       return l.err_ref_not_found;
     case 'INVALID_MOBILE':

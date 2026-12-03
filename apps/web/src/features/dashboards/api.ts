@@ -65,6 +65,8 @@ export interface RedItem {
     branch: string | null;
     owner: string | null;
     since: string | null;
+    taskType?: string;
+    entity?: 'ENQUIRY' | 'PLACEMENT' | 'EMAIL' | null;
   }[];
 }
 

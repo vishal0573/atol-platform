@@ -107,6 +107,8 @@ export interface ThreadEvent {
   id: string;
   type: string;
   createdAt: string;
+  /** Who did it; null for system events. */
+  actor?: { id: string; name: string } | null;
 }
 
 export interface ThreadDetail extends Omit<ThreadRow, 'assignedTo' | 'client'> {

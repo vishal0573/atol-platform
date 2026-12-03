@@ -39,6 +39,14 @@
     "conversation_assigned": {
       "title": "WhatsApp बातचीत आपको सौंपी गई",
       "body": "जवाब देने के लिए इनबॉक्स खोलें।"
+    },
+    "rate_draft": {
+      "title": "WhatsApp से रेट पढ़ा गया",
+      "body": "{{vendor}} ने {{rate}} का रेट भेजा। पक्का करें या छोड़ दें।"
+    },
+    "rate_draft_flagged": {
+      "title": "पक्का करने से पहले यह रेट जाँचें",
+      "body": "{{vendor}} ने {{rate}} बताया, जो सामान्य रेट से {{variance}} प्रतिशत अलग है।"
     }
   },
   "message": {
@@ -109,6 +117,68 @@
     "briefing": {
       "title": "आपकी रोज़ की ब्रीफिंग तैयार है",
       "body": "{{headline}}"
+    }
+  },
+  "announcement": {
+    "new": {
+      "title": "नई घोषणा",
+      "body": "{{title}}"
+    },
+    "reminder": {
+      "title": "कृपया घोषणा पढ़ें",
+      "body": "{{title}}"
+    }
+  },
+  "followup": {
+    "due": {
+      "title": "फ़ॉलो-अप का समय",
+      "body": "{{note}}"
+    },
+    "overdue": {
+      "title": "फ़ॉलो-अप छूट गया",
+      "body": "{{owner}} का एक फ़ॉलो-अप देर से है: {{note}}"
+    },
+    "renewal": {
+      "title": "कॉन्ट्रैक्ट रिन्यूअल फ़ॉलो-अप",
+      "body": "कॉन्ट्रैक्ट {{number}} ({{client}}) {{date}} को खत्म हो रहा है। रिन्यूअल के लिए ग्राहक से बात करें।"
+    }
+  },
+  "doc": {
+    "expiring": {
+      "title": "दस्तावेज़ जल्द खत्म हो रहा है",
+      "body": "{{title}} की अवधि {{date}} को खत्म होगी।"
+    }
+  },
+  "maps": {
+    "cap": {
+      "title": "मैप दूरी की खोज रुकी है",
+      "body": "आज की {{cap}} खोज की सीमा पूरी हो गई। रूट की सहेजी दूरी बनी रहती है।"
+    },
+    "budget": {
+      "title": "मैप खर्च मुफ़्त क्रेडिट का {{percent}} प्रतिशत",
+      "body": "इस महीने: {{credit}} रुपये में से {{spent}} रुपये।"
+    }
+  },
+  "legacy": {
+    "sync_failed": {
+      "title": "लेगेसी सिंक विफल",
+      "body": "{{entity}} सिंक सभी कोशिशों के बाद विफल रहा ({{error}})। इंटीग्रेशन मॉनिटर खोलें।"
+    }
+  },
+  "analytics": {
+    "trend_up": {
+      "title": "{{route}} पर रेट बढ़ रहे हैं",
+      "body": "{{route}} पर {{vehicleType}} के रेट पिछले {{days}} दिनों में {{pct}}% बढ़े हैं।"
+    },
+    "trend_down": {
+      "title": "{{route}} पर रेट घट रहे हैं",
+      "body": "{{route}} पर {{vehicleType}} के रेट पिछले {{days}} दिनों में {{pct}}% घटे हैं।"
+    }
+  },
+  "feedback": {
+    "low": {
+      "title": "{{client}} से कम रेटिंग",
+      "body": "{{client}} ने प्लेसमेंट {{placement}} को 5 में से {{rating}} दिए। कृपया बात करें।"
     }
   }
 }

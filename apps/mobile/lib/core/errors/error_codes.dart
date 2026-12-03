@@ -78,6 +78,14 @@ abstract final class ErrorCodes {
   static const String emailDomainNotAllowed = 'EMAIL_DOMAIN_NOT_ALLOWED';
   static const String languageNotSupported = 'LANGUAGE_NOT_SUPPORTED';
   static const String draftAlreadySent = 'DRAFT_ALREADY_SENT';
+  static const String signedUrlInvalid = 'SIGNED_URL_INVALID';
+  static const String mapsDailyCapReached = 'MAPS_DAILY_CAP_REACHED';
+  static const String aiQuestionRefused = 'AI_QUESTION_REFUSED';
+  static const String audienceEmpty = 'AUDIENCE_EMPTY';
+  static const String legacyTokenNotFound = 'LEGACY_TOKEN_NOT_FOUND';
+  static const String legacyTokenUnusable = 'LEGACY_TOKEN_UNUSABLE';
+  static const String legacyDisabled = 'LEGACY_DISABLED';
+  static const String legacySyncNotRetryable = 'LEGACY_SYNC_NOT_RETRYABLE';
 
   /// All codes with their HTTP status.
   static const Map<String, int> statusByCode = {
@@ -156,5 +164,13 @@ abstract final class ErrorCodes {
     'EMAIL_DOMAIN_NOT_ALLOWED': 422,
     'LANGUAGE_NOT_SUPPORTED': 422,
     'DRAFT_ALREADY_SENT': 409,
+    'SIGNED_URL_INVALID': 403,
+    'MAPS_DAILY_CAP_REACHED': 429,
+    'AI_QUESTION_REFUSED': 422,
+    'AUDIENCE_EMPTY': 422,
+    'LEGACY_TOKEN_NOT_FOUND': 404,
+    'LEGACY_TOKEN_UNUSABLE': 409,
+    'LEGACY_DISABLED': 409,
+    'LEGACY_SYNC_NOT_RETRYABLE': 409,
   };
 }

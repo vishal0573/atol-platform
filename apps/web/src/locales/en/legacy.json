@@ -1,0 +1,141 @@
+{
+  "legacy": {
+    "title": "Legacy integration",
+    "intro": "Placement tokens, data sync with the existing software, and client outstanding (read-only).",
+    "nav": {
+      "monitor": "Legacy integration"
+    },
+    "tab": {
+      "overview": "Overview",
+      "sync": "Sync log",
+      "tokens": "Token log",
+      "outstanding": "Outstanding"
+    },
+    "mode": {
+      "title": "Mode",
+      "off": "Off",
+      "api": "API",
+      "file": "File exchange"
+    },
+    "off": {
+      "title": "The legacy integration is switched off",
+      "body": "No tokens are issued and nothing is exchanged. An administrator turns it on in the server settings once ATOL and the software provider agree the interface."
+    },
+    "stale": {
+      "title": "Client outstanding is out of date",
+      "body": "The last good sync was more than {{hours}} hours ago ({{at}}). Figures shown may have changed.",
+      "never": "No good sync has run yet. Outstanding amounts are not available."
+    },
+    "tokens": {
+      "issued": "Tokens open",
+      "consumed": "Tokens used",
+      "rejected24h": "Rejected calls (24 h)"
+    },
+    "entities": {
+      "title": "Sync state per entity"
+    },
+    "entity": {
+      "outstanding": "Client outstanding",
+      "customers": "Customers",
+      "consumed_tokens": "Used tokens",
+      "valid_tokens": "Valid tokens",
+      "placements_outcome": "Placement outcomes"
+    },
+    "direction": {
+      "INBOUND": "From legacy",
+      "OUTBOUND": "To legacy"
+    },
+    "status": {
+      "OK": "Done",
+      "PARTIAL": "Partly done",
+      "FAILED": "Failed",
+      "RUNNING": "Running",
+      "RETRYING": "Waiting to retry"
+    },
+    "never": "Not run yet",
+    "col": {
+      "entity": "Entity",
+      "direction": "Direction",
+      "status": "Status",
+      "lastOk": "Last good run",
+      "failed24h": "Failed (24 h)",
+      "records": "Records",
+      "started": "Started",
+      "finished": "Finished",
+      "attempt": "Attempt",
+      "trigger": "Started by",
+      "error": "Error",
+      "ref": "Record",
+      "code": "Code",
+      "message": "Message",
+      "at": "When",
+      "kind": "Call",
+      "outcome": "Result",
+      "reason": "Reason",
+      "token": "Token",
+      "ip": "From IP",
+      "client": "Client",
+      "outstanding": "Outstanding",
+      "asOf": "As of"
+    },
+    "records": "{{ok}} ok, {{failed}} failed of {{total}}",
+    "attempt": {
+      "next": "{{n}}/{{max}}, next try {{at}}"
+    },
+    "details": "Details",
+    "retry": {
+      "action": "Retry",
+      "confirm": "Run this sync again?",
+      "started": "Retry started"
+    },
+    "filter": {
+      "status": "Filter by status",
+      "rejected": "Rejected calls only"
+    },
+    "sync": {
+      "empty": "No sync has run yet"
+    },
+    "trigger": {
+      "SCHEDULE": "Schedule",
+      "MANUAL": "Administrator",
+      "RETRY": "Retry",
+      "LEGACY_PUSH": "Legacy system",
+      "FILE_DROP": "File drop"
+    },
+    "no_row_errors": "No row errors were recorded.",
+    "kind": {
+      "TOKEN_VALIDATE": "Token check",
+      "TOKEN_CONSUME": "Token use",
+      "SYNC_PUSH": "Data pushed",
+      "SYNC_PULL": "Data pulled",
+      "FILE_DROP": "File dropped",
+      "AUTH": "Sign-in of the legacy system"
+    },
+    "outcome": {
+      "OK": "Accepted",
+      "REJECTED": "Rejected"
+    },
+    "reason": {
+      "UNAUTHENTICATED": "Wrong or missing key",
+      "IP_NOT_ALLOWED": "IP not allowed",
+      "RATE_LIMITED": "Too many calls",
+      "DISABLED": "Integration off",
+      "NOT_FOUND": "Unknown token",
+      "CHECK_FAILED": "Mistyped token",
+      "USED": "Already used",
+      "REVOKED": "Revoked",
+      "EXPIRED": "Expired"
+    },
+    "tokenlog": {
+      "empty": "No calls from the legacy system yet"
+    },
+    "outstanding": {
+      "readonly": "Read-only. These amounts come from the existing software and cannot be edited here.",
+      "na": "Not available",
+      "stale": "Stale",
+      "search": "Search client name or code",
+      "staleOnly": "Stale or missing only",
+      "empty": "No clients to show"
+    }
+  }
+}

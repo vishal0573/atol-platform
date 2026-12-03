@@ -26,6 +26,7 @@ import { clientsImporter } from './importers/clients.importer';
 import { employeesImporter } from './importers/employees.importer';
 import { locationsImporter } from './importers/locations.importer';
 import { quotesImporter } from '../quotes/quotes.importer';
+import { ratesImporter } from '../rate-analysis/rates.importer';
 import { routesImporter } from './importers/routes.importer';
 import { vehicleTypesImporter } from './importers/vehicle-types.importer';
 
@@ -67,6 +68,7 @@ const IMPORTERS: Importer<any, any>[] = [
   vehicleTypesImporter,
   clientsImporter,
   quotesImporter,
+  ratesImporter,
 ].sort((a, b) => a.loadOrder - b.loadOrder);
 
 @Injectable()
@@ -527,7 +529,7 @@ export class ImportsService {
       const actx = readAuditContext(this.cls);
       await this.prisma.$transaction(
         async (tx) => {
-          const r = await imp.commit(tx, ctx, rows, { onDuplicate, actorId: user.id });
+          const r = await imp.commit(tx, ctx, rows, { onDuplicate, actorId: user.id, batchId: id });
           if (r.audit.length) {
             await tx.auditLog.createMany({
               data: r.audit.map((a) => ({

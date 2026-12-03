@@ -378,6 +378,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_draft_already_sent => 'Email was already sent.';
 
   @override
+  String get err_signed_url_invalid =>
+      'This download link has expired. Open the document again.';
+
+  @override
+  String get err_maps_daily_cap_reached =>
+      'Daily map limit reached. Try tomorrow.';
+
+  @override
+  String get err_ai_question_refused =>
+      'This question cannot be answered here.';
+
+  @override
+  String get err_audience_empty => 'No one matches this audience.';
+
+  @override
+  String get err_legacy_token_not_found => 'This token is not recognised';
+
+  @override
+  String get err_legacy_token_unusable => 'This token cannot be used';
+
+  @override
+  String get err_legacy_disabled => 'The legacy integration is switched off';
+
+  @override
+  String get err_legacy_sync_not_retryable =>
+      'Only a failed sync can be retried';
+
+  @override
   String get nav_profile => 'Profile';
 
   @override

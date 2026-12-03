@@ -8,11 +8,15 @@ import { MESSAGING_QUEUE } from './messaging.types';
 import { LogProvider } from './providers/log.provider';
 import { ProviderRegistry } from './providers/provider.registry';
 import { FcmProvider, SmsProvider } from './providers/stub.providers';
+import { SmsFallbackService } from './sms-fallback.service';
+import { SmsWebhookController } from './sms-webhook.controller';
 
 /** M08 outbound messaging. Import this module to inject `MessagingService`. */
 @Module({
   imports: [QueueModule, WhatsAppCoreModule, BullModule.registerQueue({ name: MESSAGING_QUEUE })],
+  controllers: [SmsWebhookController],
   providers: [
+    SmsFallbackService,
     MessagingService,
     MessagingWorker,
     ProviderRegistry,
@@ -20,6 +24,6 @@ import { FcmProvider, SmsProvider } from './providers/stub.providers';
     FcmProvider,
     SmsProvider,
   ],
-  exports: [MessagingService],
+  exports: [MessagingService, SmsFallbackService],
 })
 export class MessagingModule {}

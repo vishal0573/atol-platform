@@ -5,6 +5,7 @@ import { AxiosError } from 'axios';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '@/stores/authStore';
+import { EscalationsToMe, RedItems } from './sections';
 
 const get = vi.fn();
 vi.mock('@/api/axios', () => ({
@@ -308,5 +309,74 @@ describe('funnels report', () => {
     expect(get).toHaveBeenCalledWith('/analytics/funnel/enquiries', {
       params: { period: 'last30', groupBy: 'branch' },
     });
+  });
+});
+
+describe('task rows name the task and the record', () => {
+  it('escalations to me show the task type and number, not just the branch', () => {
+    render(
+      <MemoryRouter>
+        <EscalationsToMe
+          rows={[
+            {
+              id: 'x1',
+              level: 2,
+              taskType: 'QUOTE_COLLECTION',
+              number: 'ENQ-12',
+              branch: 'Mumbai',
+            },
+            {
+              id: 'x2',
+              level: 1,
+              taskType: 'EMAIL_REPLY',
+              number: null,
+              entity: 'EMAIL',
+              branch: 'Pune',
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Collect quotes · ENQ-12')).toBeInTheDocument();
+    expect(screen.getByText('Reply to email · Email')).toBeInTheDocument();
+  });
+
+  it('needs-attention chips do not repeat the branch name', () => {
+    render(
+      <MemoryRouter>
+        <RedItems
+          items={[
+            {
+              id: 'overdue_tasks',
+              count: 2,
+              oldestAt: null,
+              drill: { path: '/tasks', params: {} },
+              items: [
+                {
+                  id: 'a',
+                  number: null,
+                  branch: 'Mumbai',
+                  owner: 'A',
+                  since: null,
+                  taskType: 'GENERAL',
+                  entity: null,
+                },
+                {
+                  id: 'b',
+                  number: 'ENQ-3',
+                  branch: 'Mumbai',
+                  owner: 'A',
+                  since: null,
+                  taskType: 'RATE_TO_CLIENT',
+                  entity: 'ENQUIRY',
+                },
+              ],
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('General task · Mumbai')).toBeInTheDocument();
+    expect(screen.getByText('Send rate to client · ENQ-3 · Mumbai')).toBeInTheDocument();
   });
 });

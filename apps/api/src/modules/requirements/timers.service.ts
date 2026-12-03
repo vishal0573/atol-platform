@@ -19,7 +19,18 @@ export type TimerJobName =
   | 'task-sweep'
   | 'blacklist-effective'
   | 'email-sla-due'
-  | 'email-tick';
+  | 'email-tick'
+  // Sprint 6 (docs/architecture/04): announcements, follow-ups, documents, distance lookups, SMS
+  | 'announcement-publish'
+  | 'followup-remind'
+  | 'followup-overdue'
+  | 'distance-fetch'
+  | 's6-tick'
+  | 'docs-expiry-tick'
+  | 'renewal-tick'
+  // Phase 3 legacy integration (ADR-009)
+  | 'legacy-run'
+  | 'legacy-tick';
 
 export type TimerHandler = (payload: Record<string, unknown>, job: Job) => Promise<void>;
 

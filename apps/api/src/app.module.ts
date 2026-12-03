@@ -31,6 +31,11 @@ import { AuditQueryModule } from './modules/audit/audit-query.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { RegistersModule } from './modules/registers/registers.module';
+import { ScorecardsModule } from './modules/scorecards/scorecards.module';
+import { RateAnalysisModule } from './modules/rate-analysis/rate-analysis.module';
+import { DrilldownModule } from './modules/drilldown/drilldown.module';
+import { FeedbackModule } from './modules/feedback/feedback.module';
+import { ReportsSchedulerModule } from './modules/reports-scheduler/reports-scheduler.module';
 import { VendorFinderModule } from './modules/vendor-finder/vendor-finder.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { MessagingModule } from './modules/messaging/messaging.module';
@@ -50,9 +55,26 @@ import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { AiModule } from './modules/ai/ai.module';
 import { EmailModule } from './modules/email/email.module';
+import { LegacyModule } from './modules/legacy/legacy.module';
 
 const headerValue = (v: string | string[] | undefined): string | undefined =>
   Array.isArray(v) ? v[0] : v;
+
+import { DocumentsModule } from './modules/documents/documents.module';
+
+import { FollowupsModule } from './modules/followups/followups.module';
+
+import { AnnouncementsModule } from './modules/announcements/announcements.module';
+
+import { HelpModule } from './modules/help/help.module';
+
+import { QuoteLinksModule } from './modules/quote-links/quote-links.module';
+
+import { MapsModule } from './modules/maps/maps.module';
+
+import { RateReadingModule } from './modules/rate-reading/rate-reading.module';
+
+import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
 
 @Module({
   imports: [
@@ -156,6 +178,7 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     EscalationModule,
     TasksModule,
     EmailModule,
+    LegacyModule,
     AiModule,
     BlacklistModule,
     AdminQueuesModule,
@@ -164,6 +187,19 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     DashboardsModule,
     RegistersModule,
     VendorFinderModule,
+    AiExtrasModule,
+    RateReadingModule,
+    MapsModule,
+    QuoteLinksModule,
+    HelpModule,
+    AnnouncementsModule,
+    FollowupsModule,
+    DocumentsModule,
+    ScorecardsModule,
+    RateAnalysisModule,
+    DrilldownModule,
+    FeedbackModule,
+    ReportsSchedulerModule,
   ],
   providers: [
     // Order matters: throttle -> authenticate -> authorise (doc 09 section 4).

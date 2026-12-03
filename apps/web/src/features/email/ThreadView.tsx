@@ -300,7 +300,7 @@ function Header({ th }: { th: ThreadDetail }) {
               size="small"
               onClick={() =>
                 navigate('/enquiries/new', {
-                  state: { prefill: extract.prefill, emailThreadId: th.id },
+                  state: { prefill: extract.prefill, emailThreadId: th.id, client: th.client },
                 })
               }
             >
@@ -507,6 +507,9 @@ export function ThreadView({ id }: { id: string }) {
                         <li key={e.id}>
                           {t(`email.event.${e.type.toLowerCase()}`, { defaultValue: e.type })} ·{' '}
                           {formatDateTime(e.createdAt)}
+                          {e.actor?.name
+                            ? ` · ${t('email.history.by', { name: e.actor.name })}`
+                            : ''}
                         </li>
                       ))}
                     </ul>

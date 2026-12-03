@@ -34,6 +34,17 @@ export const NOTIFICATION_TYPES = {
   'ai.briefing': { mutable: true },
   'summary.daily': { mutable: true },
   'system.import': { mutable: false },
+  'legacy.sync_failed': { mutable: false },
+  'analytics.trend': { mutable: true },
+  'feedback.low': { mutable: true },
+  // Sprint 6
+  'announcement.new': { mutable: false },
+  'announcement.reminder': { mutable: false },
+  'followup.due': { mutable: true },
+  'followup.overdue': { mutable: false },
+  'doc.expiring': { mutable: true },
+  'wa.rate_draft': { mutable: true },
+  'maps.alert': { mutable: false },
 } as const;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;

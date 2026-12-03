@@ -29,6 +29,7 @@ import { AppError } from '@/api/problem';
 import EnquiryDetailPage from './EnquiryDetailPage';
 import EnquiryFormPage from './EnquiryFormPage';
 import EnquiryPostPage from './EnquiryPostPage';
+import { matchVehicleType, readPrefillState } from './prefill';
 import { enquirySchema, defaultsFor, emptyLine, type EnquiryFormValues } from './schemas';
 import { RecipientReview } from './RecipientReview';
 import type { Enquiry } from './api';
@@ -111,10 +112,16 @@ function enquiry(over: Partial<Enquiry> = {}): Enquiry {
   };
 }
 
-function renderRoute(ui: ReactElement, path: string, url: string) {
+function renderRoute(ui: ReactElement, path: string, url: string, state?: unknown) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter([{ path, element: <AntdApp>{ui}</AntdApp> }], {
-    initialEntries: [url],
+    initialEntries: [
+      {
+        pathname: url.split('?')[0] as string,
+        search: url.split('?')[1] ? `?${url.split('?')[1]}` : '',
+        state,
+      },
+    ],
   });
   return render(
     <QueryClientProvider client={client}>
@@ -236,6 +243,103 @@ describe('EnquiryFormPage', () => {
     renderRoute(<EnquiryFormPage />, '/enquiries/new', '/enquiries/new?type=RFQ');
     expect(await screen.findByText(/must be attached before posting/)).toBeInTheDocument();
     expect(screen.getByText(/not sent to brokers/i)).toBeInTheDocument();
+  });
+});
+
+describe('EnquiryFormPage email prefill', () => {
+  const page = (rows: unknown[]) => ({
+    data: { data: rows, meta: { page: 1, pageSize: 20, total: rows.length, totalPages: 1 } },
+  });
+  const loc = (id: string, name: string) => ({ id, name, state: 'MH', aliases: [] });
+  const state = {
+    emailThreadId: 't1',
+    client: null,
+    prefill: {
+      type: 'SINGLE',
+      priority: 'URGENT',
+      customerName: 'Acme Logistics',
+      lines: [
+        {
+          originText: 'Mumbai',
+          destinationText: 'Delhi',
+          routeId: null,
+          vehicleTypeId: null,
+          vehicleTypeText: '32 ft mxl',
+          qty: 1,
+          loadingAt: dayjs().add(2, 'day').toISOString(),
+        },
+      ],
+    },
+  };
+  beforeEach(() => {
+    get.mockImplementation((url: string, cfg?: { params?: { q?: string } }) => {
+      if (url === '/lookups/vehicle-types')
+        return Promise.resolve(page([{ id: 'v1', category: 'OPEN', name: '32 FT MXL' }]));
+      if (url === '/lookups/locations')
+        return Promise.resolve(
+          page(
+            cfg?.params?.q === 'Mumbai'
+              ? [loc('l1', 'Mumbai')]
+              : cfg?.params?.q === 'Delhi'
+                ? [loc('l2', 'Delhi')]
+                : [loc('l1', 'Mumbai'), loc('l2', 'Delhi')],
+          ),
+        );
+      if (url.endsWith('/contacts')) return Promise.resolve({ data: [] });
+      if (url === '/clients') return Promise.resolve(page([{ id: 'c9', name: 'Acme Logistics' }]));
+      if (url === '/lookups/routes')
+        return Promise.resolve(page([{ id: 'r1', distanceKm: 1400, origin: {}, destination: {} }]));
+      return Promise.resolve(page([]));
+    });
+  });
+
+  it('shows the check-me hint and fills the matched fields as suggestions', async () => {
+    renderRoute(<EnquiryFormPage />, '/enquiries/new', '/enquiries/new', state);
+    expect(await screen.findByTestId('prefill-hint')).toHaveTextContent(
+      'Prefilled from the email, please check every field before saving.',
+    );
+    expect(await screen.findByText('32 FT MXL')).toBeInTheDocument();
+    expect(await screen.findByText('Acme Logistics')).toBeInTheDocument();
+    expect(await screen.findByText('Mumbai, MH')).toBeInTheDocument();
+  });
+
+  it('saves through the thread create-enquiry path with an Idempotency-Key', async () => {
+    post.mockResolvedValue({ data: { id: 'e9', number: 'ENQ-9' } });
+    renderRoute(<EnquiryFormPage />, '/enquiries/new', '/enquiries/new', state);
+    await screen.findByText('Route found, 1400 km');
+    await screen.findByText('Mumbai, MH');
+    await screen.findByText('32 FT MXL');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Save and choose who gets it' }),
+    );
+    await waitFor(() =>
+      expect(post.mock.calls.some((c) => String(c[0]).includes('create-enquiry'))).toBe(true),
+    );
+    const call = post.mock.calls.find((c) =>
+      String(c[0]).includes('create-enquiry'),
+    ) as unknown as [string, Record<string, unknown>, { headers: Record<string, string> }];
+    const [url, body, cfg] = call;
+    expect(url).toBe('/email/threads/t1/create-enquiry');
+    expect(body).toMatchObject({ clientId: 'c9', priority: 'URGENT' });
+    expect(cfg.headers['Idempotency-Key']).toBeTruthy();
+  });
+
+  it('normal create when there is no email state', async () => {
+    renderRoute(<EnquiryFormPage />, '/enquiries/new', '/enquiries/new?type=SINGLE');
+    await screen.findByText('Route 1');
+    expect(screen.queryByTestId('prefill-hint')).not.toBeInTheDocument();
+  });
+});
+
+describe('prefill helpers', () => {
+  it('matches a vehicle type by name ignoring case and spacing', () => {
+    const types = [
+      { id: 'a', category: 'OPEN', name: '32 FT MXL' },
+      { id: 'b', category: 'OPEN', name: '20 FT' },
+    ];
+    expect(matchVehicleType('32ft mxl', types)).toBe('a');
+    expect(matchVehicleType('truck', types)).toBeUndefined();
+    expect(readPrefillState({ foo: 1 })).toBeNull();
   });
 });
 

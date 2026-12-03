@@ -319,8 +319,14 @@ describe('Tasks, timers and escalation (e2e)', () => {
       const r3 = await esc.fire(task.id, 3, v);
       expect(r3.targetEmployeeId).toBe(zhId);
       const r4 = await esc.fire(task.id, 4, v);
-      // no GM / VP exists: the chain is exhausted and the highest person is told again (raises an alert)
-      expect(r4).toMatchObject({ status: 'FIRED', exhausted: true, targetEmployeeId: zhId });
+      // no GM / VP exists: the vacant levels are skipped and the company top (MD / Director, the seeded
+      // demo MD) is told; "nobody left above" (exhausted) is covered by escalation/domain/chain.spec.ts
+      expect(r4).toMatchObject({ status: 'FIRED', exhausted: false });
+      const top = await prisma.employee.findUniqueOrThrow({
+        where: { id: r4.targetEmployeeId as string },
+        select: { designation: { select: { level: { select: { rank: true } } } } },
+      });
+      expect(top.designation.level.rank).toBeLessThanOrEqual(2);
 
       const t = await prisma.task.findUniqueOrThrow({ where: { id: task.id } });
       expect(t.escalationLevel).toBe(4);

@@ -421,3 +421,29 @@ describe('email body rendering', () => {
     expect(screen.queryByTestId('mail-html-frame')).toBeNull();
   });
 });
+
+describe('thread history', () => {
+  it('names who did each step and leaves system events without a name', async () => {
+    get.mockImplementation((url: string) =>
+      url === '/email/threads/t1'
+        ? Promise.resolve({
+            data: detail({
+              events: [
+                {
+                  id: 'ev1',
+                  type: 'ASSIGNED',
+                  createdAt: inMin(-20),
+                  actor: { id: 'u1', name: 'Asha Rao' },
+                },
+                { id: 'ev2', type: 'PAUSED', createdAt: inMin(-10), actor: null },
+              ],
+            }),
+          })
+        : Promise.resolve({ data: {} }),
+    );
+    renderIn(<ThreadView id="t1" />);
+    await userEvent.click(await screen.findByText('History'));
+    expect(await screen.findByText(/by Asha Rao/)).toBeInTheDocument();
+    expect(screen.queryAllByText(/by /)).toHaveLength(1);
+  });
+});

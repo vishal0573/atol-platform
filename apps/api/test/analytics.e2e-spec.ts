@@ -1,3 +1,4 @@
+import { RefreshService } from '../src/modules/analytics/refresh.service';
 import { INestApplication } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import request from 'supertest';
@@ -37,6 +38,9 @@ describe('Analytics, registers, dashboards, finder (e2e)', () => {
     app = await createApp();
     prisma = app.get(PrismaService);
     fx = await buildAnalyticsFixture(app);
+    // Days before the last refresh are read from the stored views. Another suite (or run) may have refreshed
+    // them before this fixture's backdated rows existed, so refresh now: the suite must not depend on order.
+    await app.get(RefreshService).refreshAll();
     admin = await login(app, ADMIN);
     md = await login(app, await userAt(app, fx, fx.branchA, 'MD'));
     bmA = await login(app, await userAt(app, fx, fx.branchA, 'BRANCH_MANAGER'));

@@ -1,0 +1,26 @@
+{
+  "subject": "{name}: {period}",
+  "intro": "Scheduled report \"{name}\" for {period}.",
+  "attached": "The spreadsheet is attached.",
+  "noattach": "Your role cannot export spreadsheets, so no file is attached.",
+  "rows": "{count} rows in the register.",
+  "footer": "This report was generated with your own access. You can see only what your role allows.",
+  "kind": {
+    "register": {
+      "enquiries": "Enquiry register",
+      "placements": "Placement register",
+      "failed-placements": "Failed and partial placements",
+      "lost-business": "Lost business",
+      "quotes": "Quote register"
+    },
+    "funnel": {
+      "enquiries": "Enquiry funnel",
+      "placements": "Placement funnel"
+    },
+    "league": {
+      "branches": "Branch league table"
+    }
+  },
+  "stage": "{stage}: {count}",
+  "league_line": "{rank}. {name} - score {score}"
+}

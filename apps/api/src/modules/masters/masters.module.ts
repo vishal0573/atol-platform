@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MapsModule } from '../maps/maps.module';
 import { ClientsService } from './clients.service';
 import {
   ClientsController,
@@ -18,6 +19,7 @@ import { VehicleTypesService } from './vehicle-types.service';
 
 /** M02 master data + M22 PIN lookup. */
 @Module({
+  imports: [MapsModule],
   controllers: [
     LocationsController,
     PincodesController,

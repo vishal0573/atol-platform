@@ -61,6 +61,8 @@ export interface CommitResult {
 export interface CommitOptions {
   onDuplicate: OnDuplicate;
   actorId: string;
+  /** The batch being committed (importers that tag the rows they write). */
+  batchId?: string;
 }
 
 export interface Prerequisite {

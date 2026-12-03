@@ -45,6 +45,7 @@ export const PERMISSIONS = [
   'finder.contact',
   'finder.view',
   'import.run',
+  'integration.manage',
   'integration.view',
   'maps.view',
   'masters.manage',

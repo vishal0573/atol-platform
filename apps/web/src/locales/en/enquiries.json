@@ -121,6 +121,8 @@
       "title": "New enquiry",
       "edit_title": "Edit enquiry",
       "not_editable": "This enquiry can no longer be edited.",
+      "prefilled_email": "Prefilled from the email, please check every field before saving.",
+      "prefilled_unmatched": "Not matched automatically: {{fields}}. Please fill these in.",
       "what_kind": "What kind of enquiry?",
       "no_brokers": "This type is sent to branches only. It is not sent to brokers.",
       "section_customer": "Client",

@@ -4,6 +4,7 @@ import { DeliveryStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { SmsFallbackService } from '../messaging/sms-fallback.service';
 import { CostService } from './cost.service';
 import { normaliseCategory } from './domain/cost';
 
@@ -50,6 +51,7 @@ export class StatusHandler {
     private readonly realtime: RealtimeService,
     private readonly cost: CostService,
     private readonly notifications: NotificationsService,
+    private readonly smsFallback: SmsFallbackService,
   ) {}
 
   /** Returns false when the status was for a message we never sent (ignored, not an error). */
@@ -97,8 +99,11 @@ export class StatusHandler {
         if (s.pricing) void this.cost.checkBudget().catch((e) => this.logger.warn(String(e)));
       }
       await this.updateRecipient(msg, next, at);
-      if (next === 'FAILED' && advances(msg.status, 'FAILED'))
+      if (next === 'FAILED' && advances(msg.status, 'FAILED')) {
         await this.alertFailure(msg, errorCode);
+        // a critical alert that WhatsApp reported undelivered goes once by SMS (ATOL-622)
+        await this.smsFallback.fallback(msg.id).catch((e) => this.logger.warn(String(e)));
+      }
     }
 
     if (wa) {

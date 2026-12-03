@@ -101,6 +101,25 @@ export function LiveRequirements({ data }: { data: Record<string, Record<string,
   );
 }
 
+type T = (key: string, o?: Record<string, unknown>) => string;
+
+/** "Collect quotes · ENQ-12": the task, then the enquiry or placement number (or the kind of record when it has none). */
+function taskRef(type: string, number: unknown, entity: unknown, t: T): string {
+  const what = type && type !== dash ? t(`tasks.type.${type}`, { defaultValue: type }) : '';
+  const ref = number
+    ? String(number)
+    : entity
+      ? t(`dashboards.entity.${String(entity)}`, { defaultValue: '' })
+      : '';
+  return [what, ref].filter(Boolean).join(' · ') || dash;
+}
+
+function redChip(i: RedItem['items'][number], t: T): string {
+  const first = i.taskType ? taskRef(i.taskType, i.number, i.entity, t) : i.number;
+  // never repeat a part (the branch name used to show twice when a row had no number)
+  return [...new Set([first, i.branch].filter(Boolean))].join(' · ');
+}
+
 export function RedItems({ items }: { items: RedItem[] }) {
   const { t } = useTranslation();
   return (
@@ -131,7 +150,7 @@ export function RedItems({ items }: { items: RedItem[] }) {
               <div>
                 {r.items.map((i) => (
                   <Tag key={i.id} style={{ marginTop: 4 }}>
-                    {[i.number, i.branch].filter(Boolean).join(' \u00B7 ')}
+                    {redChip(i, t)}
                   </Tag>
                 ))}
               </div>
@@ -455,7 +474,9 @@ export function EscalationsToMe({ rows }: { rows: Rows }) {
             <List.Item>
               <Space wrap>
                 <EscalationBadge level={Math.min(4, Math.max(0, num(r['level']))) as 0} compact />
-                <Link to="/escalations">{str(r['number'])}</Link>
+                <Link to="/escalations">
+                  {taskRef(str(r['taskType']), r['number'], r['entity'], t)}
+                </Link>
                 <Typography.Text type="secondary">{str(r['branch'])}</Typography.Text>
                 <Typography.Text type="secondary">
                   {r['firedAt'] ? formatDateTime(String(r['firedAt'])) : dash}

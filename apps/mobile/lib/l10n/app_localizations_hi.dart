@@ -386,6 +386,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_draft_already_sent => 'ईमेल पहले ही भेजा जा चुका है।';
 
   @override
+  String get err_signed_url_invalid =>
+      'यह डाउनलोड लिंक समाप्त हो गया है। दस्तावेज़ फिर खोलें।';
+
+  @override
+  String get err_maps_daily_cap_reached =>
+      'आज की मैप सीमा पूरी हो गई। कल कोशिश करें।';
+
+  @override
+  String get err_ai_question_refused =>
+      'इस सवाल का जवाब यहाँ नहीं दिया जा सकता।';
+
+  @override
+  String get err_audience_empty => 'इस ऑडियंस में कोई नहीं मिला।';
+
+  @override
+  String get err_legacy_token_not_found => 'यह टोकन पहचाना नहीं गया';
+
+  @override
+  String get err_legacy_token_unusable => 'यह टोकन इस्तेमाल नहीं हो सकता';
+
+  @override
+  String get err_legacy_disabled => 'लेगेसी इंटीग्रेशन बंद है';
+
+  @override
+  String get err_legacy_sync_not_retryable =>
+      'सिर्फ़ असफल सिंक दोबारा चलाया जा सकता है';
+
+  @override
   String get nav_profile => 'प्रोफ़ाइल';
 
   @override

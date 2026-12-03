@@ -38,10 +38,11 @@ import { presentVendorQuote } from './quote-view';
 type Tx = Prisma.TransactionClient;
 
 /** Public channel names used by the WhatsApp module; stored as the `QuoteSource` enum (FLOW, WA_REPLY). */
-export type ChannelQuoteSource = 'WHATSAPP_FLOW' | 'WHATSAPP_REPLY';
+export type ChannelQuoteSource = 'WHATSAPP_FLOW' | 'WHATSAPP_REPLY' | 'LINK';
 const CHANNEL_SOURCE: Record<ChannelQuoteSource, QuoteSource> = {
   WHATSAPP_FLOW: 'FLOW',
   WHATSAPP_REPLY: 'WA_REPLY',
+  LINK: 'LINK',
 };
 
 export interface QuoteInput {

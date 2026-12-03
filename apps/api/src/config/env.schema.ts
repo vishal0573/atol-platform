@@ -111,6 +111,35 @@ export const envSchema = z
     SYSTEM_SMTP_URL: optStr,
     SYSTEM_MAIL_FROM: z.string().default('ATOL <noreply@atol.local>'),
 
+    // SMS fallback (ATOL-622): MSG91 Flow API with DLT-registered templates. Off unless SMS_ENABLED and the credentials are set.
+    MSG91_BASE_URL: z.string().url().default('https://control.msg91.com'),
+    MSG91_AUTH_KEY: optStr,
+    /** DLT header (sender id), e.g. ATOLTR. */
+    MSG91_SENDER_ID: optStr,
+    MSG91_DLT_ENTITY_ID: optStr,
+    /** Shared secret of the delivery-report webhook (/webhooks/msg91); the webhook is refused while empty. */
+    MSG91_WEBHOOK_SECRET: optStr,
+    MSG91_HTTP_TIMEOUT_MS: int(10_000),
+    // Google Maps (ATOL-629): server key restricted by IP and API. Off unless GOOGLE_MAPS_ENABLED and the key are set.
+    GOOGLE_MAPS_ENABLED: bool.default(false),
+    GOOGLE_MAPS_API_KEY: optStr,
+    GOOGLE_MAPS_HTTP_TIMEOUT_MS: int(8_000),
+
+    // Legacy software integration (Phase 3, ADR-009). Nothing is served or called while LEGACY_MODE is off.
+    LEGACY_MODE: z.preprocess(emptyToUndefined, z.enum(['off', 'api', 'file']).default('off')),
+    /** sha256 hex of the key issued to the legacy provider (X-Api-Key); the key itself is never stored. */
+    LEGACY_API_KEY_HASH: optStr,
+    /** Comma list of IPs (or CIDR-free exact IPs) allowed to call /integration/legacy; empty = any IP (key still required). */
+    LEGACY_ALLOWED_IPS: optStr,
+    /** Base URL of the legacy system, only used by mode api when the platform calls it. */
+    LEGACY_BASE_URL: optStr,
+    /** Bearer key the platform presents when it calls the legacy system. */
+    LEGACY_OUTBOUND_KEY: optStr,
+    /** Folder of the CSV exchange (outbound, inbound, processed, rejected) used by mode file. */
+    LEGACY_EXCHANGE_DIR: z.string().default('./data/exchange'),
+    LEGACY_HTTP_TIMEOUT_MS: int(10_000),
+    LEGACY_RATE_LIMIT_PER_MIN: int(60),
+
     THROTTLE_DEFAULT_PER_MIN: int(300),
     THROTTLE_LOGIN_PER_MIN: int(10),
     THROTTLE_OTP_PER_10MIN: int(3),

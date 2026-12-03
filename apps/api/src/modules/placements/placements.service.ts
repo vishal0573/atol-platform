@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import type { AuthUser } from '../../common/auth-user';
@@ -9,6 +9,7 @@ import { assertFieldGroup } from '../../common/field-mask';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ScopeService, registerScopeRule } from '../../common/scope';
 import { SettingsService } from '../config/settings.service';
+import { LegacyTokensService } from '../legacy/legacy-tokens.service';
 import {
   DistributionService,
   RecipientDraft,
@@ -62,6 +63,8 @@ interface CloseOutcome {
 /** Placements (M04): lifecycle, deadlines, recipients, derived status. Allocation lines live in AllocationsService. */
 @Injectable()
 export class PlacementsService implements OnModuleInit {
+  private readonly logger = new Logger(PlacementsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly scope: ScopeService,
@@ -76,6 +79,7 @@ export class PlacementsService implements OnModuleInit {
     private readonly cls: ClsService,
     private readonly tasks: TasksService,
     private readonly rates: RatesService,
+    private readonly legacyTokens: LegacyTokensService,
   ) {}
 
   onModuleInit(): void {
@@ -983,6 +987,7 @@ export class PlacementsService implements OnModuleInit {
       return row;
     });
     await this.timers.cancel(jobIds.placementDeadline(id, p.deadlineAt));
+    await this.legacyTokensFor(id, action, user.id);
     if (action !== 'complete') {
       await this.distribution.notify(
         this.descriptor(next),
@@ -992,6 +997,24 @@ export class PlacementsService implements OnModuleInit {
     }
     await this.emit('requirement.status', next);
     return presentPlacement(await this.load(id), user);
+  }
+
+  /**
+   * Phase 3 legacy tokens (M15 US-M15-06): one per confirmed trip when the placement completes, revoked when it is cancelled.
+   * Best effort: a failure here must not undo the placement; `POST /placements/:id/tokens` repairs a missing token.
+   */
+  private async legacyTokensFor(
+    id: string,
+    action: 'complete' | 'fail' | 'cancel',
+    userId: string,
+  ) {
+    try {
+      if (action === 'complete') await this.legacyTokens.issueForPlacement(id, userId);
+      if (action === 'cancel')
+        await this.legacyTokens.revokeForPlacement(id, 'PLACEMENT_CANCELLED', userId);
+    } catch (e) {
+      this.logger.error(`legacy token ${action} for placement ${id} failed: ${String(e)}`);
+    }
   }
 
   /** Reported for loading: CONFIRMED lines become COMPLETED; partial completion needs a reason (doc 04 section 1.2). */

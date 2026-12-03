@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import type { PermissionCode } from '@atol/shared';
 import { ACCESS_MENU_CHILDREN } from '@/features/access/menu';
 import { AUDIT_MENU_CHILDREN } from '@/features/audit/menu';
+import { LEGACY_MENU_CHILDREN } from '@/features/legacy/menu';
 import { TASKS_MENU_CHILDREN } from '@/features/tasks/menu';
 import { AI_MENU_CHILDREN } from '@/features/ai/menu';
 import { EMAIL_MENU_CHILDREN } from '@/features/email/menu';
@@ -135,12 +136,14 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'import.run',
       'audit.view',
       'config.ai',
+      'integration.view',
     ],
     children: [
       ...ORG_MENU_CHILDREN,
       ...ACCESS_MENU_CHILDREN,
       ...MASTERS_MENU_CHILDREN,
       ...AUDIT_MENU_CHILDREN,
+      ...LEGACY_MENU_CHILDREN,
       ...AI_MENU_CHILDREN,
     ],
   },

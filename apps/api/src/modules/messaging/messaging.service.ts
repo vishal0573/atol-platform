@@ -50,6 +50,13 @@ export class MessagingService {
     this.queue.on('error', (err) => this.logger.warn(`messaging queue error: ${err.message}`));
   }
 
+  private failureHook?: (messageId: string) => Promise<void>;
+
+  /** Called once when a message ends FAILED after its last attempt (the SMS fallback registers here, ATOL-622). */
+  onFinalFailure(fn: (messageId: string) => Promise<void>): void {
+    this.failureHook = fn;
+  }
+
   get maxAttempts(): number {
     return this.config.get('MESSAGING_MAX_ATTEMPTS', { infer: true });
   }
@@ -71,7 +78,7 @@ export class MessagingService {
           select: { id: true },
         })
       : null;
-    const session = isSessionText(input.payload);
+    const session = isSessionText(input.payload) || input.channel === 'SMS';
     const suppressed =
       NEEDS_CONSENT.has(input.channel) &&
       (session ? contactOptedOut === true : contactConsent === false);
@@ -237,7 +244,9 @@ export class MessagingService {
         select: { isActive: true, waOptInAt: true, waOptOutAt: true },
       });
       const allowed =
-        c && c.isActive && (isSessionText(msg.payload) ? !hasOptedOut(c) : hasConsent(c));
+        c &&
+        c.isActive &&
+        (isSessionText(msg.payload) || channel === 'SMS' ? !hasOptedOut(c) : hasConsent(c));
       if (!allowed) {
         await this.prisma.message.update({
           where: { id: msg.id },
@@ -293,6 +302,10 @@ export class MessagingService {
           ...(failed ? { status: 'FAILED', failedAt: new Date() } : {}),
         },
       });
+      if (failed && this.failureHook)
+        await this.failureHook(msg.id).catch((err) =>
+          this.logger.warn(`failure hook for ${msg.id}: ${String(err)}`),
+        );
       if (!retryable) throw new UnrecoverableError((e as Error).message);
       throw e;
     }

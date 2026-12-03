@@ -20,6 +20,11 @@ export const AI_FEATURES = [
   'enquiry.parse',
   'text.translate',
   'summary.daily',
+  // Sprint 6 (ATOL-620, 621)
+  'wa.rate',
+  'vendor.suggest',
+  'analytics.ask',
+  'promise.detect',
 ] as const;
 export type AiFeatureKey = (typeof AI_FEATURES)[number];
 
@@ -83,7 +88,10 @@ export const AI_EMAIL_DEFS: SettingDef[] = [
     key: 'ai.features',
     group: 'ai',
     description: 'Per-feature kill switches (true = on). The global switch must be on as well',
-    schema: z.object(Object.fromEntries(AI_FEATURES.map((f) => [f, z.boolean()]))).strict(),
+    // a stored value written before a feature existed keeps working: missing keys default to on
+    schema: z
+      .object(Object.fromEntries(AI_FEATURES.map((f) => [f, z.boolean().default(true)])))
+      .strict(),
     default: Object.fromEntries(AI_FEATURES.map((f) => [f, true])),
     scopes: ['GLOBAL'],
   },

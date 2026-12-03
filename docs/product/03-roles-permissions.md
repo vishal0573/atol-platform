@@ -71,6 +71,7 @@ Marketing today: executives report directly to Directors / head office; the Mark
 | Import (`import.run`) | - | - | - | - | - | - | - | - | S (branch) | - | - | - | Y | - |
 | Export lists (`export.run`) | Y | Y | Y | Y | Y | Y | Y | Y | Y | S | S | S | Y | - |
 | Integration monitor (`integration.view`) | - | R | - | - | - | - | - | - | - | - | - | - | Y | - |
+| Retry a failed sync, run a sync now (`integration.manage`) | - | - | - | - | - | - | - | - | - | - | - | - | Y | - |
 
 ### 4.2 Enquiries, placements, quotes (M03, M04, M06)
 

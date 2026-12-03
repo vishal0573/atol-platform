@@ -40,12 +40,15 @@
     "NO_BRANCH_MANAGER": "No branch manager given; escalations will skip level 8",
     "REQUIREMENT_NOT_OPEN": "Requirement \"{value}\" is not open for quotes (or does not exist)",
     "LINE_NOT_FOUND": "Line {value} does not exist on this enquiry",
-    "VENDOR_NOT_FOUND": "Vendor \"{value}\" was not found",
+    "VENDOR_NOT_FOUND": "Vendor \"{value}\" was not found; the rate is imported without a vendor",
     "VENDOR_BLACKLISTED": "{value} is blacklisted",
     "VENDOR_INACTIVE": "{value} is not active",
     "VENDOR_NOT_RECIPIENT": "{value} was not sent {number}",
     "DEADLINE_PASSED": "Quoting on {value} is closed",
-    "LATE_QUOTE": "{value} is past its quote deadline: the quote will be marked late"
+    "LATE_QUOTE": "{value} is past its quote deadline: the quote will be marked late",
+    "ROUTE_NOT_FOUND": "No route {origin} to {destination} exists",
+    "VEHICLE_TYPE_NOT_FOUND": "Vehicle type \"{value}\" was not found",
+    "DATE_OUT_OF_RANGE": "{column} must be within the last {months} months and not in the future"
   },
   "hint": {
     "REQUIRED": "Fill in {column}",
@@ -82,12 +85,15 @@
     "NO_BRANCH_MANAGER": "Add a manager later from the branch screen",
     "REQUIREMENT_NOT_OPEN": "Use the ATOL number of a posted enquiry or placement that is still open; RFQ and contract enquiries take no vendor quotes",
     "LINE_NOT_FOUND": "Use the line number shown on the enquiry (1, 2, ...)",
-    "VENDOR_NOT_FOUND": "Use the vendor code or the registered mobile number",
+    "VENDOR_NOT_FOUND": "Use the vendor code, firm name or mobile number as in the vendor master",
     "VENDOR_BLACKLISTED": "Blacklisted vendors cannot quote. Remove the row",
     "VENDOR_INACTIVE": "Activate the vendor first or remove the row",
     "VENDOR_NOT_RECIPIENT": "Add the vendor to the requirement recipients first, then upload again",
     "DEADLINE_PASSED": "Ask the owner to extend the deadline, or remove the row",
-    "LATE_QUOTE": "Late quotes are shown with a Late badge and need a reason to select"
+    "LATE_QUOTE": "Late quotes are shown with a Late badge and need a reason to select",
+    "ROUTE_NOT_FOUND": "Add the route in Routes first, or correct the city spelling",
+    "VEHICLE_TYPE_NOT_FOUND": "Use the vehicle type name exactly as in the master",
+    "DATE_OUT_OF_RANGE": "Use a date in YYYY-MM-DD form inside the history window"
   },
   "col": {
     "locations": {
