@@ -1,0 +1,149 @@
+{
+  "@@locale": "en",
+  "common_retry": "Try again",
+  "common_cancel": "Cancel",
+  "common_continue": "Continue",
+  "common_logout": "Log out",
+  "common_language": "Language",
+  "common_demo_data": "Demo data - not real",
+  "common_loading": "Loading",
+  "lang_english": "English",
+  "lang_hindi": "हिन्दी",
+  "auth_partner_title": "Sign in with your mobile number",
+  "auth_partner_subtitle": "We will send a 6-digit OTP",
+  "auth_mobile_label": "Mobile number",
+  "auth_mobile_required": "Enter your mobile number",
+  "auth_mobile_invalid": "Enter a valid 10-digit mobile number",
+  "auth_send_otp": "Send OTP",
+  "auth_otp_title": "Enter OTP",
+  "auth_otp_sent_to": "We sent a 6-digit OTP to +91 {mobile}",
+  "@auth_otp_sent_to": {
+    "placeholders": {
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_otp_incomplete": "Enter all 6 digits",
+  "auth_otp_verify": "Verify",
+  "auth_otp_resend": "Resend OTP",
+  "auth_otp_resend_in": "Resend OTP in {seconds} s",
+  "@auth_otp_resend_in": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "auth_otp_change_number": "Change number",
+  "auth_staff_title": "Sign in",
+  "auth_staff_subtitle": "Use your ATOL email or mobile number",
+  "auth_identifier_label": "Email or mobile number",
+  "auth_identifier_required": "Enter your email or mobile number",
+  "auth_password_label": "Password",
+  "auth_password_required": "Enter your password",
+  "auth_password_show": "Show password",
+  "auth_password_hide": "Hide password",
+  "auth_sign_in": "Sign in",
+  "home_greeting": "Hello, {name}",
+  "@home_greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "home_requirements_title": "My requirements",
+  "home_demo_banner": "Demo data for preview. Real requirements will appear here in a later release.",
+  "home_empty_title": "No requirements yet",
+  "home_empty_body": "New requirements will show up here.",
+  "home_demo_route": "{from} to {to}",
+  "@home_demo_route": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "home_demo_rate": "Rate {rate}",
+  "@home_demo_rate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "home_demo_due": "Quote by {date}",
+  "@home_demo_due": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_demo_show_error": "Show error state",
+  "outbox_not_sent": "Not sent - will send when online",
+  "outbox_failed": "Could not send - tap to retry",
+  "outbox_pending_count": "{count, plural, =1{1 item waiting to send} other{{count} items waiting to send}}",
+  "@outbox_pending_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "state_empty_title": "Nothing here yet",
+  "state_error_title": "Something went wrong",
+  "state_offline_banner": "You are offline. Showing saved data.",
+  "state_forbidden_title": "You do not have access",
+  "state_forbidden_body": "Ask your manager if you need this.",
+  "state_upgrade_title": "Please update the app",
+  "state_upgrade_body": "This version is too old. Update to continue.",
+  "err_network": "No internet. Check your connection and try again.",
+  "err_unknown": "Something went wrong. Please try again.",
+  "err_server": "The server is busy. Please try again in a moment.",
+  "err_malformed_json": "The request was not valid.",
+  "err_invalid_query": "The request was not valid.",
+  "err_invalid_sort": "The request was not valid.",
+  "err_idempotency_key_required": "Please try again.",
+  "err_unauthenticated": "Please sign in again.",
+  "err_invalid_credentials": "Wrong ID or password.",
+  "err_token_expired": "Your session ended. Please sign in again.",
+  "err_refresh_reused": "Please sign in again.",
+  "err_device_revoked": "This phone was signed out. Please sign in again.",
+  "err_otp_invalid": "Wrong OTP. Check and try again.",
+  "err_otp_expired": "OTP has expired. Ask for a new one.",
+  "err_forbidden": "You do not have access to this.",
+  "err_field_not_allowed": "You cannot change this field.",
+  "err_account_locked": "Your account is locked. Contact ATOL.",
+  "err_vendor_blacklisted": "This vendor is blocked. Contact ATOL.",
+  "err_not_found": "We could not find this.",
+  "err_version_conflict": "This was changed by someone else. Reload and try again.",
+  "err_duplicate": "This already exists.",
+  "err_idempotency_in_progress": "Already being sent. Please wait.",
+  "err_quote_locked": "This quote can no longer be changed.",
+  "err_already_acknowledged": "Already acknowledged.",
+  "err_link_expired": "This link has expired.",
+  "err_link_used": "This link was already used.",
+  "err_file_too_large": "The file is too large.",
+  "err_file_type_not_allowed": "This file type is not allowed.",
+  "err_validation_failed": "Please correct the highlighted fields.",
+  "err_quote_deadline_passed": "Quote time is over.",
+  "err_requirement_closed": "This requirement is closed.",
+  "err_brokers_not_allowed_for_type": "Brokers cannot quote for this vehicle type.",
+  "err_vehicle_blacklisted": "This vehicle is blocked.",
+  "err_driver_blacklisted": "This driver is blocked.",
+  "err_missing_vehicle_details": "Vehicle details are missing.",
+  "err_invalid_state_transition": "This cannot be done right now.",
+  "err_idempotency_key_reused": "Please try again.",
+  "err_wa_window_closed": "The WhatsApp reply window is closed.",
+  "err_app_upgrade_required": "Please update the app to continue.",
+  "err_rate_limited": "Too many tries. Please wait a little.",
+  "err_otp_throttled": "Too many OTP requests. Try again in a few minutes.",
+  "err_internal_error": "The server is busy. Please try again in a moment.",
+  "err_provider_unavailable": "Service is not available right now. Try later.",
+  "err_ai_budget_exhausted": "Smart suggestions are off for now."
+}

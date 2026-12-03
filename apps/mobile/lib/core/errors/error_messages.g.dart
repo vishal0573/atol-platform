@@ -1,0 +1,92 @@
+// GENERATED: maps an API error code to its localised message.
+import 'package:atol_mobile/l10n/app_localizations.dart';
+
+/// Localised text for an API error [code]; null when the code is unknown.
+String? errorMessageForCode(AppLocalizations l, String code) {
+  switch (code.toUpperCase()) {
+    case 'MALFORMED_JSON':
+      return l.err_malformed_json;
+    case 'INVALID_QUERY':
+      return l.err_invalid_query;
+    case 'INVALID_SORT':
+      return l.err_invalid_sort;
+    case 'IDEMPOTENCY_KEY_REQUIRED':
+      return l.err_idempotency_key_required;
+    case 'UNAUTHENTICATED':
+      return l.err_unauthenticated;
+    case 'INVALID_CREDENTIALS':
+      return l.err_invalid_credentials;
+    case 'TOKEN_EXPIRED':
+      return l.err_token_expired;
+    case 'REFRESH_REUSED':
+      return l.err_refresh_reused;
+    case 'DEVICE_REVOKED':
+      return l.err_device_revoked;
+    case 'OTP_INVALID':
+      return l.err_otp_invalid;
+    case 'OTP_EXPIRED':
+      return l.err_otp_expired;
+    case 'FORBIDDEN':
+      return l.err_forbidden;
+    case 'FIELD_NOT_ALLOWED':
+      return l.err_field_not_allowed;
+    case 'ACCOUNT_LOCKED':
+      return l.err_account_locked;
+    case 'VENDOR_BLACKLISTED':
+      return l.err_vendor_blacklisted;
+    case 'NOT_FOUND':
+      return l.err_not_found;
+    case 'VERSION_CONFLICT':
+      return l.err_version_conflict;
+    case 'DUPLICATE':
+      return l.err_duplicate;
+    case 'IDEMPOTENCY_IN_PROGRESS':
+      return l.err_idempotency_in_progress;
+    case 'QUOTE_LOCKED':
+      return l.err_quote_locked;
+    case 'ALREADY_ACKNOWLEDGED':
+      return l.err_already_acknowledged;
+    case 'LINK_EXPIRED':
+      return l.err_link_expired;
+    case 'LINK_USED':
+      return l.err_link_used;
+    case 'FILE_TOO_LARGE':
+      return l.err_file_too_large;
+    case 'FILE_TYPE_NOT_ALLOWED':
+      return l.err_file_type_not_allowed;
+    case 'VALIDATION_FAILED':
+      return l.err_validation_failed;
+    case 'QUOTE_DEADLINE_PASSED':
+      return l.err_quote_deadline_passed;
+    case 'REQUIREMENT_CLOSED':
+      return l.err_requirement_closed;
+    case 'BROKERS_NOT_ALLOWED_FOR_TYPE':
+      return l.err_brokers_not_allowed_for_type;
+    case 'VEHICLE_BLACKLISTED':
+      return l.err_vehicle_blacklisted;
+    case 'DRIVER_BLACKLISTED':
+      return l.err_driver_blacklisted;
+    case 'MISSING_VEHICLE_DETAILS':
+      return l.err_missing_vehicle_details;
+    case 'INVALID_STATE_TRANSITION':
+      return l.err_invalid_state_transition;
+    case 'IDEMPOTENCY_KEY_REUSED':
+      return l.err_idempotency_key_reused;
+    case 'WA_WINDOW_CLOSED':
+      return l.err_wa_window_closed;
+    case 'APP_UPGRADE_REQUIRED':
+      return l.err_app_upgrade_required;
+    case 'RATE_LIMITED':
+      return l.err_rate_limited;
+    case 'OTP_THROTTLED':
+      return l.err_otp_throttled;
+    case 'INTERNAL_ERROR':
+      return l.err_internal_error;
+    case 'PROVIDER_UNAVAILABLE':
+      return l.err_provider_unavailable;
+    case 'AI_BUDGET_EXHAUSTED':
+      return l.err_ai_budget_exhausted;
+    default:
+      return null;
+  }
+}
