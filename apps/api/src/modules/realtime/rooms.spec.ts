@@ -115,7 +115,7 @@ describe('RoomPolicy.canJoin', () => {
       ),
     ).toBe(true);
     expect(prisma.requirementRecipient.findFirst).toHaveBeenCalledWith({
-      where: { vendorId: E1, placementId: E1 },
+      where: { vendorId: E1, deliveryStatus: { not: 'SUPPRESSED' }, placementId: E1 },
       select: { id: true },
     });
   });

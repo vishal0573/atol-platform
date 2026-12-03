@@ -46,6 +46,7 @@ export class RoomPolicy {
       const recipient = await this.prisma.requirementRecipient.findFirst({
         where: {
           vendorId: user.vendorId,
+          deliveryStatus: { not: 'SUPPRESSED' },
           ...(kind === 'enquiry' ? { enquiryId: id } : { placementId: id }),
         },
         select: { id: true },

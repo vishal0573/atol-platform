@@ -34,6 +34,10 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_account_locked;
     case 'VENDOR_BLACKLISTED':
       return l.err_vendor_blacklisted;
+    case 'ROLE_SELF_EDIT_FORBIDDEN':
+      return l.err_role_self_edit_forbidden;
+    case 'PRIVILEGE_ESCALATION_FORBIDDEN':
+      return l.err_privilege_escalation_forbidden;
     case 'NOT_FOUND':
       return l.err_not_found;
     case 'VERSION_CONFLICT':

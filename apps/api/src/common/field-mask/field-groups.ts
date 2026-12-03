@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import type { AuthUser } from '../auth-user';
 
 /** Confidential field groups (doc 06 section 3.3). Codes match `field_groups.code`. */
 export const FIELD_GROUP_CODES = [
@@ -8,6 +9,23 @@ export const FIELD_GROUP_CODES = [
   'other_branch_perf',
 ] as const;
 export type FieldGroupCode = (typeof FIELD_GROUP_CODES)[number];
+
+/**
+ * Groups the mask walker knows. `vendor_rate` (vendor buy rates) is derived from permissions, not stored in
+ * `field_groups`: see `effectiveFieldGroups`.
+ */
+export type MaskGroup = FieldGroupCode | 'vendor_rate';
+
+/** Vendor (buy) rates follow `rates.view` / allocation duty (doc 03 section 5); never shown to staff without either. */
+export const canSeeVendorRate = (user: AuthUser): boolean =>
+  user.type === 'VENDOR' ||
+  user.permissions.has('placements.allocate') ||
+  user.permissions.has('rates.view');
+
+/** The groups the mask walker may keep for this caller: stored field groups plus the derived `vendor_rate`. */
+export function effectiveFieldGroups(user: AuthUser): ReadonlySet<string> {
+  return canSeeVendorRate(user) ? new Set([...user.fieldGroups, 'vendor_rate']) : user.fieldGroups;
+}
 
 const METADATA_KEY = 'atol:confidential-fields';
 
@@ -42,15 +60,17 @@ export function confidentialPropsOf(
  * Safety net for plain objects (Prisma rows, hand-built maps, JSON blobs) that carry no decorator: any property whose
  * name is one of these is confidential regardless of where it appears. Names are exact, so unrelated keys survive.
  */
-export const CONFIDENTIAL_KEYS: Record<Exclude<FieldGroupCode, 'other_branch_perf'>, RegExp> = {
+export const CONFIDENTIAL_KEYS: Record<Exclude<MaskGroup, 'other_branch_perf'>, RegExp> = {
+  // vendor buy rate of an allocation line (audit rows, timelines); vendors see their own, staff need rates.view / allocate
+  vendor_rate: /^(ratePaise|agreedRatePaise)$/,
   client_rate: /^(clientRate|clientRatePaise|targetRate|targetRatePaise|sellRate|sellRatePaise)$/,
   margin: /^(margin|marginPaise|marginPct|marginPercent|marginPercentage)$/,
   outstanding: /^(outstanding|outstandingPaise|outstandingAmount|outstandingAmountPaise)$/,
 };
 
-export function groupOfKey(key: string): FieldGroupCode | undefined {
+export function groupOfKey(key: string): MaskGroup | undefined {
   for (const [group, pattern] of Object.entries(CONFIDENTIAL_KEYS)) {
-    if (pattern.test(key)) return group as FieldGroupCode;
+    if (pattern.test(key)) return group as MaskGroup;
   }
   return undefined;
 }

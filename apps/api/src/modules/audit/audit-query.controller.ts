@@ -25,8 +25,8 @@ export class AuditQueryController {
   @Get('actors')
   @RequirePermissions('audit.view')
   @ApiOperation({ summary: 'Find users by name, mobile or email for the actor filter' })
-  actors(@Query() q: AuditActorQueryDto) {
-    return this.svc.actors(q);
+  actors(@Query() q: AuditActorQueryDto, @CurrentUser() user: AuthUser) {
+    return this.svc.actors(q, user);
   }
 
   @Get('export')

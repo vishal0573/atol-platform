@@ -21,6 +21,8 @@
   "QUOTE_LOCKED": "This quote is locked",
   "ALREADY_ACKNOWLEDGED": "Already acknowledged",
   "ROLE_IN_USE": "This role is assigned to users. Remove it from them first",
+  "ROLE_SELF_EDIT_FORBIDDEN": "You cannot change the rights of a role you hold yourself. Ask another administrator",
+  "PRIVILEGE_ESCALATION_FORBIDDEN": "You can only give rights that you hold yourself",
   "SYSTEM_ROLE_PROTECTED": "This is a built-in role and this change is not allowed",
   "LINK_EXPIRED": "This link has expired",
   "LINK_USED": "This link has already been used",

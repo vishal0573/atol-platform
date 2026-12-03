@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
+import { canSeeVendorRate } from '../../common/field-mask/field-groups';
 import { plain } from '../requirements/plain';
 import { placementOutcome, reconcile } from './domain/placement.derive';
 import { PLACEMENT_MACHINE } from './domain/placement.machine';
@@ -26,9 +27,7 @@ export const PLACEMENT_INCLUDE = {
 
 export type PlacementRow = Prisma.PlacementGetPayload<{ include: typeof PLACEMENT_INCLUDE }>;
 
-/** Vendor (buy) rates follow `rates.view` / allocation duty (doc 03 section 5); never shown to staff without either. */
-export const canSeeVendorRate = (user: AuthUser): boolean =>
-  user.permissions.has('placements.allocate') || user.permissions.has('rates.view');
+export { canSeeVendorRate };
 
 /** Staff view of a placement. `clientRatePaise` is stripped later by the global field mask. */
 export function presentPlacement(p: PlacementRow, user: AuthUser) {

@@ -6,7 +6,7 @@ import type { AuthUser } from '../../common/auth-user';
 import { decodeCursor, toCursorPage } from '../../common/dto/paginate';
 import { CursorPage } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
-import { groupOfKey, maskConfidential } from '../../common/field-mask';
+import { effectiveFieldGroups, groupOfKey, maskConfidential } from '../../common/field-mask';
 import { AuditService } from '../../common/audit/audit.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { registerScopeRule, ScopeService } from '../../common/scope';
@@ -36,7 +36,11 @@ export interface AuditNames {
   branches: Map<string, string>;
 }
 
-/** Field-by-field top-level diff; confidential fields appear as `masked` without values (M14-06 #3). */
+/**
+ * Field-by-field top-level diff; confidential fields appear as `masked` without values (M14-06 #3). Values of the
+ * other fields are masked recursively, so a nested confidential key (lines[].targetRatePaise, ratePaise ...) never
+ * reaches a cell or the JSON of the diff.
+ */
 export function diffAudit(
   before: unknown,
   after: unknown,
@@ -44,6 +48,8 @@ export function diffAudit(
 ): AuditDiffEntry[] {
   const b = (before && typeof before === 'object' ? before : {}) as Record<string, unknown>;
   const a = (after && typeof after === 'object' ? after : {}) as Record<string, unknown>;
+  const mb = maskConfidential(b, allowed).value as Record<string, unknown>;
+  const ma = maskConfidential(a, allowed).value as Record<string, unknown>;
   const out: AuditDiffEntry[] = [];
   for (const field of [...new Set([...Object.keys(b), ...Object.keys(a)])].sort()) {
     if (JSON.stringify(b[field]) === JSON.stringify(a[field])) continue;
@@ -51,7 +57,7 @@ export function diffAudit(
     out.push(
       group && !allowed.has(group)
         ? { field, masked: true }
-        : { field, before: b[field], after: a[field] },
+        : { field, before: mb[field], after: ma[field] },
     );
   }
   return out;
@@ -99,15 +105,16 @@ export class AuditQueryService {
 
   /** Row for callers: before/after masked per field group, plus the diff, actor and branch names. */
   present(row: Row, user: AuthUser, names?: AuditNames) {
-    const before = maskConfidential(row.before, user.fieldGroups).value;
-    const after = maskConfidential(row.after, user.fieldGroups).value;
+    const groups = effectiveFieldGroups(user);
+    const before = maskConfidential(row.before, groups).value;
+    const after = maskConfidential(row.after, groups).value;
     return {
       ...row,
       actorName: row.actorId ? (names?.actors.get(row.actorId) ?? null) : null,
       branchName: row.branchId ? (names?.branches.get(row.branchId) ?? null) : null,
       before,
       after,
-      diff: diffAudit(row.before, row.after, user.fieldGroups),
+      diff: diffAudit(row.before, row.after, groups),
     };
   }
 
@@ -177,17 +184,19 @@ export class AuditQueryService {
   }
 
   /** Actor picker for the filter: staff and partner users by name, mobile or email. */
-  async actors(q: AuditActorQueryDto) {
+  async actors(q: AuditActorQueryDto, user: AuthUser) {
     const term = q.q.trim();
+    // the picker follows the viewer's data scope like the user directory (company scope sees everyone)
+    const where = await this.scope.scoped<Prisma.UserWhereInput>(user, 'User', {
+      OR: [
+        { employee: { name: { contains: term, mode: 'insensitive' } } },
+        { vendorContact: { name: { contains: term, mode: 'insensitive' } } },
+        { mobile: { contains: term.replace(/\s/g, '') } },
+        { email: { contains: term, mode: 'insensitive' } },
+      ],
+    });
     const users = await this.prisma.user.findMany({
-      where: {
-        OR: [
-          { employee: { name: { contains: term, mode: 'insensitive' } } },
-          { vendorContact: { name: { contains: term, mode: 'insensitive' } } },
-          { mobile: { contains: term.replace(/\s/g, '') } },
-          { email: { contains: term, mode: 'insensitive' } },
-        ],
-      },
+      where,
       take: 20,
       orderBy: { createdAt: 'asc' },
       select: {

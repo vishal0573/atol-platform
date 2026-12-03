@@ -1532,6 +1532,18 @@ abstract class AppLocalizations {
   /// **'People still hold this role. Remove it from them first.'**
   String get err_role_in_use;
 
+  /// No description provided for @err_role_self_edit_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change the rights of a role you hold yourself. Ask another administrator.'**
+  String get err_role_self_edit_forbidden;
+
+  /// No description provided for @err_privilege_escalation_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only give rights that you hold yourself.'**
+  String get err_privilege_escalation_forbidden;
+
   /// No description provided for @err_system_role_protected.
   ///
   /// In en, this message translates to:

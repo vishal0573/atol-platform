@@ -1,12 +1,12 @@
 import { Prisma } from '@prisma/client';
-import { confidentialPropsOf, FieldGroupCode, groupOfKey } from './field-groups';
+import { confidentialPropsOf, groupOfKey, MaskGroup } from './field-groups';
 
 export interface MaskResult<T = unknown> {
   value: T;
   /** Groups whose fields were present and kept because the caller holds the group (drives READ_CONFIDENTIAL audit). */
-  read: Set<FieldGroupCode>;
+  read: Set<MaskGroup>;
   /** Groups that were stripped. */
-  stripped: Set<FieldGroupCode>;
+  stripped: Set<MaskGroup>;
 }
 
 const MAX_DEPTH = 32;
@@ -29,8 +29,8 @@ function isPassThrough(v: object): boolean {
  * push text and AI prompts so every channel applies the same rule.
  */
 export function maskConfidential<T>(input: T, allowed: ReadonlySet<string>): MaskResult<T> {
-  const read = new Set<FieldGroupCode>();
-  const stripped = new Set<FieldGroupCode>();
+  const read = new Set<MaskGroup>();
+  const stripped = new Set<MaskGroup>();
 
   const walk = (v: unknown, depth: number): unknown => {
     if (v === null || typeof v !== 'object') return v;

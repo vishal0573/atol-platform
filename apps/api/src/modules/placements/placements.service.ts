@@ -112,6 +112,20 @@ export class PlacementsService implements OnModuleInit {
     );
   }
 
+  /** For writes by the owning scope only (a recipient branch gets 403, not visible gets 404). */
+  loadWritable(user: AuthUser, id: string): Promise<PlacementRow> {
+    return this.access.requireWritable(
+      user,
+      'Placement',
+      (where) =>
+        this.prisma.placement.findFirst({
+          where,
+          include: PLACEMENT_INCLUDE,
+        }) as Promise<PlacementRow | null>,
+      { id, deletedAt: null },
+    );
+  }
+
   descriptor(p: {
     id: string;
     number: string;
@@ -327,7 +341,7 @@ export class PlacementsService implements OnModuleInit {
   }
 
   async update(id: string, dto: UpdatePlacementDto, user: AuthUser, ifMatch?: number) {
-    const p = await this.loadVisible(user, id);
+    const p = await this.loadWritable(user, id);
     checkVersion(p.version, dto.version ?? ifMatch);
     if (
       p.status !== 'DRAFT' &&
@@ -539,22 +553,25 @@ export class PlacementsService implements OnModuleInit {
         employee: { select: { id: true, name: true } },
       },
     });
+    // vendor firms are shown like the enquiry version: only to holders of supply.view_eligible_vendors (R-27)
     const numbers = user.permissions.has('supply.view_eligible_vendors');
-    return rows.map(({ vendor, ...r }) => ({
-      ...r,
-      vendor: vendor
-        ? {
-            id: vendor.id,
-            firm: vendor.firm,
-            type: vendor.type,
-            ...(numbers ? { mobile: vendor.vendorContacts[0]?.mobile ?? null } : {}),
-          }
-        : null,
-    }));
+    return rows
+      .filter((r) => r.kind !== 'VENDOR' || numbers)
+      .map(({ vendor, ...r }) => ({
+        ...r,
+        vendor: vendor
+          ? {
+              id: vendor.id,
+              firm: vendor.firm,
+              type: vendor.type,
+              ...(numbers ? { mobile: vendor.vendorContacts[0]?.mobile ?? null } : {}),
+            }
+          : null,
+      }));
   }
 
   async addRecipients(id: string, vendorIds: string[], user: AuthUser) {
-    const p = await this.loadVisible(user, id);
+    const p = await this.loadWritable(user, id);
     if (!ACTIVE_PLACEMENT.includes(p.status)) {
       throw new AppException('INVALID_STATE_TRANSITION', {
         entity: 'Placement',
@@ -582,7 +599,7 @@ export class PlacementsService implements OnModuleInit {
   }
 
   async removeRecipient(id: string, recipientId: string, user: AuthUser) {
-    const p = await this.loadVisible(user, id);
+    const p = await this.loadWritable(user, id);
     const row = await this.prisma.requirementRecipient.findFirst({
       where: { id: recipientId, placementId: id },
     });
@@ -606,7 +623,7 @@ export class PlacementsService implements OnModuleInit {
   // ------------------------------------------------------------------ post
 
   async post(id: string, dto: PostPlacementDto, user: AuthUser, dryRun: boolean, ifMatch?: number) {
-    const p = await this.loadVisible(user, id);
+    const p = await this.loadWritable(user, id);
     checkVersion(p.version, dto.version ?? ifMatch);
     PLACEMENT_MACHINE.next(p.status, 'post');
     const now = new Date();
@@ -717,7 +734,7 @@ export class PlacementsService implements OnModuleInit {
   }
 
   async extend(id: string, dto: ExtendPlacementDto, user: AuthUser, ifMatch?: number) {
-    const p = await this.loadVisible(user, id);
+    const p = await this.loadWritable(user, id);
     checkVersion(p.version, dto.version ?? ifMatch);
     if (!ACTIVE_PLACEMENT.includes(p.status)) {
       throw new AppException('INVALID_STATE_TRANSITION', {
@@ -893,7 +910,7 @@ export class PlacementsService implements OnModuleInit {
     version: number | undefined,
     run: (p: PlacementRow, tx: Prisma.TransactionClient) => Promise<CloseOutcome>,
   ) {
-    const p = await this.loadVisible(user, id);
+    const p = await this.loadWritable(user, id);
     checkVersion(p.version, version);
     PLACEMENT_MACHINE.next(p.status, action);
     const now = new Date();

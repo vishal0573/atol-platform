@@ -6,6 +6,7 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth-user';
 import { AppException } from '../exceptions/app.exception';
 import type { FieldGroupCode } from './field-groups';
+import { effectiveFieldGroups } from './field-groups';
 import { maskConfidential } from './mask';
 
 /** Global response serializer (doc 06 section 3.3): strips confidential groups the caller does not hold. */
@@ -19,13 +20,14 @@ export class FieldMaskInterceptor implements NestInterceptor {
     if (context.getType() !== 'http') return next.handle();
     const req = context.switchToHttp().getRequest<Request & { user?: AuthUser }>();
     // No principal (public route) = no groups: the strictest view.
-    const groups: ReadonlySet<string> = req.user?.fieldGroups ?? new Set();
+    const groups: ReadonlySet<string> = req.user ? effectiveFieldGroups(req.user) : new Set();
 
     return next.handle().pipe(
       mergeMap(async (body: unknown) => {
         const { value, read } = maskConfidential(body, groups);
         // one READ_CONFIDENTIAL row per request per group (doc 06 s3.3 point 7)
         for (const group of read) {
+          if (group === 'vendor_rate') continue; // derived from permissions, not a stored confidential group
           await this.audit
             .record({
               action: 'READ_CONFIDENTIAL',

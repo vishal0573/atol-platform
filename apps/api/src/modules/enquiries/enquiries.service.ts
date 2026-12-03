@@ -142,6 +142,20 @@ export class EnquiriesService implements OnModuleInit {
     );
   }
 
+  /** For writes: the owning scope only (a recipient branch gets 403, not visible gets 404). */
+  loadWritable(user: AuthUser, id: string): Promise<EnquiryRow> {
+    return this.access.requireWritable(
+      user,
+      'Enquiry',
+      (where) =>
+        this.prisma.enquiry.findFirst({
+          where,
+          include: ENQUIRY_INCLUDE,
+        }) as Promise<EnquiryRow | null>,
+      { id, deletedAt: null },
+    );
+  }
+
   private descriptor(e: EnquiryRow): RequirementDescriptor {
     return {
       kind: 'ENQUIRY',
@@ -468,7 +482,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async update(id: string, dto: UpdateEnquiryDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     const provided = dto.version ?? ifMatch;
     if (provided === undefined) throw fieldError('version', 'REQUIRED');
     checkVersion(e.version, provided);
@@ -877,7 +891,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async post(id: string, dto: PostEnquiryDto, user: AuthUser, dryRun: boolean, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, e.status === 'SCHEDULED' ? 'scheduled_post' : 'post');
     const now = new Date();
@@ -971,7 +985,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async schedule(id: string, dto: ScheduleEnquiryDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     const postAt = new Date(dto.postAt);
     ENQUIRY_MACHINE.next(e.status, 'schedule');
@@ -989,7 +1003,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async unschedule(id: string, user: AuthUser, version?: number, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'unschedule');
     await this.cancelClocks(e);
@@ -1046,7 +1060,7 @@ export class EnquiriesService implements OnModuleInit {
   // ------------------------------------------------------------------ pause / resume / extend / cancel
 
   async pause(id: string, dto: PauseDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'pause');
     const reason = await requireReason(this.prisma, dto.reasonCodeId, ['PAUSE']);
@@ -1062,7 +1076,7 @@ export class EnquiriesService implements OnModuleInit {
 
   /** Resume returns to POSTED or QUOTING; paused working time is added back to every running clock (US-12.3). */
   async resume(id: string, user: AuthUser, version?: number, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'resume');
     const now = new Date();
@@ -1104,7 +1118,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async extend(id: string, dto: ExtendDeadlineDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     if (!['POSTED', 'QUOTING'].includes(e.status)) {
       throw new AppException('INVALID_STATE_TRANSITION', {
@@ -1158,7 +1172,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async cancel(id: string, dto: CancelEnquiryDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'cancel');
     const reason = await requireReason(this.prisma, dto.reasonCodeId, ['CANCEL']);
@@ -1186,7 +1200,7 @@ export class EnquiriesService implements OnModuleInit {
   // ------------------------------------------------------------------ rate sent / close / reopen
 
   async markRateSent(id: string, dto: RateSentDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'mark_rate_sent');
     if (dto.clientRatePaise !== undefined) assertFieldGroup(user, 'client_rate', 'clientRatePaise');
@@ -1221,7 +1235,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async close(id: string, dto: CloseEnquiryDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     const action: EnquiryAction =
       dto.outcome === 'WON'
@@ -1255,7 +1269,7 @@ export class EnquiriesService implements OnModuleInit {
   /** Reopen needs a manager or the CMO and above (M03 US-13.4); returns to UNDER_EVALUATION. */
   async reopen(id: string, dto: ReopenDto, user: AuthUser, ifMatch?: number) {
     if (!isApprover(user)) throw new AppException('FORBIDDEN', { reason: 'REOPEN_NEEDS_APPROVER' });
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'reopen');
     const row = await this.move(e, 'reopen', {
@@ -1271,7 +1285,7 @@ export class EnquiriesService implements OnModuleInit {
 
   /** Creates one DRAFT placement per selected line (partial quantities allowed; the rest can be converted later). */
   async convert(id: string, dto: ConvertEnquiryDto, user: AuthUser, ifMatch?: number) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'convert');
     const converted = convertedByLine(e);
@@ -1382,7 +1396,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async addRecipients(id: string, dto: AddRecipientsDto, user: AuthUser) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     if (!OPEN_STATUSES.includes(e.status)) {
       throw new AppException('INVALID_STATE_TRANSITION', {
         entity: 'Enquiry',
@@ -1410,7 +1424,7 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async removeRecipient(id: string, recipientId: string, user: AuthUser) {
-    const e = await this.loadVisible(user, id);
+    const e = await this.loadWritable(user, id);
     const row = await this.prisma.requirementRecipient.findFirst({
       where: { id: recipientId, enquiryId: id },
     });

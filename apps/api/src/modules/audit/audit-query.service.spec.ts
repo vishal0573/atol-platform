@@ -20,4 +20,19 @@ describe('audit diff masking', () => {
       { field: 'a', before: undefined, after: 1 },
     ]);
   });
+  it('masks nested confidential keys inside non-confidential fields (recursive)', () => {
+    const b = { lines: [{ qty: 1, targetRatePaise: 10 }], data: { ratePaise: 5, vendorId: 'v' } };
+    const a = { lines: [{ qty: 2, targetRatePaise: 20 }], data: { ratePaise: 6, vendorId: 'v' } };
+    const out = JSON.stringify(diffAudit(b, a, new Set()));
+    expect(out).not.toMatch(/targetRatePaise|ratePaise/);
+    expect(out).toContain('"qty":2');
+    expect(JSON.stringify(diffAudit(b, a, new Set(['client_rate', 'vendor_rate'])))).toContain(
+      'ratePaise',
+    );
+  });
+  it('treats the vendor rate (ratePaise) as confidential at the top level', () => {
+    expect(diffAudit({ ratePaise: 1 }, { ratePaise: 2 }, new Set())).toEqual([
+      { field: 'ratePaise', masked: true },
+    ]);
+  });
 });

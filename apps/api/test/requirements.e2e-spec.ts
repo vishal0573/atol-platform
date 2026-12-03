@@ -175,11 +175,47 @@ describe('Enquiries and placements (e2e)', () => {
       /* leftovers are harmless in the e2e database */
     }
     await prisma.user.deleteMany({ where: { id: { in: makeIds.users } } }).catch(() => undefined);
+    await prisma.role.deleteMany({ where: { code: 'T_PLC_VIEW' } }).catch(() => undefined);
     await prisma.employee
       .deleteMany({ where: { id: { in: makeIds.employees } } })
       .catch(() => undefined);
     await app.close();
   });
+
+  /** Employee-backed staff user (branch scope applies) at the given branch holding one role. */
+  const staffAt = async (branchCode: string, roleId: string): Promise<Session> => {
+    const exe = await prisma.employee.findUniqueOrThrow({
+      where: { email: 'exec.mumbai@atol.local' },
+    });
+    const br = await prisma.branch.findFirstOrThrow({ where: { code: branchCode } });
+    const sfx = randomBytes(4).toString('hex');
+    const emp = await prisma.employee.create({
+      data: {
+        code: `E2E-${sfx}`,
+        name: 'E2E Staff',
+        mobile: `918${Math.floor(10000000 + Math.random() * 89999999)}`,
+        email: `staff-${sfx}@atol.test`,
+        verticalId: exe.verticalId,
+        designationId: exe.designationId,
+        scopeType: 'BRANCH',
+        scopeId: br.id,
+        homeBranchId: br.id,
+      },
+    });
+    const u = await prisma.user.create({
+      data: {
+        type: 'STAFF',
+        employeeId: emp.id,
+        email: emp.email,
+        mobile: emp.mobile,
+        passwordHash: await app.get(PasswordService).hash(TEST_PASSWORD),
+        userRoles: { create: [{ roleId }] },
+      },
+    });
+    makeIds.users.push(u.id);
+    makeIds.employees.push(emp.id);
+    return login(app, { identifier: emp.email as string, password: TEST_PASSWORD });
+  };
 
   // ------------------------------------------------------------------ enquiries
   describe('enquiries', () => {
@@ -483,6 +519,137 @@ describe('Enquiries and placements (e2e)', () => {
     });
   });
 
+  // ------------------------------------------------------------------ collaborating branch (D-30)
+  describe('recipient branch is a collaborator, not an owner', () => {
+    let puneBm: ReturnType<typeof api>;
+    let puneBranchId: string;
+    beforeAll(async () => {
+      const exe = await prisma.employee.findUniqueOrThrow({
+        where: { email: 'exec.mumbai@atol.local' },
+      });
+      const pun = await prisma.branch.findFirstOrThrow({ where: { code: 'PUN' } });
+      puneBranchId = pun.id;
+      const sfx = randomBytes(4).toString('hex');
+      const emp = await prisma.employee.create({
+        data: {
+          code: `E2E-${sfx}`,
+          name: 'Pune BM',
+          mobile: `918${Math.floor(10000000 + Math.random() * 89999999)}`,
+          email: `punebm-${sfx}@atol.test`,
+          verticalId: exe.verticalId,
+          designationId: exe.designationId,
+          scopeType: 'BRANCH',
+          scopeId: pun.id,
+          homeBranchId: pun.id,
+        },
+      });
+      const role = await prisma.role.findFirstOrThrow({ where: { code: 'BRANCH_MANAGER' } });
+      const u = await prisma.user.create({
+        data: {
+          type: 'STAFF',
+          employeeId: emp.id,
+          email: emp.email,
+          mobile: emp.mobile,
+          passwordHash: await app.get(PasswordService).hash(TEST_PASSWORD),
+          userRoles: { create: [{ roleId: role.id }] },
+        },
+      });
+      makeIds.users.push(u.id);
+      makeIds.employees.push(emp.id);
+      puneBm = api(await login(app, { identifier: emp.email as string, password: TEST_PASSWORD }));
+    });
+    const postIt = async (id: string) =>
+      X.post(`/placements/${id}/post`, false)
+        .send({
+          confirm: ['NO_VENDOR_MATCH', 'REPORTING_BEFORE_QUOTE_DEADLINE', 'DUPLICATE'],
+          duplicateReason: 'x',
+        })
+        .expect(200);
+    const sendTo = (where: { enquiryId?: string; placementId?: string }) =>
+      prisma.requirementRecipient.create({
+        data: { ...where, kind: 'BRANCH', branchId: puneBranchId },
+      });
+
+    it('placement: recipient branch reads and allocates, but cannot cancel, confirm-all, complete or edit; unrelated branch gets 404', async () => {
+      const draft = await newPlacement();
+      await puneBm.get(`/placements/${draft.id}`).expect(404); // drafts stay with the owner branch
+      await puneBm
+        .post(`/placements/${draft.id}/cancel`)
+        .send({ reasonCodeId: await reason('CANCEL') })
+        .expect(404);
+      const p = await newPlacement();
+      await postIt(p.id);
+      // posting made Pune a destination recipient: it reads, writes need the owning branch
+      await puneBm.get(`/placements/${p.id}`).expect(200);
+      await puneBm.get(`/placements/${p.id}/timeline`).expect(200);
+      for (const call of [
+        puneBm.post(`/placements/${p.id}/cancel`).send({ reasonCodeId: await reason('CANCEL') }),
+        puneBm.post(`/placements/${p.id}/fail`).send({ reasonCodeId: await reason('FAIL') }),
+        puneBm.post(`/placements/${p.id}/complete`).send({}),
+        puneBm.post(`/placements/${p.id}/confirm`).send({}),
+        puneBm.patch(`/placements/${p.id}`).send({ qtyRequired: 9 }),
+        puneBm.post(`/placements/${p.id}/recipients`).send({ vendorIds: [demoVendorId] }),
+      ]) {
+        const res = await call;
+        expect(res.status).toBe(403);
+        expect(res.body.code).toBe('FORBIDDEN');
+      }
+      // collaborator action: vehicle allocation is allowed
+      const brk = await vendorId('SV-BRK-1');
+      await puneBm
+        .post(`/placements/${p.id}/allocations`)
+        .send({ source: 'BROKER', vendorId: brk, qty: 1, ratePaise: 1650000 })
+        .expect(201);
+      const row = await prisma.placement.findUniqueOrThrow({ where: { id: p.id } });
+      expect(row.status).not.toBe('CANCELLED');
+      // vendor (buy) rate in the timeline follows rates.view / placements.allocate
+      const tl = await X.get(`/placements/${p.id}/timeline`).expect(200);
+      expect(JSON.stringify(tl.body)).toContain('ratePaise');
+      const plain = await prisma.role.upsert({
+        where: { code: 'T_PLC_VIEW' },
+        update: {},
+        create: {
+          code: 'T_PLC_VIEW',
+          name: 'e2e placement viewer',
+          dataScope: 'BRANCH',
+          isSystem: false,
+          rolePermissions: { create: [{ permission: { connect: { code: 'placements.view' } } }] },
+        },
+      });
+      const viewer = api(await staffAt('MUM', plain.id));
+      const hiddenTl = await viewer.get(`/placements/${p.id}/timeline`).expect(200);
+      expect(hiddenTl.body.data.length).toBeGreaterThan(0);
+      expect(JSON.stringify(hiddenTl.body)).not.toContain('ratePaise');
+      // the owner branch can still act
+      await X.post(`/placements/${p.id}/cancel`)
+        .send({ reasonCodeId: await reason('CANCEL'), confirm: true })
+        .expect(200);
+    });
+
+    it('enquiry: recipient branch reads but every write is 403 (owner-only); invisible = 404', async () => {
+      const e = await newEnquiry();
+      await M.post(`/enquiries/${e.id}/post`, false)
+        .send({ confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'], duplicateReason: 'x' })
+        .expect(200);
+      await puneBm.get(`/enquiries/${e.id}`).expect(404);
+      await puneBm.patch(`/enquiries/${e.id}`).send({}).expect(404);
+      await sendTo({ enquiryId: e.id });
+      await puneBm.get(`/enquiries/${e.id}`).expect(200);
+      const edit = await puneBm.patch(`/enquiries/${e.id}`).send({});
+      expect(edit.status).toBe(403);
+      expect(edit.body.code).toBe('FORBIDDEN');
+      const rec = await puneBm
+        .post(`/enquiries/${e.id}/recipients`)
+        .send({ vendorIds: [demoVendorId] });
+      expect(rec.status).toBe(403);
+      // the owner is not blocked by the new check
+      const own = await M.patch(`/enquiries/${e.id}`).send({});
+      expect([403, 404]).not.toContain(own.status);
+      const stillOpen = await prisma.enquiry.findUniqueOrThrow({ where: { id: e.id } });
+      expect(stillOpen.status).toBe('POSTED');
+    });
+  });
+
   // ------------------------------------------------------------------ placements
   describe('placements', () => {
     it('creates with an idempotency key, hides the client rate from operations, and 404s for another branch', async () => {
@@ -518,11 +685,33 @@ describe('Enquiries and placements (e2e)', () => {
       expect(posted.body.status).toBe('POSTED');
       const stored = await X.get(`/placements/${p.id}/recipients`).expect(200);
       expect(stored.body.preview).toBe(false);
-      const keys = stored.body.data.map((r: { vendorId?: string }) => r.vendorId);
+      // vendor firms are only listed for holders of supply.view_eligible_vendors (R-27)
+      const noVendors = await prisma.role.upsert({
+        where: { code: 'T_PLC_VIEW' },
+        update: {},
+        create: {
+          code: 'T_PLC_VIEW',
+          name: 'e2e placement viewer',
+          dataScope: 'BRANCH',
+          isSystem: false,
+          rolePermissions: {
+            create: [{ permission: { connect: { code: 'placements.view' } } }],
+          },
+        },
+      });
+      const viewer = await staffAt('MUM', noVendors.id);
+      const hidden = await api(viewer).get(`/placements/${p.id}/recipients`).expect(200);
+      expect(hidden.body.data.length).toBeGreaterThan(0);
+      expect(hidden.body.data.some((r: { kind: string }) => r.kind === 'VENDOR')).toBe(false);
+      const asAdminLike = await X.get(`/placements/${p.id}/recipients`);
+      expect(asAdminLike.status).toBe(200);
+      const keys = asAdminLike.body.data.map((r: { vendorId?: string }) => r.vendorId);
       expect(keys).toContain(demoVendorId);
       if (drop) expect(keys).not.toContain(drop.vendorId);
       // a recipient can still be removed after posting (soft: stays in history)
-      const mine = stored.body.data.find((r: { vendorId?: string }) => r.vendorId === demoVendorId);
+      const mine = asAdminLike.body.data.find(
+        (r: { vendorId?: string }) => r.vendorId === demoVendorId,
+      );
       await X.del(`/placements/${p.id}/recipients/${mine.id}`).expect(200);
       const kept = await prisma.requirementRecipient.findUniqueOrThrow({ where: { id: mine.id } });
       expect(kept.deliveryStatus).toBe('SUPPRESSED');

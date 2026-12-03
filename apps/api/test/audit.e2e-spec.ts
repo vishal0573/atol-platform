@@ -1,8 +1,10 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
+import ExcelJS from 'exceljs';
 import request from 'supertest';
 import { PrismaService } from '../src/common/prisma/prisma.service';
-import { ADMIN, BM, Session, bearer, createApp, login } from './helpers';
+import { PasswordService } from '../src/modules/auth/password.service';
+import { ADMIN, BM, Session, TEST_PASSWORD, bearer, createApp, login } from './helpers';
 
 describe('Audit log query (e2e)', () => {
   let app: INestApplication;
@@ -39,7 +41,49 @@ describe('Audit log query (e2e)', () => {
       });
   });
 
-  afterAll(() => app.close());
+  const made = { users: [] as string[], employees: [] as string[], roles: [] as string[] };
+  afterAll(async () => {
+    await prisma.user.deleteMany({ where: { id: { in: made.users } } }).catch(() => undefined);
+    await prisma.employee
+      .deleteMany({ where: { id: { in: made.employees } } })
+      .catch(() => undefined);
+    await prisma.role.deleteMany({ where: { id: { in: made.roles } } }).catch(() => undefined);
+    await app.close();
+  });
+
+  const staffAt = async (branchCode: string, name: string, roleId?: string) => {
+    const exe = await prisma.employee.findUniqueOrThrow({
+      where: { email: 'exec.mumbai@atol.local' },
+    });
+    const br = await prisma.branch.findFirstOrThrow({ where: { code: branchCode } });
+    const sfx = randomBytes(4).toString('hex');
+    const emp = await prisma.employee.create({
+      data: {
+        code: `E2E-${sfx}`,
+        name,
+        mobile: `918${Math.floor(10000000 + Math.random() * 89999999)}`,
+        email: `aud-${sfx}@atol.test`,
+        verticalId: exe.verticalId,
+        designationId: exe.designationId,
+        scopeType: 'BRANCH',
+        scopeId: br.id,
+        homeBranchId: br.id,
+      },
+    });
+    const u = await prisma.user.create({
+      data: {
+        type: 'STAFF',
+        employeeId: emp.id,
+        email: emp.email,
+        mobile: emp.mobile,
+        passwordHash: await app.get(PasswordService).hash(TEST_PASSWORD),
+        ...(roleId ? { userRoles: { create: [{ roleId }] } } : {}),
+      },
+    });
+    made.users.push(u.id);
+    made.employees.push(emp.id);
+    return { identifier: emp.email as string, password: TEST_PASSWORD };
+  };
 
   it('is admin only: a user without audit.view gets 403, anonymous 401', async () => {
     await get(bm, '/audit').expect(403);
@@ -105,5 +149,62 @@ describe('Audit log query (e2e)', () => {
     expect(r.body.errors[0].code).toBe('RANGE_TOO_LONG');
     await get(admin, '/audit?entityId=nope').expect(422);
     await get(admin, '/audit?action=EXPLODE').expect(422);
+  });
+
+  it('hides the vendor rate and nested confidential keys in the feed, the placement timeline shape and the xlsx export', async () => {
+    const id = randomUUID();
+    await prisma.auditLog.create({
+      data: {
+        actorId: (await prisma.user.findFirstOrThrow({ where: { email: ADMIN.identifier } })).id,
+        action: 'UPDATE',
+        entity,
+        entityId: id,
+        before: { lines: [{ qty: 1, targetRatePaise: 55501 }] },
+        after: {
+          lineNo: 1,
+          ratePaise: 77701,
+          data: { ratePaise: 77702 },
+          lines: [{ qty: 2, targetRatePaise: 55502 }],
+        },
+      },
+    });
+    // the seeded administrator holds neither rates.view nor placements.allocate
+    const feed = await get(admin, `/audit?entityId=${id}`).expect(200);
+    expect(JSON.stringify(feed.body)).not.toMatch(/7770|5550|targetRatePaise/);
+    const res = await get(admin, `/audit/export?entityId=${id}`)
+      .buffer(true)
+      .parse((r, cb) => {
+        const chunks: Buffer[] = [];
+        r.on('data', (c: Buffer) => chunks.push(c));
+        r.on('end', () => cb(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(res.body as never);
+    const cells: string[] = [];
+    wb.worksheets[0]?.eachRow((row) => row.eachCell((c) => cells.push(String(c.value))));
+    const dump = cells.join('|');
+    expect(dump).not.toMatch(/7770|5550|targetRatePaise/);
+    expect(dump).toContain('lines'); // the non-confidential field is still listed
+  });
+
+  it('the actor picker follows the viewer data scope', async () => {
+    const role = await prisma.role.create({
+      data: {
+        code: `T_AUD_${randomBytes(3).toString('hex').toUpperCase()}`,
+        name: 'e2e audit viewer',
+        dataScope: 'BRANCH',
+        isSystem: false,
+        rolePermissions: { create: [{ permission: { connect: { code: 'audit.view' } } }] },
+      },
+    });
+    made.roles.push(role.id);
+    const tag = `Zzscope${randomBytes(3).toString('hex')}`;
+    await staffAt('PUN', `${tag} Pune`);
+    const viewer = await login(app, await staffAt('MUM', `${tag} Mumbai`, role.id));
+    const mine = await get(viewer, `/audit/actors?q=${tag}`).expect(200);
+    expect(mine.body.data.map((a: { name: string }) => a.name)).toEqual([`${tag} Mumbai`]);
+    const all = await get(admin, `/audit/actors?q=${tag}`).expect(200);
+    expect(all.body.data).toHaveLength(2);
   });
 });

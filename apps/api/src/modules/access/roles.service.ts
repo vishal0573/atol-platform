@@ -10,6 +10,12 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { ScopeService } from '../../common/scope/scope.service';
 import { AccessService } from '../auth/access.service';
 import { SessionsService } from '../sessions/sessions.service';
+import {
+  assignmentScopeAllowed,
+  grantViolations,
+  GrantRequest,
+  hasViolations,
+} from './role-grants';
 import type {
   CreateRoleDto,
   RoleListQueryDto,
@@ -157,7 +163,32 @@ export class RolesService {
     return found;
   }
 
+  /** A role the actor holds themselves: its rights cannot be edited by that actor (no self-escalation). */
+  private assertNotOwnRole(actor: AuthUser, roleCode: string): void {
+    if (actor.roles.includes(roleCode)) throw new AppException('ROLE_SELF_EDIT_FORBIDDEN');
+  }
+
+  /** The actor may only grant permissions, field groups and data scopes they hold (platform admin excepted). */
+  private assertGrantable(actor: AuthUser, req: GrantRequest): void {
+    const v = grantViolations(actor, req);
+    if (hasViolations(v)) {
+      throw new AppException('PRIVILEGE_ESCALATION_FORBIDDEN', {
+        permissions: v.permissions.join(', '),
+        fieldGroups: v.fieldGroups.join(', '),
+        dataScope: v.dataScope ?? '',
+      });
+    }
+  }
+
   async create(actor: AuthUser, dto: CreateRoleDto) {
+    if (dto.fieldGroups?.length && !actor.permissions.has('access.field_groups')) {
+      throw new AppException('FORBIDDEN');
+    }
+    this.assertGrantable(actor, {
+      permissions: dto.permissions,
+      fieldGroups: dto.fieldGroups,
+      dataScope: dto.dataScope,
+    });
     const perms = await this.resolveCodes('permission', dto.permissions ?? [], 'permissions');
     const groups = await this.resolveCodes('fieldGroup', dto.fieldGroups ?? [], 'fieldGroups');
     const role = await this.prisma.$transaction(async (tx) => {
@@ -203,6 +234,10 @@ export class RolesService {
     });
     if (!role) throw new AppException('NOT_FOUND');
     if (dto.isActive === false && role.isActive) await this.assertDeactivatable(role);
+    if (dto.dataScope !== undefined && dto.dataScope !== role.dataScope) {
+      this.assertNotOwnRole(actor, role.code);
+      this.assertGrantable(actor, { dataScope: dto.dataScope });
+    }
     await this.prisma.$transaction(async (tx) => {
       const updated = await tx.role.update({ where: { id }, data: dto });
       await this.audit.record(
@@ -278,6 +313,11 @@ export class RolesService {
             })
           ).map((r) => r.fieldGroup.code);
     const diff = setDiff(current, codes);
+    if (diff.added.length || diff.removed.length) this.assertNotOwnRole(actor, role.code);
+    this.assertGrantable(
+      actor,
+      kind === 'permission' ? { permissions: diff.added } : { fieldGroups: diff.added },
+    );
     const affectedUsers = await this.prisma.userRole.count({ where: { roleId: id } });
 
     if (diff.added.length || diff.removed.length) {
@@ -465,11 +505,31 @@ export class RolesService {
       });
     }
     for (const [i, r] of dto.roles.entries()) {
+      if (!assignmentScopeAllowed(actor, r.scopeType, r.scopeId)) {
+        throw new AppException('FORBIDDEN');
+      }
       if (!!r.scopeType !== !!r.scopeId && r.scopeType !== 'COMPANY') {
         throw new AppException('VALIDATION_FAILED', undefined, {
           errors: [{ field: `roles[${i}].scopeId`, code: 'REQUIRED' }],
         });
       }
+    }
+
+    // only roles whose rights the actor could grant themselves (blocks handing out a stronger role)
+    const rights = await this.prisma.role.findMany({
+      where: { id: { in: roleIds } },
+      select: {
+        dataScope: true,
+        rolePermissions: { select: { permission: { select: { code: true } } } },
+        roleFieldGroups: { select: { fieldGroup: { select: { code: true } } } },
+      },
+    });
+    for (const r of rights) {
+      this.assertGrantable(actor, {
+        permissions: r.rolePermissions.map((p) => p.permission.code),
+        fieldGroups: r.roleFieldGroups.map((g) => g.fieldGroup.code),
+        dataScope: r.dataScope,
+      });
     }
 
     const before = await this.prisma.userRole.findMany({

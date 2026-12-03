@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/exceptions/app.exception';
+import { PrismaService } from '../../common/prisma/prisma.service';
 import { ScopeService } from '../../common/scope';
 
 /** Roles that may approve what an owner may not do alone (reopen, long deadline extensions): BM, CMO and above. */
@@ -25,10 +26,17 @@ export const isApprover = (user: AuthUser): boolean =>
  * Data scope for requirements (enquiries and placements). On top of the registered ScopeService rule (owning branch /
  * owner) a branch-level user also sees requirements that were *sent to* one of their branches (RFQ/contract go to
  * several branches, placements to origin / destination / return branches). Drafts stay with their owner's scope.
+ *
+ * Visibility is for READS. A recipient branch is a collaborator, not an owner (decision D-30): writes go through
+ * `requireWritable`, which needs the owning branch / owner inside the registered scope. The only writes open to a
+ * collaborator are the vehicle allocation actions on a placement (`requireCollaborator`).
  */
 @Injectable()
 export class RequirementAccess {
-  constructor(private readonly scope: ScopeService) {}
+  constructor(
+    private readonly scope: ScopeService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async visible<W extends Record<string, unknown>>(
     user: AuthUser,
@@ -73,6 +81,34 @@ export class RequirementAccess {
       };
     }
     return combined;
+  }
+
+  /** Is the record inside the owning scope (owning branch / owner), ignoring recipient visibility? */
+  private async ownedInScope(
+    user: AuthUser,
+    model: 'Enquiry' | 'Placement',
+    id: string,
+  ): Promise<boolean> {
+    const where = await this.scope.scoped<Record<string, unknown>>(user, model, { id });
+    const n =
+      model === 'Enquiry'
+        ? await this.prisma.enquiry.count({ where })
+        : await this.prisma.placement.count({ where });
+    return n > 0;
+  }
+
+  /**
+   * By-id load for a write by the owning scope. Not visible = 404; visible only as a recipient branch = 403 FORBIDDEN.
+   */
+  async requireWritable<T extends { id: string }>(
+    user: AuthUser,
+    model: 'Enquiry' | 'Placement',
+    find: (where: Record<string, unknown>) => Promise<T | null>,
+    where: Record<string, unknown>,
+  ): Promise<T> {
+    const row = await this.require(user, model, find, where);
+    if (!(await this.ownedInScope(user, model, row.id))) throw new AppException('FORBIDDEN');
+    return row;
   }
 
   /** By-id read inside the scope; out of scope = 404 (never 403). */

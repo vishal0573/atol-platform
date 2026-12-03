@@ -449,6 +449,8 @@
   "err_vehicle_not_available": "This vehicle is not available.",
   "err_ref_not_found": "One of the chosen items no longer exists.",
   "err_role_in_use": "People still hold this role. Remove it from them first.",
+  "err_role_self_edit_forbidden": "You cannot change the rights of a role you hold yourself. Ask another administrator.",
+  "err_privilege_escalation_forbidden": "You can only give rights that you hold yourself.",
   "err_system_role_protected": "This is a system role. This change would lock people out, so it is not allowed.",
   "err_dependencies_exist": "This is still in use, so it cannot be deactivated. Move or remove what uses it first.",
   "err_branch_has_employees": "This branch still has active employees. Move them to another branch first.",

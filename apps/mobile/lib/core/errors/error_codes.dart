@@ -18,6 +18,8 @@ abstract final class ErrorCodes {
   static const String fieldNotAllowed = 'FIELD_NOT_ALLOWED';
   static const String accountLocked = 'ACCOUNT_LOCKED';
   static const String vendorBlacklisted = 'VENDOR_BLACKLISTED';
+  static const String roleSelfEditForbidden = 'ROLE_SELF_EDIT_FORBIDDEN';
+  static const String privilegeEscalationForbidden = 'PRIVILEGE_ESCALATION_FORBIDDEN';
   static const String notFound = 'NOT_FOUND';
   static const String versionConflict = 'VERSION_CONFLICT';
   static const String duplicate = 'DUPLICATE';
@@ -77,6 +79,8 @@ abstract final class ErrorCodes {
     'FIELD_NOT_ALLOWED': 403,
     'ACCOUNT_LOCKED': 403,
     'VENDOR_BLACKLISTED': 403,
+    'ROLE_SELF_EDIT_FORBIDDEN': 403,
+    'PRIVILEGE_ESCALATION_FORBIDDEN': 403,
     'NOT_FOUND': 404,
     'VERSION_CONFLICT': 409,
     'DUPLICATE': 409,

@@ -54,10 +54,14 @@ export class RequirementEvents {
     this.realtime.toUser(userId, event, payload);
   }
 
-  /** `allocation.updated` to the requirement room and to the line vendor only. */
+  /**
+   * `allocation.updated`: the requirement room (staff, and every recipient vendor's socket) gets a generic "changed"
+   * hint only, so one vendor never learns another vendor's line numbers or statuses; the line vendor gets its own detail.
+   */
   allocation(placementId: string, lineNo: number, status: string, vendorId?: string | null): void {
-    const payload = { placementId, lineNo, status };
-    this.realtime.toRequirement('placement', placementId, 'allocation.updated', payload);
-    if (vendorId) this.realtime.toVendor(vendorId, 'allocation.updated', payload);
+    this.realtime.toRequirement('placement', placementId, 'allocation.updated', { placementId });
+    if (vendorId) {
+      this.realtime.toVendor(vendorId, 'allocation.updated', { placementId, lineNo, status });
+    }
   }
 }

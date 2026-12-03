@@ -59,4 +59,10 @@ describe('maskConfidential', () => {
     maskConfidential(input, none);
     expect(input).toEqual({ clientRate: 1, a: { margin: 2 } });
   });
+
+  it('strips the vendor (buy) rate of allocation lines unless vendor_rate is allowed', () => {
+    const row = { after: { lineNo: 1, ratePaise: 5000, nested: [{ ratePaise: 1 }] } };
+    expect(JSON.stringify(maskConfidential(row, none).value)).not.toMatch(/ratePaise/);
+    expect(maskConfidential(row, new Set(['vendor_rate'])).value).toEqual(row);
+  });
 });

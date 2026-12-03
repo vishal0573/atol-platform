@@ -834,6 +834,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस रोल पर अभी लोग हैं। पहले उनसे यह रोल हटाएँ।';
 
   @override
+  String get err_role_self_edit_forbidden =>
+      'आप अपने स्वयं के रोल के अधिकार नहीं बदल सकते। किसी अन्य एडमिन से कहें।';
+
+  @override
+  String get err_privilege_escalation_forbidden =>
+      'आप केवल वही अधिकार दे सकते हैं जो आपके पास स्वयं हैं।';
+
+  @override
   String get err_system_role_protected =>
       'यह सिस्टम रोल है। इस बदलाव से लोग लॉक हो जाएँगे, इसलिए यह नहीं हो सकता।';
 

@@ -1,7 +1,18 @@
+import { randomBytes } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '../src/common/prisma/prisma.service';
-import { ADMIN, EXEC, bearer, createApp, createStaffUser, deleteUsers, login } from './helpers';
+import { PasswordService } from '../src/modules/auth/password.service';
+import {
+  ADMIN,
+  EXEC,
+  TEST_PASSWORD,
+  bearer,
+  createApp,
+  createStaffUser,
+  deleteUsers,
+  login,
+} from './helpers';
 
 describe('Access control admin API (e2e)', () => {
   let app: INestApplication;
@@ -9,6 +20,7 @@ describe('Access control admin API (e2e)', () => {
   let admin: Awaited<ReturnType<typeof login>>;
   const userIds: string[] = [];
   const roleIds: string[] = [];
+  const employeeIds: string[] = [];
   const http = () => request(app.getHttpServer());
   const code = () => `T_${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
@@ -20,6 +32,7 @@ describe('Access control admin API (e2e)', () => {
 
   afterAll(async () => {
     await deleteUsers(app, userIds);
+    await prisma.employee.deleteMany({ where: { id: { in: employeeIds } } }).catch(() => undefined);
     await prisma.role.deleteMany({ where: { id: { in: roleIds } } });
     await app.close();
   });
@@ -292,6 +305,184 @@ describe('Access control admin API (e2e)', () => {
     expect(withInactive.body.data).toHaveLength(1);
     // the row still exists (never hard-deleted)
     expect(await prisma.role.count({ where: { id: role.id } })).toBe(1);
+  });
+
+  /** Branch-scoped, employee-backed staff user (scope rules need an employee) holding the given roles. */
+  const branchUser = async (branchCode: string, roleCodes: string[]) => {
+    const exe = await prisma.employee.findUniqueOrThrow({
+      where: { email: 'exec.mumbai@atol.local' },
+    });
+    const branch = await prisma.branch.findFirstOrThrow({ where: { code: branchCode } });
+    const sfx = randomBytes(4).toString('hex');
+    const emp = await prisma.employee.create({
+      data: {
+        code: `E2E-${sfx}`,
+        name: 'Access Test',
+        mobile: `918${Math.floor(10000000 + Math.random() * 89999999)}`,
+        email: `acc-${sfx}@atol.test`,
+        verticalId: exe.verticalId,
+        designationId: exe.designationId,
+        scopeType: 'BRANCH',
+        scopeId: branch.id,
+        homeBranchId: branch.id,
+      },
+    });
+    employeeIds.push(emp.id);
+    const roles = await prisma.role.findMany({ where: { code: { in: roleCodes } } });
+    const u = await prisma.user.create({
+      data: {
+        type: 'STAFF',
+        employeeId: emp.id,
+        email: emp.email,
+        mobile: emp.mobile,
+        passwordHash: await app.get(PasswordService).hash(TEST_PASSWORD),
+        userRoles: { create: roles.map((r) => ({ roleId: r.id })) },
+      },
+    });
+    userIds.push(u.id);
+    return {
+      id: u.id,
+      identifier: emp.email as string,
+      password: TEST_PASSWORD,
+      branchId: branch.id,
+    };
+  };
+
+  it('blocks role self-escalation, granting rights the actor lacks, and field-group bypass on create', async () => {
+    // delegate role: may administer roles, but holds neither access.field_groups nor a company scope
+    const delegate = await createRole({ permissions: ['access.roles', 'tasks.view'] });
+    const other = await createRole();
+    const actor = await branchUser('MUM', [delegate.code]);
+    const target = await branchUser('MUM', []);
+    const s = await login(app, actor);
+    const code403 = async (req: request.Test, expected: string) => {
+      const res = await req.expect(403);
+      expect(res.body.code).toBe(expected);
+    };
+
+    // 1. editing a role the actor holds: scope and permissions are refused
+    await code403(
+      http().patch(`/api/v1/roles/${delegate.id}`).set(bearer(s)).send({ dataScope: 'COMPANY' }),
+      'ROLE_SELF_EDIT_FORBIDDEN',
+    );
+    await code403(
+      http()
+        .put(`/api/v1/roles/${delegate.id}/permissions`)
+        .set(bearer(s))
+        .send({ codes: ['access.roles', 'tasks.view', 'tasks.ack'] }),
+      'ROLE_SELF_EDIT_FORBIDDEN',
+    );
+    // name edits of the own role are not an escalation
+    await http()
+      .patch(`/api/v1/roles/${delegate.id}`)
+      .set(bearer(s))
+      .send({ name: 'Renamed' })
+      .expect(200);
+
+    // 2. other roles: only rights the actor holds can be granted
+    await code403(
+      http()
+        .put(`/api/v1/roles/${other.id}/permissions`)
+        .set(bearer(s))
+        .send({ codes: ['tasks.view', 'enquiries.view'] }),
+      'PRIVILEGE_ESCALATION_FORBIDDEN',
+    );
+    await code403(
+      http().patch(`/api/v1/roles/${other.id}`).set(bearer(s)).send({ dataScope: 'COMPANY' }),
+      'PRIVILEGE_ESCALATION_FORBIDDEN',
+    );
+    await http()
+      .put(`/api/v1/roles/${other.id}/permissions`)
+      .set(bearer(s))
+      .send({ codes: ['tasks.view', 'access.roles'] })
+      .expect(200);
+    await http()
+      .patch(`/api/v1/roles/${other.id}`)
+      .set(bearer(s))
+      .send({ dataScope: 'OWN' })
+      .expect(200);
+
+    // 3. create: field groups need access.field_groups; permissions and scope must be held
+    await code403(
+      http()
+        .post('/api/v1/roles')
+        .set(bearer(s))
+        .send({ code: code(), name: 'x', dataScope: 'BRANCH', fieldGroups: ['client_rate'] }),
+      'FORBIDDEN',
+    );
+    await code403(
+      http()
+        .post('/api/v1/roles')
+        .set(bearer(s))
+        .send({ code: code(), name: 'x', dataScope: 'BRANCH', permissions: ['enquiries.view'] }),
+      'PRIVILEGE_ESCALATION_FORBIDDEN',
+    );
+    await code403(
+      http()
+        .post('/api/v1/roles')
+        .set(bearer(s))
+        .send({ code: code(), name: 'x', dataScope: 'COMPANY' }),
+      'PRIVILEGE_ESCALATION_FORBIDDEN',
+    );
+    const ok = await http()
+      .post('/api/v1/roles')
+      .set(bearer(s))
+      .send({ code: code(), name: 'ok', dataScope: 'BRANCH', permissions: ['tasks.view'] })
+      .expect(201);
+    roleIds.push(ok.body.id);
+
+    // 4. assignments: area must lie inside the actor scope; the role's rights must be grantable
+    const url = `/api/v1/users/${target.id}/roles`;
+    await code403(
+      http()
+        .put(url)
+        .set(bearer(s))
+        .send({ roles: [{ roleId: other.id, scopeType: 'COMPANY' }] }),
+      'FORBIDDEN',
+    );
+    const pune = await prisma.branch.findFirstOrThrow({ where: { code: 'PUN' } });
+    await code403(
+      http()
+        .put(url)
+        .set(bearer(s))
+        .send({ roles: [{ roleId: other.id, scopeType: 'BRANCH', scopeId: pune.id }] }),
+      'FORBIDDEN',
+    );
+    const strong = await prisma.role.findUniqueOrThrow({ where: { code: 'MD' } });
+    await code403(
+      http()
+        .put(url)
+        .set(bearer(s))
+        .send({ roles: [{ roleId: strong.id }] }),
+      'PRIVILEGE_ESCALATION_FORBIDDEN',
+    );
+    await http()
+      .put(url)
+      .set(bearer(s))
+      .send({ roles: [{ roleId: other.id, scopeType: 'BRANCH', scopeId: actor.branchId }] })
+      .expect(200);
+  });
+
+  it('the seeded administrator still manages roles but cannot edit its own role', async () => {
+    const role = await createRole({
+      fieldGroups: ['client_rate'],
+      permissions: ['enquiries.view'],
+    });
+    await http()
+      .put(`/api/v1/roles/${role.id}/field-groups`)
+      .set(bearer(admin))
+      .send({ codes: ['client_rate', 'margin'] })
+      .expect(200);
+    const adminRole = await prisma.role.findUniqueOrThrow({ where: { code: 'ADMIN' } });
+    const res = await http()
+      .patch(`/api/v1/roles/${adminRole.id}`)
+      .set(bearer(admin))
+      .send({ dataScope: 'BRANCH' })
+      .expect(403);
+    expect(res.body.code).toBe('ROLE_SELF_EDIT_FORBIDDEN');
+    expect((await prisma.role.findUniqueOrThrow({ where: { id: adminRole.id } })).dataScope).toBe(
+      'COMPANY',
+    );
   });
 
   it('Idempotency-Key: replay returns the stored response; different body is 422; required keys are enforced elsewhere', async () => {

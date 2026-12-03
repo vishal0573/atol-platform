@@ -649,7 +649,7 @@ export class AllocationsService {
 
   /** Confirms every SELECTED line atomically; one missing detail aborts all (US-04 / doc 03 `POST /placements/{id}/confirm`). */
   async confirmAll(placementId: string, user: AuthUser, version?: number) {
-    const p = await this.placements.loadVisible(user, placementId);
+    const p = await this.placements.loadWritable(user, placementId);
     checkVersion(p.version, version);
     this.assertOpen(p, 'confirm');
     const selected = p.placementAllocations.filter((a) => a.status === 'SELECTED');

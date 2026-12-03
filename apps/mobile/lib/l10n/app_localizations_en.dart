@@ -830,6 +830,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'People still hold this role. Remove it from them first.';
 
   @override
+  String get err_role_self_edit_forbidden =>
+      'You cannot change the rights of a role you hold yourself. Ask another administrator.';
+
+  @override
+  String get err_privilege_escalation_forbidden =>
+      'You can only give rights that you hold yourself.';
+
+  @override
   String get err_system_role_protected =>
       'This is a system role. This change would lock people out, so it is not allowed.';
 
