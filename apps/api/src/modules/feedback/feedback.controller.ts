@@ -14,7 +14,7 @@ export class FeedbackController {
 
   @Post('placements/:id/feedback-request')
   @ApiBearerAuth()
-  @RequirePermissions('placements.view')
+  @RequirePermissions('placements.confirm')
   @ApiOperation({
     summary: 'One-time rating link for a completed placement (only the newest link works)',
   })

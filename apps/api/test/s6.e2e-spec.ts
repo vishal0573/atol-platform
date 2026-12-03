@@ -218,6 +218,25 @@ describe('Sprint 6 (e2e)', () => {
       expect([403, 404]).toContain(other.status);
     });
 
+    it('refuses a staff upload for a vendor outside the data scope', async () => {
+      const me = await prisma.user.findFirstOrThrow({
+        where: { email: EXEC.identifier },
+        select: { employee: { select: { homeBranchId: true } } },
+      });
+      const outside = await prisma.vendor.findFirst({
+        where: { deletedAt: null, onboardingBranchId: { not: me.employee!.homeBranchId } },
+        select: { id: true },
+      });
+      if (!outside) return;
+      const res = await X.post('/documents', false)
+        .set('Idempotency-Key', randomUUID())
+        .field('title', `Out ${sfx}`)
+        .field('docType', 'RC')
+        .field('vendorId', outside.id)
+        .attach('file', PDF, 'rc.pdf');
+      expect(res.status).toBe(404);
+    });
+
     it('signs a link that downloads once valid, and refuses a tampered token', async () => {
       const link = await X.get(`/documents/${docId}/link`).expect(200);
       expect(link.body.url).toContain('/files/signed/');

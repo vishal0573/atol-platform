@@ -150,7 +150,8 @@ export class LegacyTokensService {
       include: { allocation: { select: { lineNo: true } } },
       orderBy: { createdAt: 'asc' },
     });
-    const mayRead = user.permissions.has('placements.view');
+    const mayRead =
+      user.permissions.has('placements.confirm') || user.permissions.has('integration.view');
     const now = Date.now();
     const out: TokenView[] = [];
     let revealed = 0;

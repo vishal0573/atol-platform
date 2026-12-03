@@ -106,6 +106,13 @@ export class DocumentsService implements OnModuleInit, OnApplicationBootstrap {
       if (clientId || (vendorId && vendorId !== user.vendorId)) throw new AppException('FORBIDDEN');
       vendorId = user.vendorId ?? null;
     }
+    if (vendorId && user.type === 'STAFF')
+      await this.scope.requireVisible(
+        user,
+        'Vendor',
+        (where) => this.prisma.vendor.findFirst({ where, select: { id: true } }),
+        { id: vendorId, deletedAt: null },
+      );
     if (vendorId) {
       const v = await this.prisma.vendor.findFirst({
         where: { id: vendorId, deletedAt: null },
