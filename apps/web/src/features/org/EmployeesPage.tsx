@@ -1,10 +1,11 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, Flex, Input, Select, Space } from 'antd';
+import { Button, Input, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { StatusChip } from '@/components/StatusChip';
+import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import { usePermission } from '@/hooks/usePermission';
 import { useBranches, useEmployees, useVerticals, type Employee } from './api';
@@ -85,59 +86,60 @@ export default function EmployeesPage() {
 
   return (
     <PageContainer title={t('org.employee.title')}>
-      <Flex gap={8} wrap justify="space-between" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Input.Search
-            allowClear
-            value={lp.search}
-            onChange={(e) => lp.setSearch(e.target.value)}
-            placeholder={t('org.employee.search_placeholder')}
-            aria-label={t('org.employee.search_placeholder')}
-            style={{ width: 260 }}
-          />
-          <Select
-            allowClear
-            value={lp.filters.branchId}
-            onChange={(v) => lp.setFilter('branchId', v)}
-            showSearch
-            optionFilterProp="label"
-            options={toOptions(branches.data?.data, true)}
-            placeholder={t('org.field.branch')}
-            aria-label={t('org.field.branch')}
-            style={{ width: 190 }}
-          />
-          <Select
-            allowClear
-            value={lp.filters.verticalId}
-            onChange={(v) => lp.setFilter('verticalId', v)}
-            options={toOptions(verticals.data)}
-            placeholder={t('org.employee.vertical')}
-            aria-label={t('org.employee.vertical')}
-            style={{ width: 160 }}
-          />
-          <Select
-            allowClear
-            value={lp.filters.status}
-            onChange={(v) => lp.setFilter('status', v)}
-            options={(['ACTIVE', 'ON_LEAVE', 'INACTIVE', 'EXITED'] as const).map((s) => ({
-              value: s,
-              label: t(`status.employee.${s.toLowerCase()}`),
-            }))}
-            placeholder={t('org.field.status')}
-            aria-label={t('org.field.status')}
-            style={{ width: 190 }}
-          />
-        </Space>
-        {canManage && (
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => navigate('/admin/employees/new')}
-          >
-            {t('org.employee.add')}
-          </Button>
-        )}
-      </Flex>
+      <ListToolbar
+        action={
+          canManage ? (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate('/admin/employees/new')}
+            >
+              {t('org.employee.add')}
+            </Button>
+          ) : undefined
+        }
+      >
+        <Input.Search
+          allowClear
+          value={lp.search}
+          onChange={(e) => lp.setSearch(e.target.value)}
+          placeholder={t('org.employee.search_placeholder')}
+          aria-label={t('org.employee.search_placeholder')}
+          style={{ width: 260 }}
+        />
+        <Select
+          allowClear
+          value={lp.filters.branchId}
+          onChange={(v) => lp.setFilter('branchId', v)}
+          showSearch
+          optionFilterProp="label"
+          options={toOptions(branches.data?.data, true)}
+          placeholder={t('org.field.branch')}
+          aria-label={t('org.field.branch')}
+          style={{ width: 190 }}
+        />
+        <Select
+          allowClear
+          value={lp.filters.verticalId}
+          onChange={(v) => lp.setFilter('verticalId', v)}
+          options={toOptions(verticals.data)}
+          placeholder={t('org.employee.vertical')}
+          aria-label={t('org.employee.vertical')}
+          style={{ width: 160 }}
+        />
+        <Select
+          allowClear
+          value={lp.filters.status}
+          onChange={(v) => lp.setFilter('status', v)}
+          options={(['ACTIVE', 'ON_LEAVE', 'INACTIVE', 'EXITED'] as const).map((s) => ({
+            value: s,
+            label: t(`status.employee.${s.toLowerCase()}`),
+          }))}
+          placeholder={t('org.field.status')}
+          aria-label={t('org.field.status')}
+          style={{ width: 190 }}
+        />
+      </ListToolbar>
       <AdminTable
         ariaLabel={t('org.employee.title')}
         query={query}

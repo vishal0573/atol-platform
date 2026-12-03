@@ -5,6 +5,7 @@
   "transform": {
     "^.+\\.ts$": ["ts-jest", { "tsconfig": "<rootDir>/tsconfig.json", "diagnostics": false }]
   },
+  "globalSetup": "<rootDir>/test/global-setup.ts",
   "setupFiles": ["<rootDir>/test/setup-env.ts"],
   "testEnvironment": "node",
   "testTimeout": 60000

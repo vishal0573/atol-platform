@@ -111,6 +111,8 @@ export type EmployeeStatus = 'ACTIVE' | 'ON_LEAVE' | 'INACTIVE' | 'EXITED';
 export type ScopeType = 'COMPANY' | 'ZONE' | 'REGION' | 'BRANCH';
 export interface Employee {
   id: string;
+  /** Login account of this employee, when one exists (GET /employees). */
+  userId: string | null;
   code: string | null;
   name: string;
   mobile: string;
@@ -135,8 +137,6 @@ export interface Employee {
   level: Level;
   effectiveStatus?: EmployeeStatus;
   currentDelegation?: { id: string; delegateId: string; fromAt: string; toAt: string } | null;
-  /** Not returned by the API today; used when it exposes the linked login user. */
-  userId?: string | null;
 }
 export interface Delegation {
   id: string;

@@ -26,6 +26,10 @@
       "switch_aria": "Change language"
     },
     "user_menu": {
+      "branch": "Branch: {{name}}",
+      "manager": "Reports to: {{name}}",
+      "covering": "Covering for {{name}}",
+      "covered_by": "Your work is covered by {{name}}",
       "aria": "Account menu",
       "profile": "My profile"
     },

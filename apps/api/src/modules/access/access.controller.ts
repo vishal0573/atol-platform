@@ -13,7 +13,11 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  Authenticated,
+  CurrentUser,
+  RequirePermissions,
+} from '../../common/decorators/auth.decorators';
 import {
   CreateRoleDto,
   RoleListQueryDto,
@@ -21,6 +25,7 @@ import {
   SetRolePermissionsDto,
   SetUserRolesDto,
   UpdateRoleDto,
+  UserListQueryDto,
 } from './dto/access.dto';
 import { RolesService } from './roles.service';
 
@@ -106,6 +111,13 @@ export class AccessController {
     @Body() dto: SetRoleFieldGroupsDto,
   ) {
     return this.roles.setFieldGroups(actor, id, dto.codes);
+  }
+
+  @Get('users')
+  @Authenticated() // access.roles OR access.sessions, checked in the service (the guard needs all)
+  @ApiOperation({ summary: 'User directory (scoped): search name, email or mobile' })
+  users(@CurrentUser() actor: AuthUser, @Query() query: UserListQueryDto) {
+    return this.roles.listUsers(actor, query);
   }
 
   @Get('users/:userId/roles')

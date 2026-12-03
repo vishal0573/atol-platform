@@ -198,12 +198,14 @@ export class ClientsService {
   private async assertCodeFree(code: string, exceptId?: string) {
     const dup = await this.prisma.client.findFirst({
       where: { code, ...(exceptId ? { id: { not: exceptId } } : {}) },
-      select: { id: true },
+      select: { id: true, name: true },
     });
     if (dup)
-      throw new AppException('DUPLICATE', undefined, {
-        errors: [{ field: 'code', code: 'UNIQUE' }],
-      });
+      throw new AppException(
+        'DUPLICATE',
+        { existing: dup.name, id: dup.id },
+        { errors: [{ field: 'code', code: 'UNIQUE' }] },
+      );
   }
 
   async update(id: string, dto: UpdateClientDto, user: AuthUser) {

@@ -1,11 +1,12 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, Flex, Input, Space, Switch, Tag } from 'antd';
+import { Button, Input, Space, Switch, Tag } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { FormDrawer } from '@/components/FormDrawer';
+import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import { ActiveChip } from '@/features/org/ui';
 import { RoleForm } from './RoleForm';
@@ -73,25 +74,26 @@ export default function RolesPage() {
 
   return (
     <PageContainer title={t('access.roles.title')}>
-      <Flex gap={8} wrap justify="space-between" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Input.Search
-            allowClear
-            value={lp.search}
-            onChange={(e) => lp.setSearch(e.target.value)}
-            placeholder={t('org.search_placeholder')}
-            aria-label={t('org.search_placeholder')}
-            style={{ width: 240 }}
-          />
-          <Space>
-            <Switch id="show-inactive-roles" checked={showInactive} onChange={setShowInactive} />
-            <label htmlFor="show-inactive-roles">{t('access.roles.show_inactive')}</label>
-          </Space>
+      <ListToolbar
+        action={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
+            {t('access.roles.add')}
+          </Button>
+        }
+      >
+        <Input.Search
+          allowClear
+          value={lp.search}
+          onChange={(e) => lp.setSearch(e.target.value)}
+          placeholder={t('org.search_placeholder')}
+          aria-label={t('org.search_placeholder')}
+          style={{ width: 240 }}
+        />
+        <Space>
+          <Switch id="show-inactive-roles" checked={showInactive} onChange={setShowInactive} />
+          <label htmlFor="show-inactive-roles">{t('access.roles.show_inactive')}</label>
         </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
-          {t('access.roles.add')}
-        </Button>
-      </Flex>
+      </ListToolbar>
       <AdminTable
         ariaLabel={t('access.roles.title')}
         query={query}

@@ -156,7 +156,7 @@ class _Body extends ConsumerWidget {
         ),
         if (staff && profile.employeeId != null) ...[
           const SizedBox(height: 12),
-          _TeamCard(extras: ref.watch(profileExtrasProvider)),
+          _TeamCard(profile: profile),
         ],
         const SizedBox(height: 12),
         Card(
@@ -207,49 +207,52 @@ class _Body extends ConsumerWidget {
   }
 }
 
-/// Reporting manager, backup and delegate status.
+/// Home branch, reporting manager, backup and delegate status, all from `/me`
+/// (so they also show from the offline copy).
 class _TeamCard extends StatelessWidget {
-  const _TeamCard({required this.extras});
+  const _TeamCard({required this.profile});
 
-  final AsyncValue<ProfileExtras> extras;
+  final MeProfile profile;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final e = extras.value;
-    final loading = extras.isLoading;
-    String text(String? v) => loading ? '...' : (v ?? l.profile_not_available);
-    String delegate() {
-      if (loading) return '...';
-      final d = e?.delegate;
-      if (d == null) return l.profile_delegate_none;
-      return l.profile_delegate_active(
-        d.name,
-        d.to == null ? '-' : AtolDates.date(d.to!),
-      );
-    }
-
+    String text(String? v) => v ?? l.profile_not_available;
+    final d = profile.delegation;
+    final delegate = d == null
+        ? l.profile_delegate_none
+        : (d.covering
+              ? l.profile_delegate_covering
+              : l.profile_delegate_active)(
+            d.name,
+            d.to == null ? '-' : AtolDates.date(d.to!),
+          );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             InfoRow(
+              icon: Icons.account_tree_outlined,
+              label: l.profile_branch,
+              value: text(profile.homeBranchName),
+            ),
+            InfoRow(
               icon: Icons.supervisor_account_outlined,
               label: l.profile_manager,
-              value: text(e?.managerName),
+              value: text(profile.managerName),
             ),
             InfoRow(
               icon: Icons.person_add_alt_outlined,
               label: l.profile_backup,
-              value: text(e?.backupName),
+              value: text(profile.backupName),
             ),
             InfoRow(
-              icon: e?.delegate == null
+              icon: d == null
                   ? Icons.event_available_outlined
                   : Icons.swap_horiz,
               label: l.profile_delegate,
-              value: delegate(),
+              value: delegate,
             ),
           ],
         ),

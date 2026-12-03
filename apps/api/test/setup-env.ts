@@ -1,4 +1,10 @@
 // Runs before any test module is imported (ConfigModule.forRoot reads process.env at import time).
+import { resolveE2eUrls } from './e2e-db';
+
+const urls = resolveE2eUrls();
+// e2e never touches the dev database: always the isolated atol_e2e (see global-setup.ts)
+process.env['DATABASE_URL'] = urls.e2e;
+if (urls.ro) process.env['DATABASE_URL_RO'] = urls.ro;
 process.env['NODE_ENV'] = 'test';
 process.env['LOG_LEVEL'] = process.env['E2E_LOG'] ?? 'silent';
 // many tests sign in from one IP: keep the login throttle out of the way

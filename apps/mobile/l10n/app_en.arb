@@ -170,6 +170,18 @@
       }
     }
   },
+  "profile_branch": "Branch",
+  "profile_delegate_covering": "You cover for {name} until {date}",
+  "@profile_delegate_covering": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "profile_not_available": "Not available",
   "profile_devices": "My devices",
   "profile_devices_hint": "See where you are signed in",

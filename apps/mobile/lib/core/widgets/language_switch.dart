@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:atol_mobile/core/l10n/locale_controller.dart';
+import 'package:atol_mobile/features/profile/application/language_sync.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,8 +27,12 @@ class LanguageSwitch extends ConsumerWidget {
           ButtonSegment(value: 'hi', label: Text(l.lang_hindi)),
         ],
         selected: {current},
-        onSelectionChanged: (s) =>
-            ref.read(localeProvider.notifier).setLanguage(s.first),
+        onSelectionChanged: (s) {
+          final code = s.first;
+          unawaited(ref.read(localeProvider.notifier).setLanguage(code));
+          // Also tell the server (outbox: works offline); no-op when signed out.
+          unawaited(ref.read(languageSyncProvider).push(code));
+        },
       ),
     );
   }

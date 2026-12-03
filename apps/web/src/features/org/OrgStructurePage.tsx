@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, Flex, Input, Popconfirm, Select, Space, Typography } from 'antd';
+import { Button, Input, Popconfirm, Select, Space, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { FormDrawer } from '@/components/FormDrawer';
 import { usePermission } from '@/hooks/usePermission';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import {
   orgKeys,
@@ -103,8 +104,16 @@ function Toolbar({
 }) {
   const { t } = useTranslation();
   return (
-    <Flex gap={8} wrap align="center" justify="space-between" style={{ marginBottom: 16 }}>
-      <Space wrap>
+    <ListToolbar
+      action={
+        canManage ? (
+          <Button type="primary" icon={<PlusOutlined />} onClick={onAdd}>
+            {addLabel}
+          </Button>
+        ) : undefined
+      }
+    >
+      <>
         <Input.Search
           allowClear
           value={search}
@@ -114,13 +123,8 @@ function Toolbar({
           style={{ width: 240 }}
         />
         {children}
-      </Space>
-      {canManage && (
-        <Button type="primary" icon={<PlusOutlined />} onClick={onAdd}>
-          {addLabel}
-        </Button>
-      )}
-    </Flex>
+      </>
+    </ListToolbar>
   );
 }
 

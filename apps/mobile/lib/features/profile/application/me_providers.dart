@@ -37,32 +37,6 @@ final meProvider = FutureProvider<MeProfile>((ref) async {
   }
 });
 
-/// Reporting manager, backup and delegate in force. A part the API refuses
-/// (403) or cannot reach stays null; the screen shows a dash.
-final profileExtrasProvider = FutureProvider<ProfileExtras>((ref) async {
-  final me = await ref.watch(meProvider.future);
-  final id = me.employeeId;
-  if (id == null) return const ProfileExtras();
-  final repo = ref.watch(meRepositoryProvider);
-  Future<T?> soft<T>(Future<T> Function() f) async {
-    try {
-      return await f();
-    } on Object catch (e) {
-      final failure = failureFrom(e);
-      if (failure is UnauthorizedFailure) rethrow;
-      return null;
-    }
-  }
-
-  final mgr = await soft(() => repo.managerOf(id));
-  final delegate = await soft(() => repo.delegateOf(id));
-  return ProfileExtras(
-    managerName: mgr?.manager,
-    backupName: mgr?.backup,
-    delegate: delegate,
-  );
-});
-
 final FutureProvider<List<DeviceInfo>> devicesProvider =
     FutureProvider.autoDispose<List<DeviceInfo>>((ref) async {
       try {

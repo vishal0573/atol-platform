@@ -10,6 +10,7 @@ import { useIdempotencyKey } from '@/api/idempotency';
 import { notify } from '@/app/notify';
 import { toAppError } from '@/api/problem';
 import { vmsg } from '@/components/Form';
+import { ListToolbar } from '@/components/ListToolbar';
 import { StatusChip } from '@/components/StatusChip';
 import i18n from '@/i18n';
 import { useBp } from '@/hooks/useBp';
@@ -272,7 +273,10 @@ export function useSimilarConfirm() {
         const proceed = await new Promise<boolean>((resolve) => {
           modal.confirm({
             title: t('masters.similar.title'),
-            content: err.detail ?? t('err.similar_exists'),
+            content:
+              typeof err.params['existing'] === 'string'
+                ? t('masters.similar.body', { existing: err.params['existing'] })
+                : (err.detail ?? t('err.similar_exists')),
             okText: t('masters.similar.create_anyway'),
             cancelText: t('masters.similar.go_back'),
             onOk: () => resolve(true),
@@ -450,25 +454,9 @@ export function ActiveFilter({
   );
 }
 
-/** Row of search + filters with the primary action on the right; wraps on phones. */
+/** Row of search + filters with the primary action on the right; full width and stacked on phones. */
 export function Toolbar({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  const bp = useBp();
-  return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 12,
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        marginBottom: 16,
-      }}
-    >
-      <Space wrap style={{ flex: 1 }}>
-        {children}
-      </Space>
-      {action && <div style={bp === 'xs' ? { width: '100%' } : undefined}>{action}</div>}
-    </div>
-  );
+  return <ListToolbar action={action}>{children}</ListToolbar>;
 }
 
 // ------------------------------------------------------------------ data hooks

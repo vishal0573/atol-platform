@@ -104,6 +104,8 @@ export interface ProblemDetails {
   code: ErrorCode | string;
   detail?: string;
   requestId?: string;
+  /** Business-error parameters, e.g. `{ count }`, `{ users }`, `{ existing, id }`. */
+  params?: Record<string, unknown>;
   errors?: FieldError[];
   retryable?: boolean;
 }

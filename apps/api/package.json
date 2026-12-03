@@ -16,6 +16,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:clean-e2e-junk": "tsx prisma/clean-e2e-junk.ts",
     "pincodes:load": "tsx src/scripts/load-pincodes.ts",
     "db:reset": "prisma migrate reset --force",
     "openapi:export": "nest build && node dist/scripts/openapi-export.js"

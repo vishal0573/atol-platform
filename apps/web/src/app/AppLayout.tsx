@@ -1,12 +1,20 @@
-import { LaptopOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  ApartmentOutlined,
+  LaptopOutlined,
+  LogoutOutlined,
+  SwapOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { ProLayout } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
-import { App, Button, Dropdown } from 'antd';
+import { App, Button, Dropdown, Tag } from 'antd';
 import { useMemo } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { logout } from '@/api/auth';
+import { api } from '@/api/axios';
 import { ErrorState } from '@/components/ErrorState';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -106,7 +114,14 @@ export function AppLayout() {
           paddingInlinePageContainerContent: isPhone ? 16 : 24,
         },
       }}
-      actionsRender={() => [<LanguageToggle key="lang" size={isPhone ? 'small' : 'middle'} />]}
+      actionsRender={() => [
+        <LanguageToggle
+          key="lang"
+          size={isPhone ? 'small' : 'middle'}
+          // keep the profile language in step (mobile and notifications follow it); best effort
+          onChange={(language) => void api.patch('/me', { language }).catch(() => undefined)}
+        />,
+      ]}
       avatarProps={{
         render: () => (
           <Dropdown
@@ -114,6 +129,41 @@ export function AppLayout() {
             menu={{
               items: [
                 { key: 'name', label: me?.name ?? '', disabled: true, icon: <UserOutlined /> },
+                ...(me?.homeBranch
+                  ? [
+                      {
+                        key: 'branch',
+                        label: t('common.user_menu.branch', { name: me.homeBranch.name }),
+                        disabled: true,
+                        icon: <ApartmentOutlined />,
+                      },
+                    ]
+                  : []),
+                ...(me?.manager
+                  ? [
+                      {
+                        key: 'manager',
+                        label: t('common.user_menu.manager', { name: me.manager.name }),
+                        disabled: true,
+                        icon: <TeamOutlined />,
+                      },
+                    ]
+                  : []),
+                ...(me?.currentDelegation
+                  ? [
+                      {
+                        key: 'delegation',
+                        label: t(
+                          me.currentDelegation.role === 'DELEGATE'
+                            ? 'common.user_menu.covering'
+                            : 'common.user_menu.covered_by',
+                          { name: me.currentDelegation.counterpart.name },
+                        ),
+                        disabled: true,
+                        icon: <SwapOutlined />,
+                      },
+                    ]
+                  : []),
                 {
                   key: 'devices',
                   label: t('sessions.menu.my_devices'),
@@ -132,6 +182,9 @@ export function AppLayout() {
           >
             <Button type="text" aria-label={t('common.user_menu.aria')} icon={<UserOutlined />}>
               {!isPhone && me?.name}
+              {bp !== 'sm' && !isPhone && me?.homeBranch && (
+                <Tag style={{ marginInlineStart: 8, marginInlineEnd: 0 }}>{me.homeBranch.name}</Tag>
+              )}
             </Button>
           </Dropdown>
         ),

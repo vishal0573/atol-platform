@@ -1,15 +1,12 @@
 import { CheckCircleFilled, MinusCircleOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { Alert, Card, Flex, Table, Typography } from 'antd';
-import { useQueries } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { api } from '@/api/axios';
 import { ErrorState } from '@/components/ErrorState';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { statusColours } from '@/theme';
-import { accessKeys, useFieldGroups, useRoles, type RoleDetail } from './api';
+import { useFieldGroups, useRoles, type RoleSummary } from './api';
 import { fieldGroupLabel } from './labels';
 
 /** Confidential field-group matrix (ATOL-210, M12): which role sees which field group. Read-only. */
@@ -17,30 +14,19 @@ export default function FieldMatrixPage() {
   const { t } = useTranslation();
   const roles = useRoles({ pageSize: 100 });
   const groups = useFieldGroups();
-  const details = useQueries({
-    queries: (roles.data?.data ?? []).map((r) => ({
-      queryKey: accessKeys.role(r.id),
-      queryFn: async () => (await api.get<RoleDetail>(`/roles/${r.id}`)).data,
-    })),
-  });
-
-  const rows = useMemo(
-    () => details.map((d) => d.data).filter((d): d is RoleDetail => !!d),
-    [details],
-  );
-  const loading = roles.isPending || groups.isPending || details.some((d) => d.isPending);
-  const failed = roles.isError || groups.isError || details.some((d) => d.isError);
+  const rows = roles.data?.data ?? [];
+  const loading = roles.isPending || groups.isPending;
+  const failed = roles.isError || groups.isError;
 
   let body;
   if (loading) body = <PageSkeleton variant="list" />;
   else if (failed)
     body = (
       <ErrorState
-        error={roles.error ?? groups.error ?? details.find((d) => d.isError)?.error}
+        error={roles.error ?? groups.error}
         onRetry={() => {
           void roles.refetch();
           void groups.refetch();
-          details.filter((d) => d.isError).forEach((d) => void d.refetch());
         }}
       />
     );
@@ -48,7 +34,7 @@ export default function FieldMatrixPage() {
     const g = groups.data ?? [];
     const ok = statusColours.green;
     body = (
-      <Table<RoleDetail>
+      <Table<RoleSummary>
         size="small"
         pagination={false}
         rowKey="id"
@@ -66,7 +52,7 @@ export default function FieldMatrixPage() {
             key: fg.code,
             title: fieldGroupLabel(fg.code, fg.name),
             align: 'center' as const,
-            render: (_: unknown, r: RoleDetail) =>
+            render: (_: unknown, r: RoleSummary) =>
               r.fieldGroups.includes(fg.code) ? (
                 <Flex gap={6} justify="center" align="center">
                   <CheckCircleFilled style={{ color: ok.solid }} aria-hidden />

@@ -36,6 +36,15 @@ export class RoleListQueryDto extends PageQueryDto {
   includeInactive?: boolean;
 }
 
+export class UserListQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({ description: 'Search name, email or mobile' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(80)
+  q?: string;
+}
+
 export class CreateRoleDto {
   @ApiProperty({ example: 'ZONAL_AUDITOR' })
   @Transform(trim)

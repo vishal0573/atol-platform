@@ -145,3 +145,9 @@ export class OtpVerifyDto {
   @MaxLength(300)
   fcmToken?: string;
 }
+
+export class UpdateMeDto {
+  @ApiProperty({ enum: ['en', 'hi'] })
+  @IsIn(['en', 'hi'])
+  language: 'en' | 'hi';
+}

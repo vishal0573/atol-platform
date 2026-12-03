@@ -240,9 +240,11 @@ export class LocationsService {
         },
       });
       if (exact)
-        throw new AppException('DUPLICATE', undefined, {
-          errors: [{ field: 'name', code: 'UNIQUE' }],
-        });
+        throw new AppException(
+          'DUPLICATE',
+          { existing: `${exact.name} (${exact.state})`, id: exact.id },
+          { errors: [{ field: 'name', code: 'UNIQUE' }] },
+        );
     }
     let aliases: string[] | undefined;
     if (dto.aliases || dto.name) {

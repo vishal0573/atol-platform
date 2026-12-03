@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   Param,
   Post,
@@ -16,10 +17,15 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nes
 import type { Response } from 'express';
 import type { AuthUser } from '../../common/auth-user';
 import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import { pickLang } from '../../common/filters/all-exceptions.filter';
 import { UuidParam } from '../../common/decorators/uuid-param';
 import { ApproveImportDto, ImportListQueryDto, UploadImportDto } from './dto/imports.dto';
 import { IMPORT_MAX_BYTES } from './import.types';
 import { ImportsService } from './imports.service';
+
+/** Row messages follow the request's Accept-Language; the profile language is only the fallback. */
+const forRequest = (user: AuthUser, acceptLanguage?: string): AuthUser =>
+  acceptLanguage ? { ...user, language: pickLang(acceptLanguage) } : user;
 
 const attachment = (name: string) => `attachment; filename="${name.replace(/[^\w.-]/g, '_')}"`;
 
@@ -84,15 +90,20 @@ export class ImportsController {
     @UploadedFile() file: Express.Multer.File | undefined,
     @Body() dto: UploadImportDto,
     @CurrentUser() user: AuthUser,
+    @Headers('accept-language') acceptLanguage?: string,
   ) {
-    return this.svc.upload(type, file, dto, user);
+    return this.svc.upload(type, file, dto, forRequest(user, acceptLanguage));
   }
 
   @Get(':id')
   @RequirePermissions('import.run')
   @ApiOperation({ summary: 'Status, counts, first 50 errors, preview rows, errorFileId' })
-  get(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
-    return this.svc.view(id, user);
+  get(
+    @UuidParam() id: string,
+    @CurrentUser() user: AuthUser,
+    @Headers('accept-language') acceptLanguage?: string,
+  ) {
+    return this.svc.view(id, forRequest(user, acceptLanguage));
   }
 
   @Get(':id/error-file')
@@ -114,14 +125,23 @@ export class ImportsController {
   @RequirePermissions('import.run')
   @HttpCode(200)
   @ApiOperation({ summary: 'Commit all rows in one transaction (blocked while errors exist)' })
-  approve(@UuidParam() id: string, @Body() dto: ApproveImportDto, @CurrentUser() user: AuthUser) {
-    return this.svc.approve(id, dto, user);
+  approve(
+    @UuidParam() id: string,
+    @Body() dto: ApproveImportDto,
+    @CurrentUser() user: AuthUser,
+    @Headers('accept-language') acceptLanguage?: string,
+  ) {
+    return this.svc.approve(id, dto, forRequest(user, acceptLanguage));
   }
 
   @Post(':id/reject')
   @RequirePermissions('import.run')
   @HttpCode(200)
-  reject(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
-    return this.svc.reject(id, user);
+  reject(
+    @UuidParam() id: string,
+    @CurrentUser() user: AuthUser,
+    @Headers('accept-language') acceptLanguage?: string,
+  ) {
+    return this.svc.reject(id, forRequest(user, acceptLanguage));
   }
 }

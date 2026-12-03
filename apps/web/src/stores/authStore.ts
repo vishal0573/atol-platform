@@ -10,6 +10,18 @@ export interface Me {
   roles?: { code: string; name: string; dataScope: string }[];
   permissions: string[];
   language?: Language;
+  homeBranch?: { id: string; code: string; name: string } | null;
+  manager?: { id: string; name: string; designation: string } | null;
+  backup?: { id: string; name: string } | null;
+  /** Delegation in force today, as delegator or delegate. */
+  currentDelegation?: {
+    id: string;
+    role: 'DELEGATOR' | 'DELEGATE';
+    counterpart: { id: string; name: string };
+    fromAt: string;
+    toAt: string;
+    reason: string | null;
+  } | null;
 }
 
 export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous';

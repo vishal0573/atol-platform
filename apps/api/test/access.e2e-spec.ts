@@ -52,6 +52,26 @@ describe('Access control admin API (e2e)', () => {
       .expect(403);
   });
 
+  it('lists roles with their field-group codes and a scoped user directory', async () => {
+    const roles = await http().get('/api/v1/roles?pageSize=100').set(bearer(admin)).expect(200);
+    for (const r of roles.body.data) expect(Array.isArray(r.fieldGroups)).toBe(true);
+
+    const u = await createStaffUser(app, ['OPS_EXEC']);
+    userIds.push(u.id);
+    const found = await http()
+      .get(`/api/v1/users?q=${encodeURIComponent(u.identifier.slice(0, 12))}`)
+      .set(bearer(admin))
+      .expect(200);
+    const row = found.body.data.find((x: { id: string }) => x.id === u.id);
+    expect(row).toMatchObject({ id: u.id, email: u.identifier, type: 'STAFF', active: true });
+    expect(Array.isArray(row.roles)).toBe(true);
+    expect(found.body.meta.total).toBeGreaterThanOrEqual(1);
+
+    await http().get('/api/v1/users').expect(401);
+    const exec = await login(app, EXEC);
+    await http().get('/api/v1/users').set(bearer(exec)).expect(403);
+  });
+
   it('lists the permission and field-group catalogues', async () => {
     const perms = await http().get('/api/v1/permissions').set(bearer(admin)).expect(200);
     expect(perms.body.data.length).toBeGreaterThan(80);
@@ -257,6 +277,7 @@ describe('Access control admin API (e2e)', () => {
       .set('Accept-Language', 'hi')
       .expect(409);
     expect(inUse.body.code).toBe('ROLE_IN_USE');
+    expect(inUse.body.params).toEqual({ users: 1 });
     expect(inUse.body.title).toBe('यह रोल उपयोगकर्ताओं को दिया गया है। पहले उनसे हटाएँ');
 
     await prisma.userRole.deleteMany({ where: { roleId: role.id } });

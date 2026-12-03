@@ -9,7 +9,12 @@ const recent = new Map<string, number>();
 /** Localised message for an error: err.<code> from i18n, then server `detail`, then generic. */
 export function errorMessage(err: AppError): string {
   const key = errorI18nKey(err.code);
-  if (i18n.exists(key)) return i18n.t(key);
+  if (i18n.exists(key)) {
+    // `count` drives the singular/plural variants (err.<code>_one / _other); ROLE_IN_USE reports `users`
+    const raw = err.params['count'] ?? err.params['users'];
+    const count = typeof raw === 'number' ? raw : undefined;
+    return i18n.t(key, { ...err.params, ...(count === undefined ? {} : { count }) });
+  }
   if (err.status >= 500 || err.status === 0) return i18n.t('err.internal_error');
   return err.detail ?? i18n.t('err.unknown');
 }

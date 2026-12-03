@@ -134,6 +134,8 @@ export interface ProblemBody {
   code: string;
   detail: string;
   requestId?: string;
+  /** Business-error parameters (counts, existing record name/id); additive, absent for 5xx. */
+  params?: Record<string, unknown>;
   errors?: FieldError[];
 }
 
@@ -163,6 +165,7 @@ export function buildProblem(
     detail,
     requestId,
   };
+  if (n.params && Object.keys(n.params).length && n.status < 500) body.params = n.params;
   if (n.errors?.length) {
     body.errors = n.errors.map((e) => {
       const fieldArgs = { field: e.field, ...stringifyArgs(e.params) };

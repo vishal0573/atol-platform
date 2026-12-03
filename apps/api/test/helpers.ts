@@ -13,11 +13,20 @@ export const EXEC = { identifier: 'exec.mumbai@atol.local', password: 'Demo@1234
 export const TEST_PASSWORD = 'Test@12345';
 
 export async function createApp(controllers: Type<unknown>[] = []): Promise<INestApplication> {
-  const mod = await Test.createTestingModule({ imports: [AppModule], controllers }).compile();
-  const app = mod.createNestApplication();
-  configureApp(app);
-  await app.init();
-  return app;
+  // Docker Desktop's localhost port relay (Windows) sometimes drops the first connection: retry the boot.
+  for (let attempt = 1; ; attempt++) {
+    const mod = await Test.createTestingModule({ imports: [AppModule], controllers }).compile();
+    const app = mod.createNestApplication();
+    configureApp(app);
+    try {
+      await app.init();
+      return app;
+    } catch (e) {
+      await app.close().catch(() => undefined);
+      if (attempt >= 5 || !/Can't reach database server/.test(String(e))) throw e;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
 }
 
 export interface Session {

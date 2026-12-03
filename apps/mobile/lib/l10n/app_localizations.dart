@@ -746,6 +746,18 @@ abstract class AppLocalizations {
   /// **'{name} covers for you until {date}'**
   String profile_delegate_active(String name, String date);
 
+  /// No description provided for @profile_branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get profile_branch;
+
+  /// No description provided for @profile_delegate_covering.
+  ///
+  /// In en, this message translates to:
+  /// **'You cover for {name} until {date}'**
+  String profile_delegate_covering(String name, String date);
+
   /// No description provided for @profile_not_available.
   ///
   /// In en, this message translates to:

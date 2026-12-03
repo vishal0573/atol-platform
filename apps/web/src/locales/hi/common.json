@@ -26,6 +26,10 @@
       "switch_aria": "भाषा बदलें"
     },
     "user_menu": {
+      "branch": "ब्रांच: {{name}}",
+      "manager": "रिपोर्टिंग: {{name}}",
+      "covering": "{{name}} की जगह काम देख रहे हैं",
+      "covered_by": "आपका काम {{name}} देख रहे हैं",
       "aria": "अकाउंट मेन्यू",
       "profile": "मेरी प्रोफ़ाइल"
     },

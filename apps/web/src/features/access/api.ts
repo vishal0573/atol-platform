@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/api/axios';
 import type { Paged } from '@/components/AdminTable';
 import { cleanParams, type ListParams } from '@/features/org/api';
@@ -36,10 +36,11 @@ export interface RoleSummary {
   permissionCount: number;
   fieldGroupCount: number;
   userCount: number;
+  /** Field-group codes held by the role (list and detail responses). */
+  fieldGroups: string[];
 }
 export interface RoleDetail extends RoleSummary {
   permissions: string[];
-  fieldGroups: string[];
 }
 export interface SetResult {
   roleId: string;
@@ -69,10 +70,23 @@ export interface Device {
   current: boolean;
 }
 
+export interface UserListRow {
+  id: string;
+  name: string;
+  email: string | null;
+  mobile: string;
+  type: 'STAFF' | 'VENDOR';
+  active: boolean;
+  status: string;
+  employeeId: string | null;
+  roles: { code: string; name: string }[];
+}
+
 export const accessKeys = {
   all: ['access'] as const,
   permissions: ['access', 'permissions'] as const,
   fieldGroups: ['access', 'field-groups'] as const,
+  users: (p?: object) => ['access', 'users', p ?? {}] as const,
   roles: (p?: object) => ['access', 'roles', p ?? {}] as const,
   role: (id: string) => ['access', 'role', id] as const,
   userRoles: (id: string) => ['access', 'user-roles', id] as const,
@@ -96,6 +110,13 @@ export const useRoles = (p: ListParams & { includeInactive?: boolean } = {}) =>
     queryKey: accessKeys.roles(p),
     queryFn: async () =>
       (await api.get<Paged<RoleSummary>>('/roles', { params: cleanParams(p) })).data,
+  });
+export const useUsers = (p: ListParams = {}) =>
+  useQuery({
+    queryKey: accessKeys.users(p),
+    queryFn: async () =>
+      (await api.get<Paged<UserListRow>>('/users', { params: cleanParams(p) })).data,
+    placeholderData: keepPreviousData,
   });
 export const useRole = (id: string) =>
   useQuery({

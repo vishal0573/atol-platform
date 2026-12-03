@@ -52,6 +52,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm i18n:check
       - run: pnpm test
+      # The e2e suite runs on its own database (atol_e2e): its global setup creates it if missing (the service user
+      # is a superuser here), runs `prisma migrate deploy` and seeds, so no separate seed step is needed.
       - name: API e2e
         if: hashFiles('apps/api/package.json') != ''
         run: pnpm --filter @atol/api test:e2e

@@ -369,6 +369,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get profile_branch => 'ब्रांच';
+
+  @override
+  String profile_delegate_covering(String name, String date) {
+    return '$date तक आप $name की जगह काम देख रहे हैं';
+  }
+
+  @override
   String get profile_not_available => 'उपलब्ध नहीं';
 
   @override

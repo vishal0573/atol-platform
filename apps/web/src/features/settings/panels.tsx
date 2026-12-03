@@ -1,3 +1,4 @@
+import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { useMutation } from '@tanstack/react-query';
 import {
   App,
@@ -6,7 +7,6 @@ import {
   Checkbox,
   Collapse,
   Input,
-  InputNumber,
   Select,
   Space,
   Switch,
@@ -179,13 +179,13 @@ const NumberInput = ({
   unit?: string;
   disabled?: boolean;
 }) => (
-  <InputNumber
+  <UnitInputNumber
     id={id}
     value={f.value as number | null}
     onChange={f.onChange}
     onBlur={f.onBlur}
     status={invalid ? 'error' : undefined}
-    addonAfter={unit}
+    unit={unit}
     inputMode="numeric"
     precision={0}
     disabled={disabled}
@@ -489,7 +489,7 @@ function MaxRateCard({ ctx }: { ctx: PanelCtx }) {
                   })
             }
             render={(f, inv, id) => (
-              <InputNumber
+              <UnitInputNumber
                 id={id}
                 value={f.value as number | null}
                 onChange={f.onChange}

@@ -18,3 +18,36 @@ html[data-lang='hi'] body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* List toolbars (search + filters + primary action): one row from 576px up; below that every control is
+   full width and stacked in the same order, so 360px screens never show ragged widths. */
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.list-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@media (max-width: 575.98px) {
+  .list-toolbar,
+  .list-toolbar__filters {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .list-toolbar__filters > *,
+  .list-toolbar__action,
+  .list-toolbar__action > .ant-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

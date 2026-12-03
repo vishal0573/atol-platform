@@ -67,5 +67,22 @@ Map<String, dynamic> meJson({
         }
       : null,
   'vendor': type == 'VENDOR' ? {'id': 'v1', 'firm': 'Kumar Roadlines'} : null,
+  'homeBranch': type == 'STAFF'
+      ? {'id': 'b1', 'code': 'MUM', 'name': 'Mumbai Branch'}
+      : null,
+  'manager': type == 'STAFF'
+      ? {'id': 'm1', 'name': 'Sunita Rao', 'designation': 'Regional Manager'}
+      : null,
+  'backup': type == 'STAFF' ? {'id': 'b2', 'name': 'Anil Mehta'} : null,
+  'currentDelegation': type == 'STAFF'
+      ? {
+          'id': 'dl1',
+          'role': 'DELEGATOR',
+          'counterpart': {'id': 'x', 'name': 'Anil Mehta'},
+          'fromAt': '2026-12-01T00:00:00.000Z',
+          'toAt': '2026-12-10T00:00:00.000Z',
+          'reason': 'Leave',
+        }
+      : null,
   'minAppVersion': {...min, 'desktop': '0.0.0'},
 };

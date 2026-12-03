@@ -363,6 +363,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get profile_branch => 'Branch';
+
+  @override
+  String profile_delegate_covering(String name, String date) {
+    return 'You cover for $name until $date';
+  }
+
+  @override
   String get profile_not_available => 'Not available';
 
   @override

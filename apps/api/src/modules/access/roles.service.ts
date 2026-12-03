@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
 import { paginate } from '../../common/dto/paginate';
+import { toPage } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -14,6 +15,7 @@ import type {
   RoleListQueryDto,
   SetUserRolesDto,
   UpdateRoleDto,
+  UserListQueryDto,
 } from './dto/access.dto';
 
 const ROLE_SORTS = ['code', 'name', 'createdAt'] as const;
@@ -69,10 +71,14 @@ export class RolesService {
     createdAt: Date;
     updatedAt: Date;
     _count?: { rolePermissions: number; roleFieldGroups: number; userRoles: number };
+    roleFieldGroups?: { fieldGroup: { code: string } }[];
   }) {
-    const { _count, ...rest } = role;
+    const { _count, roleFieldGroups, ...rest } = role;
     return {
       ...rest,
+      ...(roleFieldGroups
+        ? { fieldGroups: roleFieldGroups.map((g) => g.fieldGroup.code).sort() }
+        : {}),
       permissionCount: _count?.rolePermissions,
       fieldGroupCount: _count?.roleFieldGroups,
       userCount: _count?.userRoles,
@@ -101,6 +107,7 @@ export class RolesService {
           take,
           include: {
             _count: { select: { rolePermissions: true, roleFieldGroups: true, userRoles: true } },
+            roleFieldGroups: { select: { fieldGroup: { select: { code: true } } } },
           },
         }),
         this.prisma.role.count({ where }),
@@ -350,6 +357,59 @@ export class RolesService {
     const where = await this.scope.scoped(actor, 'User', { id: userId });
     const found = await this.prisma.user.findFirst({ where, select: { id: true } });
     if (!found) throw new AppException('NOT_FOUND');
+  }
+
+  /** Paged user directory for the access screens. Scoped like every other read; needs access.roles or access.sessions. */
+  async listUsers(actor: AuthUser, q: UserListQueryDto) {
+    if (!actor.permissions.has('access.roles') && !actor.permissions.has('access.sessions')) {
+      throw new AppException('FORBIDDEN');
+    }
+    const term = q.q?.trim();
+    const digits = term?.replace(/\D/g, '');
+    const and: Prisma.UserWhereInput[] = [];
+    if (term) {
+      and.push({
+        OR: [
+          { email: { contains: term, mode: 'insensitive' } },
+          ...(digits ? [{ mobile: { contains: digits } }] : []),
+          { employee: { name: { contains: term, mode: 'insensitive' } } },
+          { vendorContact: { name: { contains: term, mode: 'insensitive' } } },
+        ],
+      });
+    }
+    const where = await this.scope.scoped<Prisma.UserWhereInput>(actor, 'User', { AND: and });
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+        select: {
+          id: true,
+          type: true,
+          email: true,
+          mobile: true,
+          status: true,
+          employeeId: true,
+          employee: { select: { name: true } },
+          vendorContact: { select: { name: true } },
+          userRoles: { select: { role: { select: { code: true, name: true } } } },
+        },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    const data = rows.map((u) => ({
+      id: u.id,
+      name: u.employee?.name ?? u.vendorContact?.name ?? u.email ?? u.mobile,
+      email: u.email,
+      mobile: u.mobile,
+      type: u.type,
+      active: u.status === 'ACTIVE',
+      status: u.status,
+      employeeId: u.employeeId,
+      roles: u.userRoles.map((r) => r.role).sort((a, b) => a.code.localeCompare(b.code)),
+    }));
+    return toPage(data, total, q);
   }
 
   async getUserRoles(actor: AuthUser, userId: string) {

@@ -90,6 +90,34 @@ describe('Health and auth (e2e)', () => {
     expect(me.body.dataScope.scope).toBe('COMPANY');
   });
 
+  it('GET /me carries branch, manager, backup, delegation; PATCH /me changes language (audited)', async () => {
+    const { body } = await login('exec.mumbai@atol.local', 'Demo@12345').expect(200);
+    const auth = { Authorization: `Bearer ${body.accessToken}` };
+    const me = await http().get('/api/v1/me').set(auth).expect(200);
+    expect(me.body.homeBranch).toMatchObject({
+      code: expect.any(String),
+      name: expect.any(String),
+    });
+    expect(me.body.manager).toMatchObject({
+      name: expect.any(String),
+      designation: expect.any(String),
+    });
+    expect(me.body).toHaveProperty('backup');
+    expect(me.body).toHaveProperty('currentDelegation');
+
+    const bad = await http().patch('/api/v1/me').set(auth).send({ language: 'fr' }).expect(422);
+    expect(bad.body.code).toBe('VALIDATION_FAILED');
+    const hi = await http().patch('/api/v1/me').set(auth).send({ language: 'hi' }).expect(200);
+    expect(hi.body.language).toBe('hi');
+    expect((await http().get('/api/v1/me').set(auth).expect(200)).body.language).toBe('hi');
+    const audit = await app.get(PrismaService).auditLog.findFirst({
+      where: { entity: 'User', entityId: me.body.id, reason: 'LANGUAGE_CHANGED' },
+      orderBy: { at: 'desc' },
+    });
+    expect(audit).not.toBeNull();
+    await http().patch('/api/v1/me').set(auth).send({ language: 'en' }).expect(200);
+  });
+
   it('GET /me without a token -> 401 UNAUTHENTICATED', async () => {
     const res = await http().get('/api/v1/me').expect(401);
     expect(res.headers['content-type']).toContain('application/problem+json');

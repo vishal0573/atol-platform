@@ -1,5 +1,6 @@
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
+import 'package:atol_mobile/features/profile/application/language_sync.dart';
 import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
@@ -16,6 +17,16 @@ Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 5; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
+}
+
+class _RecordingSync implements LanguageSync {
+  final pushed = <String>[];
+
+  @override
+  Future<void> push(String languageCode) async => pushed.add(languageCode);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -36,6 +47,8 @@ void main() {
       expect(find.text('Ramesh Kumar'), findsOneWidget);
       expect(find.text('ATOL-0042'), findsOneWidget);
       expect(find.text('Sunita Rao'), findsOneWidget);
+      expect(find.text('Mumbai Branch'), findsOneWidget);
+      expect(find.text('Anil Mehta'), findsOneWidget);
       expect(
         find.textContaining('covers for you until 10-Dec-2026'),
         findsOneWidget,
@@ -45,6 +58,7 @@ void main() {
 
     testWidgets('language switch persists the choice', (t) async {
       final api = ProfileApi();
+      final sync = _RecordingSync();
       t.view
         ..physicalSize = const Size(800, 2400)
         ..devicePixelRatio = 1;
@@ -53,7 +67,10 @@ void main() {
         t,
         const ProfileScreen(),
         flavor: Flavor.team,
-        overrides: profileOverrides(api),
+        overrides: [
+          ...profileOverrides(api),
+          languageSyncProvider.overrideWithValue(sync),
+        ],
       );
       await _settle(t);
       await t.tap(find.text('हिन्दी'));
@@ -61,6 +78,9 @@ void main() {
       expect(find.text('मेरी प्रोफ़ाइल'), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('language'), 'hi');
+      expect(sync.pushed, [
+        'hi',
+      ]); // also sent to PATCH /me (through the outbox)
     });
 
     testWidgets('partner sees a simple profile without staff rows', (t) async {

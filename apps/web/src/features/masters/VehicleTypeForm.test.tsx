@@ -11,7 +11,12 @@ vi.mock('@/api/axios', () => ({
 }));
 
 const similar = () =>
-  new AppError({ status: 409, code: 'SIMILAR_EXISTS', detail: 'A similar one exists: 32 ft SXL' });
+  new AppError({
+    status: 409,
+    code: 'SIMILAR_EXISTS',
+    detail: 'A similar one exists',
+    params: { existing: '32 ft SXL', id: 'v0' },
+  });
 
 describe('VehicleTypeForm SIMILAR_EXISTS', () => {
   beforeEach(() => request.mockReset());
@@ -30,7 +35,9 @@ describe('VehicleTypeForm SIMILAR_EXISTS', () => {
     request.mockRejectedValueOnce(similar()).mockResolvedValueOnce({ data: { id: 'v1' } });
     const onDone = vi.fn();
     await fill(onDone);
-    expect(await screen.findByText('A similar one exists: 32 ft SXL')).toBeInTheDocument();
+    expect(
+      await screen.findByText('"32 ft SXL" already exists. Create this one anyway?'),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Create anyway' }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(request).toHaveBeenCalledTimes(2);

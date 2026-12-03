@@ -8,6 +8,8 @@ export class AppError extends Error {
   readonly detail?: string;
   readonly requestId?: string;
   readonly fieldErrors: FieldError[];
+  /** Business-error parameters from the problem body (counts, existing record name/id). */
+  readonly params: Record<string, unknown>;
   readonly retryable: boolean;
 
   constructor(init: {
@@ -16,6 +18,7 @@ export class AppError extends Error {
     detail?: string;
     requestId?: string;
     fieldErrors?: FieldError[];
+    params?: Record<string, unknown>;
     retryable?: boolean;
   }) {
     super(init.detail ?? init.code);
@@ -25,6 +28,7 @@ export class AppError extends Error {
     this.detail = init.detail;
     this.requestId = init.requestId;
     this.fieldErrors = init.fieldErrors ?? [];
+    this.params = init.params ?? {};
     this.retryable = init.retryable ?? false;
   }
 }
@@ -43,6 +47,7 @@ export function toAppError(e: unknown): AppError {
         detail: data.detail,
         requestId: data.requestId,
         fieldErrors: data.errors,
+        params: data.params,
         retryable: data.retryable,
       });
     }

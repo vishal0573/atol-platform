@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
@@ -7,7 +7,14 @@ import { Authenticated, CurrentUser, Public } from '../../common/decorators/auth
 import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators';
 import { throttleLimits } from '../../config/throttle-limits';
 import { AuthService, ClientContext } from './auth.service';
-import { LoginDto, LogoutDto, OtpRequestDto, OtpVerifyDto, RefreshDto } from './dto/auth.dto';
+import {
+  LoginDto,
+  LogoutDto,
+  OtpRequestDto,
+  OtpVerifyDto,
+  RefreshDto,
+  UpdateMeDto,
+} from './dto/auth.dto';
 import { MeService } from './me.service';
 import { OtpService } from './otp.service';
 
@@ -79,5 +86,12 @@ export class MeController {
   @ApiOperation({ summary: 'Profile, roles, effective permissions, data scope, language' })
   get(@CurrentUser() user: AuthUser) {
     return this.me.get(user);
+  }
+
+  @Patch()
+  @Authenticated()
+  @ApiOperation({ summary: 'Change own language (en | hi); audited' })
+  update(@CurrentUser() user: AuthUser, @Body() dto: UpdateMeDto) {
+    return this.me.updateLanguage(user, dto.language);
   }
 }

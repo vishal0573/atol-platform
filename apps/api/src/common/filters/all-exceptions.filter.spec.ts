@@ -100,6 +100,33 @@ describe('AllExceptionsFilter mapping', () => {
     expect(normalizeException(parse).code).toBe('MALFORMED_JSON');
   });
 
+  it('exposes business params at top level (additive), never on 5xx', () => {
+    const p = buildProblem(
+      normalizeException(new AppException('LEVEL_IN_USE', { count: 4, rank: 5 })),
+      'en',
+      translator,
+      'r',
+    );
+    expect(p.params).toEqual({ count: 4, rank: 5 });
+    const dup = buildProblem(
+      normalizeException(new AppException('SIMILAR_EXISTS', { existing: '32 ft SXL', id: 'x' })),
+      'en',
+      translator,
+      'r',
+    );
+    expect(dup.params).toEqual({ existing: '32 ft SXL', id: 'x' });
+    expect(
+      buildProblem(normalizeException(new AppException('NOT_FOUND')), 'en', translator, 'r'),
+    ).not.toHaveProperty('params');
+    const boom = buildProblem(
+      { status: 500, code: 'INTERNAL_ERROR', params: { secret: 'x' } },
+      'en',
+      translator,
+      'r',
+    );
+    expect(boom).not.toHaveProperty('params');
+  });
+
   it('AppException status follows ERROR_CODES', () => {
     expect(new AppException('ACCOUNT_LOCKED').status).toBe(ERROR_CODES.ACCOUNT_LOCKED);
   });

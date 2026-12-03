@@ -47,6 +47,7 @@
     },
     "similar": {
       "title": "A similar entry exists",
+      "body": "\"{{existing}}\" already exists. Create this one anyway?",
       "create_anyway": "Create anyway",
       "go_back": "Go back and check"
     },

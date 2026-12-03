@@ -1,4 +1,5 @@
-import { Checkbox, InputNumber, Typography } from 'antd';
+import { UnitInputNumber } from '@/components/UnitInputNumber';
+import { Checkbox, Typography } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -147,7 +148,7 @@ export function RouteForm({
             : t('masters.route.distance_hint')
         }
         render={(f, invalid, id) => (
-          <InputNumber
+          <UnitInputNumber
             id={id}
             value={f.value as number | null}
             onChange={f.onChange}
@@ -157,7 +158,7 @@ export function RouteForm({
             max={6000}
             step={1}
             precision={1}
-            addonAfter={t('masters.unit.km')}
+            unit={t('masters.unit.km')}
             inputMode="decimal"
             style={{ width: '100%' }}
           />

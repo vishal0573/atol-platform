@@ -118,6 +118,18 @@
       }
     }
   },
+  "profile_branch": "ब्रांच",
+  "profile_delegate_covering": "{date} तक आप {name} की जगह काम देख रहे हैं",
+  "@profile_delegate_covering": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "profile_not_available": "उपलब्ध नहीं",
   "profile_devices": "मेरे फ़ोन",
   "profile_devices_hint": "देखें कि आप कहाँ-कहाँ साइन इन हैं",

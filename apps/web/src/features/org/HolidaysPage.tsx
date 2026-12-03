@@ -1,7 +1,7 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { selectProps, textProps } from './fields';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, DatePicker, Flex, Popconfirm, Radio, Select, Space } from 'antd';
+import { Button, DatePicker, Popconfirm, Radio, Select } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDate, pickerDateFormat } from '@/lib/dates';
@@ -81,35 +82,36 @@ export default function HolidaysPage() {
 
   return (
     <PageContainer title={t('org.holiday.title')}>
-      <Flex gap={8} wrap justify="space-between" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Select
-            value={lp.filters.year}
-            onChange={(v) => lp.setFilter('year', v)}
-            options={years}
-            aria-label={t('org.holiday.year')}
-            style={{ width: 110 }}
-          />
-          <Select
-            allowClear
-            value={lp.filters.scope}
-            onChange={(v) => lp.setFilter('scope', v)}
-            placeholder={t('org.holiday.scope')}
-            aria-label={t('org.holiday.scope')}
-            options={[
-              { value: 'company', label: t('org.holiday.scope_company') },
-              { value: 'zone', label: t('org.holiday.scope_zone') },
-              { value: 'branch', label: t('org.holiday.scope_branch') },
-            ]}
-            style={{ width: 170 }}
-          />
-        </Space>
-        {canManage && (
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
-            {t('org.holiday.add')}
-          </Button>
-        )}
-      </Flex>
+      <ListToolbar
+        action={
+          canManage ? (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
+              {t('org.holiday.add')}
+            </Button>
+          ) : undefined
+        }
+      >
+        <Select
+          value={lp.filters.year}
+          onChange={(v) => lp.setFilter('year', v)}
+          options={years}
+          aria-label={t('org.holiday.year')}
+          style={{ width: 110 }}
+        />
+        <Select
+          allowClear
+          value={lp.filters.scope}
+          onChange={(v) => lp.setFilter('scope', v)}
+          placeholder={t('org.holiday.scope')}
+          aria-label={t('org.holiday.scope')}
+          options={[
+            { value: 'company', label: t('org.holiday.scope_company') },
+            { value: 'zone', label: t('org.holiday.scope_zone') },
+            { value: 'branch', label: t('org.holiday.scope_branch') },
+          ]}
+          style={{ width: 170 }}
+        />
+      </ListToolbar>
       <AdminTable
         ariaLabel={t('org.holiday.title')}
         query={query}

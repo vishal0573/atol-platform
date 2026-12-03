@@ -143,6 +143,26 @@ describe('Excel imports (e2e)', () => {
     expect(ok.body.skipped ?? ok.body.counts?.skipped ?? 1).toBeGreaterThanOrEqual(1);
   });
 
+  it('row messages follow Accept-Language, not only the profile language', async () => {
+    const up = await upload(
+      'locations',
+      `name,state,pin
+,Goa,
+`,
+    ).expect(202);
+    const id = up.body.id;
+    const en = await http().get(`/api/v1/imports/${id}`).set(bearer(admin)).expect(200);
+    const hi = await http()
+      .get(`/api/v1/imports/${id}`)
+      .set(bearer(admin))
+      .set('Accept-Language', 'hi')
+      .expect(200);
+    expect(en.body.errors[0].message).not.toEqual(hi.body.errors[0].message);
+    expect(/[ऀ-ॿ]/.test(hi.body.errors[0].message)).toBe(true);
+    expect(/[ऀ-ॿ]/.test(en.body.errors[0].message)).toBe(false);
+    await http().post(`/api/v1/imports/${id}/reject`).set(bearer(admin)).expect(200);
+  });
+
   it('routes import: unknown city gives LOCATION_NOT_FOUND with the row number', async () => {
     const up = await upload(
       'routes',

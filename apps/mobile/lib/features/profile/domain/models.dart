@@ -18,6 +18,11 @@ class MeProfile {
     this.employeeCode,
     this.designation,
     this.vendorFirm,
+    this.homeBranchName,
+    this.managerName,
+    this.managerDesignation,
+    this.backupName,
+    this.delegation,
     this.minAppVersion = const {},
     this.fromCache = false,
   });
@@ -26,6 +31,9 @@ class MeProfile {
     final employee = (j['employee'] as Map?)?.cast<String, dynamic>();
     final vendor = (j['vendor'] as Map?)?.cast<String, dynamic>();
     final min = (j['minAppVersion'] as Map?) ?? const {};
+    final branch = (j['homeBranch'] as Map?)?.cast<String, dynamic>();
+    final manager = (j['manager'] as Map?)?.cast<String, dynamic>();
+    final backup = (j['backup'] as Map?)?.cast<String, dynamic>();
     return MeProfile(
       id: j['id'] as String? ?? '',
       type: j['type'] as String? ?? '',
@@ -41,6 +49,13 @@ class MeProfile {
       employeeCode: employee?['code'] as String?,
       designation: employee?['designation'] as String?,
       vendorFirm: vendor?['firm'] as String?,
+      homeBranchName: branch?['name'] as String?,
+      managerName: manager?['name'] as String?,
+      managerDesignation: manager?['designation'] as String?,
+      backupName: backup?['name'] as String?,
+      delegation: DelegateInfo.fromJson(
+        (j['currentDelegation'] as Map?)?.cast<String, dynamic>(),
+      ),
       minAppVersion: {
         for (final e in min.entries)
           if (e.value is String) e.key.toString(): e.value as String,
@@ -63,6 +78,13 @@ class MeProfile {
   final String? designation;
   final String? vendorFirm;
 
+  /// Home branch, reporting line and the delegation in force, all from `/me`.
+  final String? homeBranchName;
+  final String? managerName;
+  final String? managerDesignation;
+  final String? backupName;
+  final DelegateInfo? delegation;
+
   /// Minimum app version per flavor key (`partner`, `team`, `management`).
   final Map<String, String> minAppVersion;
 
@@ -81,47 +103,45 @@ class MeProfile {
     employeeCode: employeeCode,
     designation: designation,
     vendorFirm: vendorFirm,
+    homeBranchName: homeBranchName,
+    managerName: managerName,
+    managerDesignation: managerDesignation,
+    backupName: backupName,
+    delegation: delegation,
     minAppVersion: minAppVersion,
     fromCache: true,
   );
 }
 
-/// An employee delegation in force (who covers while the user is away).
+/// The delegation in force today (`currentDelegation` of `/me`).
 @immutable
 class DelegateInfo {
-  const DelegateInfo({required this.name, this.from, this.to});
+  const DelegateInfo({
+    required this.name,
+    this.covering = false,
+    this.from,
+    this.to,
+  });
 
+  /// Null when the payload has no delegation.
+  static DelegateInfo? fromJson(Map<String, dynamic>? j) {
+    final name = (j?['counterpart'] as Map?)?['name'] as String?;
+    if (j == null || name == null) return null;
+    return DelegateInfo(
+      name: name,
+      covering: j['role'] == 'DELEGATE',
+      from: _date(j['fromAt']),
+      to: _date(j['toAt']),
+    );
+  }
+
+  /// The other person: who covers for me, or whom I cover for.
   final String name;
+
+  /// True when the signed-in user is the delegate (covering for [name]).
+  final bool covering;
   final DateTime? from;
   final DateTime? to;
-}
-
-/// Reporting manager, backup and the delegate in force (Team / Management).
-/// Each part is null when the API did not allow or return it.
-@immutable
-class ProfileExtras {
-  const ProfileExtras({this.managerName, this.backupName, this.delegate});
-
-  final String? managerName;
-  final String? backupName;
-  final DelegateInfo? delegate;
-
-  static DelegateInfo? delegateFrom(List<Map<String, dynamic>> rows) {
-    for (final r in rows) {
-      if (r['inForce'] == true) {
-        final d = (r['delegate'] as Map?)?.cast<String, dynamic>();
-        final name = d?['name'] as String?;
-        if (name != null) {
-          return DelegateInfo(
-            name: name,
-            from: _date(r['fromAt']),
-            to: _date(r['toAt']),
-          );
-        }
-      }
-    }
-    return null;
-  }
 }
 
 /// One signed-in device from `GET /me/devices`.

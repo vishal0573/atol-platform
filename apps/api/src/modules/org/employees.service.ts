@@ -28,6 +28,7 @@ const employeeInclude = {
   manager: { select: { id: true, name: true } },
   backup: { select: { id: true, name: true } },
   employeeBranches: { select: { branchId: true, isPrimary: true } },
+  users: { select: { id: true } },
 } satisfies Prisma.EmployeeInclude;
 
 type EmployeeRow = Prisma.EmployeeGetPayload<{ include: typeof employeeInclude }>;
@@ -63,8 +64,10 @@ export class EmployeesService {
       orderBy: { fromAt: 'desc' },
       select: { id: true, delegateId: true, fromAt: true, toAt: true },
     });
+    const { users, ...rest } = row;
     return {
-      ...row,
+      ...rest,
+      userId: users?.id ?? null,
       level: row.designation.level,
       effectiveStatus: delegation && row.status === 'ACTIVE' ? 'ON_LEAVE' : row.status,
       currentDelegation: delegation,
@@ -104,7 +107,11 @@ export class EmployeesService {
       this.prisma.employee.count({ where }),
     ]);
     return toPage(
-      rows.map((r) => ({ ...r, level: r.designation.level })),
+      rows.map(({ users, ...r }) => ({
+        ...r,
+        userId: users?.id ?? null,
+        level: r.designation.level,
+      })),
       total,
       q,
     );

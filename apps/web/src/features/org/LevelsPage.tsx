@@ -12,6 +12,7 @@ import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import { usePermission } from '@/hooks/usePermission';
 import {
@@ -284,32 +285,33 @@ function Designations() {
 
   return (
     <Card title={t('org.designation.title')}>
-      <Flex gap={8} wrap justify="space-between" style={{ marginBottom: 16 }}>
-        <Space wrap>
-          <Input.Search
-            allowClear
-            value={lp.search}
-            onChange={(e) => lp.setSearch(e.target.value)}
-            placeholder={t('org.search_placeholder')}
-            aria-label={t('org.search_placeholder')}
-            style={{ width: 220 }}
-          />
-          <Select
-            allowClear
-            value={lp.filters.verticalId}
-            onChange={(v) => lp.setFilter('verticalId', v)}
-            options={toOptions(verticals.data)}
-            placeholder={t('org.employee.vertical')}
-            aria-label={t('org.employee.vertical')}
-            style={{ width: 170 }}
-          />
-        </Space>
-        {canEdit && (
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEdit('new')}>
-            {t('org.designation.add')}
-          </Button>
-        )}
-      </Flex>
+      <ListToolbar
+        action={
+          canEdit ? (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setEdit('new')}>
+              {t('org.designation.add')}
+            </Button>
+          ) : undefined
+        }
+      >
+        <Input.Search
+          allowClear
+          value={lp.search}
+          onChange={(e) => lp.setSearch(e.target.value)}
+          placeholder={t('org.search_placeholder')}
+          aria-label={t('org.search_placeholder')}
+          style={{ width: 220 }}
+        />
+        <Select
+          allowClear
+          value={lp.filters.verticalId}
+          onChange={(v) => lp.setFilter('verticalId', v)}
+          options={toOptions(verticals.data)}
+          placeholder={t('org.employee.vertical')}
+          aria-label={t('org.employee.vertical')}
+          style={{ width: 170 }}
+        />
+      </ListToolbar>
       <AdminTable
         ariaLabel={t('org.designation.title')}
         query={query}

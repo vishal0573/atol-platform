@@ -52,9 +52,11 @@ export class ReasonCodesService {
       where: { type_code: { type: dto.type, code: dto.code } },
     });
     if (dup)
-      throw new AppException('DUPLICATE', undefined, {
-        errors: [{ field: 'code', code: 'UNIQUE' }],
-      });
+      throw new AppException(
+        'DUPLICATE',
+        { existing: dup.label, id: dup.id },
+        { errors: [{ field: 'code', code: 'UNIQUE' }] },
+      );
     return this.prisma.audited.reasonCode.create({ data: { ...dto, createdBy: user.id } });
   }
 

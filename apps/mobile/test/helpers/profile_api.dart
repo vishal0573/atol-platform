@@ -53,22 +53,6 @@ class ProfileApi {
       }
       return jsonResponse(200, meJson(type: type, min: min));
     }
-    if (path == '/employees/e1') {
-      return jsonResponse(200, {
-        'manager': {'id': 'm1', 'name': 'Sunita Rao'},
-        'backup': {'id': 'b1', 'name': 'Anil Mehta'},
-      });
-    }
-    if (path == '/employees/e1/delegations') {
-      return jsonResponse(200, [
-        {
-          'inForce': true,
-          'fromAt': '2026-12-01T00:00:00.000Z',
-          'toAt': '2026-12-10T00:00:00.000Z',
-          'delegate': {'id': 'x', 'name': 'Anil Mehta'},
-        },
-      ]);
-    }
     if (path == '/me/devices' && o.method == 'GET') {
       return jsonResponse(200, {'data': devices});
     }

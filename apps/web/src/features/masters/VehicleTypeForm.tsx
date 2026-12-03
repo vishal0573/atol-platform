@@ -1,4 +1,5 @@
-import { Input, InputNumber, Select } from 'antd';
+import { UnitInputNumber } from '@/components/UnitInputNumber';
+import { Input, Select } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -123,7 +124,7 @@ export function VehicleTypeForm({
           name="lengthFt"
           label={t('masters.vehicle.field.length')}
           render={(f, invalid, id) => (
-            <InputNumber
+            <UnitInputNumber
               id={id}
               value={f.value as number | null}
               onChange={f.onChange}
@@ -132,7 +133,7 @@ export function VehicleTypeForm({
               min={1}
               max={80}
               precision={1}
-              addonAfter={t('masters.unit.ft')}
+              unit={t('masters.unit.ft')}
               inputMode="decimal"
               style={{ width: '100%' }}
             />
@@ -142,7 +143,7 @@ export function VehicleTypeForm({
           name="capacityT"
           label={t('masters.vehicle.field.capacity')}
           render={(f, invalid, id) => (
-            <InputNumber
+            <UnitInputNumber
               id={id}
               value={f.value as number | null}
               onChange={f.onChange}
@@ -151,7 +152,7 @@ export function VehicleTypeForm({
               min={0.5}
               max={200}
               precision={1}
-              addonAfter={t('masters.unit.tonne')}
+              unit={t('masters.unit.tonne')}
               inputMode="decimal"
               style={{ width: '100%' }}
             />

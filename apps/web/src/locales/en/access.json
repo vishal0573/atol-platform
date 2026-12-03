@@ -171,10 +171,6 @@
     },
     "user": {
       "lookup_title": "User access",
-      "lookup_note": "Open a user by their user ID to manage roles and devices. A search by name will come with the user list.",
-      "id_label": "User ID",
-      "invalid_id": "Enter a valid user ID.",
-      "open": "Open",
       "title": "User access",
       "tab_roles": "Roles",
       "tab_devices": "Devices",
@@ -192,7 +188,14 @@
       "self_note": "You cannot change your own roles. Ask another administrator.",
       "devices_hint": "Devices where this person is signed in.",
       "confirm_signout_all": "Sign this person out of every device?",
-      "signed_out_all": "Signed out of every device."
+      "signed_out_all": "Signed out of every device.",
+      "search_placeholder": "Search by name, email or mobile",
+      "empty": "No users yet.",
+      "email": "Email",
+      "type": "Type",
+      "type_staff": "Staff",
+      "type_vendor": "Partner",
+      "open_access": "User access"
     }
   }
 }

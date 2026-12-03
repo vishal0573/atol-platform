@@ -6,7 +6,7 @@ import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/features/profile/domain/models.dart';
 import 'package:dio/dio.dart';
 
-/// `/me`, `/me/devices` and the profile extras. Every method throws a
+/// `/me` and `/me/devices`. Every method throws a
 /// [Failure]. The API wraps payloads as `{ data: ... }`; both shapes work.
 class MeRepository {
   MeRepository({required this.dio, required this.cache});
@@ -54,23 +54,6 @@ class MeRepository {
       return null;
     }
   }
-
-  /// Manager and backup from `GET /employees/:id`.
-  Future<({String? manager, String? backup})> managerOf(String employeeId) =>
-      _guard(() async {
-        final res = await dio.get<dynamic>('/employees/$employeeId');
-        final j = _map(res.data);
-        return (
-          manager: (j['manager'] as Map?)?['name'] as String?,
-          backup: (j['backup'] as Map?)?['name'] as String?,
-        );
-      });
-
-  /// Delegate in force from `GET /employees/:id/delegations` (self allowed).
-  Future<DelegateInfo?> delegateOf(String employeeId) => _guard(() async {
-    final res = await dio.get<dynamic>('/employees/$employeeId/delegations');
-    return ProfileExtras.delegateFrom(_list(res.data));
-  });
 
   Future<List<DeviceInfo>> devices() => _guard(() async {
     final res = await dio.get<dynamic>('/me/devices');
