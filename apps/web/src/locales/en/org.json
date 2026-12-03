@@ -1,0 +1,213 @@
+{
+  "org": {
+    "nav": {
+      "chart": "Org chart",
+      "structure": "Zones, regions, branches",
+      "employees": "Employees",
+      "levels": "Levels and designations",
+      "holidays": "Holidays"
+    },
+    "search_placeholder": "Search by name or code",
+    "vacant": "Vacant",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "field": {
+      "name": "Name",
+      "code": "Code",
+      "code_hint": "2 to 10 letters or digits. Cannot be changed later.",
+      "code_locked": "The code cannot be changed.",
+      "zone": "Zone",
+      "region": "Region",
+      "branch": "Branch",
+      "status": "Status",
+      "actions": "Actions",
+      "choose": "Choose",
+      "optional": "optional"
+    },
+    "action": {
+      "edit": "Edit",
+      "open": "Open",
+      "add": "Add",
+      "remove": "Remove",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "yes": "Yes"
+    },
+    "confirm": {
+      "activate": "Activate {{name}}?",
+      "deactivate": "Deactivate {{name}}? History is kept."
+    },
+    "toast": {
+      "saved": "Saved.",
+      "removed": "Removed."
+    },
+    "day": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "scope": {
+      "company": "Whole company",
+      "zone": "Zone",
+      "region": "Region",
+      "branch": "Branch",
+      "pick_zone": "Zone",
+      "pick_region": "Region",
+      "pick_branch": "Branch"
+    },
+    "structure": {
+      "title": "Zones, regions and branches",
+      "tab": {
+        "zones": "Zones",
+        "regions": "Regions",
+        "branches": "Branches"
+      }
+    },
+    "zone": {
+      "add": "Add zone",
+      "edit": "Edit zone",
+      "empty": "No zones yet. Add the first zone.",
+      "head": "Zonal head",
+      "head_hint": "Leave empty to show the post as vacant."
+    },
+    "region": {
+      "add": "Add region",
+      "edit": "Edit region",
+      "empty": "No regions yet. Add the first region.",
+      "manager": "Regional manager",
+      "move_hint": "Moving a region moves all its branches to the new zone."
+    },
+    "branch": {
+      "add": "Add branch",
+      "edit": "Edit branch",
+      "detail": "Branch",
+      "empty": "No branches yet. Add the first branch.",
+      "manager": "Branch manager",
+      "city": "City",
+      "address": "Address",
+      "phones": "Phone numbers",
+      "phones_hint": "Type a number and press Enter. At least one is needed.",
+      "phones_placeholder": "98765 43210 or 022 2345 6789",
+      "zone_derived": "The zone comes from the region.",
+      "no_manager_warning": "This branch has no branch manager. Escalations skip that step.",
+      "warning_note": "A branch without a manager shows Vacant."
+    },
+    "location": {
+      "search_placeholder": "Search city"
+    },
+    "hours": {
+      "title": "Working hours",
+      "hint": "Timers and escalations count only inside these hours and outside holidays.",
+      "open": "Open",
+      "off": "Off",
+      "open_aria": "{{day}}: open or off",
+      "close_after_open": "Closing time must be after opening time.",
+      "all_off": "Every day is off. Timers will never run for this branch."
+    },
+    "coverage": {
+      "title": "Locations covered",
+      "hint": "Cities this branch serves, and cities where it finds return loads.",
+      "role": "Role",
+      "role_service": "Service area",
+      "role_return_hub": "Return hub",
+      "empty": "No locations added yet."
+    },
+    "holiday": {
+      "title": "Holidays",
+      "add": "Add holiday",
+      "date": "Date",
+      "year": "Year",
+      "scope": "Applies to",
+      "applies_to": "Applies to",
+      "scope_company": "Whole company",
+      "scope_zone": "Zone",
+      "scope_branch": "Branch",
+      "empty": "No holidays for this year.",
+      "confirm_remove": "Remove {{name}}? History is kept."
+    },
+    "levels": {
+      "title": "Levels and designations",
+      "matrix_title": "Levels per vertical",
+      "matrix_hint": "Switch a level on or off for each vertical. Levels 1 and 2 are always on. A level with people in it cannot be switched off.",
+      "rank": "Level",
+      "level": "Level",
+      "level_name": "Name of level {{rank}}",
+      "on": "On",
+      "off": "Off",
+      "switch_aria": "{{level}} in {{vertical}}",
+      "rename": "Rename",
+      "pending_one": "{{count}} change not saved",
+      "pending_other": "{{count}} changes not saved"
+    },
+    "designation": {
+      "title": "Designations",
+      "add": "Add designation",
+      "edit": "Edit designation",
+      "empty": "No designations found.",
+      "employees": "People",
+      "confirm_remap_title": "Change the level?",
+      "confirm_remap": "{{count}} people hold this designation. Their level will change. Continue?"
+    },
+    "employee": {
+      "title": "Employees",
+      "add": "Add employee",
+      "empty": "No employees yet. Add the first employee.",
+      "search_placeholder": "Search name, code, mobile or email",
+      "code": "Employee code",
+      "code_hint": "Leave empty to get a code automatically.",
+      "mobile": "Mobile number",
+      "email": "Email",
+      "vertical": "Vertical",
+      "designation": "Designation",
+      "designation_hint": "The level comes from the designation.",
+      "choose_vertical_first": "Choose the vertical first",
+      "scope": "Area of work",
+      "home_branch": "Home branch",
+      "manager": "Reporting manager",
+      "manager_hint": "Exactly one manager. Leave empty only for the MD.",
+      "backup": "Backup",
+      "language": "Language",
+      "tab_details": "Details",
+      "tab_branches": "Branches",
+      "tab_delegations": "Leave delegates",
+      "summary": "Summary",
+      "on_delegation": "A leave delegate is active for this person now.",
+      "open_access": "Roles and devices",
+      "branches": "Branches",
+      "branches_hint": "Choose every branch this person works in and mark one as the main branch.",
+      "primary_branch": "Main branch",
+      "primary_required": "Choose one main branch.",
+      "confirm_junior_title": "Manager is not senior",
+      "confirm_junior": "The chosen manager is at the same or a lower level than this person. Save anyway?",
+      "deactivate": "Mark as exited",
+      "deactivate_title": "Mark {{name}} as exited",
+      "deactivate_hint": "Open work and direct reports move to the person you choose. Sign-ins on all devices end.",
+      "reassign_to": "Hand over to",
+      "exited_on": "Exit date"
+    },
+    "delegation": {
+      "title": "Leave delegates",
+      "hint": "While a delegate is active, tasks go to the delegate.",
+      "add": "Add delegate",
+      "delegate": "Delegate",
+      "period": "Dates",
+      "reason": "Reason",
+      "end": "End now",
+      "confirm_end": "End this delegation now?",
+      "empty": "No delegates set."
+    },
+    "chart": {
+      "title": "Organisation chart",
+      "by_area": "By area",
+      "by_reporting": "By reporting line",
+      "show_people": "Show people",
+      "empty": "Nothing to show yet."
+    }
+  }
+}

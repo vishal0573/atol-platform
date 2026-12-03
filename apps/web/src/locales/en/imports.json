@@ -1,0 +1,210 @@
+{
+  "imports": {
+    "title": "Import from Excel",
+    "subtitle": "Load masters in order: upload a file, check it, then approve",
+    "back_to_centre": "Back to import centre",
+    "back": "Back",
+    "continue_upload": "Continue to upload",
+    "upload_corrected": "Upload a corrected file",
+    "import_another": "Import another file",
+    "type_unavailable": "This import is not available to you.",
+    "load_first": "Load {{list}} first.",
+    "wizard": {
+      "title": "Import {{type}}"
+    },
+    "steps": {
+      "aria": "Import steps",
+      "of": "Step {{n}} of {{total}}",
+      "template": "Template",
+      "upload": "Upload",
+      "review": "Check and approve",
+      "done": "Done"
+    },
+    "type": {
+      "locations": "Locations",
+      "routes": "Routes",
+      "vehicle-types": "Vehicle types",
+      "clients": "Clients",
+      "branches": "Branches",
+      "employees": "Employees"
+    },
+    "prereq": {
+      "regions": "regions",
+      "locations": "locations",
+      "branches": "branches",
+      "designations": "designations"
+    },
+    "template": {
+      "title": "Columns in the template",
+      "body": "Download the template, fill the Data sheet and keep the column names as they are. The Example sheet shows a filled row.",
+      "column": "Column",
+      "required": "Required",
+      "yes": "Yes",
+      "example": "Example",
+      "allowed": "Allowed values",
+      "download": "Download template"
+    },
+    "override": {
+      "title": "Load order override",
+      "body": "Earlier masters are missing. You can still upload if you give a reason. The reason is recorded in the audit log.",
+      "placeholder": "Reason for uploading out of order"
+    },
+    "upload": {
+      "drop": "Drop the file here, or click to choose",
+      "limits": ".xlsx or .csv, up to 10 MB and 20,000 rows",
+      "progress": "Upload progress",
+      "validating": "Checking the file...",
+      "start": "Upload and check",
+      "err_type": "This file type is not allowed. Use .xlsx or .csv.",
+      "err_size": "This file is bigger than 10 MB."
+    },
+    "counts": {
+      "total": "Rows",
+      "valid": "Ready",
+      "duplicates": "Already exist",
+      "errors": "With errors"
+    },
+    "field": {
+      "file": "File",
+      "uploaded": "Uploaded",
+      "status": "Status",
+      "type": "Type",
+      "rows": "Rows"
+    },
+    "alert": {
+      "in_progress": "Importing. This page refreshes by itself.",
+      "failed": "The import failed and nothing was saved. You can try approving again.",
+      "same_file": "This exact file was already imported on {{when}}. Check that you are not importing it twice.",
+      "prereq_skipped": "Uploaded out of load order. Reason: {{reason}}",
+      "clean": "No errors found. You can approve this import."
+    },
+    "errors": {
+      "title": "{{n}} rows have errors",
+      "download": "Download error file",
+      "download_short": "Error file",
+      "blocked": "Nothing can be approved until the errors are fixed. Fix them in your file and upload it again.",
+      "showing": "Showing the first {{shown}} problems. The error file lists all of them, in English and Hindi.",
+      "row": "Row",
+      "column": "Column",
+      "problem": "Problem",
+      "fix": "How to fix"
+    },
+    "warnings": {
+      "title": "{{n}} warnings"
+    },
+    "preview": {
+      "title": "Preview ({{n}} rows)",
+      "empty": "No rows to preview."
+    },
+    "row_status": {
+      "valid": "Ready",
+      "duplicate": "Already exists",
+      "error": "Error"
+    },
+    "approve": {
+      "duplicates": "{{n}} rows match records that already exist. What should happen to them?",
+      "skip": "Skip them (keep the existing records)",
+      "update": "Update the existing records",
+      "confirm_title": "Approve this import?",
+      "confirm_body": "{{valid}} rows will be saved in one go, and {{duplicates}} existing records are handled as you chose. This cannot be undone from here.",
+      "button": "Approve import",
+      "committing": "Saving..."
+    },
+    "reject": {
+      "confirm_title": "Reject this import?",
+      "confirm_body": "Nothing will be saved. You can upload a new file.",
+      "button": "Reject"
+    },
+    "done": {
+      "committed_title": "Import complete",
+      "committed_body": "{{created}} added, {{updated}} updated, {{skipped}} skipped.",
+      "rejected_title": "Import rejected",
+      "rejected_body": "Nothing was saved."
+    },
+    "toast": {
+      "committed": "Import saved.",
+      "rejected": "Import rejected."
+    },
+    "centre": {
+      "ready": "Ready to import",
+      "last_run": "Last imported {{when}}, {{rows}} rows",
+      "never_run": "Not imported yet",
+      "start": "Start import",
+      "none": "No imports are available for your access.",
+      "order_hint": "Import in this order, top to bottom: later masters refer to earlier ones."
+    },
+    "history": {
+      "title": "Import history",
+      "rows": "{{total}} rows, {{errors}} errors",
+      "open": "Open",
+      "empty": "No imports yet."
+    },
+    "row": {
+      "required": "{{column}} is required",
+      "invalid_format": "{{column}} is not in the right format",
+      "max_length": "{{column}} is longer than {{max}} characters",
+      "invalid_pin": "{{column}} must be a 6-digit PIN",
+      "invalid_mobile": "{{column}} is not a valid mobile number",
+      "invalid_gstin": "{{column}} is not a valid GSTIN",
+      "invalid_number": "{{column}} must be a number",
+      "out_of_range": "{{column}} must be between {{min}} and {{max}}",
+      "invalid_enum": "{{column}} must be one of: {{values}}",
+      "duplicate_in_file": "{{column}} repeats row {{row}} of this file",
+      "duplicate_existing": "{{column}} already belongs to {{name}}",
+      "alias_taken": "\"{{alias}}\" already belongs to {{location}}",
+      "location_not_found": "City \"{{value}}\" was not found",
+      "location_ambiguous": "City \"{{value}}\" exists in several states: {{states}}",
+      "location_inactive": "City \"{{value}}\" is inactive",
+      "same_value": "{{column}} cannot be the same as {{other}}",
+      "region_not_found": "Region \"{{value}}\" was not found",
+      "region_inactive": "Region \"{{value}}\" is inactive",
+      "branch_not_found": "Branch \"{{value}}\" was not found",
+      "owner_not_found": "Account owner \"{{value}}\" was not found",
+      "owner_inactive": "Account owner \"{{value}}\" is not active",
+      "owner_not_marketing": "Account owner \"{{value}}\" is not in Marketing",
+      "vertical_not_found": "Vertical \"{{value}}\" was not found",
+      "designation_not_found": "Designation \"{{value}}\" was not found",
+      "level_off": "The level of \"{{value}}\" is switched off for this vertical",
+      "scope_not_found": "{{scope}} \"{{value}}\" was not found",
+      "manager_not_found": "Manager \"{{value}}\" was not found",
+      "manager_inactive": "Manager \"{{value}}\" is not active",
+      "reporting_loop": "The reporting line forms a loop",
+      "mobile_taken": "This mobile is already used by {{name}}",
+      "no_branch_manager": "No branch manager given; escalations will skip level 8"
+    },
+    "hint": {
+      "required": "Fill in {{column}}",
+      "invalid_format": "Check the example in the template",
+      "max_length": "Shorten the text to {{max}} characters",
+      "invalid_pin": "Use 6 digits, for example 560001",
+      "invalid_mobile": "Use a 10-digit number like 98765 43210",
+      "invalid_gstin": "Check the 15 characters, for example 27AAPFU0939F1ZV",
+      "invalid_number": "Use digits only, for example 1400",
+      "out_of_range": "Use a value from {{min}} to {{max}}",
+      "invalid_enum": "Pick one of: {{values}}",
+      "duplicate_in_file": "Remove the repeated row or change the value",
+      "duplicate_existing": "Use a different value or fix the existing record",
+      "alias_taken": "Remove this spelling or edit {{location}}",
+      "location_not_found": "Add the city in Locations first, or correct the spelling",
+      "location_not_found_suggest": "Did you mean {{suggestion}}?",
+      "location_ambiguous": "Fill the state column to choose one",
+      "location_inactive": "Reactivate the city or choose another",
+      "same_value": "Choose two different values",
+      "region_not_found": "Load regions first or fix the code",
+      "region_inactive": "Choose an active region",
+      "branch_not_found": "Load branches first or fix the code",
+      "owner_not_found": "Use an employee code, mobile or email that exists",
+      "owner_inactive": "Choose an active employee",
+      "owner_not_marketing": "Choose a Marketing employee",
+      "vertical_not_found": "Use MARKETING, OPERATIONS or FINANCE",
+      "designation_not_found": "Add the designation first or fix the spelling",
+      "level_off": "Switch the level on or choose another designation",
+      "scope_not_found": "Use the code of an existing {{scope}}",
+      "manager_not_found": "Use an existing employee code or mobile, or add the manager to this file",
+      "manager_inactive": "Choose an active manager",
+      "reporting_loop": "Change one manager in the loop",
+      "mobile_taken": "Use a different mobile",
+      "no_branch_manager": "Add a manager later from the branch screen"
+    }
+  }
+}

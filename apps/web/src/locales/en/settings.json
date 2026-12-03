@@ -1,0 +1,135 @@
+{
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Timers, matching limits, quotes, working hours and app versions",
+    "saving": "Saving...",
+    "on": "On",
+    "off": "Off",
+    "company_wide_only": "This setting applies company-wide and cannot be set for one branch.",
+    "range": "Allowed: {{min}} to {{max}}",
+    "range_money": "Allowed: {{min}} to {{max}}",
+    "tab": {
+      "timers": "Timers",
+      "matching": "Matching",
+      "quotes": "Quotes",
+      "hours": "Working hours",
+      "app-versions": "App versions"
+    },
+    "scope": {
+      "label": "Applies to",
+      "global": "Company-wide",
+      "branch": "One branch",
+      "choose_branch": "Choose a branch",
+      "choose_branch_first": "Choose a branch to see and change its settings.",
+      "global_note": "These values apply to every branch unless a branch has its own.",
+      "branch_note": "A branch value overrides the company-wide one. Reset it to go back to the company-wide value."
+    },
+    "source": {
+      "default": "Default",
+      "custom": "Changed",
+      "inherited": "Company-wide value",
+      "branch": "Branch value"
+    },
+    "toast": {
+      "saved": "Setting saved.",
+      "reset": "Setting reset."
+    },
+    "reset": {
+      "title": "Reset this setting?",
+      "button": "Reset",
+      "body_global": "It goes back to the built-in default.",
+      "body_branch": "This branch goes back to the company-wide value."
+    },
+    "unit": {
+      "min": "min"
+    },
+    "priority": {
+      "normal": "Normal priority",
+      "urgent": "Urgent priority",
+      "critical": "Critical priority"
+    },
+    "timers": {
+      "order_hint": "Acknowledge must come before first quote, and first quote before the quote deadline.",
+      "ack": "Acknowledge within",
+      "first_quote": "First quote within",
+      "deadline": "Quote deadline",
+      "respect_hours": "Count working hours only",
+      "kind": {
+        "placement": "Placement",
+        "enquiry": "Immediate enquiry",
+        "enquiryLarge": "Large or contract enquiry"
+      }
+    },
+    "matching": {
+      "max_recipients": "Vendors per requirement",
+      "max_recipients_hint": "The most vendors a requirement is sent to.",
+      "max_recipients_label": "Maximum vendors",
+      "no_cap": "No limit"
+    },
+    "flag": {
+      "matching": {
+        "ownFleetFirst": "Own fleet first",
+        "ownFleetFirst_hint": "Check our own vehicles before outside vendors.",
+        "includeReturnRoute": "Include return-route vendors",
+        "includeReturnRoute_hint": "Also send to vendors whose return trip matches the route.",
+        "regionFallback": "Fall back to region",
+        "regionFallback_hint": "Use region-level vendors when few match the route.",
+        "preferApprovedFirst": "Approved vendors first",
+        "preferApprovedFirst_hint": "Rank approved vendors above the others."
+      },
+      "push": {
+        "firstForAppUsers": "Push first for app users",
+        "firstForAppUsers_hint": "Send a push notification first to vendors who use the app."
+      }
+    },
+    "quote": {
+      "late_policy": "Late quotes",
+      "late_policy_label": "When a quote arrives after the deadline",
+      "max_rate": "Highest quote accepted",
+      "max_rate_hint": "Quotes above this amount are rejected.",
+      "max_rate_label": "Highest rate",
+      "max_rate_preview": "{{amount}}",
+      "policy": {
+        "reject": "Reject it",
+        "accept_flagged": "Accept and mark as late",
+        "accept_until_selection": "Accept until a vendor is selected"
+      }
+    },
+    "hours": {
+      "title": "Default working week",
+      "hint": "Used to pause timers outside working time. Branches can have their own.",
+      "days": "Working days",
+      "start": "Opens",
+      "end": "Closes",
+      "preview": "Working time: {{start}} to {{end}} IST"
+    },
+    "day": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "app": {
+      "min_version": "Lowest version allowed",
+      "hint": "Older versions are asked to update before they can continue.",
+      "format_hint": "Format: 1.2.0. Use 0.0.0 for no minimum.",
+      "flavor": {
+        "partner": "Partner app",
+        "team": "Team app",
+        "management": "Management app",
+        "desktop": "Desktop app",
+        "web": "Web portal"
+      }
+    },
+    "err": {
+      "ack_before_first": "Acknowledge time must be less than the first quote time.",
+      "first_before_deadline": "First quote time must be less than the quote deadline.",
+      "days_required": "Choose at least one working day.",
+      "end_after_start": "Closing time must be after opening time.",
+      "semver": "Use the format 1.2.0."
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { LaptopOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import { ProLayout } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
 import { App, Button, Dropdown } from 'antd';
@@ -14,13 +14,14 @@ import { useBp } from '@/hooks/useBp';
 import { hasPermission, useAuthStore } from '@/stores/authStore';
 import { useUiStore } from '@/stores/uiStore';
 import { brand, layout, neutral } from '@/theme';
-import { MENU_ENTRIES } from './menu';
+import { MENU_ENTRIES, type MenuEntry } from './menu';
 
 interface RouteItem {
   path: string;
   name: string;
   icon?: React.ReactNode;
   hideInMenu?: boolean;
+  routes?: RouteItem[];
 }
 
 /** ProLayout shell (ATOL-011): permission-filtered menu, breadcrumbs, language toggle, user menu. */
@@ -37,14 +38,22 @@ export function AppLayout() {
   const isPhone = bp === 'xs';
 
   const routes = useMemo<RouteItem[]>(() => {
-    const visible = MENU_ENTRIES.filter((m) => hasPermission(me, m.perm)).map((m) => ({
-      path: m.path,
-      name: t(m.labelKey),
-      icon: m.icon,
-    }));
-    const hidden: RouteItem[] = import.meta.env.DEV
-      ? [{ path: '/dev/ui', name: t('nav.ui_showcase'), hideInMenu: true }]
-      : [];
+    const toItem = (m: MenuEntry): RouteItem => {
+      const kids = m.children?.filter((c) => hasPermission(me, c.perm)).map(toItem);
+      return {
+        path: m.path,
+        name: t(m.labelKey),
+        icon: m.icon,
+        ...(kids && kids.length > 0 ? { routes: kids } : {}),
+      };
+    };
+    const visible = MENU_ENTRIES.filter((m) => hasPermission(me, m.perm)).map(toItem);
+    const hidden: RouteItem[] = [
+      { path: '/me/devices', name: t('sessions.devices.title'), hideInMenu: true },
+      ...(import.meta.env.DEV
+        ? [{ path: '/dev/ui', name: t('nav.ui_showcase'), hideInMenu: true }]
+        : []),
+    ];
     return [...visible, ...hidden];
   }, [me, t]);
 
@@ -105,6 +114,12 @@ export function AppLayout() {
             menu={{
               items: [
                 { key: 'name', label: me?.name ?? '', disabled: true, icon: <UserOutlined /> },
+                {
+                  key: 'devices',
+                  label: t('sessions.menu.my_devices'),
+                  icon: <LaptopOutlined />,
+                  onClick: () => navigate('/me/devices'),
+                },
                 { type: 'divider' },
                 {
                   key: 'logout',

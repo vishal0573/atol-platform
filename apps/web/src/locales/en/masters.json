@@ -1,0 +1,189 @@
+{
+  "masters": {
+    "title": "Masters",
+    "subtitle": "Locations, routes, vehicle types, clients and reason codes",
+    "open_imports": "Import from Excel",
+    "saving": "Saving...",
+    "yes": "Yes",
+    "no": "No",
+    "tab": {
+      "locations": "Locations",
+      "routes": "Routes",
+      "vehicle_types": "Vehicle types",
+      "clients": "Clients",
+      "reason_codes": "Reason codes"
+    },
+    "field": {
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "action": {
+      "edit": "Edit",
+      "view": "View",
+      "remove": "Remove",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "filter": {
+      "status": "Status filter",
+      "status_all": "All statuses"
+    },
+    "unit": {
+      "km": "km",
+      "ft": "ft",
+      "tonne": "MT"
+    },
+    "toast": {
+      "saved": "Saved.",
+      "removed": "Removed.",
+      "activated": "Activated.",
+      "deactivated": "Deactivated."
+    },
+    "confirm": {
+      "deactivate_title": "Deactivate {{name}}?",
+      "deactivate_body": "It will no longer be offered in new entries. Past records keep it. It cannot be deactivated while something still uses it.",
+      "activate_title": "Activate {{name}}?",
+      "activate_body": "It will be offered in new entries again."
+    },
+    "similar": {
+      "title": "A similar entry exists",
+      "create_anyway": "Create anyway",
+      "go_back": "Go back and check"
+    },
+    "location": {
+      "add": "Add location",
+      "edit": "Edit location",
+      "search_placeholder": "Search by name, alias or PIN",
+      "matched_alias": "Matched on: {{alias}}",
+      "aliases_hint": "Other spellings people use, like Bangalore for Bengaluru. Up to 20. Each must be unique across all locations.",
+      "aliases_placeholder": "Type a spelling and press Enter",
+      "field": {
+        "name": "City or place",
+        "state": "State",
+        "district": "District",
+        "pin": "PIN code",
+        "lat": "Latitude",
+        "lng": "Longitude",
+        "aliases": "Alternate names"
+      }
+    },
+    "route": {
+      "add": "Add route",
+      "edit": "Edit route",
+      "search_placeholder": "Search by city or alias",
+      "stops_hint": "Up to 5 stops between origin and destination, in order.",
+      "distance_hint": "Leave empty to use the calculated distance. A value you enter is marked as manual.",
+      "distance_source": "Distance source: {{source}}",
+      "current_distance": "Current distance: {{km}} km",
+      "create_return": "Also create the return route",
+      "source": {
+        "manual": "Manual",
+        "google": "Maps",
+        "calculated": "Calculated"
+      },
+      "field": {
+        "route": "Route",
+        "origin": "From",
+        "destination": "To",
+        "stops": "Stops",
+        "distance": "Distance",
+        "source": "Source",
+        "return": "Return route"
+      }
+    },
+    "vehicle": {
+      "add": "Add vehicle type",
+      "edit": "Edit vehicle type",
+      "search_placeholder": "Search by name",
+      "category_placeholder": "Choose a category",
+      "name_hint": "Example: 32ft SXL. Near-duplicates like \"32 ft\" and \"32ft\" are flagged.",
+      "category": {
+        "container": "Container",
+        "open": "Open body",
+        "trailer": "Trailer",
+        "tanker": "Tanker"
+      },
+      "field": {
+        "category": "Category",
+        "name": "Name",
+        "length": "Length",
+        "capacity": "Capacity",
+        "body": "Body",
+        "axle": "Axle"
+      }
+    },
+    "reason": {
+      "add": "Add reason code",
+      "edit": "Edit reason code",
+      "search_placeholder": "Search by code or label",
+      "type_placeholder": "Choose a type",
+      "code_hint": "Capital letters, digits and underscore, like NO_SHOW. Cannot be changed later.",
+      "type": {
+        "cancel": "Cancel",
+        "fail": "Fail",
+        "lost": "Lost",
+        "blacklist": "Blacklist",
+        "late_quote": "Late quote",
+        "close": "Close",
+        "backout": "Back out",
+        "pause": "Pause"
+      },
+      "field": {
+        "type": "Type",
+        "code": "Code",
+        "label_en": "Label (English)",
+        "label_hi": "Label (Hindi)"
+      }
+    },
+    "client": {
+      "add": "Add client",
+      "edit": "Edit client",
+      "search_placeholder": "Search by name, code or GSTIN",
+      "code_hint": "Optional short code, like TATA01.",
+      "pin_hint": "Type the PIN to find the city. Not saved with the client.",
+      "pin_no_city": "{{city}} is not in the locations master yet. Choose the nearest city, or add it under Locations.",
+      "owner_placeholder": "Search a Marketing employee",
+      "owner_unavailable": "Owner list is not available for your access",
+      "owner_hint": "Must be an active Marketing employee.",
+      "created_add_contacts": "Client added. You can add contacts below.",
+      "contacts": "Contacts",
+      "lang": {
+        "en": "English",
+        "hi": "Hindi"
+      },
+      "field": {
+        "name": "Client name",
+        "code": "Code",
+        "gstin": "GSTIN",
+        "pin": "PIN code",
+        "city": "City",
+        "owner": "Account owner",
+        "language": "Default language",
+        "outstanding": "Outstanding"
+      },
+      "contact": {
+        "add": "Add contact",
+        "edit": "Edit contact",
+        "name": "Name",
+        "mobile": "Mobile",
+        "email": "Email",
+        "primary": "Primary contact",
+        "primary_tag": "Primary",
+        "empty": "No contacts yet.",
+        "remove_title": "Remove {{name}}?"
+      }
+    },
+    "nav": {
+      "masters": "Masters",
+      "imports": "Excel import",
+      "settings": "Settings"
+    }
+  },
+  "pin": {
+    "placeholder": "6-digit PIN",
+    "looking_up": "Looking up PIN...",
+    "found": "{{city}}, {{district}}, {{state}}",
+    "not_found": "PIN not found. Enter the details by hand.",
+    "lookup_failed": "Could not look up this PIN."
+  }
+}

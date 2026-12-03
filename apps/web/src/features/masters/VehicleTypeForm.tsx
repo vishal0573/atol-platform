@@ -1,0 +1,177 @@
+import { Input, InputNumber, Select } from 'antd';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+import { notify } from '@/app/notify';
+import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
+import { toNumber, VEHICLE_CATEGORIES, type VehicleType } from './api';
+import { applyConflictErrors, useMasterSave, useSimilarConfirm } from './shared';
+
+const opt = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, vmsg('val.max_length', { n: max }))
+    .optional();
+
+export const vehicleTypeSchema = z.object({
+  category: z.enum(VEHICLE_CATEGORIES, { errorMap: () => ({ message: 'val.select_required' }) }),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'val.required')
+    .min(2, vmsg('val.min_length', { n: 2 }))
+    .max(60, vmsg('val.max_length', { n: 60 })),
+  lengthFt: z
+    .number()
+    .min(1, vmsg('val.min', { min: 1 }))
+    .max(80, vmsg('val.max', { max: 80 }))
+    .nullable()
+    .optional(),
+  body: opt(40),
+  axle: opt(20),
+  capacityT: z
+    .number()
+    .min(0.5, vmsg('val.min', { min: 0.5 }))
+    .max(200, vmsg('val.max', { max: 200 }))
+    .nullable()
+    .optional(),
+});
+type Values = z.infer<typeof vehicleTypeSchema>;
+
+export function VehicleTypeForm({
+  editing,
+  onDone,
+  setDirty,
+}: {
+  editing: VehicleType | null;
+  onDone: () => void;
+  setDirty: (d: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const save = useMasterSave();
+  const confirmSimilar = useSimilarConfirm();
+  const form = useZodForm(vehicleTypeSchema, {
+    category: editing?.category,
+    name: editing?.name ?? '',
+    lengthFt: toNumber(editing?.lengthFt),
+    body: editing?.body ?? '',
+    axle: editing?.axle ?? '',
+    capacityT: toNumber(editing?.capacityT),
+  } as Partial<Values>);
+  useEffect(() => setDirty(form.formState.isDirty), [form.formState.isDirty, setDirty]);
+
+  const onSubmit = async (v: z.output<typeof vehicleTypeSchema>) => {
+    const common = {
+      name: v.name,
+      lengthFt: v.lengthFt ?? (editing ? null : undefined),
+      body: v.body || (editing ? null : undefined),
+      axle: v.axle || (editing ? null : undefined),
+      capacityT: v.capacityT ?? (editing ? null : undefined),
+    };
+    try {
+      const saved = await confirmSimilar((c) => {
+        const flag = c ? { confirmSimilar: true } : {};
+        return editing
+          ? save('patch', `/vehicle-types/${editing.id}`, { ...common, ...flag })
+          : save('post', '/vehicle-types', { category: v.category, ...common, ...flag });
+      });
+      if (!saved) return;
+      notify.success(t('masters.toast.saved'));
+      onDone();
+    } catch (e) {
+      if (applyConflictErrors(form, e)) return;
+      throw e;
+    }
+  };
+
+  return (
+    <Form
+      form={form}
+      onSubmit={onSubmit}
+      name="vehicle-type"
+      guardUnsaved={false}
+      submitLabel={t('common.button.save')}
+      submittingLabel={t('masters.saving')}
+    >
+      <FormField<Values>
+        name="category"
+        label={t('masters.vehicle.field.category')}
+        render={(f, invalid, id) => (
+          <Select
+            id={id}
+            value={f.value as string | undefined}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
+            disabled={!!editing}
+            status={invalid ? 'error' : undefined}
+            options={VEHICLE_CATEGORIES.map((c) => ({
+              value: c,
+              label: t(`masters.vehicle.category.${c.toLowerCase()}`),
+            }))}
+            placeholder={t('masters.vehicle.category_placeholder')}
+          />
+        )}
+      />
+      <FormField<Values>
+        name="name"
+        label={t('masters.vehicle.field.name')}
+        extra={t('masters.vehicle.name_hint')}
+      />
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <FormField<Values>
+          name="lengthFt"
+          label={t('masters.vehicle.field.length')}
+          render={(f, invalid, id) => (
+            <InputNumber
+              id={id}
+              value={f.value as number | null}
+              onChange={f.onChange}
+              onBlur={f.onBlur}
+              status={invalid ? 'error' : undefined}
+              min={1}
+              max={80}
+              precision={1}
+              addonAfter={t('masters.unit.ft')}
+              inputMode="decimal"
+              style={{ width: '100%' }}
+            />
+          )}
+        />
+        <FormField<Values>
+          name="capacityT"
+          label={t('masters.vehicle.field.capacity')}
+          render={(f, invalid, id) => (
+            <InputNumber
+              id={id}
+              value={f.value as number | null}
+              onChange={f.onChange}
+              onBlur={f.onBlur}
+              status={invalid ? 'error' : undefined}
+              min={0.5}
+              max={200}
+              precision={1}
+              addonAfter={t('masters.unit.tonne')}
+              inputMode="decimal"
+              style={{ width: '100%' }}
+            />
+          )}
+        />
+      </div>
+      <FormField<Values>
+        name="body"
+        label={t('masters.vehicle.field.body')}
+        render={(f, invalid, id) => (
+          <Input id={id} {...f} value={f.value as string} status={invalid ? 'error' : undefined} />
+        )}
+      />
+      <FormField<Values>
+        name="axle"
+        label={t('masters.vehicle.field.axle')}
+        render={(f, invalid, id) => (
+          <Input id={id} {...f} value={f.value as string} status={invalid ? 'error' : undefined} />
+        )}
+      />
+    </Form>
+  );
+}

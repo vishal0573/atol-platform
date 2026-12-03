@@ -10,6 +10,9 @@ import {
 } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import type { PermissionCode } from '@atol/shared';
+import { ACCESS_MENU_CHILDREN } from '@/features/access/menu';
+import { MASTERS_MENU_CHILDREN } from '@/features/masters/menu';
+import { ORG_MENU_CHILDREN } from '@/features/org/menu';
 
 export interface MenuEntry {
   key: string;
@@ -19,6 +22,8 @@ export interface MenuEntry {
   icon: ReactNode;
   /** User needs ANY of these. Omitted = every signed-in user. */
   perm?: PermissionCode[];
+  /** Sub-items shown under this entry (Administration groups). Filtered by their own `perm`. */
+  children?: MenuEntry[];
 }
 
 /**
@@ -75,6 +80,17 @@ export const MENU_ENTRIES: MenuEntry[] = [
     path: '/admin',
     labelKey: 'nav.admin',
     icon: <SettingOutlined />,
-    perm: ['access.roles', 'org.manage', 'masters.manage', 'config.manage'],
+    perm: [
+      'access.roles',
+      'access.sessions',
+      'org.view',
+      'org.manage',
+      'masters.manage',
+      'config.manage',
+      'masters.view',
+      'clients.view',
+      'import.run',
+    ],
+    children: [...ORG_MENU_CHILDREN, ...ACCESS_MENU_CHILDREN, ...MASTERS_MENU_CHILDREN],
   },
 ];

@@ -178,6 +178,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Badge count | `flutter_app_badger` | ^1 | icon badge for unread | - |
 | Custom lints | `custom_lint` | ^0.6 | flavor-import and no-hardcoded-string rules | review only |
 | App info/update | `package_info_plus`, `in_app_update` (Android), `upgrader` (store prompt, iOS) | ^8 / ^4 / ^7 | force/soft update prompts with `X-Min-App-Version` | custom |
+| Version compare | `pub_semver` | ^2 | minimum app version check on the phone (`X-Min-App-Version`) | hand-written split |
 | Device info | `device_info_plus` | ^10 | device name for device list | - |
 | Permissions | `permission_handler` | ^11 | mic/notification permissions | - |
 | Error tracking | `sentry_flutter` | ^8 | crashes, breadcrumbs, release health | Crashlytics only |

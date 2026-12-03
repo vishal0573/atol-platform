@@ -1,0 +1,35 @@
+{
+  "sessions": {
+    "menu": {
+      "my_devices": "My devices"
+    },
+    "platform": {
+      "web": "Web browser",
+      "windows": "Windows app",
+      "android": "Android",
+      "ios": "iPhone",
+      "macos": "Mac"
+    },
+    "devices": {
+      "title": "My devices",
+      "hint": "These are the devices where you are signed in. Sign out any you do not use or do not recognise.",
+      "device": "Device",
+      "version": "App version",
+      "last_seen": "Last used",
+      "first_seen": "First signed in",
+      "this_device": "This device",
+      "current_hint": "You are using this device.",
+      "signout": "Sign out",
+      "signout_others": "Sign out other devices",
+      "signout_everywhere": "Sign out everywhere",
+      "confirm_signout": "Sign out {{device}}? It is signed out on its next request.",
+      "confirm_all_title": "Sign out other devices?",
+      "confirm_all_one": "{{count}} other device will be signed out.",
+      "confirm_all_other": "{{count}} other devices will be signed out.",
+      "signed_out": "Device signed out.",
+      "signed_out_all_one": "{{count}} device signed out.",
+      "signed_out_all_other": "{{count}} devices signed out.",
+      "empty": "No devices found."
+    }
+  }
+}

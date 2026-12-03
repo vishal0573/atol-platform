@@ -1,0 +1,189 @@
+{
+  "masters": {
+    "title": "मास्टर",
+    "subtitle": "लोकेशन, रूट, गाड़ी के प्रकार, क्लाइंट और कारण कोड",
+    "open_imports": "Excel से इम्पोर्ट करें",
+    "saving": "सेव हो रहा है...",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "tab": {
+      "locations": "लोकेशन",
+      "routes": "रूट",
+      "vehicle_types": "गाड़ी के प्रकार",
+      "clients": "क्लाइंट",
+      "reason_codes": "कारण कोड"
+    },
+    "field": {
+      "status": "स्थिति",
+      "actions": "कार्रवाई"
+    },
+    "action": {
+      "edit": "बदलें",
+      "view": "देखें",
+      "remove": "हटाएँ",
+      "activate": "चालू करें",
+      "deactivate": "बंद करें"
+    },
+    "filter": {
+      "status": "स्थिति फ़िल्टर",
+      "status_all": "सभी स्थितियाँ"
+    },
+    "unit": {
+      "km": "किमी",
+      "ft": "फ़ुट",
+      "tonne": "टन"
+    },
+    "toast": {
+      "saved": "सेव हो गया।",
+      "removed": "हटा दिया गया।",
+      "activated": "चालू कर दिया गया।",
+      "deactivated": "बंद कर दिया गया।"
+    },
+    "confirm": {
+      "deactivate_title": "{{name}} बंद करें?",
+      "deactivate_body": "यह नई एंट्री में नहीं दिखेगा। पुराने रिकॉर्ड में बना रहेगा। जब तक कुछ इसका इस्तेमाल कर रहा है, इसे बंद नहीं किया जा सकता।",
+      "activate_title": "{{name}} चालू करें?",
+      "activate_body": "यह नई एंट्री में फिर से दिखेगा।"
+    },
+    "similar": {
+      "title": "मिलती-जुलती एंट्री मौजूद है",
+      "create_anyway": "फिर भी बनाएँ",
+      "go_back": "वापस जाकर देखें"
+    },
+    "location": {
+      "add": "लोकेशन जोड़ें",
+      "edit": "लोकेशन बदलें",
+      "search_placeholder": "नाम, दूसरे नाम या PIN से खोजें",
+      "matched_alias": "इस नाम से मिला: {{alias}}",
+      "aliases_hint": "लोग जो दूसरी स्पेलिंग इस्तेमाल करते हैं, जैसे बेंगलुरु के लिए Bangalore। ज़्यादा से ज़्यादा 20। हर नाम सभी लोकेशन में अलग होना चाहिए।",
+      "aliases_placeholder": "स्पेलिंग लिखकर Enter दबाएँ",
+      "field": {
+        "name": "शहर या जगह",
+        "state": "राज्य",
+        "district": "ज़िला",
+        "pin": "PIN कोड",
+        "lat": "अक्षांश",
+        "lng": "देशांतर",
+        "aliases": "दूसरे नाम"
+      }
+    },
+    "route": {
+      "add": "रूट जोड़ें",
+      "edit": "रूट बदलें",
+      "search_placeholder": "शहर या दूसरे नाम से खोजें",
+      "stops_hint": "कहाँ से और कहाँ तक के बीच ज़्यादा से ज़्यादा 5 स्टॉप, क्रम से।",
+      "distance_hint": "खाली छोड़ने पर गणना की गई दूरी इस्तेमाल होगी। आपकी डाली हुई दूरी \"हाथ से\" मानी जाएगी।",
+      "distance_source": "दूरी का स्रोत: {{source}}",
+      "current_distance": "अभी की दूरी: {{km}} किमी",
+      "create_return": "वापसी का रूट भी बनाएँ",
+      "source": {
+        "manual": "हाथ से",
+        "google": "मैप्स",
+        "calculated": "गणना से"
+      },
+      "field": {
+        "route": "रूट",
+        "origin": "कहाँ से",
+        "destination": "कहाँ तक",
+        "stops": "स्टॉप",
+        "distance": "दूरी",
+        "source": "स्रोत",
+        "return": "वापसी का रूट"
+      }
+    },
+    "vehicle": {
+      "add": "गाड़ी का प्रकार जोड़ें",
+      "edit": "गाड़ी का प्रकार बदलें",
+      "search_placeholder": "नाम से खोजें",
+      "category_placeholder": "श्रेणी चुनें",
+      "name_hint": "जैसे 32ft SXL। \"32 ft\" और \"32ft\" जैसे मिलते-जुलते नाम पकड़े जाते हैं।",
+      "category": {
+        "container": "कंटेनर",
+        "open": "खुली बॉडी",
+        "trailer": "ट्रेलर",
+        "tanker": "टैंकर"
+      },
+      "field": {
+        "category": "श्रेणी",
+        "name": "नाम",
+        "length": "लंबाई",
+        "capacity": "क्षमता",
+        "body": "बॉडी",
+        "axle": "एक्सल"
+      }
+    },
+    "reason": {
+      "add": "कारण कोड जोड़ें",
+      "edit": "कारण कोड बदलें",
+      "search_placeholder": "कोड या लेबल से खोजें",
+      "type_placeholder": "प्रकार चुनें",
+      "code_hint": "अंग्रेज़ी बड़े अक्षर, अंक और underscore, जैसे NO_SHOW। बाद में बदला नहीं जा सकता।",
+      "type": {
+        "cancel": "रद्द",
+        "fail": "असफल",
+        "lost": "हारा हुआ",
+        "blacklist": "ब्लैकलिस्ट",
+        "late_quote": "देर से कोटेशन",
+        "close": "बंद करना",
+        "backout": "पीछे हटना",
+        "pause": "रोकना"
+      },
+      "field": {
+        "type": "प्रकार",
+        "code": "कोड",
+        "label_en": "लेबल (अंग्रेज़ी)",
+        "label_hi": "लेबल (हिन्दी)"
+      }
+    },
+    "client": {
+      "add": "क्लाइंट जोड़ें",
+      "edit": "क्लाइंट बदलें",
+      "search_placeholder": "नाम, कोड या GSTIN से खोजें",
+      "code_hint": "छोटा कोड (ज़रूरी नहीं), जैसे TATA01।",
+      "pin_hint": "शहर खोजने के लिए PIN डालें। यह क्लाइंट के साथ सेव नहीं होता।",
+      "pin_no_city": "{{city}} अभी लोकेशन मास्टर में नहीं है। सबसे नज़दीकी शहर चुनें, या लोकेशन में जोड़ें।",
+      "owner_placeholder": "मार्केटिंग कर्मचारी खोजें",
+      "owner_unavailable": "आपके एक्सेस में ओनर की सूची उपलब्ध नहीं है",
+      "owner_hint": "चालू मार्केटिंग कर्मचारी होना ज़रूरी है।",
+      "created_add_contacts": "क्लाइंट जुड़ गया। नीचे संपर्क जोड़ सकते हैं।",
+      "contacts": "संपर्क",
+      "lang": {
+        "en": "अंग्रेज़ी",
+        "hi": "हिन्दी"
+      },
+      "field": {
+        "name": "क्लाइंट का नाम",
+        "code": "कोड",
+        "gstin": "GSTIN",
+        "pin": "PIN कोड",
+        "city": "शहर",
+        "owner": "अकाउंट ओनर",
+        "language": "डिफ़ॉल्ट भाषा",
+        "outstanding": "बकाया"
+      },
+      "contact": {
+        "add": "संपर्क जोड़ें",
+        "edit": "संपर्क बदलें",
+        "name": "नाम",
+        "mobile": "मोबाइल",
+        "email": "ईमेल",
+        "primary": "मुख्य संपर्क",
+        "primary_tag": "मुख्य",
+        "empty": "अभी कोई संपर्क नहीं।",
+        "remove_title": "{{name}} को हटाएँ?"
+      }
+    },
+    "nav": {
+      "masters": "मास्टर",
+      "imports": "Excel इम्पोर्ट",
+      "settings": "सेटिंग"
+    }
+  },
+  "pin": {
+    "placeholder": "6 अंकों का PIN",
+    "looking_up": "PIN खोजा जा रहा है...",
+    "found": "{{city}}, {{district}}, {{state}}",
+    "not_found": "PIN नहीं मिला। जानकारी खुद भरें।",
+    "lookup_failed": "इस PIN को खोजा नहीं जा सका।"
+  }
+}

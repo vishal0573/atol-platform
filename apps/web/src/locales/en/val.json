@@ -14,6 +14,26 @@
     "unique": "This value is already used.",
     "invalid_format": "This value is not in the right format.",
     "unsaved": "You have unsaved changes. Leave without saving?",
-    "server_generic": "Please fix the highlighted fields."
+    "server_generic": "Please fix the highlighted fields.",
+    "invalid_mobile": "Enter a 10-digit mobile number, like 98765 43210.",
+    "invalid_gstin": "Enter a valid 15-character GSTIN, like 27AAPFU0939F1ZV.",
+    "invalid_pin": "Enter a valid 6-digit PIN code.",
+    "not_marketing": "The account owner must be someone from the Marketing team.",
+    "ref_not_found": "This choice no longer exists. Please choose again.",
+    "ref_inactive": "This choice is inactive. Please choose another.",
+    "same_value": "This cannot be the same as the other field.",
+    "duplicate_in_file": "This is repeated. Remove the duplicate.",
+    "integer": "Enter a whole number.",
+    "max_items": "Choose at most {{n}}.",
+    "reason_code_pattern": "Use capital letters, digits and underscore, 2 to 40 characters, like NO_SHOW.",
+    "client_code_pattern": "Use capital letters, digits, dash or underscore, 2 to 20 characters.",
+    "reporting_loop": "This manager would create a reporting loop. Choose someone else.",
+    "manager_not_senior": "The manager is not at a higher level than this person.",
+    "same_branch_required": "The delegate must work in one of this person's branches.",
+    "required_for_scope": "Choose the area for this scope.",
+    "invalid_date_range": "The end date must be after the start date and in the future.",
+    "invalid_time": "Enter a valid time, like 09:30.",
+    "not_operations": "This post must be held by someone in Operations.",
+    "permission_denied": "You do not have permission for this."
   }
 }

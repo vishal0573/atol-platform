@@ -9,3 +9,4 @@ export * from './PageSkeleton';
 export * from './QueryState';
 export * from './LanguageToggle';
 export * from './Form';
+export * from './PinField';

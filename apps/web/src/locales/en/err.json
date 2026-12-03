@@ -43,6 +43,22 @@
     "ai_budget_exhausted": "AI suggestions are paused for this month.",
     "network_error": "No connection to the server. Check your internet.",
     "timeout": "The server is taking too long. Try again.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "dependencies_exist": "This is still in use, so it cannot be deactivated. Move or remove what uses it first.",
+    "alias_taken": "This alternate name already belongs to another place.",
+    "similar_exists": "A very similar entry already exists.",
+    "pin_not_found": "We could not find this PIN code. Enter the details by hand.",
+    "import_has_errors": "The file still has errors. Fix them and upload again.",
+    "import_prerequisite_missing": "Load the earlier masters first, then try this import.",
+    "import_file_invalid": "The file could not be read. Use the ATOL template.",
+    "confirmation_required": "Please confirm to continue.",
+    "branch_has_employees": "This branch still has active employees. Move them to another branch first.",
+    "level_in_use": "People still hold this level in this vertical. Move them first, then switch it off.",
+    "level_locked": "Levels 1 and 2 cannot be switched off.",
+    "reporting_loop": "This reporting line would loop back to the same person. Choose another manager.",
+    "delegation_overlap": "This person already has a delegate for these dates.",
+    "role_in_use": "People still hold this role. Remove it from them first.",
+    "system_role_protected": "This is a system role. This change would lock people out, so it is not allowed.",
+    "permission_denied": "You do not have permission for this."
   }
 }
