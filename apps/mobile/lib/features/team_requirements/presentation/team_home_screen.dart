@@ -5,6 +5,7 @@ import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
 import 'package:atol_mobile/core/widgets/home_actions.dart';
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
+import 'package:atol_mobile/features/announcements/data/announcements_providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
@@ -24,6 +25,7 @@ class TeamHomeScreen extends ConsumerWidget {
     final config = ref.watch(flavorConfigProvider);
     final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
     final t = Theme.of(context).textTheme;
+    final unread = ref.watch(unreadAnnouncementsProvider);
     return PushPromptTrigger(
       child: Scaffold(
         appBar: AtolAppBar(
@@ -79,6 +81,23 @@ class TeamHomeScreen extends ConsumerWidget {
                     icon: Icons.local_shipping_outlined,
                     label: l.fleet_title,
                     onTap: () => context.push(Routes.fleet),
+                  ),
+                  _Tile(
+                    icon: Icons.map_outlined,
+                    label: l.map_title,
+                    onTap: () => context.push(Routes.map),
+                  ),
+                  _Tile(
+                    icon: Icons.campaign_outlined,
+                    label: unread > 0
+                        ? '${l.ann_title}  (${l.ann_new_count(unread)})'
+                        : l.ann_title,
+                    onTap: () => context.push(Routes.announcements),
+                  ),
+                  _Tile(
+                    icon: Icons.help_outline,
+                    label: l.help_title,
+                    onTap: () => context.push(Routes.help),
                   ),
                 ],
               ),

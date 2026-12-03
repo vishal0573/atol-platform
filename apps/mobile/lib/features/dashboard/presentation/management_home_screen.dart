@@ -11,8 +11,10 @@ import 'package:atol_mobile/core/widgets/home_actions.dart';
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/last_updated_note.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
+import 'package:atol_mobile/core/widgets/shortcut_tile.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
+import 'package:atol_mobile/features/announcements/data/announcements_providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/briefing/data/briefing_providers.dart';
 import 'package:atol_mobile/features/briefing/presentation/briefing_card.dart';
@@ -43,6 +45,7 @@ class ManagementHomeScreen extends ConsumerWidget {
     final config = ref.watch(flavorConfigProvider);
     final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
     final dash = ref.watch(managementDashboardProvider);
+    final unread = ref.watch(unreadAnnouncementsProvider);
     final t = Theme.of(context).textTheme;
     return PushPromptTrigger(
       child: Scaffold(
@@ -103,6 +106,22 @@ class ManagementHomeScreen extends ConsumerWidget {
                       label: l.tasks_title,
                       icon: Icons.task_alt,
                       onPressed: () => context.push(Routes.tasks),
+                    ),
+                    const SizedBox(height: 12),
+                    ShortcutGrid(
+                      children: [
+                        ShortcutTile(
+                          label: l.ann_title,
+                          icon: Icons.campaign_outlined,
+                          badge: unread > 0 ? l.ann_new_count(unread) : null,
+                          onTap: () => context.push(Routes.announcements),
+                        ),
+                        ShortcutTile(
+                          label: l.help_title,
+                          icon: Icons.help_outline,
+                          onTap: () => context.push(Routes.help),
+                        ),
+                      ],
                     ),
                   ],
                 ),

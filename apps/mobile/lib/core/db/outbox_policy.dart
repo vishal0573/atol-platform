@@ -11,6 +11,7 @@ enum OutboxKind {
   waReply,
   enquiry,
   language,
+  announcementRead,
   other,
 }
 
@@ -40,6 +41,9 @@ OutboxKind outboxKindOf(String method, String path) {
   }
   if (path.startsWith('/enquiries') && m == 'POST') return OutboxKind.enquiry;
   if (path == '/me' && m == 'PATCH') return OutboxKind.language;
+  if (RegExp(r'^/announcements/[^/]+/read$').hasMatch(path)) {
+    return OutboxKind.announcementRead;
+  }
   return OutboxKind.other;
 }
 
@@ -61,5 +65,8 @@ bool isConflictCode(String? code) =>
 /// The server says the wanted state already holds, so the write counts as
 /// done: a task acknowledged on another phone.
 bool isAlreadyDone(String path, String? code) =>
-    code == 'ALREADY_ACKNOWLEDGED' &&
-    RegExp(r'^/tasks/[^/]+/acknowledge$').hasMatch(path);
+    (code == 'ALREADY_ACKNOWLEDGED' &&
+        RegExp(r'^/tasks/[^/]+/acknowledge$').hasMatch(path)) ||
+    // A withdrawn or expired announcement needs no read receipt any more.
+    (code == 'NOT_FOUND' &&
+        RegExp(r'^/announcements/[^/]+/read$').hasMatch(path));

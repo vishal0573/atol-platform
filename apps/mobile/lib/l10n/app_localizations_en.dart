@@ -2041,4 +2041,304 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get note_voice_unavailable =>
       'Voice is not available on this phone. Please type.';
+
+  @override
+  String get score_title => 'My score';
+
+  @override
+  String get score_this_month => 'This month';
+
+  @override
+  String get score_out_of => 'out of 100';
+
+  @override
+  String get score_rank_label => 'Your rank';
+
+  @override
+  String score_rank_value(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String get score_not_ranked => 'Not ranked yet';
+
+  @override
+  String get score_not_ranked_hint =>
+      'Your rank appears after enough trips this month.';
+
+  @override
+  String get score_speed_title => 'Quote speed';
+
+  @override
+  String score_speed_value(String time) {
+    return 'You usually reply in $time';
+  }
+
+  @override
+  String get score_speed_none => 'No quotes sent yet this month';
+
+  @override
+  String score_time_sec(int n) {
+    return '$n sec';
+  }
+
+  @override
+  String score_time_min(int n) {
+    return '$n min';
+  }
+
+  @override
+  String score_time_hr(int h, int m) {
+    return '$h hr $m min';
+  }
+
+  @override
+  String get score_quoted_label => 'Requirements you quoted';
+
+  @override
+  String get score_reliability_label => 'Trips delivered as promised';
+
+  @override
+  String get score_trips_label => 'Trips this month';
+
+  @override
+  String score_percent(String pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get score_not_available => 'Not available yet';
+
+  @override
+  String score_updated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get score_tip =>
+      'Quote quickly and deliver on time to climb the ranking.';
+
+  @override
+  String get score_see_leaderboard => 'Top 10 brokers';
+
+  @override
+  String get leaderboard_title => 'Leaderboard';
+
+  @override
+  String leaderboard_month(String month) {
+    return 'Month: $month';
+  }
+
+  @override
+  String get leaderboard_you => 'You';
+
+  @override
+  String leaderboard_own_ranked(int rank) {
+    return 'Your rank this month: $rank';
+  }
+
+  @override
+  String leaderboard_own_not_ranked(int trips, int min) {
+    return 'Not ranked yet. You have $trips trips; $min are needed.';
+  }
+
+  @override
+  String leaderboard_trips(int n) {
+    return '$n trips';
+  }
+
+  @override
+  String leaderboard_points(String score) {
+    return '$score points';
+  }
+
+  @override
+  String get leaderboard_empty_title => 'No ranking yet';
+
+  @override
+  String get leaderboard_empty_body =>
+      'The ranking appears once the month is over.';
+
+  @override
+  String leaderboard_not_ranked_count(int n) {
+    return '$n more brokers are not ranked yet (too few trips).';
+  }
+
+  @override
+  String get ann_title => 'Announcements';
+
+  @override
+  String ann_new_count(int n) {
+    return '$n new';
+  }
+
+  @override
+  String get ann_new => 'New';
+
+  @override
+  String get ann_read => 'Read';
+
+  @override
+  String get ann_must_read => 'Please read';
+
+  @override
+  String get ann_has_attachment => 'Has an attachment';
+
+  @override
+  String get ann_attachment_note =>
+      'This message has an attachment. Ask ATOL or open the web portal to see it.';
+
+  @override
+  String get ann_empty_title => 'No announcements';
+
+  @override
+  String get ann_empty_body => 'Messages from ATOL will appear here.';
+
+  @override
+  String get ann_detail_title => 'Announcement';
+
+  @override
+  String get ann_open => 'Open';
+
+  @override
+  String get ann_mark_read_saved =>
+      'Marked as read. It will be sent when you are online.';
+
+  @override
+  String get ann_not_saved_offline =>
+      'Not opened yet. Connect to the internet to read this message.';
+
+  @override
+  String get outbox_kind_announcement_read => 'Announcement read';
+
+  @override
+  String get help_title => 'Help';
+
+  @override
+  String get help_show_tour => 'Show the tour again';
+
+  @override
+  String get help_call_helpdesk => 'Call helpdesk';
+
+  @override
+  String get help_no_helpdesk => 'Helpdesk number is not available.';
+
+  @override
+  String get help_call_failed => 'Could not open the dialler.';
+
+  @override
+  String get help_videos_title => 'Help videos';
+
+  @override
+  String get help_videos_empty_title => 'No videos yet';
+
+  @override
+  String get help_videos_empty_body => 'Short help videos will appear here.';
+
+  @override
+  String get help_video_watch => 'Watch';
+
+  @override
+  String get help_video_needs_internet => 'This video needs internet.';
+
+  @override
+  String get help_video_unavailable =>
+      'This video cannot be played in the app yet.';
+
+  @override
+  String get help_tour_unavailable => 'There is no tour right now.';
+
+  @override
+  String get tour_title => 'Quick tour';
+
+  @override
+  String tour_step_of(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get tour_next => 'Next';
+
+  @override
+  String get tour_skip => 'Skip';
+
+  @override
+  String get tour_done => 'Done';
+
+  @override
+  String get map_title => 'Map';
+
+  @override
+  String get map_not_configured_title => 'Map is not switched on yet';
+
+  @override
+  String get map_not_configured_body =>
+      'Showing a list instead. Tap a job to see your own vehicles and vendors near the pick-up.';
+
+  @override
+  String get map_empty_title => 'Nothing on the map';
+
+  @override
+  String get map_empty_body =>
+      'Open enquiries and placements with a known route appear here.';
+
+  @override
+  String map_not_on_map(int n) {
+    return '$n without a location';
+  }
+
+  @override
+  String get map_kind_enquiry => 'Enquiry';
+
+  @override
+  String get map_kind_placement => 'Placement';
+
+  @override
+  String get nearby_title => 'Near the pick-up';
+
+  @override
+  String nearby_pickup(String place) {
+    return 'Pick-up: $place';
+  }
+
+  @override
+  String nearby_own_title(String place) {
+    return 'Own vehicles at $place';
+  }
+
+  @override
+  String nearby_own_empty(String place) {
+    return 'No free own vehicle at $place.';
+  }
+
+  @override
+  String get nearby_vendors_title => 'Nearest vendors';
+
+  @override
+  String get nearby_vendors_empty => 'No vendor with a known base location.';
+
+  @override
+  String nearby_km(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String get nearby_open_maps => 'Open in Maps app';
+
+  @override
+  String get nearby_maps_failed => 'Could not open the Maps app.';
+
+  @override
+  String get nearby_vendor_type_owner => 'Owner';
+
+  @override
+  String get nearby_vendor_type_broker => 'Broker';
+
+  @override
+  String get nearby_vendor_type_both => 'Broker and owner';
+
+  @override
+  String map_route(String from, String to) {
+    return '$from to $to';
+  }
 }

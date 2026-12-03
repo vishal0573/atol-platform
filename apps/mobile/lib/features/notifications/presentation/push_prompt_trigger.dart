@@ -1,12 +1,14 @@
 import 'package:atol_mobile/core/router/app_router.dart';
+import 'package:atol_mobile/features/help/data/help_providers.dart';
 import 'package:atol_mobile/features/notifications/application/push_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Wraps a home screen: once, when push is available and not yet asked,
-/// opens the explained permission screen. With the no-op service it never
-/// shows anything.
+/// Wraps a home screen with the first-run prompts, one after the other: once,
+/// when push is available and not yet asked, the explained permission screen;
+/// then the guided tour when this person has not seen it (ATOL-619). With the
+/// no-op push service and no tour it never shows anything.
 class PushPromptTrigger extends ConsumerStatefulWidget {
   const PushPromptTrigger({required this.child, super.key});
 
@@ -28,6 +30,18 @@ class _PushPromptTriggerState extends ConsumerState<PushPromptTrigger> {
         }
       } on Object {
         // No prompt is better than a crash on the home screen.
+      }
+      try {
+        final tour = (await ref.read(helpTourProvider(false).future)).value;
+        if (tour != null &&
+            tour.show &&
+            tour.steps.isNotEmpty &&
+            !ref.read(helpRepositoryProvider).doneHere(tour) &&
+            mounted) {
+          await context.push(Routes.tour);
+        }
+      } on Object {
+        // No tour is better than a crash on the home screen.
       }
     });
   }

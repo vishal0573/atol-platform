@@ -93,29 +93,40 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   group('tasks contract', () {
-    test('list reads every page (page, pageSize<=100) and parses the row', () async {
-      final e = _Env((o) {
-        final page = o.queryParameters['page'] as int;
-        return jsonResponse(200, {
-          'data': [_taskRow('t$page')],
-          'meta': {'page': page, 'pageSize': 100, 'total': 2, 'totalPages': 2},
+    test(
+      'list reads every page (page, pageSize<=100) and parses the row',
+      () async {
+        final e = _Env((o) {
+          final page = o.queryParameters['page'] as int;
+          return jsonResponse(200, {
+            'data': [_taskRow('t$page')],
+            'meta': {
+              'page': page,
+              'pageSize': 100,
+              'total': 2,
+              'totalPages': 2,
+            },
+          });
         });
-      });
-      final r = await e.tasks.list(team: false);
-      expect(r.value.map((t) => t.id), ['t1', 't2']);
-      expect(e.adapter.requests.map((q) => q.queryParameters['page']), [1, 2]);
-      final q = e.adapter.requests.first.queryParameters;
-      expect(q['pageSize'], lessThanOrEqualTo(100));
-      expect(q['mine'], true);
-      expect(q['status'], 'OPEN,ACKNOWLEDGED,PAUSED');
-      final t = r.value.first;
-      expect(t.requirementNumber, 'ENQ-1001');
-      expect(t.canAcknowledge, isTrue);
-      expect(t.branchName, 'Pune');
-      expect(t.assigneeName, 'Asha');
-      expect(t.ackRemainingSec, 3600);
-      expect(t.priority, 'HIGH');
-    });
+        final r = await e.tasks.list(team: false);
+        expect(r.value.map((t) => t.id), ['t1', 't2']);
+        expect(e.adapter.requests.map((q) => q.queryParameters['page']), [
+          1,
+          2,
+        ]);
+        final q = e.adapter.requests.first.queryParameters;
+        expect(q['pageSize'], lessThanOrEqualTo(100));
+        expect(q['mine'], true);
+        expect(q['status'], 'OPEN,ACKNOWLEDGED,PAUSED');
+        final t = r.value.first;
+        expect(t.requirementNumber, 'ENQ-1001');
+        expect(t.canAcknowledge, isTrue);
+        expect(t.branchName, 'Pune');
+        expect(t.assigneeName, 'Asha');
+        expect(t.ackRemainingSec, 3600);
+        expect(t.priority, 'HIGH');
+      },
+    );
 
     test('detail parses escalations and events as the API sends them', () {
       final t = AtolTaskFromApi.detail();
@@ -134,37 +145,46 @@ void main() {
       expect(req.headers['Idempotency-Key'], isA<String>());
     });
 
-    test('ALREADY_ACKNOWLEDGED (409) counts as done, not a rejection', () async {
-      final e = _Env(
-        (o) => jsonResponse(409, {
-          'status': 409,
-          'code': 'ALREADY_ACKNOWLEDGED',
-        }),
-      );
-      expect((await e.tasks.acknowledge('t1')).sent, isTrue);
-      expect((await e.tasks.acknowledgeEscalation('t1', 2)).sent, isTrue);
-      expect(await e.outbox.pending(), isEmpty);
-    });
+    test(
+      'ALREADY_ACKNOWLEDGED (409) counts as done, not a rejection',
+      () async {
+        final e = _Env(
+          (o) => jsonResponse(409, {
+            'status': 409,
+            'code': 'ALREADY_ACKNOWLEDGED',
+          }),
+        );
+        expect((await e.tasks.acknowledge('t1')).sent, isTrue);
+        expect((await e.tasks.acknowledgeEscalation('t1', 2)).sent, isTrue);
+        expect(await e.outbox.pending(), isEmpty);
+      },
+    );
 
-    test('ESCALATION_LIMIT_REACHED (429) is a rejection with its code', () async {
-      final e = _Env(
-        (o) => jsonResponse(429, {
-          'status': 429,
-          'code': 'ESCALATION_LIMIT_REACHED',
-        }),
-      );
-      final r = await e.tasks.needHelp('t1', 'help');
-      expect(r.rejected, isTrue);
-      expect(r.code, 'ESCALATION_LIMIT_REACHED');
-    });
+    test(
+      'ESCALATION_LIMIT_REACHED (429) is a rejection with its code',
+      () async {
+        final e = _Env(
+          (o) => jsonResponse(429, {
+            'status': 429,
+            'code': 'ESCALATION_LIMIT_REACHED',
+          }),
+        );
+        final r = await e.tasks.needHelp('t1', 'help');
+        expect(r.rejected, isTrue);
+        expect(r.code, 'ESCALATION_LIMIT_REACHED');
+      },
+    );
 
-    test('a plain throttle (429 RATE_LIMITED) stays queued for a retry', () async {
-      final e = _Env(
-        (o) => jsonResponse(429, {'status': 429, 'code': 'RATE_LIMITED'}),
-      );
-      final r = await e.tasks.needHelp('t1', 'help');
-      expect(r.queued, isTrue);
-    });
+    test(
+      'a plain throttle (429 RATE_LIMITED) stays queued for a retry',
+      () async {
+        final e = _Env(
+          (o) => jsonResponse(429, {'status': 429, 'code': 'RATE_LIMITED'}),
+        );
+        final r = await e.tasks.needHelp('t1', 'help');
+        expect(r.queued, isTrue);
+      },
+    );
   });
 
   group('quotes contract', () {
@@ -295,64 +315,67 @@ void main() {
       expect(list.map((t) => t.code), ['quote_request']);
     });
 
-    test('quick replies and conversation rows as the inbox sends them', () async {
-      final e = _Env((o) {
-        if (o.path == '/quick-replies') {
+    test(
+      'quick replies and conversation rows as the inbox sends them',
+      () async {
+        final e = _Env((o) {
+          if (o.path == '/quick-replies') {
+            return jsonResponse(200, {
+              'data': [
+                {
+                  'id': 'r1',
+                  'code': 'ok',
+                  'language': 'HI',
+                  'title': 'ठीक',
+                  'body': 'ठीक है',
+                  'channel': 'WHATSAPP',
+                },
+              ],
+            });
+          }
           return jsonResponse(200, {
             'data': [
               {
-                'id': 'r1',
-                'code': 'ok',
-                'language': 'HI',
-                'title': 'ठीक',
-                'body': 'ठीक है',
-                'channel': 'WHATSAPP',
+                'id': 'c1',
+                'contactPhone': '919811100001',
+                'status': 'ASSIGNED',
+                'unreadCount': 1,
+                'windowOpen': true,
+                'windowRemainingSec': 3600,
+                'replyOverdue': false,
+                'vendor': {
+                  'id': 'v1',
+                  'firm': 'Sharma Logistics',
+                  'type': 'FLEET_OWNER',
+                  'language': 'HI',
+                },
+                'vendorContact': {'id': 'vc1', 'name': 'Sharma'},
+                'unknownContact': false,
+                'linkedEnquiry': {'id': 'e1', 'number': 'ENQ-1'},
+                'linkedPlacement': null,
+                'lastMessage': {
+                  'body': 'rate?',
+                  'type': 'TEXT',
+                  'direction': 'IN',
+                },
+                'lastMessageAt': '2026-12-03T04:00:00.000Z',
               },
             ],
+            'meta': {'nextCursor': null, 'limit': 50},
           });
-        }
-        return jsonResponse(200, {
-          'data': [
-            {
-              'id': 'c1',
-              'contactPhone': '919811100001',
-              'status': 'ASSIGNED',
-              'unreadCount': 1,
-              'windowOpen': true,
-              'windowRemainingSec': 3600,
-              'replyOverdue': false,
-              'vendor': {
-                'id': 'v1',
-                'firm': 'Sharma Logistics',
-                'type': 'FLEET_OWNER',
-                'language': 'HI',
-              },
-              'vendorContact': {'id': 'vc1', 'name': 'Sharma'},
-              'unknownContact': false,
-              'linkedEnquiry': {'id': 'e1', 'number': 'ENQ-1'},
-              'linkedPlacement': null,
-              'lastMessage': {
-                'body': 'rate?',
-                'type': 'TEXT',
-                'direction': 'IN',
-              },
-              'lastMessageAt': '2026-12-03T04:00:00.000Z',
-            },
-          ],
-          'meta': {'nextCursor': null, 'limit': 50},
         });
-      });
-      final repo = WaRepository(e.dio);
-      final qr = await repo.quickReplies('HI');
-      expect(qr.single.body, 'ठीक है');
-      expect(e.adapter.requests.first.queryParameters['language'], 'HI');
-      final c = (await repo.conversations()).single;
-      expect(c.firm, 'Sharma Logistics');
-      expect(c.vendorLanguage, 'HI');
-      expect(c.linkedNumber, 'ENQ-1');
-      expect(c.lastMessageIncoming, isTrue);
-      expect(e.adapter.requests.last.queryParameters['assignedTo'], 'me');
-    });
+        final repo = WaRepository(e.dio);
+        final qr = await repo.quickReplies('HI');
+        expect(qr.single.body, 'ठीक है');
+        expect(e.adapter.requests.first.queryParameters['language'], 'HI');
+        final c = (await repo.conversations()).single;
+        expect(c.firm, 'Sharma Logistics');
+        expect(c.vendorLanguage, 'HI');
+        expect(c.linkedNumber, 'ENQ-1');
+        expect(c.lastMessageIncoming, isTrue);
+        expect(e.adapter.requests.last.queryParameters['assignedTo'], 'me');
+      },
+    );
 
     test('WA_WINDOW_CLOSED problem+json maps to its code', () {
       final f = failureFromDio(
@@ -394,31 +417,34 @@ void main() {
       expect(n.params, {'level': '2'});
     });
 
-    test('list sends limit; ack of an acked item is done; 204 replies', () async {
-      final e = _Env((o) {
-        if (o.path.endsWith('/ack')) {
-          return jsonResponse(409, {
-            'status': 409,
-            'code': 'ALREADY_ACKNOWLEDGED',
+    test(
+      'list sends limit; ack of an acked item is done; 204 replies',
+      () async {
+        final e = _Env((o) {
+          if (o.path.endsWith('/ack')) {
+            return jsonResponse(409, {
+              'status': 409,
+              'code': 'ALREADY_ACKNOWLEDGED',
+            });
+          }
+          if (o.method == 'POST') return ResponseBody.fromString('', 204);
+          return jsonResponse(200, {
+            'data': <Object>[],
+            'meta': {'nextCursor': null, 'limit': 50},
           });
-        }
-        if (o.method == 'POST') return ResponseBody.fromString('', 204);
-        return jsonResponse(200, {
-          'data': <Object>[],
-          'meta': {'nextCursor': null, 'limit': 50},
         });
-      });
-      final repo = NotificationsRepository(
-        dio: e.dio,
-        cache: e.cache,
-        submitter: e.submitter,
-      );
-      await repo.list();
-      expect(e.adapter.requests.single.queryParameters['limit'], 50);
-      await repo.markRead('n1');
-      await repo.markAllRead();
-      expect((await repo.acknowledge('n1')).sent, isTrue);
-    });
+        final repo = NotificationsRepository(
+          dio: e.dio,
+          cache: e.cache,
+          submitter: e.submitter,
+        );
+        await repo.list();
+        expect(e.adapter.requests.single.queryParameters['limit'], 50);
+        await repo.markRead('n1');
+        await repo.markAllRead();
+        expect((await repo.acknowledge('n1')).sent, isTrue);
+      },
+    );
   });
 }
 

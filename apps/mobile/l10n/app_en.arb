@@ -1144,5 +1144,247 @@
   "note_voice_listening": "Listening. Say your note.",
   "note_voice_heard": "Heard this. Please check the text.",
   "note_voice_not_understood": "Could not hear anything. Speak again or type.",
-  "note_voice_unavailable": "Voice is not available on this phone. Please type."
+  "note_voice_unavailable": "Voice is not available on this phone. Please type.",
+  "score_title": "My score",
+  "score_this_month": "This month",
+  "score_out_of": "out of 100",
+  "score_rank_label": "Your rank",
+  "score_rank_value": "Rank {rank}",
+  "@score_rank_value": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "score_not_ranked": "Not ranked yet",
+  "score_not_ranked_hint": "Your rank appears after enough trips this month.",
+  "score_speed_title": "Quote speed",
+  "score_speed_value": "You usually reply in {time}",
+  "@score_speed_value": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "score_speed_none": "No quotes sent yet this month",
+  "score_time_sec": "{n} sec",
+  "@score_time_sec": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "score_time_min": "{n} min",
+  "@score_time_min": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "score_time_hr": "{h} hr {m} min",
+  "@score_time_hr": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "score_quoted_label": "Requirements you quoted",
+  "score_reliability_label": "Trips delivered as promised",
+  "score_trips_label": "Trips this month",
+  "score_percent": "{pct}%",
+  "@score_percent": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "score_not_available": "Not available yet",
+  "score_updated": "Updated {time}",
+  "@score_updated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "score_tip": "Quote quickly and deliver on time to climb the ranking.",
+  "score_see_leaderboard": "Top 10 brokers",
+  "leaderboard_title": "Leaderboard",
+  "leaderboard_month": "Month: {month}",
+  "@leaderboard_month": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboard_you": "You",
+  "leaderboard_own_ranked": "Your rank this month: {rank}",
+  "@leaderboard_own_ranked": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboard_own_not_ranked": "Not ranked yet. You have {trips} trips; {min} are needed.",
+  "@leaderboard_own_not_ranked": {
+    "placeholders": {
+      "trips": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboard_trips": "{n} trips",
+  "@leaderboard_trips": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboard_points": "{score} points",
+  "@leaderboard_points": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboard_empty_title": "No ranking yet",
+  "leaderboard_empty_body": "The ranking appears once the month is over.",
+  "leaderboard_not_ranked_count": "{n} more brokers are not ranked yet (too few trips).",
+  "@leaderboard_not_ranked_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ann_title": "Announcements",
+  "ann_new_count": "{n} new",
+  "@ann_new_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ann_new": "New",
+  "ann_read": "Read",
+  "ann_must_read": "Please read",
+  "ann_has_attachment": "Has an attachment",
+  "ann_attachment_note": "This message has an attachment. Ask ATOL or open the web portal to see it.",
+  "ann_empty_title": "No announcements",
+  "ann_empty_body": "Messages from ATOL will appear here.",
+  "ann_detail_title": "Announcement",
+  "ann_open": "Open",
+  "ann_mark_read_saved": "Marked as read. It will be sent when you are online.",
+  "ann_not_saved_offline": "Not opened yet. Connect to the internet to read this message.",
+  "outbox_kind_announcement_read": "Announcement read",
+  "help_title": "Help",
+  "help_show_tour": "Show the tour again",
+  "help_call_helpdesk": "Call helpdesk",
+  "help_no_helpdesk": "Helpdesk number is not available.",
+  "help_call_failed": "Could not open the dialler.",
+  "help_videos_title": "Help videos",
+  "help_videos_empty_title": "No videos yet",
+  "help_videos_empty_body": "Short help videos will appear here.",
+  "help_video_watch": "Watch",
+  "help_video_needs_internet": "This video needs internet.",
+  "help_video_unavailable": "This video cannot be played in the app yet.",
+  "help_tour_unavailable": "There is no tour right now.",
+  "tour_title": "Quick tour",
+  "tour_step_of": "Step {n} of {total}",
+  "@tour_step_of": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tour_next": "Next",
+  "tour_skip": "Skip",
+  "tour_done": "Done",
+  "map_title": "Map",
+  "map_not_configured_title": "Map is not switched on yet",
+  "map_not_configured_body": "Showing a list instead. Tap a job to see your own vehicles and vendors near the pick-up.",
+  "map_empty_title": "Nothing on the map",
+  "map_empty_body": "Open enquiries and placements with a known route appear here.",
+  "map_not_on_map": "{n} without a location",
+  "@map_not_on_map": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "map_kind_enquiry": "Enquiry",
+  "map_kind_placement": "Placement",
+  "nearby_title": "Near the pick-up",
+  "nearby_pickup": "Pick-up: {place}",
+  "@nearby_pickup": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nearby_own_title": "Own vehicles at {place}",
+  "@nearby_own_title": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nearby_own_empty": "No free own vehicle at {place}.",
+  "@nearby_own_empty": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nearby_vendors_title": "Nearest vendors",
+  "nearby_vendors_empty": "No vendor with a known base location.",
+  "nearby_km": "{km} km away",
+  "@nearby_km": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "nearby_open_maps": "Open in Maps app",
+  "nearby_maps_failed": "Could not open the Maps app.",
+  "nearby_vendor_type_owner": "Owner",
+  "nearby_vendor_type_broker": "Broker",
+  "nearby_vendor_type_both": "Broker and owner",
+  "map_route": "{from} to {to}",
+  "@map_route": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  }
 }

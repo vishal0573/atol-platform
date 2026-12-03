@@ -5,16 +5,17 @@ import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
-import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/core/widgets/home_actions.dart';
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/last_updated_note.dart';
 import 'package:atol_mobile/core/widgets/not_sent_chip.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/core/widgets/priority_chip.dart';
+import 'package:atol_mobile/core/widgets/shortcut_tile.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
+import 'package:atol_mobile/features/announcements/data/announcements_providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
@@ -38,6 +39,7 @@ class PartnerRequirementsScreen extends ConsumerWidget {
     final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
     final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
     final list = ref.watch(vendorRequirementsProvider);
+    final unread = ref.watch(unreadAnnouncementsProvider);
     return PushPromptTrigger(
       child: Scaffold(
         appBar: AtolAppBar(
@@ -76,11 +78,33 @@ class PartnerRequirementsScreen extends ConsumerWidget {
                             const LanguageSwitch(),
                             const OutboxStatusBar(),
                             const SizedBox(height: 12),
-                            BigButton(
-                              label: l.quotes_title,
-                              icon: Icons.request_quote_outlined,
-                              outlined: true,
-                              onPressed: () => context.push(Routes.myQuotes),
+                            ShortcutGrid(
+                              children: [
+                                ShortcutTile(
+                                  label: l.quotes_title,
+                                  icon: Icons.request_quote_outlined,
+                                  onTap: () => context.push(Routes.myQuotes),
+                                ),
+                                ShortcutTile(
+                                  label: l.score_title,
+                                  icon: Icons.emoji_events_outlined,
+                                  onTap: () => context.push(Routes.score),
+                                ),
+                                ShortcutTile(
+                                  label: l.ann_title,
+                                  icon: Icons.campaign_outlined,
+                                  badge: unread > 0
+                                      ? l.ann_new_count(unread)
+                                      : null,
+                                  onTap: () =>
+                                      context.push(Routes.announcements),
+                                ),
+                                ShortcutTile(
+                                  label: l.help_title,
+                                  icon: Icons.help_outline,
+                                  onTap: () => context.push(Routes.help),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 12),
                             Text(

@@ -1,8 +1,12 @@
 import 'package:atol_mobile/app/flavors/flavor_routes.dart';
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
+import 'package:atol_mobile/features/announcements/presentation/announcement_detail_screen.dart';
+import 'package:atol_mobile/features/announcements/presentation/announcements_screen.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/dashboard/presentation/management_home_screen.dart';
+import 'package:atol_mobile/features/help/presentation/help_screen.dart';
+import 'package:atol_mobile/features/help/presentation/tour_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notification_permission_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notifications_screen.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_screen.dart';
@@ -53,6 +57,23 @@ abstract final class Routes {
   /// Team: WhatsApp conversations assigned to me.
   static const whatsapp = '/whatsapp';
   static String waThread(String id) => '/whatsapp/$id';
+
+  /// Announcements inbox and one announcement (all flavors, ATOL-619).
+  static const announcements = '/announcements';
+  static String announcement(String id) => '/announcements/$id';
+
+  /// Help centre and the guided tour (all flavors, ATOL-619).
+  static const help = '/help';
+  static const tour = '/tour';
+  static const tourAgain = '/tour?force=1';
+
+  /// Partner: own score and the broker leaderboard (ATOL-604).
+  static const score = '/score';
+  static const leaderboard = '/score/leaderboard';
+
+  /// Team: placements on the map list and "near the pick-up" (ATOL-631).
+  static const map = '/map';
+  static const nearby = '/map/nearby';
 
   /// Partner: one-screen quote on a requirement (edit when [quoteId] is set).
   static String quote(String kind, String id, {String? quoteId}) =>
@@ -154,6 +175,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.notifications,
         builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: Routes.announcements,
+        builder: (_, _) => const AnnouncementsScreen(),
+      ),
+      GoRoute(
+        path: '/announcements/:id',
+        builder: (_, s) =>
+            AnnouncementDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: Routes.help, builder: (_, _) => const HelpScreen()),
+      GoRoute(
+        path: Routes.tour,
+        builder: (_, s) =>
+            TourScreen(force: s.uri.queryParameters['force'] == '1'),
       ),
       GoRoute(path: Routes.outbox, builder: (_, _) => const OutboxScreen()),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),

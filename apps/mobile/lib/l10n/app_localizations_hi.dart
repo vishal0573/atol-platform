@@ -2047,4 +2047,302 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get note_voice_unavailable =>
       'इस फ़ोन में आवाज़ से लिखना उपलब्ध नहीं है। कृपया टाइप करें।';
+
+  @override
+  String get score_title => 'मेरा स्कोर';
+
+  @override
+  String get score_this_month => 'इस महीने';
+
+  @override
+  String get score_out_of => '100 में से';
+
+  @override
+  String get score_rank_label => 'आपकी रैंक';
+
+  @override
+  String score_rank_value(int rank) {
+    return 'रैंक $rank';
+  }
+
+  @override
+  String get score_not_ranked => 'अभी रैंक नहीं';
+
+  @override
+  String get score_not_ranked_hint =>
+      'इस महीने ज़रूरी ट्रिप पूरी होने पर आपकी रैंक दिखेगी।';
+
+  @override
+  String get score_speed_title => 'कोटेशन की गति';
+
+  @override
+  String score_speed_value(String time) {
+    return 'आप आमतौर पर $time में जवाब देते हैं';
+  }
+
+  @override
+  String get score_speed_none => 'इस महीने अभी कोई कोटेशन नहीं भेजा';
+
+  @override
+  String score_time_sec(int n) {
+    return '$n सेकंड';
+  }
+
+  @override
+  String score_time_min(int n) {
+    return '$n मिनट';
+  }
+
+  @override
+  String score_time_hr(int h, int m) {
+    return '$h घंटे $m मिनट';
+  }
+
+  @override
+  String get score_quoted_label => 'आपने इन रिक्वायरमेंट पर कोटेशन भेजा';
+
+  @override
+  String get score_reliability_label => 'वादे के अनुसार पूरी हुई ट्रिप';
+
+  @override
+  String get score_trips_label => 'इस महीने की ट्रिप';
+
+  @override
+  String score_percent(String pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get score_not_available => 'अभी उपलब्ध नहीं';
+
+  @override
+  String score_updated(String time) {
+    return 'अपडेट: $time';
+  }
+
+  @override
+  String get score_tip =>
+      'जल्दी कोटेशन भेजें और समय पर गाड़ी पहुँचाएँ, रैंकिंग ऊपर जाएगी।';
+
+  @override
+  String get score_see_leaderboard => 'टॉप 10 ब्रोकर';
+
+  @override
+  String get leaderboard_title => 'रैंकिंग';
+
+  @override
+  String leaderboard_month(String month) {
+    return 'महीना: $month';
+  }
+
+  @override
+  String get leaderboard_you => 'आप';
+
+  @override
+  String leaderboard_own_ranked(int rank) {
+    return 'इस महीने आपकी रैंक: $rank';
+  }
+
+  @override
+  String leaderboard_own_not_ranked(int trips, int min) {
+    return 'अभी रैंक नहीं। आपकी $trips ट्रिप हुईं; $min चाहिए।';
+  }
+
+  @override
+  String leaderboard_trips(int n) {
+    return '$n ट्रिप';
+  }
+
+  @override
+  String leaderboard_points(String score) {
+    return '$score अंक';
+  }
+
+  @override
+  String get leaderboard_empty_title => 'अभी कोई रैंकिंग नहीं';
+
+  @override
+  String get leaderboard_empty_body => 'महीना पूरा होने पर रैंकिंग दिखेगी।';
+
+  @override
+  String leaderboard_not_ranked_count(int n) {
+    return '$n और ब्रोकर की रैंक नहीं (ट्रिप कम हैं)।';
+  }
+
+  @override
+  String get ann_title => 'घोषणाएँ';
+
+  @override
+  String ann_new_count(int n) {
+    return '$n नई';
+  }
+
+  @override
+  String get ann_new => 'नई';
+
+  @override
+  String get ann_read => 'पढ़ ली';
+
+  @override
+  String get ann_must_read => 'ज़रूर पढ़ें';
+
+  @override
+  String get ann_has_attachment => 'अटैचमेंट है';
+
+  @override
+  String get ann_attachment_note =>
+      'इस संदेश के साथ अटैचमेंट है। देखने के लिए ATOL से पूछें या वेब पोर्टल खोलें।';
+
+  @override
+  String get ann_empty_title => 'कोई घोषणा नहीं';
+
+  @override
+  String get ann_empty_body => 'ATOL के संदेश यहाँ दिखेंगे।';
+
+  @override
+  String get ann_detail_title => 'घोषणा';
+
+  @override
+  String get ann_open => 'खोलें';
+
+  @override
+  String get ann_mark_read_saved =>
+      'पढ़ी हुई मार्क की। इंटरनेट आने पर भेजी जाएगी।';
+
+  @override
+  String get ann_not_saved_offline =>
+      'अभी नहीं खुली। यह संदेश पढ़ने के लिए इंटरनेट जोड़ें।';
+
+  @override
+  String get outbox_kind_announcement_read => 'घोषणा पढ़ी';
+
+  @override
+  String get help_title => 'मदद';
+
+  @override
+  String get help_show_tour => 'टूर फिर से देखें';
+
+  @override
+  String get help_call_helpdesk => 'हेल्पडेस्क को कॉल करें';
+
+  @override
+  String get help_no_helpdesk => 'हेल्पडेस्क का नंबर उपलब्ध नहीं है।';
+
+  @override
+  String get help_call_failed => 'डायलर नहीं खुल सका।';
+
+  @override
+  String get help_videos_title => 'मदद वीडियो';
+
+  @override
+  String get help_videos_empty_title => 'अभी कोई वीडियो नहीं';
+
+  @override
+  String get help_videos_empty_body => 'छोटे मदद वीडियो यहाँ दिखेंगे।';
+
+  @override
+  String get help_video_watch => 'देखें';
+
+  @override
+  String get help_video_needs_internet => 'इस वीडियो के लिए इंटरनेट चाहिए।';
+
+  @override
+  String get help_video_unavailable => 'यह वीडियो अभी ऐप में नहीं चल सकता।';
+
+  @override
+  String get help_tour_unavailable => 'अभी कोई टूर नहीं है।';
+
+  @override
+  String get tour_title => 'छोटा टूर';
+
+  @override
+  String tour_step_of(int n, int total) {
+    return 'चरण $n / $total';
+  }
+
+  @override
+  String get tour_next => 'आगे';
+
+  @override
+  String get tour_skip => 'छोड़ें';
+
+  @override
+  String get tour_done => 'पूरा हुआ';
+
+  @override
+  String get map_title => 'नक्शा';
+
+  @override
+  String get map_not_configured_title => 'नक्शा अभी चालू नहीं है';
+
+  @override
+  String get map_not_configured_body =>
+      'अभी सूची दिख रही है। पिकअप के पास अपनी गाड़ियाँ और वेंडर देखने के लिए किसी काम को दबाएँ।';
+
+  @override
+  String get map_empty_title => 'नक्शे पर कुछ नहीं';
+
+  @override
+  String get map_empty_body =>
+      'रूट की जानकारी वाली खुली एन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।';
+
+  @override
+  String map_not_on_map(int n) {
+    return '$n की लोकेशन नहीं है';
+  }
+
+  @override
+  String get map_kind_enquiry => 'एन्क्वायरी';
+
+  @override
+  String get map_kind_placement => 'प्लेसमेंट';
+
+  @override
+  String get nearby_title => 'पिकअप के पास';
+
+  @override
+  String nearby_pickup(String place) {
+    return 'पिकअप: $place';
+  }
+
+  @override
+  String nearby_own_title(String place) {
+    return '$place में अपनी गाड़ियाँ';
+  }
+
+  @override
+  String nearby_own_empty(String place) {
+    return '$place में कोई खाली अपनी गाड़ी नहीं है।';
+  }
+
+  @override
+  String get nearby_vendors_title => 'सबसे पास के वेंडर';
+
+  @override
+  String get nearby_vendors_empty => 'किसी वेंडर की बेस लोकेशन पता नहीं है।';
+
+  @override
+  String nearby_km(String km) {
+    return '$km किमी दूर';
+  }
+
+  @override
+  String get nearby_open_maps => 'मैप्स ऐप में खोलें';
+
+  @override
+  String get nearby_maps_failed => 'मैप्स ऐप नहीं खुल सका।';
+
+  @override
+  String get nearby_vendor_type_owner => 'मालिक';
+
+  @override
+  String get nearby_vendor_type_broker => 'ब्रोकर';
+
+  @override
+  String get nearby_vendor_type_both => 'ब्रोकर और मालिक';
+
+  @override
+  String map_route(String from, String to) {
+    return '$from से $to';
+  }
 }

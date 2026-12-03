@@ -27,6 +27,7 @@ String outboxKindLabel(AppLocalizations l, OutboxEntry e) =>
       OutboxKind.waReply => l.outbox_kind_wa_reply,
       OutboxKind.enquiry => l.outbox_kind_enquiry,
       OutboxKind.language => l.outbox_kind_language,
+      OutboxKind.announcementRead => l.outbox_kind_announcement_read,
       OutboxKind.other => l.outbox_kind_other,
     };
 

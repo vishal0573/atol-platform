@@ -3642,6 +3642,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice is not available on this phone. Please type.'**
   String get note_voice_unavailable;
+
+  /// No description provided for @score_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My score'**
+  String get score_title;
+
+  /// No description provided for @score_this_month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get score_this_month;
+
+  /// No description provided for @score_out_of.
+  ///
+  /// In en, this message translates to:
+  /// **'out of 100'**
+  String get score_out_of;
+
+  /// No description provided for @score_rank_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rank'**
+  String get score_rank_label;
+
+  /// No description provided for @score_rank_value.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}'**
+  String score_rank_value(int rank);
+
+  /// No description provided for @score_not_ranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ranked yet'**
+  String get score_not_ranked;
+
+  /// No description provided for @score_not_ranked_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rank appears after enough trips this month.'**
+  String get score_not_ranked_hint;
+
+  /// No description provided for @score_speed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote speed'**
+  String get score_speed_title;
+
+  /// No description provided for @score_speed_value.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually reply in {time}'**
+  String score_speed_value(String time);
+
+  /// No description provided for @score_speed_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No quotes sent yet this month'**
+  String get score_speed_none;
+
+  /// No description provided for @score_time_sec.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sec'**
+  String score_time_sec(int n);
+
+  /// No description provided for @score_time_min.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String score_time_min(int n);
+
+  /// No description provided for @score_time_hr.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} hr {m} min'**
+  String score_time_hr(int h, int m);
+
+  /// No description provided for @score_quoted_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements you quoted'**
+  String get score_quoted_label;
+
+  /// No description provided for @score_reliability_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips delivered as promised'**
+  String get score_reliability_label;
+
+  /// No description provided for @score_trips_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips this month'**
+  String get score_trips_label;
+
+  /// No description provided for @score_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String score_percent(String pct);
+
+  /// No description provided for @score_not_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get score_not_available;
+
+  /// No description provided for @score_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String score_updated(String time);
+
+  /// No description provided for @score_tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote quickly and deliver on time to climb the ranking.'**
+  String get score_tip;
+
+  /// No description provided for @score_see_leaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 10 brokers'**
+  String get score_see_leaderboard;
+
+  /// No description provided for @leaderboard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get leaderboard_title;
+
+  /// No description provided for @leaderboard_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month: {month}'**
+  String leaderboard_month(String month);
+
+  /// No description provided for @leaderboard_you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get leaderboard_you;
+
+  /// No description provided for @leaderboard_own_ranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rank this month: {rank}'**
+  String leaderboard_own_ranked(int rank);
+
+  /// No description provided for @leaderboard_own_not_ranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ranked yet. You have {trips} trips; {min} are needed.'**
+  String leaderboard_own_not_ranked(int trips, int min);
+
+  /// No description provided for @leaderboard_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} trips'**
+  String leaderboard_trips(int n);
+
+  /// No description provided for @leaderboard_points.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} points'**
+  String leaderboard_points(String score);
+
+  /// No description provided for @leaderboard_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No ranking yet'**
+  String get leaderboard_empty_title;
+
+  /// No description provided for @leaderboard_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The ranking appears once the month is over.'**
+  String get leaderboard_empty_body;
+
+  /// No description provided for @leaderboard_not_ranked_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more brokers are not ranked yet (too few trips).'**
+  String leaderboard_not_ranked_count(int n);
+
+  /// No description provided for @ann_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get ann_title;
+
+  /// No description provided for @ann_new_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} new'**
+  String ann_new_count(int n);
+
+  /// No description provided for @ann_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get ann_new;
+
+  /// No description provided for @ann_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get ann_read;
+
+  /// No description provided for @ann_must_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read'**
+  String get ann_must_read;
+
+  /// No description provided for @ann_has_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Has an attachment'**
+  String get ann_has_attachment;
+
+  /// No description provided for @ann_attachment_note.
+  ///
+  /// In en, this message translates to:
+  /// **'This message has an attachment. Ask ATOL or open the web portal to see it.'**
+  String get ann_attachment_note;
+
+  /// No description provided for @ann_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements'**
+  String get ann_empty_title;
+
+  /// No description provided for @ann_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from ATOL will appear here.'**
+  String get ann_empty_body;
+
+  /// No description provided for @ann_detail_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get ann_detail_title;
+
+  /// No description provided for @ann_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ann_open;
+
+  /// No description provided for @ann_mark_read_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as read. It will be sent when you are online.'**
+  String get ann_mark_read_saved;
+
+  /// No description provided for @ann_not_saved_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not opened yet. Connect to the internet to read this message.'**
+  String get ann_not_saved_offline;
+
+  /// No description provided for @outbox_kind_announcement_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement read'**
+  String get outbox_kind_announcement_read;
+
+  /// No description provided for @help_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help_title;
+
+  /// No description provided for @help_show_tour.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the tour again'**
+  String get help_show_tour;
+
+  /// No description provided for @help_call_helpdesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Call helpdesk'**
+  String get help_call_helpdesk;
+
+  /// No description provided for @help_no_helpdesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpdesk number is not available.'**
+  String get help_no_helpdesk;
+
+  /// No description provided for @help_call_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the dialler.'**
+  String get help_call_failed;
+
+  /// No description provided for @help_videos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Help videos'**
+  String get help_videos_title;
+
+  /// No description provided for @help_videos_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos yet'**
+  String get help_videos_empty_title;
+
+  /// No description provided for @help_videos_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Short help videos will appear here.'**
+  String get help_videos_empty_body;
+
+  /// No description provided for @help_video_watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get help_video_watch;
+
+  /// No description provided for @help_video_needs_internet.
+  ///
+  /// In en, this message translates to:
+  /// **'This video needs internet.'**
+  String get help_video_needs_internet;
+
+  /// No description provided for @help_video_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This video cannot be played in the app yet.'**
+  String get help_video_unavailable;
+
+  /// No description provided for @help_tour_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no tour right now.'**
+  String get help_tour_unavailable;
+
+  /// No description provided for @tour_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick tour'**
+  String get tour_title;
+
+  /// No description provided for @tour_step_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {total}'**
+  String tour_step_of(int n, int total);
+
+  /// No description provided for @tour_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tour_next;
+
+  /// No description provided for @tour_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tour_skip;
+
+  /// No description provided for @tour_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tour_done;
+
+  /// No description provided for @map_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get map_title;
+
+  /// No description provided for @map_not_configured_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Map is not switched on yet'**
+  String get map_not_configured_title;
+
+  /// No description provided for @map_not_configured_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing a list instead. Tap a job to see your own vehicles and vendors near the pick-up.'**
+  String get map_not_configured_body;
+
+  /// No description provided for @map_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the map'**
+  String get map_empty_title;
+
+  /// No description provided for @map_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open enquiries and placements with a known route appear here.'**
+  String get map_empty_body;
+
+  /// No description provided for @map_not_on_map.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} without a location'**
+  String map_not_on_map(int n);
+
+  /// No description provided for @map_kind_enquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry'**
+  String get map_kind_enquiry;
+
+  /// No description provided for @map_kind_placement.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement'**
+  String get map_kind_placement;
+
+  /// No description provided for @nearby_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Near the pick-up'**
+  String get nearby_title;
+
+  /// No description provided for @nearby_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick-up: {place}'**
+  String nearby_pickup(String place);
+
+  /// No description provided for @nearby_own_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Own vehicles at {place}'**
+  String nearby_own_title(String place);
+
+  /// No description provided for @nearby_own_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No free own vehicle at {place}.'**
+  String nearby_own_empty(String place);
+
+  /// No description provided for @nearby_vendors_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest vendors'**
+  String get nearby_vendors_title;
+
+  /// No description provided for @nearby_vendors_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No vendor with a known base location.'**
+  String get nearby_vendors_empty;
+
+  /// No description provided for @nearby_km.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String nearby_km(String km);
+
+  /// No description provided for @nearby_open_maps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps app'**
+  String get nearby_open_maps;
+
+  /// No description provided for @nearby_maps_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the Maps app.'**
+  String get nearby_maps_failed;
+
+  /// No description provided for @nearby_vendor_type_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get nearby_vendor_type_owner;
+
+  /// No description provided for @nearby_vendor_type_broker.
+  ///
+  /// In en, this message translates to:
+  /// **'Broker'**
+  String get nearby_vendor_type_broker;
+
+  /// No description provided for @nearby_vendor_type_both.
+  ///
+  /// In en, this message translates to:
+  /// **'Broker and owner'**
+  String get nearby_vendor_type_both;
+
+  /// No description provided for @map_route.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String map_route(String from, String to);
 }
 
 class _AppLocalizationsDelegate

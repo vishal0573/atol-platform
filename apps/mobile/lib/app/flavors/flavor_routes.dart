@@ -8,12 +8,17 @@ import 'package:atol_mobile/features/email/presentation/email_list_screen.dart';
 import 'package:atol_mobile/features/email/presentation/email_thread_screen.dart';
 import 'package:atol_mobile/features/enquiries/presentation/enquiry_quick_post_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/fleet_screen.dart';
+import 'package:atol_mobile/features/geo/domain/map_points.dart';
+import 'package:atol_mobile/features/geo/presentation/map_screen.dart';
+import 'package:atol_mobile/features/geo/presentation/nearby_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
 import 'package:atol_mobile/features/quotes/presentation/assisted_quote_screen.dart';
 import 'package:atol_mobile/features/quotes/presentation/my_quotes_screen.dart';
 import 'package:atol_mobile/features/quotes/presentation/quote_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/add_vehicle_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_detail_screen.dart';
+import 'package:atol_mobile/features/scorecard/presentation/leaderboard_screen.dart';
+import 'package:atol_mobile/features/scorecard/presentation/my_score_screen.dart';
 import 'package:atol_mobile/features/tasks/presentation/task_detail_screen.dart';
 import 'package:atol_mobile/features/tasks/presentation/tasks_screen.dart';
 import 'package:atol_mobile/features/team_requirements/domain/team_requirement.dart';
@@ -37,6 +42,11 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     // belongs to, so it opens the list of my quotes.
     GoRoute(path: '/quote/:id', redirect: (_, _) => Routes.myQuotes),
     GoRoute(path: Routes.myQuotes, builder: (_, _) => const MyQuotesScreen()),
+    GoRoute(path: Routes.score, builder: (_, _) => const MyScoreScreen()),
+    GoRoute(
+      path: Routes.leaderboard,
+      builder: (_, _) => const LeaderboardScreen(),
+    ),
     GoRoute(
       path: '/requirements/:kind/:id/quote',
       redirect: (_, s) {
@@ -93,6 +103,12 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
       builder: (_, _) => const EnquiryQuickPostScreen(),
     ),
     GoRoute(path: Routes.fleet, builder: (_, _) => const FleetScreen()),
+    GoRoute(path: Routes.map, builder: (_, _) => const MapScreen()),
+    GoRoute(
+      path: Routes.nearby,
+      redirect: (_, s) => s.extra is MapRequirement ? null : Routes.map,
+      builder: (_, s) => NearbyScreen(requirement: s.extra! as MapRequirement),
+    ),
     GoRoute(
       path: Routes.vendors,
       builder: (_, _) => const VendorFinderScreen(),
