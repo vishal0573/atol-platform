@@ -39,7 +39,13 @@ export function disableBrowserAlerts(): void {
 }
 
 /** Never throws: an alert that cannot be shown must not break the app. */
-export function showDesktopAlert(n: { title: string; body: string; critical?: boolean }): void {
+export function showDesktopAlert(n: {
+  id?: string;
+  title: string;
+  body: string;
+  critical?: boolean;
+  deepLink?: string | null;
+}): void {
   try {
     const bridge = window.atolDesktop?.notify;
     if (bridge) {

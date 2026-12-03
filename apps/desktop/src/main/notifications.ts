@@ -1,26 +1,52 @@
-import { ipcMain, Notification } from 'electron';
+import { Notification } from 'electron';
 import log from 'electron-log/main';
 import { IPC, type DesktopNotification } from '../shared';
-import { showMainWindow } from './window';
+import { tr } from './i18n';
+import { isSafeDeepLink } from './security';
+import { getMainWindow, showMainWindow } from './window';
 
-/**
- * Native notification bridge (stub). The renderer calls window.atolDesktop.notify(...); the main
- * process shows an OS notification and focuses the window on click. Persistent critical alerts and
- * the socket-driven feed arrive with the notification module.
- */
-export function registerNotificationBridge(): void {
-  ipcMain.handle(IPC.notify, (_event, payload: DesktopNotification): boolean => {
-    if (!payload || typeof payload.title !== 'string' || typeof payload.body !== 'string')
-      return false;
-    if (!Notification.isSupported()) return false;
-    const n = new Notification({
-      title: payload.title.slice(0, 120),
-      body: payload.body.slice(0, 400),
-      urgency: payload.critical ? 'critical' : 'normal',
-    });
-    n.on('click', showMainWindow);
-    n.show();
-    log.info('notification shown', { critical: !!payload.critical });
-    return true;
+// Keep references: a garbage-collected Notification loses its click handler.
+const active = new Map<string, Notification>();
+let seq = 0;
+
+const xmlEscape = (s: string): string => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Windows toast that stays on screen (scenario=reminder) for critical alerts. */
+function criticalToast(title: string, body: string): string {
+  return (
+    '<toast scenario="reminder"><visual><binding template="ToastGeneric">' +
+    `<text>${xmlEscape(title)}</text><text>${xmlEscape(body)}</text></binding></visual>` +
+    `<actions><action content="${xmlEscape(tr('dismiss'))}" arguments="dismiss" activationType="system"/></actions>` +
+    '<audio src="ms-winsoundevent:Notification.Reminder"/></toast>'
+  );
+}
+
+/** Focus the window and ask the web app to open the item's deep link. */
+export function openDeepLink(link: string | null | undefined): void {
+  showMainWindow();
+  if (isSafeDeepLink(link)) getMainWindow()?.webContents.send(IPC.notificationClick, link);
+}
+
+export function showNativeNotification(p: DesktopNotification): boolean {
+  if (!Notification.isSupported()) return false;
+  const key = p.id ?? `n${++seq}`;
+  active.get(key)?.close();
+  const title = p.title.slice(0, 120);
+  const body = p.body.slice(0, 400);
+  const critical = !!p.critical && process.platform === 'win32';
+  const n = new Notification({
+    title,
+    body,
+    urgency: p.critical ? 'critical' : 'normal',
+    ...(critical ? { toastXml: criticalToast(title, body) } : {}),
   });
+  n.on('click', () => {
+    active.delete(key);
+    openDeepLink(p.deepLink);
+  });
+  n.on('close', () => active.delete(key));
+  active.set(key, n);
+  n.show();
+  log.info('notification shown', { critical: !!p.critical, hasLink: isSafeDeepLink(p.deepLink) });
+  return true;
 }

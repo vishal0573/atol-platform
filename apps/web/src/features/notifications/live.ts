@@ -21,7 +21,12 @@ export function useNotificationLive(): { connected: boolean } {
         else void qc.invalidateQueries({ queryKey: notifKeys.count });
         void qc.invalidateQueries({ queryKey: ['notifications', 'feed'] });
         const txt = notificationText(p, t);
-        showDesktopAlert({ ...txt, critical: p.severity === 'CRITICAL' });
+        showDesktopAlert({
+          ...txt,
+          id: p.id,
+          deepLink: p.deepLink,
+          critical: p.severity === 'CRITICAL',
+        });
       },
       'notification.count': (p: { unreadCount?: number }) => {
         if (typeof p.unreadCount === 'number') qc.setQueryData(notifKeys.count, p.unreadCount);

@@ -6,3 +6,8 @@ coverage
 docs
 apps/mobile
 **/generated
+apps/web/e2e/.results
+apps/web/e2e/.report
+apps/desktop/resources/web
+apps/desktop/release
+apps/desktop/test-results

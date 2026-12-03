@@ -15,7 +15,9 @@ const listeners = new Set<(connected: boolean) => void>();
 
 function wsUrl(): string {
   const configured = import.meta.env.VITE_WS_URL as string | undefined;
-  return `${configured ?? window.location.origin}/live`;
+  // Desktop shell serving the bundled build has no API origin of its own: it passes the channel socket URL.
+  const desktop = window.atolDesktop?.socketUrl;
+  return `${desktop ?? configured ?? window.location.origin}/live`;
 }
 
 function open(): Socket {

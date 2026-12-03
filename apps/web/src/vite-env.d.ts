@@ -16,6 +16,26 @@ interface Window {
   atolDesktop?: {
     platform: string;
     appVersion: string;
-    notify: (n: { title: string; body: string; critical?: boolean }) => Promise<boolean>;
+    channel: 'staging' | 'stable';
+    /** Socket.IO base URL when the portal is served from the bundled files; null otherwise. */
+    socketUrl: string | null;
+    notify: (n: {
+      id?: string;
+      title: string;
+      body: string;
+      critical?: boolean;
+      deepLink?: string | null;
+    }) => Promise<boolean>;
+    setBadge: (count: number) => Promise<boolean>;
+    setLanguage: (lang: 'en' | 'hi') => Promise<boolean>;
+    onNotificationClick: (cb: (deepLink: string) => void) => () => void;
+    update: {
+      getStatus: () => Promise<{ update: DesktopUpdateStatus }>;
+      check: () => Promise<DesktopUpdateStatus>;
+      install: () => Promise<boolean>;
+      onStatus: (cb: (s: DesktopUpdateStatus) => void) => () => void;
+    };
   };
 }
+
+type DesktopUpdateStatus = { state: string; version?: string; percent?: number; message?: string };

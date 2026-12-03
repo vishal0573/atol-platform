@@ -7,19 +7,28 @@ directories:
 files:
   - out/**
   - package.json
+extraResources:
+  - from: resources
+    to: .
+    filter:
+      - '**/*'
+      - '!icon.png'
 asar: true
 win:
   target:
     - target: nsis
       arch: [x64]
-  # Installer icon: replace with a multi-size .ico (256px) before packaging; PNG source is resources/icon.png.
-  icon: resources/icon.png
+  icon: resources/icons/icon.ico
+  # Windows only for now; the macOS target is an open question with the client.
 nsis:
   oneClick: false
-  perMachine: false # per-user by default; users can choose per-machine
-  allowToChangeInstallationDirectory: true
+  perMachine: false # per-user install under %LOCALAPPDATA%: no admin rights, in-place updates
+  allowElevation: false
+  allowToChangeInstallationDirectory: false
   deleteAppDataOnUninstall: false
+  artifactName: ATOL-Setup-${version}.${ext}
 # Code signing: set CSC_LINK / CSC_KEY_PASSWORD in the environment (never in git).
+# Embedded updater metadata only; the runtime feed URL per channel comes from resources/channels.json.
 publish:
   provider: generic
-  url: https://updates.example.invalid/desktop # replaced by the real update host in deployment config
+  url: https://updates.example.invalid/desktop/stable

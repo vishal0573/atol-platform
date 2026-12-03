@@ -44,3 +44,7 @@ logs/
 uploads/
 backups/
 .install-lock/
+
+# Playwright output (apps/web/e2e)
+apps/web/e2e/.results/
+apps/web/e2e/.report/

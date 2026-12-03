@@ -1,0 +1,12 @@
+{
+  "staging": {
+    "apiBaseUrl": "https://api.staging.example.invalid",
+    "socketUrl": "https://api.staging.example.invalid",
+    "updateUrl": "https://updates.example.invalid/desktop/staging"
+  },
+  "stable": {
+    "apiBaseUrl": "https://api.example.invalid",
+    "socketUrl": "https://api.example.invalid",
+    "updateUrl": "https://updates.example.invalid/desktop/stable"
+  }
+}

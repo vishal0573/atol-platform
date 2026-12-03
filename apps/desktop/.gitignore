@@ -1,0 +1,5 @@
+release/
+out/
+resources/web/
+test-results/
+playwright-report/

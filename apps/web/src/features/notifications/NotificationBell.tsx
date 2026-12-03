@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { useBp } from '@/hooks/useBp';
+import { useDesktopBridge } from '@/lib/desktop';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { notifKeys, useNotificationFeed, useUnreadCount } from './api';
 import { useNotificationLive } from './live';
@@ -33,6 +34,7 @@ export function NotificationBell() {
   const feed = useNotificationFeed({ limit: 8 }, open);
   const markAll = useMarkAllRead();
   const unread = count.data ?? 0;
+  useDesktopBridge(unread);
   const items = feed.data?.pages[0]?.data ?? [];
   const width = bp === 'xs' ? 'min(92vw, 360px)' : 380;
 
