@@ -2892,6 +2892,708 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A message you sent could not be delivered (code {code}).'**
   String notif_message_failed_body(String code);
+
+  /// No description provided for @translate_to_hindi.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to Hindi'**
+  String get translate_to_hindi;
+
+  /// No description provided for @translate_to_english.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to English'**
+  String get translate_to_english;
+
+  /// No description provided for @translate_hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide translation'**
+  String get translate_hide;
+
+  /// No description provided for @translate_suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation (a suggestion, please check)'**
+  String get translate_suggestion;
+
+  /// No description provided for @kpi_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Key figures'**
+  String get kpi_title;
+
+  /// No description provided for @kpi_period.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures from {from} to {to}'**
+  String kpi_period(String from, String to);
+
+  /// No description provided for @kpi_open_enquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'Open enquiries'**
+  String get kpi_open_enquiries;
+
+  /// No description provided for @kpi_open_placements.
+  ///
+  /// In en, this message translates to:
+  /// **'Open placements'**
+  String get kpi_open_placements;
+
+  /// No description provided for @kpi_enquiries_received.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries received'**
+  String get kpi_enquiries_received;
+
+  /// No description provided for @kpi_enquiry_conversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries turned into business'**
+  String get kpi_enquiry_conversion;
+
+  /// No description provided for @kpi_placement_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Placements done'**
+  String get kpi_placement_success;
+
+  /// No description provided for @kpi_pct.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String kpi_pct(String value);
+
+  /// No description provided for @kpi_on_target.
+  ///
+  /// In en, this message translates to:
+  /// **'On target'**
+  String get kpi_on_target;
+
+  /// No description provided for @kpi_below_target.
+  ///
+  /// In en, this message translates to:
+  /// **'Below target'**
+  String get kpi_below_target;
+
+  /// No description provided for @funnel_enquiry_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries funnel'**
+  String get funnel_enquiry_title;
+
+  /// No description provided for @funnel_placement_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Placements funnel'**
+  String get funnel_placement_title;
+
+  /// No description provided for @funnel_received.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get funnel_received;
+
+  /// No description provided for @funnel_good_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Good rate found'**
+  String get funnel_good_rate;
+
+  /// No description provided for @funnel_rate_in_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate sent in time'**
+  String get funnel_rate_in_time;
+
+  /// No description provided for @funnel_rate_not_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate not updated'**
+  String get funnel_rate_not_updated;
+
+  /// No description provided for @funnel_converted.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned into business'**
+  String get funnel_converted;
+
+  /// No description provided for @funnel_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get funnel_requested;
+
+  /// No description provided for @funnel_placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get funnel_placed;
+
+  /// No description provided for @funnel_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly placed'**
+  String get funnel_partial;
+
+  /// No description provided for @funnel_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get funnel_failed;
+
+  /// No description provided for @funnel_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get funnel_open;
+
+  /// No description provided for @red_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention now'**
+  String get red_title;
+
+  /// No description provided for @red_escalations.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalated to level 2'**
+  String get red_escalations;
+
+  /// No description provided for @red_rate_not_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate not updated'**
+  String get red_rate_not_updated;
+
+  /// No description provided for @red_overdue_placements.
+  ///
+  /// In en, this message translates to:
+  /// **'Placements past the deadline'**
+  String get red_overdue_placements;
+
+  /// No description provided for @red_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get red_other;
+
+  /// No description provided for @red_none.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is late. All good.'**
+  String get red_none;
+
+  /// No description provided for @red_more.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String red_more(int count);
+
+  /// No description provided for @red_since.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting since {time}'**
+  String red_since(String time);
+
+  /// No description provided for @briefing_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s briefing'**
+  String get briefing_title;
+
+  /// No description provided for @briefing_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline and no saved briefing is on this phone. It will load when you are online.'**
+  String get briefing_offline;
+
+  /// No description provided for @briefing_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The briefing is not available right now. The figures below are still up to date.'**
+  String get briefing_unavailable;
+
+  /// No description provided for @briefing_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s briefing is not ready yet.'**
+  String get briefing_not_ready;
+
+  /// No description provided for @briefing_source_ai.
+  ///
+  /// In en, this message translates to:
+  /// **'Written with AI from the figures. Please check.'**
+  String get briefing_source_ai;
+
+  /// No description provided for @briefing_source_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'A plain list of today\'s figures.'**
+  String get briefing_source_plain;
+
+  /// No description provided for @briefing_read_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Read all'**
+  String get briefing_read_all;
+
+  /// No description provided for @briefing_show_less.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get briefing_show_less;
+
+  /// No description provided for @email_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered emails'**
+  String get email_card_title;
+
+  /// No description provided for @email_unanswered_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unanswered emails} =1{1 email waiting for a reply} other{{count} emails waiting for a reply}}'**
+  String email_unanswered_count(int count);
+
+  /// No description provided for @email_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get email_overdue;
+
+  /// No description provided for @email_urgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get email_urgent;
+
+  /// No description provided for @email_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for reply'**
+  String get email_waiting;
+
+  /// No description provided for @email_reply_due.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply due {time}'**
+  String email_reply_due(String time);
+
+  /// No description provided for @email_not_connected_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is not connected'**
+  String get email_not_connected_title;
+
+  /// No description provided for @email_not_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is not switched on yet. Everything else works. Ask your administrator to connect the mailbox.'**
+  String get email_not_connected;
+
+  /// No description provided for @email_list_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered emails'**
+  String get email_list_title;
+
+  /// No description provided for @email_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get email_filter_all;
+
+  /// No description provided for @email_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No emails waiting'**
+  String get email_empty_title;
+
+  /// No description provided for @email_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Every email has a reply.'**
+  String get email_empty_body;
+
+  /// No description provided for @email_thread_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Email summary'**
+  String get email_thread_title;
+
+  /// No description provided for @email_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String email_owner(String name);
+
+  /// No description provided for @email_message_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} messages in this thread'**
+  String email_message_count(String count);
+
+  /// No description provided for @email_summary_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get email_summary_title;
+
+  /// No description provided for @email_summary_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by AI. A suggestion, please check.'**
+  String get email_summary_note;
+
+  /// No description provided for @email_summary_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary yet. Tap the button to get one.'**
+  String get email_summary_none;
+
+  /// No description provided for @email_summarise.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise this email'**
+  String get email_summarise;
+
+  /// No description provided for @email_summarise_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise again'**
+  String get email_summarise_again;
+
+  /// No description provided for @email_last_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest message'**
+  String get email_last_message;
+
+  /// No description provided for @email_reply_on_web.
+  ///
+  /// In en, this message translates to:
+  /// **'To reply or assign, use the web portal.'**
+  String get email_reply_on_web;
+
+  /// No description provided for @finder_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor finder'**
+  String get finder_title;
+
+  /// No description provided for @finder_route.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get finder_route;
+
+  /// No description provided for @finder_period_this_month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get finder_period_this_month;
+
+  /// No description provided for @finder_period_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String finder_period_months(int count);
+
+  /// No description provided for @finder_start_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a route and vehicle'**
+  String get finder_start_title;
+
+  /// No description provided for @finder_start_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Past vendors will be listed, cheapest first.'**
+  String get finder_start_body;
+
+  /// No description provided for @finder_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No vendors with history'**
+  String get finder_empty_title;
+
+  /// No description provided for @finder_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a longer period, or find vendors from the requirement.'**
+  String get finder_empty_body;
+
+  /// No description provided for @finder_lowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get finder_lowest;
+
+  /// No description provided for @finder_average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get finder_average;
+
+  /// No description provided for @finder_last.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get finder_last;
+
+  /// No description provided for @finder_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String finder_trips(int count);
+
+  /// No description provided for @finder_last_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Last trip {date}'**
+  String finder_last_trip(String date);
+
+  /// No description provided for @finder_score.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}'**
+  String finder_score(int score);
+
+  /// No description provided for @finder_nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby route'**
+  String get finder_nearby;
+
+  /// No description provided for @finder_nearby_via.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby route: {route}'**
+  String finder_nearby_via(String route);
+
+  /// No description provided for @finder_low_sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Few trips, treat with care'**
+  String get finder_low_sample;
+
+  /// No description provided for @finder_call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get finder_call;
+
+  /// No description provided for @finder_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get finder_whatsapp;
+
+  /// No description provided for @finder_no_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number saved for this vendor.'**
+  String get finder_no_phone;
+
+  /// No description provided for @finder_wa_opted_out.
+  ///
+  /// In en, this message translates to:
+  /// **'This vendor has stopped WhatsApp messages.'**
+  String get finder_wa_opted_out;
+
+  /// No description provided for @finder_wa_no_number.
+  ///
+  /// In en, this message translates to:
+  /// **'No WhatsApp number saved for this vendor.'**
+  String get finder_wa_no_number;
+
+  /// No description provided for @finder_no_number.
+  ///
+  /// In en, this message translates to:
+  /// **'No number to open for this vendor.'**
+  String get finder_no_number;
+
+  /// No description provided for @finder_cannot_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone or WhatsApp on this device.'**
+  String get finder_cannot_open;
+
+  /// No description provided for @finder_needs_internet.
+  ///
+  /// In en, this message translates to:
+  /// **'You need internet to call from here. Every call is recorded.'**
+  String get finder_needs_internet;
+
+  /// No description provided for @outbox_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsent items'**
+  String get outbox_title;
+
+  /// No description provided for @outbox_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is sent'**
+  String get outbox_empty_title;
+
+  /// No description provided for @outbox_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting on this phone.'**
+  String get outbox_empty_body;
+
+  /// No description provided for @outbox_send_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get outbox_send_now;
+
+  /// No description provided for @outbox_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get outbox_discard;
+
+  /// No description provided for @outbox_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this item?'**
+  String get outbox_discard_title;
+
+  /// No description provided for @outbox_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'It will not be sent. This cannot be undone.'**
+  String get outbox_discard_body;
+
+  /// No description provided for @outbox_waiting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent - will send when online'**
+  String get outbox_waiting_title;
+
+  /// No description provided for @outbox_waiting_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no internet. It will be sent by itself, only once.'**
+  String get outbox_waiting_offline;
+
+  /// No description provided for @outbox_failed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send'**
+  String get outbox_failed_title;
+
+  /// No description provided for @outbox_failed_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept it. Tap Try again.'**
+  String get outbox_failed_generic;
+
+  /// No description provided for @outbox_conflict_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed before it could be sent'**
+  String get outbox_conflict_title;
+
+  /// No description provided for @outbox_kind_quote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get outbox_kind_quote;
+
+  /// No description provided for @outbox_kind_quote_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote change'**
+  String get outbox_kind_quote_change;
+
+  /// No description provided for @outbox_kind_quote_withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote withdrawn'**
+  String get outbox_kind_quote_withdraw;
+
+  /// No description provided for @outbox_kind_quote_decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote declined'**
+  String get outbox_kind_quote_decline;
+
+  /// No description provided for @outbox_kind_task_ack.
+  ///
+  /// In en, this message translates to:
+  /// **'Task acknowledged'**
+  String get outbox_kind_task_ack;
+
+  /// No description provided for @outbox_kind_task_escalate.
+  ///
+  /// In en, this message translates to:
+  /// **'Task escalated'**
+  String get outbox_kind_task_escalate;
+
+  /// No description provided for @outbox_kind_fleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle status'**
+  String get outbox_kind_fleet;
+
+  /// No description provided for @outbox_kind_wa_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp reply'**
+  String get outbox_kind_wa_reply;
+
+  /// No description provided for @outbox_kind_enquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry'**
+  String get outbox_kind_enquiry;
+
+  /// No description provided for @outbox_kind_language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language setting'**
+  String get outbox_kind_language;
+
+  /// No description provided for @outbox_kind_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get outbox_kind_other;
+
+  /// No description provided for @note_voice_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the note'**
+  String get note_voice_tooltip;
+
+  /// No description provided for @note_voice_listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Say your note.'**
+  String get note_voice_listening;
+
+  /// No description provided for @note_voice_heard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard this. Please check the text.'**
+  String get note_voice_heard;
+
+  /// No description provided for @note_voice_not_understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not hear anything. Speak again or type.'**
+  String get note_voice_not_understood;
+
+  /// No description provided for @note_voice_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not available on this phone. Please type.'**
+  String get note_voice_unavailable;
 }
 
 class _AppLocalizationsDelegate

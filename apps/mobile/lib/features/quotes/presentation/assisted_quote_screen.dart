@@ -8,6 +8,7 @@ import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
 import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/core/widgets/rate_field.dart';
+import 'package:atol_mobile/core/widgets/voice_note_field.dart';
 import 'package:atol_mobile/features/enquiries/domain/pick_option.dart';
 import 'package:atol_mobile/features/enquiries/presentation/picker_screen.dart';
 import 'package:atol_mobile/features/quotes/data/quotes_providers.dart';
@@ -291,14 +292,10 @@ class _AssistedQuoteScreenState extends ConsumerState<AssistedQuoteScreen> {
                     }),
                   ),
                   const SizedBox(height: 20),
-                  TextFormField(
+                  VoiceNoteField(
                     controller: _note,
                     maxLength: 200,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      labelText: l.assist_note_label,
-                      prefixIcon: const Icon(Icons.notes),
-                    ),
+                    labelText: l.assist_note_label,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),

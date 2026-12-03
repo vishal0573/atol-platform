@@ -19,6 +19,7 @@ import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/core/widgets/rate_field.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
+import 'package:atol_mobile/core/widgets/voice_note_field.dart';
 import 'package:atol_mobile/features/quotes/data/quotes_providers.dart';
 import 'package:atol_mobile/features/quotes/data/quotes_repository.dart';
 import 'package:atol_mobile/features/quotes/domain/quote_models.dart';
@@ -487,17 +488,13 @@ class _QuoteScreenState extends ConsumerState<QuoteScreen> {
             }),
           ),
           const SizedBox(height: 20),
-          TextFormField(
+          VoiceNoteField(
             controller: _remarks,
             enabled: canEdit,
             maxLength: 500,
             maxLines: 3,
             minLines: 2,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l.quote_remarks_label,
-              prefixIcon: const Icon(Icons.notes),
-            ),
+            labelText: l.quote_remarks_label,
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),

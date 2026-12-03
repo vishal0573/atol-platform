@@ -925,5 +925,216 @@
         "type": "String"
       }
     }
-  }
+  },
+  "translate_to_hindi": "Translate to Hindi",
+  "translate_to_english": "Translate to English",
+  "translate_hide": "Hide translation",
+  "translate_suggestion": "Translation (a suggestion, please check)",
+  "kpi_title": "Key figures",
+  "kpi_period": "Figures from {from} to {to}",
+  "@kpi_period": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "kpi_open_enquiries": "Open enquiries",
+  "kpi_open_placements": "Open placements",
+  "kpi_enquiries_received": "Enquiries received",
+  "kpi_enquiry_conversion": "Enquiries turned into business",
+  "kpi_placement_success": "Placements done",
+  "kpi_pct": "{value}%",
+  "@kpi_pct": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kpi_on_target": "On target",
+  "kpi_below_target": "Below target",
+  "funnel_enquiry_title": "Enquiries funnel",
+  "funnel_placement_title": "Placements funnel",
+  "funnel_received": "Received",
+  "funnel_good_rate": "Good rate found",
+  "funnel_rate_in_time": "Rate sent in time",
+  "funnel_rate_not_updated": "Rate not updated",
+  "funnel_converted": "Turned into business",
+  "funnel_requested": "Requested",
+  "funnel_placed": "Placed",
+  "funnel_partial": "Partly placed",
+  "funnel_failed": "Failed",
+  "funnel_open": "Still open",
+  "red_title": "Needs attention now",
+  "red_escalations": "Escalated to level 2",
+  "red_rate_not_updated": "Rate not updated",
+  "red_overdue_placements": "Placements past the deadline",
+  "red_other": "Needs attention",
+  "red_none": "Nothing is late. All good.",
+  "red_more": "{count} more",
+  "@red_more": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "red_since": "Waiting since {time}",
+  "@red_since": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefing_title": "Today's briefing",
+  "briefing_offline": "You are offline and no saved briefing is on this phone. It will load when you are online.",
+  "briefing_unavailable": "The briefing is not available right now. The figures below are still up to date.",
+  "briefing_not_ready": "Today's briefing is not ready yet.",
+  "briefing_source_ai": "Written with AI from the figures. Please check.",
+  "briefing_source_plain": "A plain list of today's figures.",
+  "briefing_read_all": "Read all",
+  "briefing_show_less": "Show less",
+  "email_card_title": "Unanswered emails",
+  "email_unanswered_count": "{count, plural, =0{No unanswered emails} =1{1 email waiting for a reply} other{{count} emails waiting for a reply}}",
+  "@email_unanswered_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "email_overdue": "Overdue",
+  "email_urgent": "Urgent",
+  "email_waiting": "Waiting for reply",
+  "email_reply_due": "Reply due {time}",
+  "@email_reply_due": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "email_not_connected_title": "Email is not connected",
+  "email_not_connected": "Email is not switched on yet. Everything else works. Ask your administrator to connect the mailbox.",
+  "email_list_title": "Unanswered emails",
+  "email_filter_all": "All",
+  "email_empty_title": "No emails waiting",
+  "email_empty_body": "Every email has a reply.",
+  "email_thread_title": "Email summary",
+  "email_owner": "Owner: {name}",
+  "@email_owner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "email_message_count": "{count} messages in this thread",
+  "@email_message_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "email_summary_title": "Summary",
+  "email_summary_note": "Written by AI. A suggestion, please check.",
+  "email_summary_none": "No summary yet. Tap the button to get one.",
+  "email_summarise": "Summarise this email",
+  "email_summarise_again": "Summarise again",
+  "email_last_message": "Latest message",
+  "email_reply_on_web": "To reply or assign, use the web portal.",
+  "finder_title": "Vendor finder",
+  "finder_route": "Route",
+  "finder_period_this_month": "This month",
+  "finder_period_months": "{count} months",
+  "@finder_period_months": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finder_start_title": "Choose a route and vehicle",
+  "finder_start_body": "Past vendors will be listed, cheapest first.",
+  "finder_empty_title": "No vendors with history",
+  "finder_empty_body": "Try a longer period, or find vendors from the requirement.",
+  "finder_lowest": "Lowest",
+  "finder_average": "Average",
+  "finder_last": "Last",
+  "finder_trips": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@finder_trips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finder_last_trip": "Last trip {date}",
+  "@finder_last_trip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finder_score": "Score {score}",
+  "@finder_score": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "finder_nearby": "Nearby route",
+  "finder_nearby_via": "Nearby route: {route}",
+  "@finder_nearby_via": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "finder_low_sample": "Few trips, treat with care",
+  "finder_call": "Call",
+  "finder_whatsapp": "WhatsApp",
+  "finder_no_phone": "No phone number saved for this vendor.",
+  "finder_wa_opted_out": "This vendor has stopped WhatsApp messages.",
+  "finder_wa_no_number": "No WhatsApp number saved for this vendor.",
+  "finder_no_number": "No number to open for this vendor.",
+  "finder_cannot_open": "Could not open the phone or WhatsApp on this device.",
+  "finder_needs_internet": "You need internet to call from here. Every call is recorded.",
+  "outbox_title": "Unsent items",
+  "outbox_empty_title": "Everything is sent",
+  "outbox_empty_body": "Nothing is waiting on this phone.",
+  "outbox_send_now": "Send now",
+  "outbox_discard": "Discard",
+  "outbox_discard_title": "Discard this item?",
+  "outbox_discard_body": "It will not be sent. This cannot be undone.",
+  "outbox_waiting_title": "Not sent - will send when online",
+  "outbox_waiting_offline": "There is no internet. It will be sent by itself, only once.",
+  "outbox_failed_title": "Could not send",
+  "outbox_failed_generic": "The server did not accept it. Tap Try again.",
+  "outbox_conflict_title": "Closed before it could be sent",
+  "outbox_kind_quote": "Quote",
+  "outbox_kind_quote_change": "Quote change",
+  "outbox_kind_quote_withdraw": "Quote withdrawn",
+  "outbox_kind_quote_decline": "Quote declined",
+  "outbox_kind_task_ack": "Task acknowledged",
+  "outbox_kind_task_escalate": "Task escalated",
+  "outbox_kind_fleet": "Vehicle status",
+  "outbox_kind_wa_reply": "WhatsApp reply",
+  "outbox_kind_enquiry": "Enquiry",
+  "outbox_kind_language": "Language setting",
+  "outbox_kind_other": "Update",
+  "note_voice_tooltip": "Say the note",
+  "note_voice_listening": "Listening. Say your note.",
+  "note_voice_heard": "Heard this. Please check the text.",
+  "note_voice_not_understood": "Could not hear anything. Speak again or type.",
+  "note_voice_unavailable": "Voice is not available on this phone. Please type."
 }

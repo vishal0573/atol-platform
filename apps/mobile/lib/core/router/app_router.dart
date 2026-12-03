@@ -2,9 +2,10 @@ import 'package:atol_mobile/app/flavors/flavor_routes.dart';
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
-import 'package:atol_mobile/features/home/presentation/home_screen.dart';
+import 'package:atol_mobile/features/dashboard/presentation/management_home_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notification_permission_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notifications_screen.dart';
+import 'package:atol_mobile/features/outbox/presentation/outbox_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/partner_requirements_screen.dart';
 import 'package:atol_mobile/features/team_requirements/presentation/team_home_screen.dart';
@@ -38,6 +39,16 @@ abstract final class Routes {
   /// Team and management: tasks.
   static const tasks = '/tasks';
   static String task(String id) => '/task/$id';
+
+  /// Team: vendor finder (ATOL-523).
+  static const vendors = '/vendors';
+
+  /// Management: unanswered emails and one thread's summary (ATOL-509).
+  static const emails = '/emails';
+  static String emailThread(String id) => '/emails/$id';
+
+  /// Unsent items (all flavors).
+  static const outbox = '/outbox';
 
   /// Team: WhatsApp conversations assigned to me.
   static const whatsapp = '/whatsapp';
@@ -133,7 +144,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => switch (config.flavor) {
           Flavor.partner => const PartnerRequirementsScreen(),
           Flavor.team => const TeamHomeScreen(),
-          Flavor.management => const HomeScreen(),
+          Flavor.management => const ManagementHomeScreen(),
         },
       ),
       GoRoute(
@@ -144,6 +155,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.notifications,
         builder: (_, _) => const NotificationsScreen(),
       ),
+      GoRoute(path: Routes.outbox, builder: (_, _) => const OutboxScreen()),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       ...flavorRoutes(config.flavor),
     ],

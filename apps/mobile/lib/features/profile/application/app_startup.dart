@@ -7,6 +7,7 @@ import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/notifications/application/push_providers.dart';
 import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Human label of this phone for the device list (for example "Samsung SM-A515F").
@@ -57,10 +58,27 @@ final appStartupProvider = Provider<void>((ref) {
     } on Object {
       // Offline or rejected: retried at next start; not fatal.
     }
+    unawaited(outbox.purgeSent().then((_) {}).catchError((_) {}));
     unawaited(outbox.flush(ref.read(dioProvider)).catchError((_) {}));
   }
 
+  // Send queued writes whenever the app comes back to the front.
+  final lifecycle = AppLifecycleListener(
+    onResume: () {
+      if (ref.read(sessionControllerProvider).status ==
+          SessionStatus.authenticated) {
+        unawaited(
+          ref
+              .read(outboxRepositoryProvider)
+              .flush(ref.read(dioProvider))
+              .catchError((_) {}),
+        );
+      }
+    },
+  );
+
   ref
+    ..onDispose(lifecycle.dispose)
     ..listen<Session>(sessionControllerProvider, (prev, s) {
       if (s.status == SessionStatus.authenticated &&
           prev?.status != SessionStatus.authenticated) {

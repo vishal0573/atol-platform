@@ -1615,4 +1615,408 @@ class AppLocalizationsHi extends AppLocalizations {
   String notif_message_failed_body(String code) {
     return 'आपका भेजा संदेश नहीं पहुँचा (कोड $code)।';
   }
+
+  @override
+  String get translate_to_hindi => 'हिन्दी में अनुवाद करें';
+
+  @override
+  String get translate_to_english => 'अंग्रेज़ी में अनुवाद करें';
+
+  @override
+  String get translate_hide => 'अनुवाद छिपाएँ';
+
+  @override
+  String get translate_suggestion => 'अनुवाद (सुझाव है, कृपया जाँच लें)';
+
+  @override
+  String get kpi_title => 'मुख्य आँकड़े';
+
+  @override
+  String kpi_period(String from, String to) {
+    return '$from से $to तक के आँकड़े';
+  }
+
+  @override
+  String get kpi_open_enquiries => 'खुली पूछताछ';
+
+  @override
+  String get kpi_open_placements => 'खुले प्लेसमेंट';
+
+  @override
+  String get kpi_enquiries_received => 'मिली पूछताछ';
+
+  @override
+  String get kpi_enquiry_conversion => 'बिज़नेस में बदली पूछताछ';
+
+  @override
+  String get kpi_placement_success => 'सफल प्लेसमेंट';
+
+  @override
+  String kpi_pct(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get kpi_on_target => 'लक्ष्य पूरा';
+
+  @override
+  String get kpi_below_target => 'लक्ष्य से कम';
+
+  @override
+  String get funnel_enquiry_title => 'पूछताछ फ़नल';
+
+  @override
+  String get funnel_placement_title => 'प्लेसमेंट फ़नल';
+
+  @override
+  String get funnel_received => 'मिली';
+
+  @override
+  String get funnel_good_rate => 'अच्छा रेट मिला';
+
+  @override
+  String get funnel_rate_in_time => 'रेट समय पर भेजा';
+
+  @override
+  String get funnel_rate_not_updated => 'रेट अपडेट नहीं';
+
+  @override
+  String get funnel_converted => 'बिज़नेस में बदली';
+
+  @override
+  String get funnel_requested => 'माँगे गए';
+
+  @override
+  String get funnel_placed => 'गाड़ी लग गई';
+
+  @override
+  String get funnel_partial => 'कुछ गाड़ियाँ तय';
+
+  @override
+  String get funnel_failed => 'नहीं लग पाई';
+
+  @override
+  String get funnel_open => 'अभी खुले';
+
+  @override
+  String get red_title => 'अभी ध्यान चाहिए';
+
+  @override
+  String get red_escalations => 'दूसरे स्तर तक ऊपर भेजे गए';
+
+  @override
+  String get red_rate_not_updated => 'रेट अपडेट नहीं';
+
+  @override
+  String get red_overdue_placements => 'समय निकल चुके प्लेसमेंट';
+
+  @override
+  String get red_other => 'ध्यान चाहिए';
+
+  @override
+  String get red_none => 'कुछ भी देर से नहीं है। सब ठीक है।';
+
+  @override
+  String red_more(int count) {
+    return '$count और';
+  }
+
+  @override
+  String red_since(String time) {
+    return '$time से इंतज़ार में';
+  }
+
+  @override
+  String get briefing_title => 'आज की ब्रीफिंग';
+
+  @override
+  String get briefing_offline =>
+      'इंटरनेट नहीं है और फ़ोन में सेव की हुई ब्रीफिंग नहीं है। इंटरनेट आने पर यह दिखेगी।';
+
+  @override
+  String get briefing_unavailable =>
+      'ब्रीफिंग अभी उपलब्ध नहीं है। नीचे के आँकड़े ठीक हैं।';
+
+  @override
+  String get briefing_not_ready => 'आज की ब्रीफिंग अभी तैयार नहीं है।';
+
+  @override
+  String get briefing_source_ai =>
+      'आँकड़ों से AI की मदद से लिखी गई। कृपया जाँच लें।';
+
+  @override
+  String get briefing_source_plain => 'आज के आँकड़ों की सीधी सूची।';
+
+  @override
+  String get briefing_read_all => 'पूरा पढ़ें';
+
+  @override
+  String get briefing_show_less => 'कम दिखाएँ';
+
+  @override
+  String get email_card_title => 'बिना जवाब के ईमेल';
+
+  @override
+  String email_unanswered_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ईमेल जवाब के इंतज़ार में',
+      one: '1 ईमेल जवाब के इंतज़ार में',
+      zero: 'कोई ईमेल जवाब के बिना नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get email_overdue => 'देर हो गई';
+
+  @override
+  String get email_urgent => 'ज़रूरी';
+
+  @override
+  String get email_waiting => 'जवाब बाकी';
+
+  @override
+  String email_reply_due(String time) {
+    return 'जवाब देने का समय: $time';
+  }
+
+  @override
+  String get email_not_connected_title => 'ईमेल जुड़ा नहीं है';
+
+  @override
+  String get email_not_connected =>
+      'ईमेल अभी चालू नहीं है। बाकी सब चल रहा है। मेलबॉक्स जोड़ने के लिए एडमिन से कहें।';
+
+  @override
+  String get email_list_title => 'बिना जवाब के ईमेल';
+
+  @override
+  String get email_filter_all => 'सभी';
+
+  @override
+  String get email_empty_title => 'कोई ईमेल बाकी नहीं';
+
+  @override
+  String get email_empty_body => 'हर ईमेल का जवाब जा चुका है।';
+
+  @override
+  String get email_thread_title => 'ईमेल का सार';
+
+  @override
+  String email_owner(String name) {
+    return 'ज़िम्मेदार: $name';
+  }
+
+  @override
+  String email_message_count(String count) {
+    return 'इस ईमेल में $count संदेश';
+  }
+
+  @override
+  String get email_summary_title => 'सार';
+
+  @override
+  String get email_summary_note => 'AI ने लिखा। यह सुझाव है, कृपया जाँच लें।';
+
+  @override
+  String get email_summary_none => 'अभी सार नहीं है। पाने के लिए बटन दबाएँ।';
+
+  @override
+  String get email_summarise => 'इस ईमेल का सार बनाएँ';
+
+  @override
+  String get email_summarise_again => 'दोबारा सार बनाएँ';
+
+  @override
+  String get email_last_message => 'सबसे नया संदेश';
+
+  @override
+  String get email_reply_on_web =>
+      'जवाब देने या सौंपने के लिए वेब पोर्टल इस्तेमाल करें।';
+
+  @override
+  String get finder_title => 'वेंडर खोजें';
+
+  @override
+  String get finder_route => 'रूट';
+
+  @override
+  String get finder_period_this_month => 'इस महीने';
+
+  @override
+  String finder_period_months(int count) {
+    return '$count महीने';
+  }
+
+  @override
+  String get finder_start_title => 'रूट और गाड़ी चुनें';
+
+  @override
+  String get finder_start_body =>
+      'पहले काम कर चुके वेंडर, सबसे सस्ते पहले, यहाँ दिखेंगे।';
+
+  @override
+  String get finder_empty_title => 'इस रूट पर कोई वेंडर नहीं मिला';
+
+  @override
+  String get finder_empty_body =>
+      'लंबी अवधि चुनकर देखें, या रिक्वायरमेंट से वेंडर ढूँढें।';
+
+  @override
+  String get finder_lowest => 'सबसे कम';
+
+  @override
+  String get finder_average => 'औसत';
+
+  @override
+  String get finder_last => 'पिछला';
+
+  @override
+  String finder_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फेरे',
+      one: '1 फेरा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finder_last_trip(String date) {
+    return 'आखिरी फेरा $date';
+  }
+
+  @override
+  String finder_score(int score) {
+    return 'स्कोर $score';
+  }
+
+  @override
+  String get finder_nearby => 'पास का रूट';
+
+  @override
+  String finder_nearby_via(String route) {
+    return 'पास का रूट: $route';
+  }
+
+  @override
+  String get finder_low_sample => 'कम फेरे, सोचकर भरोसा करें';
+
+  @override
+  String get finder_call => 'कॉल करें';
+
+  @override
+  String get finder_whatsapp => 'WhatsApp';
+
+  @override
+  String get finder_no_phone => 'इस वेंडर का फ़ोन नंबर सेव नहीं है।';
+
+  @override
+  String get finder_wa_opted_out =>
+      'इस वेंडर ने WhatsApp संदेश बंद करा दिए हैं।';
+
+  @override
+  String get finder_wa_no_number => 'इस वेंडर का WhatsApp नंबर सेव नहीं है।';
+
+  @override
+  String get finder_no_number => 'इस वेंडर के लिए खोलने को कोई नंबर नहीं है।';
+
+  @override
+  String get finder_cannot_open => 'इस फ़ोन में कॉल या WhatsApp नहीं खुल पाया।';
+
+  @override
+  String get finder_needs_internet =>
+      'यहाँ से कॉल करने के लिए इंटरनेट चाहिए। हर कॉल दर्ज होती है।';
+
+  @override
+  String get outbox_title => 'न भेजे गए काम';
+
+  @override
+  String get outbox_empty_title => 'सब कुछ भेजा जा चुका है';
+
+  @override
+  String get outbox_empty_body => 'इस फ़ोन में कुछ भी भेजना बाकी नहीं है।';
+
+  @override
+  String get outbox_send_now => 'अभी भेजें';
+
+  @override
+  String get outbox_discard => 'हटाएँ';
+
+  @override
+  String get outbox_discard_title => 'यह काम हटाएँ?';
+
+  @override
+  String get outbox_discard_body =>
+      'यह भेजा नहीं जाएगा। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get outbox_waiting_title => 'भेजा नहीं गया - इंटरनेट आने पर भेजेंगे';
+
+  @override
+  String get outbox_waiting_offline =>
+      'इंटरनेट नहीं है। यह अपने आप, सिर्फ़ एक बार भेजा जाएगा।';
+
+  @override
+  String get outbox_failed_title => 'भेज नहीं पाए';
+
+  @override
+  String get outbox_failed_generic =>
+      'सर्वर ने इसे नहीं लिया। दोबारा कोशिश दबाएँ।';
+
+  @override
+  String get outbox_conflict_title => 'भेजने से पहले ही बंद हो गया';
+
+  @override
+  String get outbox_kind_quote => 'कोटेशन';
+
+  @override
+  String get outbox_kind_quote_change => 'कोटेशन में बदलाव';
+
+  @override
+  String get outbox_kind_quote_withdraw => 'कोटेशन वापस लेना';
+
+  @override
+  String get outbox_kind_quote_decline => 'कोटेशन से मना';
+
+  @override
+  String get outbox_kind_task_ack => 'काम स्वीकार किया';
+
+  @override
+  String get outbox_kind_task_escalate => 'काम ऊपर भेजा';
+
+  @override
+  String get outbox_kind_fleet => 'गाड़ी की स्थिति';
+
+  @override
+  String get outbox_kind_wa_reply => 'WhatsApp जवाब';
+
+  @override
+  String get outbox_kind_enquiry => 'पूछताछ';
+
+  @override
+  String get outbox_kind_language => 'भाषा की सेटिंग';
+
+  @override
+  String get outbox_kind_other => 'अपडेट';
+
+  @override
+  String get note_voice_tooltip => 'बोलकर लिखें';
+
+  @override
+  String get note_voice_listening => 'सुन रहे हैं। अपनी बात बोलें।';
+
+  @override
+  String get note_voice_heard => 'यह सुना। कृपया लिखा हुआ जाँच लें।';
+
+  @override
+  String get note_voice_not_understood =>
+      'कुछ सुनाई नहीं दिया। फिर से बोलें या टाइप करें।';
+
+  @override
+  String get note_voice_unavailable =>
+      'इस फ़ोन में आवाज़ से लिखना उपलब्ध नहीं है। कृपया टाइप करें।';
 }

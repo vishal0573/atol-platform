@@ -1,5 +1,4 @@
 import 'package:atol_mobile/core/config/providers.dart';
-import 'package:atol_mobile/core/data/data_providers.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
@@ -8,6 +7,7 @@ import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
+import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +23,6 @@ class TeamHomeScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final config = ref.watch(flavorConfigProvider);
     final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
-    final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
     final t = Theme.of(context).textTheme;
     return PushPromptTrigger(
       child: Scaffold(
@@ -44,16 +43,7 @@ class TeamHomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   const LanguageSwitch(),
-                  if (unsent.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        l.outbox_pending_count(unsent.length),
-                        style: t.labelMedium,
-                      ),
-                    ),
-                  ],
+                  const OutboxStatusBar(),
                   const SizedBox(height: 16),
                   _Tile(
                     icon: Icons.task_alt,
@@ -79,6 +69,11 @@ class TeamHomeScreen extends ConsumerWidget {
                     icon: Icons.add_circle_outline,
                     label: l.enq_new_button,
                     onTap: () => context.push(Routes.enquiryNew),
+                  ),
+                  _Tile(
+                    icon: Icons.manage_search,
+                    label: l.finder_title,
+                    onTap: () => context.push(Routes.vendors),
                   ),
                   _Tile(
                     icon: Icons.local_shipping_outlined,

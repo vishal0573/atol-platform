@@ -17,6 +17,7 @@ import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
+import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
 import 'package:atol_mobile/features/requirements/data/requirements_providers.dart';
 import 'package:atol_mobile/features/requirements/domain/vendor_requirement.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_widgets.dart';
@@ -73,18 +74,7 @@ class PartnerRequirementsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 8),
                             const LanguageSwitch(),
-                            if (unsent.isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  l.outbox_pending_count(unsent.length),
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.labelMedium,
-                                ),
-                              ),
-                            ],
+                            const OutboxStatusBar(),
                             const SizedBox(height: 12),
                             BigButton(
                               label: l.quotes_title,

@@ -5,6 +5,7 @@ import 'package:atol_mobile/core/utils/formatters.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
 import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
+import 'package:atol_mobile/core/widgets/voice_note_field.dart';
 import 'package:atol_mobile/features/enquiries/data/enquiry_providers.dart';
 import 'package:atol_mobile/features/enquiries/data/enquiry_repository.dart';
 import 'package:atol_mobile/features/enquiries/domain/pick_option.dart';
@@ -351,15 +352,11 @@ class _EnquiryQuickPostScreenState
                     onTap: _created != null ? null : _pickLoadingAt,
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  VoiceNoteField(
                     controller: _remarks,
                     enabled: _created == null,
-                    maxLines: 2,
                     maxLength: 300,
-                    decoration: InputDecoration(
-                      labelText: l.enq_remarks,
-                      prefixIcon: const Icon(Icons.notes),
-                    ),
+                    labelText: l.enq_remarks,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),

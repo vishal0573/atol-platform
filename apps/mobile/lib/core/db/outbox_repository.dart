@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:atol_mobile/core/db/app_database.dart';
+import 'package:atol_mobile/core/db/outbox_policy.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -129,16 +130,48 @@ class OutboxRepository {
 
   bool _flushing = false;
 
+  /// Set when a flush was asked for while one was running: the running one
+  /// goes round again so an entry queued meanwhile is not left waiting.
+  bool _again = false;
+
+  /// Removes entries sent more than [keep] ago (they only clutter the table).
+  Future<int> purgeSent({Duration keep = const Duration(days: 7)}) =>
+      (_db.delete(_db.outbox)..where(
+            (t) =>
+                t.status.equalsValue(OutboxStatus.sent) &
+                t.createdAt.isSmallerThanValue(_now().subtract(keep)),
+          ))
+          .go();
+
   /// Sends every pending entry in order through [dio] using the entry's
   /// idempotency key (`Idempotency-Key`), so a replay after a lost response
   /// or a restart never creates a duplicate. Stops at the first network
   /// failure (still offline) or 401 (signed out; entries stay queued).
   /// A second call while one is running does nothing.
   Future<void> flush(Dio dio) async {
-    if (_flushing) return;
+    if (_flushing) {
+      _again = true;
+      return;
+    }
     _flushing = true;
     try {
-      for (final e in await pending()) {
+      final tried = <String>{};
+      do {
+        _again = false;
+        if (!await _sendAll(dio, tried)) return;
+      } while (_again);
+    } finally {
+      _flushing = false;
+    }
+  }
+
+  /// One pass over the pending entries not yet [tried] in this flush (a
+  /// failing entry is not hammered again within one flush). Returns false
+  /// when it had to stop (offline or signed out).
+  Future<bool> _sendAll(Dio dio, Set<String> tried) async {
+    for (final e in await pending()) {
+      if (!tried.add(e.id)) continue;
+      {
         try {
           await dio.request<dynamic>(
             e.path,
@@ -154,12 +187,18 @@ class OutboxRepository {
           if (status == null) {
             // Being offline is not the entry's fault: keep the attempt count.
             await _setError(e.id, 'NETWORK');
-            return;
+            return false;
           }
           final code = (ex.response?.data is Map)
               ? (ex.response!.data as Map)['code'] as String?
               : null;
-          if (status == 401) return; // keep queued; resume after sign-in
+          if (status == 401) return false; // keep queued; resume after sign-in
+          // The wanted state already holds (task acknowledged on another
+          // phone): that counts as sent, not as a failure.
+          if (isAlreadyDone(e.path, code)) {
+            await markSent(e.id);
+            continue;
+          }
           // 4xx (except 408/429 and a request still being processed) are
           // business rejections: do not auto-retry.
           // 429 is a plain throttle only when the API names no business rule:
@@ -177,8 +216,7 @@ class OutboxRepository {
           );
         }
       }
-    } finally {
-      _flushing = false;
     }
+    return true;
   }
 }

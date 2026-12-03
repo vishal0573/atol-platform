@@ -28,6 +28,7 @@ dependencies:
   skeletonizer: ^3.0.0
   speech_to_text: ^7.4.0
   sqlite3_flutter_libs: ^0.6.0+eol
+  url_launcher: ^6.3.3
   uuid: ^4.6.0
 
 dev_dependencies:

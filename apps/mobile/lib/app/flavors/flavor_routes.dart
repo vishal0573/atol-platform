@@ -4,6 +4,8 @@ import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/features/auth/presentation/otp_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/phone_entry_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
+import 'package:atol_mobile/features/email/presentation/email_list_screen.dart';
+import 'package:atol_mobile/features/email/presentation/email_thread_screen.dart';
 import 'package:atol_mobile/features/enquiries/presentation/enquiry_quick_post_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/fleet_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
@@ -16,6 +18,7 @@ import 'package:atol_mobile/features/tasks/presentation/task_detail_screen.dart'
 import 'package:atol_mobile/features/tasks/presentation/tasks_screen.dart';
 import 'package:atol_mobile/features/team_requirements/domain/team_requirement.dart';
 import 'package:atol_mobile/features/team_requirements/presentation/team_requirements_screen.dart';
+import 'package:atol_mobile/features/vendor_finder/presentation/vendor_finder_screen.dart';
 import 'package:atol_mobile/features/whatsapp/presentation/wa_conversations_screen.dart';
 import 'package:atol_mobile/features/whatsapp/presentation/wa_thread_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -90,6 +93,10 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
       builder: (_, _) => const EnquiryQuickPostScreen(),
     ),
     GoRoute(path: Routes.fleet, builder: (_, _) => const FleetScreen()),
+    GoRoute(
+      path: Routes.vendors,
+      builder: (_, _) => const VendorFinderScreen(),
+    ),
     GoRoute(path: Routes.tasks, builder: (_, _) => const TasksScreen()),
     GoRoute(
       path: '/task/:id',
@@ -123,6 +130,14 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
       path: '/task/:id',
       builder: (_, s) => TaskDetailScreen(id: s.pathParameters['id']!),
     ),
+    GoRoute(path: Routes.emails, builder: (_, _) => const EmailListScreen()),
+    GoRoute(
+      path: '${Routes.emails}/:id',
+      builder: (_, s) => EmailThreadScreen(id: s.pathParameters['id']!),
+    ),
+    // Deep links from the email summary and the briefing notification.
+    GoRoute(path: '/email', redirect: (_, s) => Routes.emails),
+    GoRoute(path: '/briefing', redirect: (_, _) => Routes.home),
     GoRoute(
       path: '/approval/:id',
       builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),

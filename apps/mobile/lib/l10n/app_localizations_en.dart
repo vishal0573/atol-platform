@@ -1609,4 +1609,408 @@ class AppLocalizationsEn extends AppLocalizations {
   String notif_message_failed_body(String code) {
     return 'A message you sent could not be delivered (code $code).';
   }
+
+  @override
+  String get translate_to_hindi => 'Translate to Hindi';
+
+  @override
+  String get translate_to_english => 'Translate to English';
+
+  @override
+  String get translate_hide => 'Hide translation';
+
+  @override
+  String get translate_suggestion => 'Translation (a suggestion, please check)';
+
+  @override
+  String get kpi_title => 'Key figures';
+
+  @override
+  String kpi_period(String from, String to) {
+    return 'Figures from $from to $to';
+  }
+
+  @override
+  String get kpi_open_enquiries => 'Open enquiries';
+
+  @override
+  String get kpi_open_placements => 'Open placements';
+
+  @override
+  String get kpi_enquiries_received => 'Enquiries received';
+
+  @override
+  String get kpi_enquiry_conversion => 'Enquiries turned into business';
+
+  @override
+  String get kpi_placement_success => 'Placements done';
+
+  @override
+  String kpi_pct(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get kpi_on_target => 'On target';
+
+  @override
+  String get kpi_below_target => 'Below target';
+
+  @override
+  String get funnel_enquiry_title => 'Enquiries funnel';
+
+  @override
+  String get funnel_placement_title => 'Placements funnel';
+
+  @override
+  String get funnel_received => 'Received';
+
+  @override
+  String get funnel_good_rate => 'Good rate found';
+
+  @override
+  String get funnel_rate_in_time => 'Rate sent in time';
+
+  @override
+  String get funnel_rate_not_updated => 'Rate not updated';
+
+  @override
+  String get funnel_converted => 'Turned into business';
+
+  @override
+  String get funnel_requested => 'Requested';
+
+  @override
+  String get funnel_placed => 'Placed';
+
+  @override
+  String get funnel_partial => 'Partly placed';
+
+  @override
+  String get funnel_failed => 'Failed';
+
+  @override
+  String get funnel_open => 'Still open';
+
+  @override
+  String get red_title => 'Needs attention now';
+
+  @override
+  String get red_escalations => 'Escalated to level 2';
+
+  @override
+  String get red_rate_not_updated => 'Rate not updated';
+
+  @override
+  String get red_overdue_placements => 'Placements past the deadline';
+
+  @override
+  String get red_other => 'Needs attention';
+
+  @override
+  String get red_none => 'Nothing is late. All good.';
+
+  @override
+  String red_more(int count) {
+    return '$count more';
+  }
+
+  @override
+  String red_since(String time) {
+    return 'Waiting since $time';
+  }
+
+  @override
+  String get briefing_title => 'Today\'s briefing';
+
+  @override
+  String get briefing_offline =>
+      'You are offline and no saved briefing is on this phone. It will load when you are online.';
+
+  @override
+  String get briefing_unavailable =>
+      'The briefing is not available right now. The figures below are still up to date.';
+
+  @override
+  String get briefing_not_ready => 'Today\'s briefing is not ready yet.';
+
+  @override
+  String get briefing_source_ai =>
+      'Written with AI from the figures. Please check.';
+
+  @override
+  String get briefing_source_plain => 'A plain list of today\'s figures.';
+
+  @override
+  String get briefing_read_all => 'Read all';
+
+  @override
+  String get briefing_show_less => 'Show less';
+
+  @override
+  String get email_card_title => 'Unanswered emails';
+
+  @override
+  String email_unanswered_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count emails waiting for a reply',
+      one: '1 email waiting for a reply',
+      zero: 'No unanswered emails',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get email_overdue => 'Overdue';
+
+  @override
+  String get email_urgent => 'Urgent';
+
+  @override
+  String get email_waiting => 'Waiting for reply';
+
+  @override
+  String email_reply_due(String time) {
+    return 'Reply due $time';
+  }
+
+  @override
+  String get email_not_connected_title => 'Email is not connected';
+
+  @override
+  String get email_not_connected =>
+      'Email is not switched on yet. Everything else works. Ask your administrator to connect the mailbox.';
+
+  @override
+  String get email_list_title => 'Unanswered emails';
+
+  @override
+  String get email_filter_all => 'All';
+
+  @override
+  String get email_empty_title => 'No emails waiting';
+
+  @override
+  String get email_empty_body => 'Every email has a reply.';
+
+  @override
+  String get email_thread_title => 'Email summary';
+
+  @override
+  String email_owner(String name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String email_message_count(String count) {
+    return '$count messages in this thread';
+  }
+
+  @override
+  String get email_summary_title => 'Summary';
+
+  @override
+  String get email_summary_note => 'Written by AI. A suggestion, please check.';
+
+  @override
+  String get email_summary_none => 'No summary yet. Tap the button to get one.';
+
+  @override
+  String get email_summarise => 'Summarise this email';
+
+  @override
+  String get email_summarise_again => 'Summarise again';
+
+  @override
+  String get email_last_message => 'Latest message';
+
+  @override
+  String get email_reply_on_web => 'To reply or assign, use the web portal.';
+
+  @override
+  String get finder_title => 'Vendor finder';
+
+  @override
+  String get finder_route => 'Route';
+
+  @override
+  String get finder_period_this_month => 'This month';
+
+  @override
+  String finder_period_months(int count) {
+    return '$count months';
+  }
+
+  @override
+  String get finder_start_title => 'Choose a route and vehicle';
+
+  @override
+  String get finder_start_body =>
+      'Past vendors will be listed, cheapest first.';
+
+  @override
+  String get finder_empty_title => 'No vendors with history';
+
+  @override
+  String get finder_empty_body =>
+      'Try a longer period, or find vendors from the requirement.';
+
+  @override
+  String get finder_lowest => 'Lowest';
+
+  @override
+  String get finder_average => 'Average';
+
+  @override
+  String get finder_last => 'Last';
+
+  @override
+  String finder_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finder_last_trip(String date) {
+    return 'Last trip $date';
+  }
+
+  @override
+  String finder_score(int score) {
+    return 'Score $score';
+  }
+
+  @override
+  String get finder_nearby => 'Nearby route';
+
+  @override
+  String finder_nearby_via(String route) {
+    return 'Nearby route: $route';
+  }
+
+  @override
+  String get finder_low_sample => 'Few trips, treat with care';
+
+  @override
+  String get finder_call => 'Call';
+
+  @override
+  String get finder_whatsapp => 'WhatsApp';
+
+  @override
+  String get finder_no_phone => 'No phone number saved for this vendor.';
+
+  @override
+  String get finder_wa_opted_out =>
+      'This vendor has stopped WhatsApp messages.';
+
+  @override
+  String get finder_wa_no_number => 'No WhatsApp number saved for this vendor.';
+
+  @override
+  String get finder_no_number => 'No number to open for this vendor.';
+
+  @override
+  String get finder_cannot_open =>
+      'Could not open the phone or WhatsApp on this device.';
+
+  @override
+  String get finder_needs_internet =>
+      'You need internet to call from here. Every call is recorded.';
+
+  @override
+  String get outbox_title => 'Unsent items';
+
+  @override
+  String get outbox_empty_title => 'Everything is sent';
+
+  @override
+  String get outbox_empty_body => 'Nothing is waiting on this phone.';
+
+  @override
+  String get outbox_send_now => 'Send now';
+
+  @override
+  String get outbox_discard => 'Discard';
+
+  @override
+  String get outbox_discard_title => 'Discard this item?';
+
+  @override
+  String get outbox_discard_body =>
+      'It will not be sent. This cannot be undone.';
+
+  @override
+  String get outbox_waiting_title => 'Not sent - will send when online';
+
+  @override
+  String get outbox_waiting_offline =>
+      'There is no internet. It will be sent by itself, only once.';
+
+  @override
+  String get outbox_failed_title => 'Could not send';
+
+  @override
+  String get outbox_failed_generic =>
+      'The server did not accept it. Tap Try again.';
+
+  @override
+  String get outbox_conflict_title => 'Closed before it could be sent';
+
+  @override
+  String get outbox_kind_quote => 'Quote';
+
+  @override
+  String get outbox_kind_quote_change => 'Quote change';
+
+  @override
+  String get outbox_kind_quote_withdraw => 'Quote withdrawn';
+
+  @override
+  String get outbox_kind_quote_decline => 'Quote declined';
+
+  @override
+  String get outbox_kind_task_ack => 'Task acknowledged';
+
+  @override
+  String get outbox_kind_task_escalate => 'Task escalated';
+
+  @override
+  String get outbox_kind_fleet => 'Vehicle status';
+
+  @override
+  String get outbox_kind_wa_reply => 'WhatsApp reply';
+
+  @override
+  String get outbox_kind_enquiry => 'Enquiry';
+
+  @override
+  String get outbox_kind_language => 'Language setting';
+
+  @override
+  String get outbox_kind_other => 'Update';
+
+  @override
+  String get note_voice_tooltip => 'Say the note';
+
+  @override
+  String get note_voice_listening => 'Listening. Say your note.';
+
+  @override
+  String get note_voice_heard => 'Heard this. Please check the text.';
+
+  @override
+  String get note_voice_not_understood =>
+      'Could not hear anything. Speak again or type.';
+
+  @override
+  String get note_voice_unavailable =>
+      'Voice is not available on this phone. Please type.';
 }

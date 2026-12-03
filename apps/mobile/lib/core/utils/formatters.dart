@@ -14,6 +14,33 @@ abstract final class Inr {
 
   /// Money is stored as integer paise on the API (`*Paise`).
   static String fromPaise(int paise) => _fmt.format(paise / 100);
+
+  static final NumberFormat _count = NumberFormat.decimalPattern('en_IN');
+
+  /// A plain count with Indian grouping: `1,25,000`.
+  static String count(num n) => _count.format(n);
+
+  static const double _lakh = 100000;
+  static const double _crore = 10000000;
+
+  /// Short money for tiles: `₹12.5 lakh` / `₹12.5 लाख`, `₹1.2 crore` /
+  /// `₹1.2 करोड़`; below one lakh the full Indian grouping (`₹85,000`).
+  static String compactPaise(int paise, {required bool hindi}) {
+    final rupees = paise / 100;
+    final abs = rupees.abs();
+    String one(double v) {
+      final s = v.toStringAsFixed(1);
+      return s.endsWith('.0') ? s.substring(0, s.length - 2) : s;
+    }
+
+    if (abs >= _crore) {
+      return '₹${one(rupees / _crore)} ${hindi ? 'करोड़' : 'crore'}';
+    }
+    if (abs >= _lakh) {
+      return '₹${one(rupees / _lakh)} ${hindi ? 'लाख' : 'lakh'}';
+    }
+    return _fmt.format(rupees);
+  }
 }
 
 abstract final class AtolDates {
