@@ -45,7 +45,7 @@ Dio _dio(
   _Adapter a,
   MemoryTokenStore store, {
   void Function()? onExpired,
-  void Function()? onUpgrade,
+  void Function(String? min)? onUpgrade,
 }) => createApiDio(
   baseUrl: 'http://api.test',
   flavorKey: 'partner',
@@ -200,7 +200,7 @@ void main() {
     test('426 -> UpgradeRequiredFailure and notifies the app', () async {
       var upgrade = 0;
       final a = _Adapter((_) => _json(426, {'code': 'APP_UPGRADE_REQUIRED'}));
-      final dio = _dio(a, MemoryTokenStore(), onUpgrade: () => upgrade++);
+      final dio = _dio(a, MemoryTokenStore(), onUpgrade: (_) => upgrade++);
       final f = await _failureOf(dio.get<dynamic>('/x'));
       expect(f, isA<UpgradeRequiredFailure>());
       expect(upgrade, 1);

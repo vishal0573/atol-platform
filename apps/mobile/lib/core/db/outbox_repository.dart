@@ -93,6 +93,11 @@ class OutboxRepository {
     );
   }
 
+  Future<void> _setError(String id, String error) =>
+      (_db.update(_db.outbox)..where((t) => t.id.equals(id))).write(
+        OutboxCompanion(lastError: Value(error)),
+      );
+
   /// User tapped retry on a failed entry.
   Future<void> retry(String id) =>
       (_db.update(_db.outbox)..where((t) => t.id.equals(id))).write(
@@ -102,37 +107,55 @@ class OutboxRepository {
         ),
       );
 
+  bool _flushing = false;
+
   /// Sends every pending entry in order through [dio] using the entry's
-  /// idempotency key. Stops at the first network failure (still offline).
+  /// idempotency key (`Idempotency-Key`), so a replay after a lost response
+  /// or a restart never creates a duplicate. Stops at the first network
+  /// failure (still offline) or 401 (signed out; entries stay queued).
+  /// A second call while one is running does nothing.
   Future<void> flush(Dio dio) async {
-    for (final e in await pending()) {
-      try {
-        await dio.request<dynamic>(
-          e.path,
-          data: e.body == null ? null : jsonDecode(e.body!),
-          options: Options(
-            method: e.method,
-            headers: {'Idempotency-Key': e.idempotencyKey},
-          ),
-        );
-        await markSent(e.id);
-      } on DioException catch (ex) {
-        final status = ex.response?.statusCode;
-        if (status == null) {
-          await markFailed(e.id, error: 'NETWORK');
-          return;
+    if (_flushing) return;
+    _flushing = true;
+    try {
+      for (final e in await pending()) {
+        try {
+          await dio.request<dynamic>(
+            e.path,
+            data: e.body == null ? null : jsonDecode(e.body!),
+            options: Options(
+              method: e.method,
+              headers: {'Idempotency-Key': e.idempotencyKey},
+            ),
+          );
+          await markSent(e.id);
+        } on DioException catch (ex) {
+          final status = ex.response?.statusCode;
+          if (status == null) {
+            // Being offline is not the entry's fault: keep the attempt count.
+            await _setError(e.id, 'NETWORK');
+            return;
+          }
+          final code = (ex.response?.data is Map)
+              ? (ex.response!.data as Map)['code'] as String?
+              : null;
+          if (status == 401) return; // keep queued; resume after sign-in
+          // 4xx (except 408/429 and a request still being processed) are
+          // business rejections: do not auto-retry.
+          final retryable =
+              status == 408 ||
+              status == 429 ||
+              code == 'IDEMPOTENCY_IN_PROGRESS';
+          final permanent = status >= 400 && status < 500 && !retryable;
+          await markFailed(
+            e.id,
+            error: code ?? 'HTTP_$status',
+            permanent: permanent,
+          );
         }
-        final code = (ex.response?.data is Map)
-            ? (ex.response!.data as Map)['code'] as String?
-            : null;
-        // 4xx (except 408/429) are business rejections: do not auto-retry.
-        final permanent = status >= 400 && status < 500 && status != 429;
-        await markFailed(
-          e.id,
-          error: code ?? 'HTTP_$status',
-          permanent: permanent,
-        );
       }
+    } finally {
+      _flushing = false;
     }
   }
 }

@@ -8,12 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum SessionStatus { unknown, unauthenticated, authenticated }
 
+/// Why the user is back at login (shown as a banner there).
+enum SessionNotice { none, expired, deviceRevoked }
+
 @immutable
 class Session {
-  const Session(this.status, {this.userName});
+  const Session(this.status, {this.userName, this.notice = SessionNotice.none});
 
   final SessionStatus status;
   final String? userName;
+  final SessionNotice notice;
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(
@@ -48,10 +52,20 @@ class SessionController extends Notifier<Session> {
       state = Session(SessionStatus.authenticated, userName: user.name);
 
   /// Refresh token was rejected: back to login.
-  void expire() => state = const Session(SessionStatus.unauthenticated);
+  void expire() => _signedOut(SessionNotice.expired);
+
+  /// Another device logged this one out (ATOL-211): back to login with a
+  /// clear message.
+  void deviceRevoked() => _signedOut(SessionNotice.deviceRevoked);
+
+  void _signedOut(SessionNotice notice) {
+    unawaited(ref.read(appConfigCacheProvider).clearUserData());
+    state = Session(SessionStatus.unauthenticated, notice: notice);
+  }
 
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
+    await ref.read(appConfigCacheProvider).clearUserData();
     state = const Session(SessionStatus.unauthenticated);
   }
 }

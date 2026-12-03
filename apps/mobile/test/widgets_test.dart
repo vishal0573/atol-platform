@@ -5,6 +5,7 @@ import 'package:atol_mobile/core/l10n/locale_controller.dart';
 import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/not_sent_chip.dart';
+import 'package:atol_mobile/core/widgets/rate_cell.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
@@ -104,6 +105,33 @@ void main() {
       await pumpApp(t, const Scaffold(body: NotSentChip()));
       expect(find.text('Not sent - will send when online'), findsOneWidget);
       expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+    });
+  });
+
+  group('RateCell', () {
+    testWidgets('shows Indian grouping from paise, a hint and a dash', (
+      t,
+    ) async {
+      await pumpApp(
+        t,
+        const Scaffold(
+          body: Column(
+            children: [
+              RateCell(
+                label: 'Rate',
+                ratePaise: 12500000,
+                hint: 'Last 1,20,000',
+              ),
+              RateCell(label: 'Other', ratePaise: null),
+            ],
+          ),
+        ),
+        textScale: 1.3,
+      );
+      expect(find.text('₹1,25,000'), findsOneWidget);
+      expect(find.text('Last 1,20,000'), findsOneWidget);
+      expect(find.text('-'), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
   });
 

@@ -32,7 +32,8 @@ Dio createApiDio({
   required TokenStore tokenStore,
   required String Function() languageCode,
   required void Function() onSessionExpired,
-  void Function()? onUpgradeRequired,
+  void Function(String? minVersion)? onUpgradeRequired,
+  void Function()? onDeviceRevoked,
   HttpClientAdapter? adapter,
 }) {
   final headers = AppHeadersInterceptor(
@@ -51,10 +52,17 @@ Dio createApiDio({
       adapter: adapter,
     ),
     onSessionExpired: onSessionExpired,
+    onDeviceRevoked: onDeviceRevoked,
   );
   dio.interceptors.addAll([
     headers,
-    AuthInterceptor(dio: dio, tokenStore: tokenStore, refresher: refresher),
+    AuthInterceptor(
+      dio: dio,
+      tokenStore: tokenStore,
+      refresher: refresher,
+      onSessionExpired: onSessionExpired,
+      onDeviceRevoked: onDeviceRevoked,
+    ),
     ErrorMapperInterceptor(onUpgradeRequired: onUpgradeRequired),
   ]);
   return dio;

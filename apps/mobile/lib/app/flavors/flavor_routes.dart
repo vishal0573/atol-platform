@@ -4,6 +4,7 @@ import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/features/auth/presentation/otp_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/phone_entry_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
+import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Flavor-specific routes. Deep links (`atol://quote/{id}` etc.) land on the
@@ -27,6 +28,7 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
   ],
   Flavor.team => [
     GoRoute(path: Routes.login, builder: (_, _) => const StaffLoginScreen()),
+    GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     GoRoute(
       path: '/task/:id',
       builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),
@@ -38,6 +40,7 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
   ],
   Flavor.management => [
     GoRoute(path: Routes.login, builder: (_, _) => const StaffLoginScreen()),
+    GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     GoRoute(
       path: '/approval/:id',
       builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),

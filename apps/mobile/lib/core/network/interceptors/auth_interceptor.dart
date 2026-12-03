@@ -11,11 +11,16 @@ class TokenRefresher {
     required this.tokenStore,
     required Dio bareDio,
     required this.onSessionExpired,
+    this.onDeviceRevoked,
   }) : _dio = bareDio;
 
   final TokenStore tokenStore;
   final Dio _dio;
   final void Function() onSessionExpired;
+
+  /// Called instead of [onSessionExpired] when the server says this device
+  /// was logged out remotely (`DEVICE_REVOKED`), so login can say why.
+  final void Function()? onDeviceRevoked;
   Future<bool>? _inFlight;
 
   /// Number of refresh calls actually sent (for tests).
@@ -52,13 +57,16 @@ class TokenRefresher {
       final status = e.response?.statusCode;
       // Network trouble must not log the user out; a rejected token must.
       if (status == 401 || status == 403) {
+        final revoked = _codeOf(e.response?.data) == ErrorCodes.deviceRevoked;
         await tokenStore.clear();
-        onSessionExpired();
+        (revoked ? onDeviceRevoked ?? onSessionExpired : onSessionExpired)();
       }
       return false;
     }
   }
 }
+
+String? _codeOf(Object? body) => body is Map ? body['code'] as String? : null;
 
 /// Attaches the bearer token; on 401 refreshes once and replays the request.
 class AuthInterceptor extends Interceptor {
@@ -66,11 +74,15 @@ class AuthInterceptor extends Interceptor {
     required this.dio,
     required this.tokenStore,
     required this.refresher,
+    required this.onSessionExpired,
+    this.onDeviceRevoked,
   });
 
   final Dio dio;
   final TokenStore tokenStore;
   final TokenRefresher refresher;
+  final void Function() onSessionExpired;
+  final void Function()? onDeviceRevoked;
 
   static const _retriedKey = 'auth_retried';
   static const _noAuthPaths = ['/auth/login', '/auth/otp', '/auth/refresh'];
@@ -95,9 +107,16 @@ class AuthInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final req = err.requestOptions;
-    final code = (err.response?.data is Map)
-        ? (err.response!.data as Map)['code'] as String?
-        : null;
+    final code = _codeOf(err.response?.data);
+    // Remote logout (ATOL-211): the next request after another device ended
+    // this session clears the tokens and sends the user to login with a notice.
+    if (err.response?.statusCode == 401 &&
+        code == ErrorCodes.deviceRevoked &&
+        !_isAuthEndpoint(req.path)) {
+      await tokenStore.clear();
+      (onDeviceRevoked ?? onSessionExpired)();
+      return handler.next(err);
+    }
     final refreshable =
         code == null ||
         code == ErrorCodes.tokenExpired ||

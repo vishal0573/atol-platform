@@ -6,12 +6,17 @@ import 'package:dio/dio.dart';
 class ErrorMapperInterceptor extends Interceptor {
   ErrorMapperInterceptor({this.onUpgradeRequired});
 
-  final void Function()? onUpgradeRequired;
+  /// Called with the minimum version from `X-Min-App-Version` (may be null).
+  final void Function(String? minVersion)? onUpgradeRequired;
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final failure = failureFromDio(err);
-    if (failure is UpgradeRequiredFailure) onUpgradeRequired?.call();
+    if (failure is UpgradeRequiredFailure) {
+      onUpgradeRequired?.call(
+        err.response?.headers.value('x-min-app-version')?.trim(),
+      );
+    }
     handler.next(
       DioException(
         requestOptions: err.requestOptions,

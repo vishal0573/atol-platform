@@ -145,5 +145,88 @@
   "err_otp_throttled": "Too many OTP requests. Try again in a few minutes.",
   "err_internal_error": "The server is busy. Please try again in a moment.",
   "err_provider_unavailable": "Service is not available right now. Try later.",
-  "err_ai_budget_exhausted": "Smart suggestions are off for now."
+  "err_ai_budget_exhausted": "Smart suggestions are off for now.",
+  "nav_profile": "Profile",
+  "profile_title": "My profile",
+  "profile_name": "Name",
+  "profile_mobile": "Mobile number",
+  "profile_email": "Email",
+  "profile_role": "Role",
+  "profile_designation": "Designation",
+  "profile_employee_code": "Employee code",
+  "profile_firm": "Firm",
+  "profile_manager": "Reporting manager",
+  "profile_backup": "Backup",
+  "profile_delegate": "Delegate",
+  "profile_delegate_none": "No delegate right now",
+  "profile_delegate_active": "{name} covers for you until {date}",
+  "@profile_delegate_active": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_not_available": "Not available",
+  "profile_devices": "My devices",
+  "profile_devices_hint": "See where you are signed in",
+  "profile_app_version": "App version {version}",
+  "@profile_app_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_title": "My devices",
+  "devices_this": "This phone",
+  "devices_unnamed": "Unnamed phone",
+  "devices_last_used": "Last used {when}",
+  "@devices_last_used": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_app_version": "App {version}",
+  "@devices_app_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_logout": "Log out this phone",
+  "devices_logout_title": "Log out {name}?",
+  "@devices_logout_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_logout_body": "That phone will be signed out the next time it connects.",
+  "devices_logout_done": "Phone logged out",
+  "upgrade_required_version": "Needed version: {min}",
+  "@upgrade_required_version": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "upgrade_current_version": "Your version: {version}",
+  "@upgrade_current_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "upgrade_check_again": "I have updated - check again",
+  "upgrade_still_old": "Still the old version. Update the app, then try again."
 }

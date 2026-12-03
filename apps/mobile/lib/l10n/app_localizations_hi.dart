@@ -323,4 +323,113 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get err_ai_budget_exhausted => 'स्मार्ट सुझाव अभी बंद हैं।';
+
+  @override
+  String get nav_profile => 'प्रोफ़ाइल';
+
+  @override
+  String get profile_title => 'मेरी प्रोफ़ाइल';
+
+  @override
+  String get profile_name => 'नाम';
+
+  @override
+  String get profile_mobile => 'मोबाइल नंबर';
+
+  @override
+  String get profile_email => 'ईमेल';
+
+  @override
+  String get profile_role => 'भूमिका';
+
+  @override
+  String get profile_designation => 'पद';
+
+  @override
+  String get profile_employee_code => 'कर्मचारी कोड';
+
+  @override
+  String get profile_firm => 'फ़र्म';
+
+  @override
+  String get profile_manager => 'रिपोर्टिंग मैनेजर';
+
+  @override
+  String get profile_backup => 'बैकअप';
+
+  @override
+  String get profile_delegate => 'प्रतिनिधि';
+
+  @override
+  String get profile_delegate_none => 'अभी कोई प्रतिनिधि नहीं';
+
+  @override
+  String profile_delegate_active(String name, String date) {
+    return '$date तक $name आपकी जगह काम देख रहे हैं';
+  }
+
+  @override
+  String get profile_not_available => 'उपलब्ध नहीं';
+
+  @override
+  String get profile_devices => 'मेरे फ़ोन';
+
+  @override
+  String get profile_devices_hint => 'देखें कि आप कहाँ-कहाँ साइन इन हैं';
+
+  @override
+  String profile_app_version(String version) {
+    return 'ऐप वर्ज़न $version';
+  }
+
+  @override
+  String get devices_title => 'मेरे फ़ोन';
+
+  @override
+  String get devices_this => 'यह फ़ोन';
+
+  @override
+  String get devices_unnamed => 'बिना नाम का फ़ोन';
+
+  @override
+  String devices_last_used(String when) {
+    return 'आख़िरी बार इस्तेमाल: $when';
+  }
+
+  @override
+  String devices_app_version(String version) {
+    return 'ऐप $version';
+  }
+
+  @override
+  String get devices_logout => 'इस फ़ोन को लॉग आउट करें';
+
+  @override
+  String devices_logout_title(String name) {
+    return '$name को लॉग आउट करें?';
+  }
+
+  @override
+  String get devices_logout_body =>
+      'वह फ़ोन अगली बार नेट से जुड़ते ही साइन आउट हो जाएगा।';
+
+  @override
+  String get devices_logout_done => 'फ़ोन लॉग आउट हो गया';
+
+  @override
+  String upgrade_required_version(String min) {
+    return 'ज़रूरी वर्ज़न: $min';
+  }
+
+  @override
+  String upgrade_current_version(String version) {
+    return 'आपका वर्ज़न: $version';
+  }
+
+  @override
+  String get upgrade_check_again => 'मैंने अपडेट कर लिया - फिर जाँचें';
+
+  @override
+  String get upgrade_still_old =>
+      'अभी भी पुराना वर्ज़न है। ऐप अपडेट करके फिर कोशिश करें।';
 }

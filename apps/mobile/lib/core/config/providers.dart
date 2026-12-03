@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:atol_mobile/core/config/app_config_cache.dart';
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/db/app_database.dart';
 import 'package:atol_mobile/core/db/outbox_repository.dart';
@@ -6,6 +9,7 @@ import 'package:atol_mobile/core/storage/token_store.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,17 +36,33 @@ final outboxRepositoryProvider = Provider<OutboxRepository>(
   (ref) => OutboxRepository(ref.watch(databaseProvider)),
 );
 
-/// True after the API answered 426: the app shows the update screen.
-class UpgradeRequiredNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
+final appConfigCacheProvider = Provider<AppConfigCache>(
+  (ref) => AppConfigCache(ref.watch(sharedPreferencesProvider)),
+);
 
-  void mark() => state = true;
+/// Set when the app must be updated (API answered 426 or the cached minimum
+/// version is above this build). Null means all good.
+@immutable
+class UpgradeInfo {
+  const UpgradeInfo({this.minVersion});
+
+  final String? minVersion;
 }
 
-final upgradeRequiredProvider = NotifierProvider<UpgradeRequiredNotifier, bool>(
-  UpgradeRequiredNotifier.new,
-);
+class UpgradeRequiredNotifier extends Notifier<UpgradeInfo?> {
+  @override
+  UpgradeInfo? build() => null;
+
+  void mark([String? minVersion]) =>
+      state = UpgradeInfo(minVersion: minVersion ?? state?.minVersion);
+
+  void clear() => state = null;
+}
+
+final upgradeRequiredProvider =
+    NotifierProvider<UpgradeRequiredNotifier, UpgradeInfo?>(
+      UpgradeRequiredNotifier.new,
+    );
 
 final dioProvider = Provider<Dio>((ref) {
   final config = ref.watch(flavorConfigProvider);
@@ -56,7 +76,14 @@ final dioProvider = Provider<Dio>((ref) {
         config.flavor.defaultLanguage,
     onSessionExpired: () =>
         ref.read(sessionControllerProvider.notifier).expire(),
-    onUpgradeRequired: () => ref.read(upgradeRequiredProvider.notifier).mark(),
+    onDeviceRevoked: () =>
+        ref.read(sessionControllerProvider.notifier).deviceRevoked(),
+    onUpgradeRequired: (min) {
+      if (min != null && min.isNotEmpty) {
+        unawaited(ref.read(appConfigCacheProvider).saveMinVersion(min));
+      }
+      ref.read(upgradeRequiredProvider.notifier).mark(min);
+    },
   );
 });
 

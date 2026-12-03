@@ -2,7 +2,8 @@ import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/l10n/locale_controller.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/atol_theme.dart';
-import 'package:atol_mobile/core/widgets/state_views.dart';
+import 'package:atol_mobile/features/profile/application/app_startup.dart';
+import 'package:atol_mobile/features/update/presentation/upgrade_required_screen.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ class AtolApp extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final router = ref.watch(routerProvider);
     final upgrade = ref.watch(upgradeRequiredProvider);
+    ref.watch(appStartupProvider);
     return MaterialApp.router(
       title: config.appName,
       debugShowCheckedModeBanner: false,
@@ -36,27 +38,11 @@ class AtolApp extends ConsumerWidget {
               maxScaleFactor: 2,
             ),
           ),
-          child: upgrade ? const _UpgradeRequired() : child!,
+          child: upgrade != null
+              ? UpgradeRequiredScreen(info: upgrade)
+              : child!,
         );
       },
-    );
-  }
-}
-
-class _UpgradeRequired extends StatelessWidget {
-  const _UpgradeRequired();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: EmptyView(
-          icon: Icons.system_update,
-          title: l.state_upgrade_title,
-          body: l.state_upgrade_body,
-        ),
-      ),
     );
   }
 }

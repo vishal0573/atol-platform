@@ -661,6 +661,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smart suggestions are off for now.'**
   String get err_ai_budget_exhausted;
+
+  /// No description provided for @nav_profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get nav_profile;
+
+  /// No description provided for @profile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profile_title;
+
+  /// No description provided for @profile_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profile_name;
+
+  /// No description provided for @profile_mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get profile_mobile;
+
+  /// No description provided for @profile_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get profile_email;
+
+  /// No description provided for @profile_role.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get profile_role;
+
+  /// No description provided for @profile_designation.
+  ///
+  /// In en, this message translates to:
+  /// **'Designation'**
+  String get profile_designation;
+
+  /// No description provided for @profile_employee_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee code'**
+  String get profile_employee_code;
+
+  /// No description provided for @profile_firm.
+  ///
+  /// In en, this message translates to:
+  /// **'Firm'**
+  String get profile_firm;
+
+  /// No description provided for @profile_manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting manager'**
+  String get profile_manager;
+
+  /// No description provided for @profile_backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get profile_backup;
+
+  /// No description provided for @profile_delegate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegate'**
+  String get profile_delegate;
+
+  /// No description provided for @profile_delegate_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No delegate right now'**
+  String get profile_delegate_none;
+
+  /// No description provided for @profile_delegate_active.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} covers for you until {date}'**
+  String profile_delegate_active(String name, String date);
+
+  /// No description provided for @profile_not_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get profile_not_available;
+
+  /// No description provided for @profile_devices.
+  ///
+  /// In en, this message translates to:
+  /// **'My devices'**
+  String get profile_devices;
+
+  /// No description provided for @profile_devices_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'See where you are signed in'**
+  String get profile_devices_hint;
+
+  /// No description provided for @profile_app_version.
+  ///
+  /// In en, this message translates to:
+  /// **'App version {version}'**
+  String profile_app_version(String version);
+
+  /// No description provided for @devices_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My devices'**
+  String get devices_title;
+
+  /// No description provided for @devices_this.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get devices_this;
+
+  /// No description provided for @devices_unnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed phone'**
+  String get devices_unnamed;
+
+  /// No description provided for @devices_last_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {when}'**
+  String devices_last_used(String when);
+
+  /// No description provided for @devices_app_version.
+  ///
+  /// In en, this message translates to:
+  /// **'App {version}'**
+  String devices_app_version(String version);
+
+  /// No description provided for @devices_logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out this phone'**
+  String get devices_logout;
+
+  /// No description provided for @devices_logout_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out {name}?'**
+  String devices_logout_title(String name);
+
+  /// No description provided for @devices_logout_body.
+  ///
+  /// In en, this message translates to:
+  /// **'That phone will be signed out the next time it connects.'**
+  String get devices_logout_body;
+
+  /// No description provided for @devices_logout_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone logged out'**
+  String get devices_logout_done;
+
+  /// No description provided for @upgrade_required_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed version: {min}'**
+  String upgrade_required_version(String min);
+
+  /// No description provided for @upgrade_current_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version: {version}'**
+  String upgrade_current_version(String version);
+
+  /// No description provided for @upgrade_check_again.
+  ///
+  /// In en, this message translates to:
+  /// **'I have updated - check again'**
+  String get upgrade_check_again;
+
+  /// No description provided for @upgrade_still_old.
+  ///
+  /// In en, this message translates to:
+  /// **'Still the old version. Update the app, then try again.'**
+  String get upgrade_still_old;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:atol_mobile/app/flavors/flavor_routes.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/home/presentation/home_screen.dart';
+import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,8 @@ abstract final class Routes {
   static const login = '/login';
   static const otp = '/otp';
   static const home = '/home';
+  static const profile = '/profile';
+  static const devices = '/devices';
 }
 
 /// Notifies go_router when the session changes so `redirect` re-runs.
@@ -83,6 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+      GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       ...flavorRoutes(config.flavor),
     ],
   );

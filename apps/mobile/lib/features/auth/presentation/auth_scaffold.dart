@@ -1,5 +1,6 @@
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
+import 'package:atol_mobile/features/auth/presentation/session_notice_banner.dart';
 import 'package:flutter/material.dart';
 
 /// Shared frame for auth screens: logo, language switch, scrollable body
@@ -35,6 +36,7 @@ class AuthScaffold extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.all(24),
                       children: [
+                        const SessionNoticeBanner(),
                         const Align(
                           alignment: Alignment.centerRight,
                           child: LanguageSwitch(),

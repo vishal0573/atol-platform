@@ -25,6 +25,8 @@ Future<ProviderContainer> pumpApp(
   SharedPreferences.setMockInitialValues({'language': language});
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
+    // Riverpod 3 retries failed providers; screens show their own retry button.
+    retry: (_, _) => null,
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       flavorConfigProvider.overrideWithValue(

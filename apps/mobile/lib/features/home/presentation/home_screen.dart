@@ -1,5 +1,6 @@
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
+import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/utils/formatters.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
@@ -14,6 +15,7 @@ import 'package:atol_mobile/features/home/presentation/demo_requirements.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Post-login home for all three flavors: greeting, language switch and a
 /// placeholder "My requirements" list built from DEMO data.
@@ -32,6 +34,11 @@ class HomeScreen extends ConsumerWidget {
       appBar: AtolAppBar(
         title: config.appName,
         actions: [
+          IconButton(
+            tooltip: l.nav_profile,
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.push(Routes.profile),
+          ),
           IconButton(
             tooltip: l.common_logout,
             icon: const Icon(Icons.logout),

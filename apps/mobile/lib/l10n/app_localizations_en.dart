@@ -317,4 +317,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get err_ai_budget_exhausted => 'Smart suggestions are off for now.';
+
+  @override
+  String get nav_profile => 'Profile';
+
+  @override
+  String get profile_title => 'My profile';
+
+  @override
+  String get profile_name => 'Name';
+
+  @override
+  String get profile_mobile => 'Mobile number';
+
+  @override
+  String get profile_email => 'Email';
+
+  @override
+  String get profile_role => 'Role';
+
+  @override
+  String get profile_designation => 'Designation';
+
+  @override
+  String get profile_employee_code => 'Employee code';
+
+  @override
+  String get profile_firm => 'Firm';
+
+  @override
+  String get profile_manager => 'Reporting manager';
+
+  @override
+  String get profile_backup => 'Backup';
+
+  @override
+  String get profile_delegate => 'Delegate';
+
+  @override
+  String get profile_delegate_none => 'No delegate right now';
+
+  @override
+  String profile_delegate_active(String name, String date) {
+    return '$name covers for you until $date';
+  }
+
+  @override
+  String get profile_not_available => 'Not available';
+
+  @override
+  String get profile_devices => 'My devices';
+
+  @override
+  String get profile_devices_hint => 'See where you are signed in';
+
+  @override
+  String profile_app_version(String version) {
+    return 'App version $version';
+  }
+
+  @override
+  String get devices_title => 'My devices';
+
+  @override
+  String get devices_this => 'This phone';
+
+  @override
+  String get devices_unnamed => 'Unnamed phone';
+
+  @override
+  String devices_last_used(String when) {
+    return 'Last used $when';
+  }
+
+  @override
+  String devices_app_version(String version) {
+    return 'App $version';
+  }
+
+  @override
+  String get devices_logout => 'Log out this phone';
+
+  @override
+  String devices_logout_title(String name) {
+    return 'Log out $name?';
+  }
+
+  @override
+  String get devices_logout_body =>
+      'That phone will be signed out the next time it connects.';
+
+  @override
+  String get devices_logout_done => 'Phone logged out';
+
+  @override
+  String upgrade_required_version(String min) {
+    return 'Needed version: $min';
+  }
+
+  @override
+  String upgrade_current_version(String version) {
+    return 'Your version: $version';
+  }
+
+  @override
+  String get upgrade_check_again => 'I have updated - check again';
+
+  @override
+  String get upgrade_still_old =>
+      'Still the old version. Update the app, then try again.';
 }

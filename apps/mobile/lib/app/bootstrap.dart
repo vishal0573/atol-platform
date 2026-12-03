@@ -17,6 +17,8 @@ Future<void> bootstrap(Flavor flavor) async {
   final info = await PackageInfo.fromPlatform();
   runApp(
     ProviderScope(
+      // Failed loads show an error state with a retry button, not silent retries.
+      retry: (_, _) => null,
       overrides: [
         flavorConfigProvider.overrideWithValue(
           FlavorConfig(

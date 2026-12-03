@@ -93,5 +93,88 @@
   "err_otp_throttled": "OTP बहुत बार माँगा गया। कुछ मिनट बाद कोशिश करें।",
   "err_internal_error": "सर्वर व्यस्त है। थोड़ी देर बाद फिर से कोशिश करें।",
   "err_provider_unavailable": "सेवा अभी उपलब्ध नहीं है। बाद में कोशिश करें।",
-  "err_ai_budget_exhausted": "स्मार्ट सुझाव अभी बंद हैं।"
+  "err_ai_budget_exhausted": "स्मार्ट सुझाव अभी बंद हैं।",
+  "nav_profile": "प्रोफ़ाइल",
+  "profile_title": "मेरी प्रोफ़ाइल",
+  "profile_name": "नाम",
+  "profile_mobile": "मोबाइल नंबर",
+  "profile_email": "ईमेल",
+  "profile_role": "भूमिका",
+  "profile_designation": "पद",
+  "profile_employee_code": "कर्मचारी कोड",
+  "profile_firm": "फ़र्म",
+  "profile_manager": "रिपोर्टिंग मैनेजर",
+  "profile_backup": "बैकअप",
+  "profile_delegate": "प्रतिनिधि",
+  "profile_delegate_none": "अभी कोई प्रतिनिधि नहीं",
+  "profile_delegate_active": "{date} तक {name} आपकी जगह काम देख रहे हैं",
+  "@profile_delegate_active": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_not_available": "उपलब्ध नहीं",
+  "profile_devices": "मेरे फ़ोन",
+  "profile_devices_hint": "देखें कि आप कहाँ-कहाँ साइन इन हैं",
+  "profile_app_version": "ऐप वर्ज़न {version}",
+  "@profile_app_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_title": "मेरे फ़ोन",
+  "devices_this": "यह फ़ोन",
+  "devices_unnamed": "बिना नाम का फ़ोन",
+  "devices_last_used": "आख़िरी बार इस्तेमाल: {when}",
+  "@devices_last_used": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_app_version": "ऐप {version}",
+  "@devices_app_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_logout": "इस फ़ोन को लॉग आउट करें",
+  "devices_logout_title": "{name} को लॉग आउट करें?",
+  "@devices_logout_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devices_logout_body": "वह फ़ोन अगली बार नेट से जुड़ते ही साइन आउट हो जाएगा।",
+  "devices_logout_done": "फ़ोन लॉग आउट हो गया",
+  "upgrade_required_version": "ज़रूरी वर्ज़न: {min}",
+  "@upgrade_required_version": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "upgrade_current_version": "आपका वर्ज़न: {version}",
+  "@upgrade_current_version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "upgrade_check_again": "मैंने अपडेट कर लिया - फिर जाँचें",
+  "upgrade_still_old": "अभी भी पुराना वर्ज़न है। ऐप अपडेट करके फिर कोशिश करें।"
 }

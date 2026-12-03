@@ -17,11 +17,16 @@ import 'package:atol_mobile/features/auth/presentation/phone_entry_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
 import 'package:atol_mobile/features/home/presentation/demo_requirements.dart';
 import 'package:atol_mobile/features/home/presentation/home_screen.dart';
+import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
+import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
+import 'package:atol_mobile/features/update/presentation/upgrade_required_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'helpers/profile_api.dart';
 import 'helpers/pump_app.dart';
 
 const _otpArgs = OtpArgs(
@@ -34,10 +39,20 @@ const _otpArgs = OtpArgs(
 );
 
 class _Case {
-  const _Case(this.name, this.flavor, this.build);
+  const _Case(this.name, this.flavor, this.build, {this.overrides});
   final String name;
   final Flavor flavor;
   final Widget Function() build;
+  final List<Override> Function()? overrides;
+}
+
+/// Login after another phone logged this one out (ATOL-211).
+class _RevokedSession extends SessionController {
+  @override
+  Session build() => const Session(
+    SessionStatus.unauthenticated,
+    notice: SessionNotice.deviceRevoked,
+  );
 }
 
 final _cases = <_Case>[
@@ -46,6 +61,46 @@ final _cases = <_Case>[
   _Case('login_team', Flavor.team, StaffLoginScreen.new),
   _Case('home_partner', Flavor.partner, HomeScreen.new),
   _Case('home_management', Flavor.management, HomeScreen.new),
+  _Case(
+    'login_team_revoked',
+    Flavor.team,
+    StaffLoginScreen.new,
+    overrides: () => [
+      sessionControllerProvider.overrideWith(_RevokedSession.new),
+      tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+      offlineProvider.overrideWith((ref) => Stream.value(false)),
+    ],
+  ),
+  _Case(
+    'profile_team',
+    Flavor.team,
+    ProfileScreen.new,
+    overrides: () => profileOverrides(ProfileApi()),
+  ),
+  _Case(
+    'profile_management',
+    Flavor.management,
+    ProfileScreen.new,
+    overrides: () => profileOverrides(ProfileApi()),
+  ),
+  _Case(
+    'profile_partner',
+    Flavor.partner,
+    ProfileScreen.new,
+    overrides: () => profileOverrides(ProfileApi(type: 'VENDOR')),
+  ),
+  _Case(
+    'devices_team',
+    Flavor.team,
+    DevicesScreen.new,
+    overrides: () => profileOverrides(ProfileApi()),
+  ),
+  _Case(
+    'upgrade_required',
+    Flavor.team,
+    () => const UpgradeRequiredScreen(info: UpgradeInfo(minVersion: '1.5.0')),
+    overrides: () => profileOverrides(ProfileApi()),
+  ),
 ];
 
 /// Every tappable control must be at least 48x48 logical pixels.
@@ -111,14 +166,17 @@ void main() {
             language: lang,
             textScale: scale,
             overrides: [
-              tokenStoreProvider.overrideWithValue(
-                MemoryTokenStore()
-                  ..refresh = 'r'
-                  ..name = 'Ramesh Kumar',
-              ),
               authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-              offlineProvider.overrideWith((ref) => Stream.value(false)),
               unsentCountProvider.overrideWith((ref) => Stream.value(1)),
+              ...?c.overrides?.call(),
+              if (c.overrides == null) ...[
+                tokenStoreProvider.overrideWithValue(
+                  MemoryTokenStore()
+                    ..refresh = 'r'
+                    ..name = 'Ramesh Kumar',
+                ),
+                offlineProvider.overrideWith((ref) => Stream.value(false)),
+              ],
             ],
           );
           // Let the session restore and the demo list finish loading.
