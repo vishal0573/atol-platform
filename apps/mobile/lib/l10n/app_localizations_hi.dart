@@ -918,4 +918,662 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get err_import_file_invalid =>
       'फ़ाइल पढ़ी नहीं जा सकी। ATOL टेम्पलेट इस्तेमाल करें।';
+
+  @override
+  String get common_back => 'वापस जाएँ';
+
+  @override
+  String get rate_voice_tooltip => 'रेट बोलकर बताएँ';
+
+  @override
+  String get rate_voice_stop => 'सुनना बंद करें';
+
+  @override
+  String get rate_voice_listening =>
+      'सुन रहे हैं। रेट बोलिए, जैसे \"पंद्रह हज़ार\"।';
+
+  @override
+  String get rate_voice_heard => 'यह सुना। रेट एक बार देख लें।';
+
+  @override
+  String get rate_voice_not_understood =>
+      'समझ नहीं आया। रेट फिर से बोलें या लिखें।';
+
+  @override
+  String get rate_voice_unavailable =>
+      'इस फ़ोन पर बोलकर लिखना नहीं चल रहा। रेट लिखें।';
+
+  @override
+  String rate_words(String words) {
+    return 'शब्दों में: $words रुपये';
+  }
+
+  @override
+  String get quote_title => 'आपका कोटेशन';
+
+  @override
+  String get quote_edit_title => 'कोटेशन बदलें';
+
+  @override
+  String get quote_now => 'कोटेशन भेजें';
+
+  @override
+  String get quote_rate_label => 'हर गाड़ी का रेट (₹)';
+
+  @override
+  String get quote_rate_required => 'रेट अंकों में लिखें';
+
+  @override
+  String get quote_rate_too_high => 'यह रेट बहुत ज़्यादा है। एक बार देख लें।';
+
+  @override
+  String get quote_qty_label => 'कितनी गाड़ी दे सकते हैं';
+
+  @override
+  String get quote_qty_less => 'एक कम';
+
+  @override
+  String get quote_qty_more => 'एक ज़्यादा';
+
+  @override
+  String get quote_availability_label => 'गाड़ी कब मिलेगी';
+
+  @override
+  String get quote_avail_now => 'आज खाली';
+
+  @override
+  String get quote_avail_later => 'दूसरी तारीख';
+
+  @override
+  String get quote_avail_date => 'तारीख चुनें';
+
+  @override
+  String get quote_avail_time => 'समय चुनें';
+
+  @override
+  String get quote_date_required => 'तारीख चुनें';
+
+  @override
+  String get quote_remarks_label => 'टिप्पणी (ज़रूरी नहीं)';
+
+  @override
+  String get quote_pick_line => 'किस गाड़ी की लाइन';
+
+  @override
+  String quote_last_rate(String rate, String date) {
+    return 'इस रूट पर आपका पिछला रेट: $rate ($date)';
+  }
+
+  @override
+  String quote_revision(int n) {
+    return '$n बार बदला गया';
+  }
+
+  @override
+  String get quote_submit => 'कोटेशन भेजें';
+
+  @override
+  String get quote_save => 'बदलाव सेव करें';
+
+  @override
+  String get quote_withdraw => 'कोटेशन वापस लें';
+
+  @override
+  String get quote_not_available => 'गाड़ी नहीं दे सकते';
+
+  @override
+  String get quote_confirm_title => 'यह कोटेशन भेजें?';
+
+  @override
+  String quote_confirm_body(String rate, int qty, String route) {
+    return '$rate हर गाड़ी, $qty गाड़ी, $route। भेजें?';
+  }
+
+  @override
+  String get quote_confirm_yes => 'हाँ, भेजें';
+
+  @override
+  String get quote_sent => 'कोटेशन भेज दिया गया';
+
+  @override
+  String get quote_updated => 'कोटेशन बदल दिया गया';
+
+  @override
+  String get quote_decline_title => 'गाड़ी नहीं दे सकते?';
+
+  @override
+  String get quote_decline_body =>
+      'हम ATOL को बता देंगे कि आप इस रिक्वायरमेंट के लिए गाड़ी नहीं दे सकते।';
+
+  @override
+  String get quote_decline_yes => 'हाँ, नहीं दे सकते';
+
+  @override
+  String get quote_declined_done => 'ATOL को बता दिया गया';
+
+  @override
+  String get quote_withdraw_title => 'यह कोटेशन वापस लें?';
+
+  @override
+  String get quote_withdraw_body =>
+      'ATOL को आपका रेट नहीं दिखेगा। कोटेशन का समय खत्म होने तक आप नया कोटेशन भेज सकते हैं।';
+
+  @override
+  String get quote_withdraw_yes => 'वापस लें';
+
+  @override
+  String get quote_withdraw_keep => 'रहने दें';
+
+  @override
+  String get quote_withdrawn_done => 'कोटेशन वापस ले लिया गया';
+
+  @override
+  String get quote_not_sent_body =>
+      'आपका कोटेशन इस फ़ोन में सेव है। नेटवर्क आने पर अपने आप जाएगा।';
+
+  @override
+  String get quote_cancel_unsent => 'रद्द करें और फिर से लिखें';
+
+  @override
+  String get quotes_title => 'मेरे कोटेशन';
+
+  @override
+  String get quotes_filter_all => 'सभी';
+
+  @override
+  String get quotes_filter_pending => 'जवाब बाकी';
+
+  @override
+  String get quotes_filter_selected => 'चुना गया';
+
+  @override
+  String get quotes_filter_not_selected => 'नहीं चुना गया';
+
+  @override
+  String get quotes_empty_title => 'अभी कोई कोटेशन नहीं';
+
+  @override
+  String get quotes_empty_body => 'आप जो कोटेशन भेजेंगे वे यहाँ दिखेंगे।';
+
+  @override
+  String get quotes_requirement_unknown => 'रिक्वायरमेंट';
+
+  @override
+  String quotes_vehicles_offered(int n) {
+    return '$n गाड़ी दी';
+  }
+
+  @override
+  String quotes_sent_on(String when) {
+    return 'भेजा: $when';
+  }
+
+  @override
+  String quotes_edit_until(String when) {
+    return '$when तक बदल सकते हैं';
+  }
+
+  @override
+  String get quotes_unsent_title => 'नया कोटेशन';
+
+  @override
+  String get assist_title => 'वेंडर का रेट दर्ज करें';
+
+  @override
+  String get assist_vendor_label => 'वेंडर';
+
+  @override
+  String get assist_pick_vendor => 'वेंडर चुनें';
+
+  @override
+  String get assist_vendor_required => 'वेंडर चुनें';
+
+  @override
+  String get assist_source_label => 'रेट कैसे मिला';
+
+  @override
+  String get assist_source_phone => 'फ़ोन कॉल';
+
+  @override
+  String get assist_source_whatsapp => 'WhatsApp जवाब';
+
+  @override
+  String get assist_note_label => 'कॉल का नोट (ज़रूरी नहीं)';
+
+  @override
+  String get assist_save => 'रेट सेव करें';
+
+  @override
+  String get assist_confirm_title => 'यह रेट सेव करें?';
+
+  @override
+  String assist_confirm_body(String vendor, String rate, int qty) {
+    return '$vendor: $rate हर गाड़ी, $qty गाड़ी। सेव करें?';
+  }
+
+  @override
+  String get assist_confirm_yes => 'हाँ, सेव करें';
+
+  @override
+  String get assist_saved => 'रेट सेव हो गया';
+
+  @override
+  String get tasks_title => 'काम';
+
+  @override
+  String get tasks_mine => 'मेरे काम';
+
+  @override
+  String get tasks_team => 'मेरी टीम';
+
+  @override
+  String get tasks_empty_title => 'कोई काम नहीं';
+
+  @override
+  String get tasks_empty_body => 'नए काम यहाँ दिखेंगे।';
+
+  @override
+  String tasks_overdue_count(int n) {
+    return '$n में देर हो गई';
+  }
+
+  @override
+  String get task_detail_title => 'काम';
+
+  @override
+  String get task_acknowledge => 'देख लिया';
+
+  @override
+  String get task_acknowledged => 'काम स्वीकार किया';
+
+  @override
+  String task_assigned_to(String name) {
+    return 'किसके पास: $name';
+  }
+
+  @override
+  String task_left(String time) {
+    return '$time बाकी';
+  }
+
+  @override
+  String task_late_by(String time) {
+    return '$time की देर';
+  }
+
+  @override
+  String task_due_at(String when) {
+    return 'आख़िरी समय: $when';
+  }
+
+  @override
+  String task_dur_dh(int d, int h) {
+    return '$d दिन $h घंटे';
+  }
+
+  @override
+  String task_dur_hm(int h, int m) {
+    return '$h घंटे $m मिनट';
+  }
+
+  @override
+  String task_dur_m(int m) {
+    return '$m मिनट';
+  }
+
+  @override
+  String get task_dur_lt1 => '1 मिनट से कम';
+
+  @override
+  String get task_owner => 'किसका काम';
+
+  @override
+  String get task_branch => 'ब्रांच';
+
+  @override
+  String get task_need_help => 'मदद चाहिए';
+
+  @override
+  String get task_help_title => 'मदद माँगें';
+
+  @override
+  String get task_help_reason => 'मदद क्यों चाहिए';
+
+  @override
+  String get task_help_send => 'भेजें';
+
+  @override
+  String get task_help_sent => 'आपके मैनेजर को बता दिया गया';
+
+  @override
+  String get task_escalation_steps => 'ऊपर भेजे गए कदम';
+
+  @override
+  String get task_no_escalation => 'अभी ऊपर नहीं भेजा गया';
+
+  @override
+  String task_sent_to(String name) {
+    return '$name को भेजा';
+  }
+
+  @override
+  String task_fired_at(String when) {
+    return 'समय: $when';
+  }
+
+  @override
+  String task_step_acknowledged(String name) {
+    return '$name ने देख लिया';
+  }
+
+  @override
+  String get task_step_waiting => 'देखा जाना बाकी';
+
+  @override
+  String get task_escalation_ack => 'मैंने देख लिया';
+
+  @override
+  String get task_escalation_acknowledged => 'स्वीकार किया';
+
+  @override
+  String get task_type_branch_ack => 'नई रिक्वायरमेंट देखें';
+
+  @override
+  String get task_type_quote_collection => 'कोटेशन इकट्ठा करें';
+
+  @override
+  String get task_type_rate_to_client => 'क्लाइंट को रेट भेजें';
+
+  @override
+  String get task_type_placement_confirm => 'गाड़ी पक्की करें';
+
+  @override
+  String get task_type_email_reply => 'ईमेल का जवाब दें';
+
+  @override
+  String get task_type_wa_reply => 'WhatsApp पर जवाब दें';
+
+  @override
+  String get task_type_promise_followup => 'वादे की याद दिलाएँ';
+
+  @override
+  String get task_type_approval => 'मंज़ूरी';
+
+  @override
+  String get task_type_general => 'काम';
+
+  @override
+  String get task_reason_ack_overdue => 'समय पर देखा नहीं गया';
+
+  @override
+  String get task_reason_quote_overdue => 'कोटेशन आने में देर';
+
+  @override
+  String get task_reason_rate_not_updated => 'रेट अपडेट नहीं हुआ';
+
+  @override
+  String get task_reason_confirm_overdue => 'गाड़ी पक्की होने में देर';
+
+  @override
+  String get task_reason_email_sla => 'ईमेल का जवाब समय पर नहीं गया';
+
+  @override
+  String get task_reason_failed_placement => 'प्लेसमेंट असफल';
+
+  @override
+  String get task_reason_manual => 'मालिक ने मदद माँगी';
+
+  @override
+  String get wa_title => 'WhatsApp';
+
+  @override
+  String get wa_empty_title => 'आपके पास कोई बातचीत नहीं';
+
+  @override
+  String get wa_empty_body => 'आपको सौंपे गए संदेश यहाँ दिखेंगे।';
+
+  @override
+  String get wa_not_connected_title => 'WhatsApp अभी जुड़ा नहीं है';
+
+  @override
+  String get wa_not_connected_body =>
+      'WhatsApp अभी जुड़ा नहीं है। जुड़ने के बाद संदेश यहाँ दिखेंगे।';
+
+  @override
+  String get wa_unknown_contact => 'यह नंबर वेंडर लिस्ट में नहीं है';
+
+  @override
+  String get wa_media_message => 'फ़ोटो या फ़ाइल';
+
+  @override
+  String wa_unread(int n) {
+    return '$n नए';
+  }
+
+  @override
+  String get wa_window_open => 'जवाब दे सकते हैं';
+
+  @override
+  String get wa_window_closed_chip => 'सिर्फ़ टेम्पलेट';
+
+  @override
+  String get wa_no_messages => 'अभी कोई संदेश नहीं';
+
+  @override
+  String get wa_reply_hint => 'जवाब लिखें';
+
+  @override
+  String get wa_send => 'भेजें';
+
+  @override
+  String get wa_quick_replies => 'जल्दी वाले जवाब';
+
+  @override
+  String get wa_no_quick_replies => 'कोई जल्दी वाला जवाब सेव नहीं है।';
+
+  @override
+  String get wa_send_template => 'मंज़ूर टेम्पलेट भेजें';
+
+  @override
+  String get wa_template_title => 'टेम्पलेट चुनें';
+
+  @override
+  String get wa_template_hint =>
+      '24 घंटे का समय खत्म हो गया है। अब सिर्फ़ मंज़ूर टेम्पलेट भेजा जा सकता है।';
+
+  @override
+  String get wa_template_none_title => 'कोई टेम्पलेट उपलब्ध नहीं';
+
+  @override
+  String get wa_template_none_body =>
+      'मंज़ूर टेम्पलेट नहीं मिला। एडमिन से पूछें।';
+
+  @override
+  String get wa_template_forbidden_body =>
+      'आप टेम्पलेट की लिस्ट नहीं देख सकते। एडमिन से पूछें।';
+
+  @override
+  String get wa_template_value_required => 'यह भरना ज़रूरी है';
+
+  @override
+  String get wa_template_send => 'टेम्पलेट भेजें';
+
+  @override
+  String get wa_template_sent => 'टेम्पलेट भेज दिया गया';
+
+  @override
+  String get notif_title => 'सूचनाएँ';
+
+  @override
+  String get notif_mark_all_read => 'सब देख लिया';
+
+  @override
+  String notif_bell_unread(int n) {
+    return 'सूचनाएँ, $n नई';
+  }
+
+  @override
+  String get notif_new => 'नया';
+
+  @override
+  String get notif_acknowledge => 'देख लिया';
+
+  @override
+  String get notif_acknowledged => 'स्वीकार किया';
+
+  @override
+  String get notif_empty_title => 'कोई सूचना नहीं';
+
+  @override
+  String get notif_empty_body => 'नई सूचनाएँ यहाँ दिखेंगी।';
+
+  @override
+  String get notif_generic_title => 'नई सूचना';
+
+  @override
+  String get notif_type_requirement_posted => 'नई रिक्वायरमेंट';
+
+  @override
+  String get notif_type_requirement_updated => 'रिक्वायरमेंट बदली';
+
+  @override
+  String get notif_type_requirement_cancelled => 'रिक्वायरमेंट रद्द';
+
+  @override
+  String get notif_type_quote_received => 'कोटेशन आया';
+
+  @override
+  String get notif_type_quote_revised => 'कोटेशन बदला गया';
+
+  @override
+  String get notif_type_quote_withdrawn => 'कोटेशन वापस लिया गया';
+
+  @override
+  String get notif_type_quote_not_selected => 'कोटेशन नहीं चुना गया';
+
+  @override
+  String get notif_type_quote_selected => 'कोटेशन चुना गया';
+
+  @override
+  String get notif_type_placement_failed => 'प्लेसमेंट असफल';
+
+  @override
+  String get notif_type_task_assigned => 'आपके लिए नया काम';
+
+  @override
+  String get notif_type_task_ack_overdue => 'काम देखा नहीं गया';
+
+  @override
+  String get notif_type_escalation_raised => 'आपके पास ऊपर भेजा गया';
+
+  @override
+  String get notif_type_approval_requested => 'मंज़ूरी चाहिए';
+
+  @override
+  String get notif_type_approval_decided => 'मंज़ूरी पर फ़ैसला हुआ';
+
+  @override
+  String get notif_type_wa_reply_overdue => 'WhatsApp जवाब में देर';
+
+  @override
+  String get notif_type_email_assigned => 'ईमेल आपको सौंपा गया';
+
+  @override
+  String get notif_type_summary_daily => 'आज की ब्रीफिंग';
+
+  @override
+  String get notif_wa_template_blocked_title => 'WhatsApp टेम्पलेट रुका';
+
+  @override
+  String notif_wa_template_blocked_body(String template, String status) {
+    return 'टेम्पलेट $template की स्थिति: $status। सिर्फ़ मंज़ूर टेम्पलेट भेजे जा सकते हैं।';
+  }
+
+  @override
+  String get notif_wa_template_variable_missing_title => 'WhatsApp संदेश रुका';
+
+  @override
+  String notif_wa_template_variable_missing_body(
+    String template,
+    String variable,
+  ) {
+    return 'टेम्पलेट $template में $variable की जानकारी चाहिए।';
+  }
+
+  @override
+  String get notif_wa_template_status_title => 'WhatsApp टेम्पलेट की जानकारी';
+
+  @override
+  String notif_wa_template_status_body(
+    String code,
+    String language,
+    String status,
+  ) {
+    return 'टेम्पलेट $code ($language) अब $status है।';
+  }
+
+  @override
+  String get notif_wa_template_category_title =>
+      'WhatsApp टेम्पलेट की श्रेणी बदली';
+
+  @override
+  String notif_wa_template_category_body(
+    String code,
+    String language,
+    String category,
+  ) {
+    return 'टेम्पलेट $code ($language) अब $category है। संदेश का खर्च देखें।';
+  }
+
+  @override
+  String notif_wa_quality_title(String rating) {
+    return 'WhatsApp नंबर की क्वालिटी: $rating';
+  }
+
+  @override
+  String notif_wa_quality_body(String rating) {
+    return 'WhatsApp नंबर की क्वालिटी रेटिंग $rating है। संदेशों की संख्या और बंद कराने वालों को देखें।';
+  }
+
+  @override
+  String get notif_wa_budget_80_title => 'WhatsApp बजट का 80% खर्च हुआ';
+
+  @override
+  String get notif_wa_budget_100_title => 'WhatsApp बजट पूरा खर्च हुआ';
+
+  @override
+  String notif_wa_budget_body(String month, String percent) {
+    return '$month: खर्च महीने के बजट का $percent% हो गया है।';
+  }
+
+  @override
+  String get notif_wa_account_title => 'WhatsApp खाते की जानकारी';
+
+  @override
+  String notif_wa_account_body(String event) {
+    return 'Meta ने बताया: $event।';
+  }
+
+  @override
+  String get notif_wa_message_assigned_title => 'नया WhatsApp संदेश';
+
+  @override
+  String get notif_wa_message_assigned_body =>
+      'एक WhatsApp बातचीत आपको सौंपी गई है।';
+
+  @override
+  String get notif_wa_conversation_assigned_title =>
+      'WhatsApp बातचीत आपको सौंपी गई';
+
+  @override
+  String get notif_wa_conversation_assigned_body =>
+      'जवाब देने के लिए इनबॉक्स खोलें।';
+
+  @override
+  String get notif_message_failed_title => 'संदेश नहीं पहुँचा';
+
+  @override
+  String notif_message_failed_body(String code) {
+    return 'आपका भेजा संदेश नहीं पहुँचा (कोड $code)।';
+  }
 }

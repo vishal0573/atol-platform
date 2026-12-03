@@ -427,6 +427,7 @@ void main() {
           expect(t.takeException(), isNull, reason: 'overflow / build error');
           expectNoTruncation(t);
           expectTouchTargets(t);
+          expectNoFieldOverlap(t);
           await expectLater(
             find.byType(MaterialApp),
             matchesGoldenFile('goldens/$tag.png'),

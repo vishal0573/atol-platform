@@ -7,9 +7,17 @@ import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
 import 'package:atol_mobile/features/enquiries/presentation/enquiry_quick_post_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/fleet_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
+import 'package:atol_mobile/features/quotes/presentation/assisted_quote_screen.dart';
+import 'package:atol_mobile/features/quotes/presentation/my_quotes_screen.dart';
+import 'package:atol_mobile/features/quotes/presentation/quote_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/add_vehicle_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_detail_screen.dart';
+import 'package:atol_mobile/features/tasks/presentation/task_detail_screen.dart';
+import 'package:atol_mobile/features/tasks/presentation/tasks_screen.dart';
+import 'package:atol_mobile/features/team_requirements/domain/team_requirement.dart';
 import 'package:atol_mobile/features/team_requirements/presentation/team_requirements_screen.dart';
+import 'package:atol_mobile/features/whatsapp/presentation/wa_conversations_screen.dart';
+import 'package:atol_mobile/features/whatsapp/presentation/wa_thread_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Flavor-specific routes. Deep links (`atol://quote/{id}` etc.) land on the
@@ -22,9 +30,21 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
       builder: (_, state) => OtpScreen(args: state.extra! as OtpArgs),
       redirect: (_, state) => state.extra is OtpArgs ? null : Routes.login,
     ),
+    // `atol://quote/{id}`: the quote id does not say which requirement it
+    // belongs to, so it opens the list of my quotes.
+    GoRoute(path: '/quote/:id', redirect: (_, _) => Routes.myQuotes),
+    GoRoute(path: Routes.myQuotes, builder: (_, _) => const MyQuotesScreen()),
     GoRoute(
-      path: '/quote/:id',
-      builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),
+      path: '/requirements/:kind/:id/quote',
+      redirect: (_, s) {
+        final k = s.pathParameters['kind'];
+        return k == 'enquiry' || k == 'placement' ? null : Routes.home;
+      },
+      builder: (_, s) => QuoteScreen(
+        kind: s.pathParameters['kind']!,
+        id: s.pathParameters['id']!,
+        quoteId: s.uri.queryParameters['quote'],
+      ),
     ),
     // `atol://placement/{id}` deep link opens the same detail.
     GoRoute(
@@ -70,18 +90,39 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
       builder: (_, _) => const EnquiryQuickPostScreen(),
     ),
     GoRoute(path: Routes.fleet, builder: (_, _) => const FleetScreen()),
+    GoRoute(path: Routes.tasks, builder: (_, _) => const TasksScreen()),
     GoRoute(
       path: '/task/:id',
-      builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),
+      builder: (_, s) => TaskDetailScreen(id: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: Routes.whatsapp,
+      builder: (_, _) => const WaConversationsScreen(),
+    ),
+    GoRoute(
+      path: '/whatsapp/:id',
+      builder: (_, s) => WaThreadScreen(id: s.pathParameters['id']!),
     ),
     GoRoute(
       path: '/inbox/:id',
-      builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),
+      redirect: (_, s) => Routes.waThread(s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/requirements/:kind/:id/assisted',
+      redirect: (_, s) =>
+          s.extra is TeamRequirement ? null : Routes.requirements,
+      builder: (_, s) =>
+          AssistedQuoteScreen(requirement: s.extra! as TeamRequirement),
     ),
   ],
   Flavor.management => [
     GoRoute(path: Routes.login, builder: (_, _) => const StaffLoginScreen()),
     GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
+    GoRoute(path: Routes.tasks, builder: (_, _) => const TasksScreen()),
+    GoRoute(
+      path: '/task/:id',
+      builder: (_, s) => TaskDetailScreen(id: s.pathParameters['id']!),
+    ),
     GoRoute(
       path: '/approval/:id',
       builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),

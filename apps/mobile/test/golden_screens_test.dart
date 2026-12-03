@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'helpers/a11y_checks.dart' show expectNoFieldOverlap;
 import 'helpers/profile_api.dart';
 import 'helpers/pump_app.dart';
 
@@ -186,6 +187,7 @@ void main() {
           expect(t.takeException(), isNull, reason: 'overflow / build error');
           _expectNoTruncation(t);
           _expectTouchTargets(t);
+          expectNoFieldOverlap(t);
           await expectLater(
             find.byType(MaterialApp),
             matchesGoldenFile('goldens/$tag.png'),

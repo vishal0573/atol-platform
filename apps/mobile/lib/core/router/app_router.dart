@@ -4,6 +4,7 @@ import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/home/presentation/home_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notification_permission_screen.dart';
+import 'package:atol_mobile/features/notifications/presentation/notifications_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/partner_requirements_screen.dart';
 import 'package:atol_mobile/features/team_requirements/presentation/team_home_screen.dart';
@@ -27,6 +28,28 @@ abstract final class Routes {
 
   /// Explained notification-permission screen (ATOL-324).
   static const notificationPermission = '/notifications/permission';
+
+  /// Notification inbox (all flavors); not the permission screen above.
+  static const notifications = '/notifications';
+
+  /// Partner: my quotes.
+  static const myQuotes = '/quotes';
+
+  /// Team and management: tasks.
+  static const tasks = '/tasks';
+  static String task(String id) => '/task/$id';
+
+  /// Team: WhatsApp conversations assigned to me.
+  static const whatsapp = '/whatsapp';
+  static String waThread(String id) => '/whatsapp/$id';
+
+  /// Partner: one-screen quote on a requirement (edit when [quoteId] is set).
+  static String quote(String kind, String id, {String? quoteId}) =>
+      '/requirements/$kind/$id/quote${quoteId == null ? '' : '?quote=$quoteId'}';
+
+  /// Team: assisted quote entry (pass the `TeamRequirement` as `extra`).
+  static String assisted(String kind, String id) =>
+      '/requirements/$kind/$id/assisted';
 
   /// Partner: detail of a requirement; [kind] is `enquiry` or `placement`.
   static String requirement(String kind, String id) =>
@@ -116,6 +139,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.notificationPermission,
         builder: (_, _) => const NotificationPermissionScreen(),
+      ),
+      GoRoute(
+        path: Routes.notifications,
+        builder: (_, _) => const NotificationsScreen(),
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       ...flavorRoutes(config.flavor),

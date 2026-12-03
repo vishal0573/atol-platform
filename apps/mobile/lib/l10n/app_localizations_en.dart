@@ -915,4 +915,662 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_import_file_invalid =>
       'The file could not be read. Use the ATOL template.';
+
+  @override
+  String get common_back => 'Go back';
+
+  @override
+  String get rate_voice_tooltip => 'Say the rate';
+
+  @override
+  String get rate_voice_stop => 'Stop listening';
+
+  @override
+  String get rate_voice_listening =>
+      'Listening. Say the rate, for example \"fifteen thousand\".';
+
+  @override
+  String get rate_voice_heard => 'Heard this. Please check the rate.';
+
+  @override
+  String get rate_voice_not_understood =>
+      'Could not understand. Say the rate again or type it.';
+
+  @override
+  String get rate_voice_unavailable =>
+      'Voice is not available on this phone. Please type the rate.';
+
+  @override
+  String rate_words(String words) {
+    return 'In words: $words rupees';
+  }
+
+  @override
+  String get quote_title => 'Your quotation';
+
+  @override
+  String get quote_edit_title => 'Change your quotation';
+
+  @override
+  String get quote_now => 'Send quotation';
+
+  @override
+  String get quote_rate_label => 'Rate per vehicle (₹)';
+
+  @override
+  String get quote_rate_required => 'Enter the rate in numbers';
+
+  @override
+  String get quote_rate_too_high => 'This rate is too high. Please check.';
+
+  @override
+  String get quote_qty_label => 'How many vehicles can you give';
+
+  @override
+  String get quote_qty_less => 'One less';
+
+  @override
+  String get quote_qty_more => 'One more';
+
+  @override
+  String get quote_availability_label => 'When will the vehicle be free';
+
+  @override
+  String get quote_avail_now => 'Available today';
+
+  @override
+  String get quote_avail_later => 'Another date';
+
+  @override
+  String get quote_avail_date => 'Choose date';
+
+  @override
+  String get quote_avail_time => 'Choose time';
+
+  @override
+  String get quote_date_required => 'Choose the date';
+
+  @override
+  String get quote_remarks_label => 'Remarks (optional)';
+
+  @override
+  String get quote_pick_line => 'Which vehicle line';
+
+  @override
+  String quote_last_rate(String rate, String date) {
+    return 'Your last rate on this route: $rate ($date)';
+  }
+
+  @override
+  String quote_revision(int n) {
+    return 'Changed $n times';
+  }
+
+  @override
+  String get quote_submit => 'Submit quotation';
+
+  @override
+  String get quote_save => 'Save changes';
+
+  @override
+  String get quote_withdraw => 'Withdraw quote';
+
+  @override
+  String get quote_not_available => 'Cannot supply';
+
+  @override
+  String get quote_confirm_title => 'Send this quotation?';
+
+  @override
+  String quote_confirm_body(String rate, int qty, String route) {
+    return '$rate per vehicle, $qty vehicle(s), $route. Send?';
+  }
+
+  @override
+  String get quote_confirm_yes => 'Yes, send';
+
+  @override
+  String get quote_sent => 'Quotation sent';
+
+  @override
+  String get quote_updated => 'Quotation changed';
+
+  @override
+  String get quote_decline_title => 'Cannot supply?';
+
+  @override
+  String get quote_decline_body =>
+      'We will tell ATOL that you cannot give a vehicle for this requirement.';
+
+  @override
+  String get quote_decline_yes => 'Yes, cannot supply';
+
+  @override
+  String get quote_declined_done => 'ATOL has been told';
+
+  @override
+  String get quote_withdraw_title => 'Withdraw this quotation?';
+
+  @override
+  String get quote_withdraw_body =>
+      'ATOL will no longer see your rate. You can send a new quotation until the quote time ends.';
+
+  @override
+  String get quote_withdraw_yes => 'Withdraw';
+
+  @override
+  String get quote_withdraw_keep => 'Keep it';
+
+  @override
+  String get quote_withdrawn_done => 'Quotation withdrawn';
+
+  @override
+  String get quote_not_sent_body =>
+      'Your quotation is saved on this phone and will be sent when the network returns.';
+
+  @override
+  String get quote_cancel_unsent => 'Cancel and write again';
+
+  @override
+  String get quotes_title => 'My quotes';
+
+  @override
+  String get quotes_filter_all => 'All';
+
+  @override
+  String get quotes_filter_pending => 'Waiting';
+
+  @override
+  String get quotes_filter_selected => 'Selected';
+
+  @override
+  String get quotes_filter_not_selected => 'Not selected';
+
+  @override
+  String get quotes_empty_title => 'No quotations yet';
+
+  @override
+  String get quotes_empty_body => 'Quotations you send will show here.';
+
+  @override
+  String get quotes_requirement_unknown => 'Requirement';
+
+  @override
+  String quotes_vehicles_offered(int n) {
+    return '$n vehicle(s) offered';
+  }
+
+  @override
+  String quotes_sent_on(String when) {
+    return 'Sent $when';
+  }
+
+  @override
+  String quotes_edit_until(String when) {
+    return 'You can change it until $when';
+  }
+
+  @override
+  String get quotes_unsent_title => 'New quotation';
+
+  @override
+  String get assist_title => 'Enter vendor rate';
+
+  @override
+  String get assist_vendor_label => 'Vendor';
+
+  @override
+  String get assist_pick_vendor => 'Choose vendor';
+
+  @override
+  String get assist_vendor_required => 'Choose the vendor';
+
+  @override
+  String get assist_source_label => 'How did you get the rate';
+
+  @override
+  String get assist_source_phone => 'Phone call';
+
+  @override
+  String get assist_source_whatsapp => 'WhatsApp reply';
+
+  @override
+  String get assist_note_label => 'Call note (optional)';
+
+  @override
+  String get assist_save => 'Save rate';
+
+  @override
+  String get assist_confirm_title => 'Save this rate?';
+
+  @override
+  String assist_confirm_body(String vendor, String rate, int qty) {
+    return '$vendor: $rate per vehicle, $qty vehicle(s). Save?';
+  }
+
+  @override
+  String get assist_confirm_yes => 'Yes, save';
+
+  @override
+  String get assist_saved => 'Rate saved';
+
+  @override
+  String get tasks_title => 'Tasks';
+
+  @override
+  String get tasks_mine => 'My tasks';
+
+  @override
+  String get tasks_team => 'My team';
+
+  @override
+  String get tasks_empty_title => 'No tasks';
+
+  @override
+  String get tasks_empty_body => 'New tasks will show here.';
+
+  @override
+  String tasks_overdue_count(int n) {
+    return '$n late';
+  }
+
+  @override
+  String get task_detail_title => 'Task';
+
+  @override
+  String get task_acknowledge => 'Seen, I will do it';
+
+  @override
+  String get task_acknowledged => 'Task acknowledged';
+
+  @override
+  String task_assigned_to(String name) {
+    return 'With: $name';
+  }
+
+  @override
+  String task_left(String time) {
+    return '$time left';
+  }
+
+  @override
+  String task_late_by(String time) {
+    return 'Late by $time';
+  }
+
+  @override
+  String task_due_at(String when) {
+    return 'Due $when';
+  }
+
+  @override
+  String task_dur_dh(int d, int h) {
+    return '$d day $h h';
+  }
+
+  @override
+  String task_dur_hm(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String task_dur_m(int m) {
+    return '$m min';
+  }
+
+  @override
+  String get task_dur_lt1 => 'under 1 min';
+
+  @override
+  String get task_owner => 'Owner';
+
+  @override
+  String get task_branch => 'Branch';
+
+  @override
+  String get task_need_help => 'Need help';
+
+  @override
+  String get task_help_title => 'Ask for help';
+
+  @override
+  String get task_help_reason => 'Why do you need help';
+
+  @override
+  String get task_help_send => 'Send';
+
+  @override
+  String get task_help_sent => 'Your manager has been told';
+
+  @override
+  String get task_escalation_steps => 'Escalation steps';
+
+  @override
+  String get task_no_escalation => 'Not escalated';
+
+  @override
+  String task_sent_to(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String task_fired_at(String when) {
+    return 'At $when';
+  }
+
+  @override
+  String task_step_acknowledged(String name) {
+    return 'Seen by $name';
+  }
+
+  @override
+  String get task_step_waiting => 'Waiting to be seen';
+
+  @override
+  String get task_escalation_ack => 'I have seen this';
+
+  @override
+  String get task_escalation_acknowledged => 'Escalation acknowledged';
+
+  @override
+  String get task_type_branch_ack => 'Acknowledge new requirement';
+
+  @override
+  String get task_type_quote_collection => 'Collect quotations';
+
+  @override
+  String get task_type_rate_to_client => 'Send rate to client';
+
+  @override
+  String get task_type_placement_confirm => 'Confirm vehicle';
+
+  @override
+  String get task_type_email_reply => 'Reply to email';
+
+  @override
+  String get task_type_wa_reply => 'Reply on WhatsApp';
+
+  @override
+  String get task_type_promise_followup => 'Follow up on promise';
+
+  @override
+  String get task_type_approval => 'Approval';
+
+  @override
+  String get task_type_general => 'Task';
+
+  @override
+  String get task_reason_ack_overdue => 'Not acknowledged in time';
+
+  @override
+  String get task_reason_quote_overdue => 'Quotations are late';
+
+  @override
+  String get task_reason_rate_not_updated => 'Rate not updated';
+
+  @override
+  String get task_reason_confirm_overdue => 'Vehicle confirmation is late';
+
+  @override
+  String get task_reason_email_sla => 'Email not answered in time';
+
+  @override
+  String get task_reason_failed_placement => 'Placement failed';
+
+  @override
+  String get task_reason_manual => 'Help asked by the owner';
+
+  @override
+  String get wa_title => 'WhatsApp';
+
+  @override
+  String get wa_empty_title => 'No conversations for you';
+
+  @override
+  String get wa_empty_body => 'Messages assigned to you will show here.';
+
+  @override
+  String get wa_not_connected_title => 'WhatsApp is not connected yet';
+
+  @override
+  String get wa_not_connected_body =>
+      'WhatsApp is not connected yet. Messages will appear here once ATOL connects it.';
+
+  @override
+  String get wa_unknown_contact => 'Number not in vendor list';
+
+  @override
+  String get wa_media_message => 'Photo or file';
+
+  @override
+  String wa_unread(int n) {
+    return '$n new';
+  }
+
+  @override
+  String get wa_window_open => 'Can reply';
+
+  @override
+  String get wa_window_closed_chip => 'Template only';
+
+  @override
+  String get wa_no_messages => 'No messages yet';
+
+  @override
+  String get wa_reply_hint => 'Write a reply';
+
+  @override
+  String get wa_send => 'Send';
+
+  @override
+  String get wa_quick_replies => 'Quick replies';
+
+  @override
+  String get wa_no_quick_replies => 'No quick replies saved.';
+
+  @override
+  String get wa_send_template => 'Send approved template';
+
+  @override
+  String get wa_template_title => 'Choose template';
+
+  @override
+  String get wa_template_hint =>
+      'The 24-hour window is closed. Only an approved template can be sent.';
+
+  @override
+  String get wa_template_none_title => 'No template available';
+
+  @override
+  String get wa_template_none_body =>
+      'No approved template found. Ask the admin.';
+
+  @override
+  String get wa_template_forbidden_body =>
+      'You cannot see the template list. Ask the admin.';
+
+  @override
+  String get wa_template_value_required => 'This is needed';
+
+  @override
+  String get wa_template_send => 'Send template';
+
+  @override
+  String get wa_template_sent => 'Template sent';
+
+  @override
+  String get notif_title => 'Notifications';
+
+  @override
+  String get notif_mark_all_read => 'Mark all as read';
+
+  @override
+  String notif_bell_unread(int n) {
+    return 'Notifications, $n new';
+  }
+
+  @override
+  String get notif_new => 'New';
+
+  @override
+  String get notif_acknowledge => 'Got it';
+
+  @override
+  String get notif_acknowledged => 'Acknowledged';
+
+  @override
+  String get notif_empty_title => 'No notifications';
+
+  @override
+  String get notif_empty_body => 'New alerts will show here.';
+
+  @override
+  String get notif_generic_title => 'New notification';
+
+  @override
+  String get notif_type_requirement_posted => 'New requirement';
+
+  @override
+  String get notif_type_requirement_updated => 'Requirement changed';
+
+  @override
+  String get notif_type_requirement_cancelled => 'Requirement cancelled';
+
+  @override
+  String get notif_type_quote_received => 'Quotation received';
+
+  @override
+  String get notif_type_quote_revised => 'Quotation changed';
+
+  @override
+  String get notif_type_quote_withdrawn => 'Quotation withdrawn';
+
+  @override
+  String get notif_type_quote_not_selected => 'Quotation not selected';
+
+  @override
+  String get notif_type_quote_selected => 'Quotation selected';
+
+  @override
+  String get notif_type_placement_failed => 'Placement failed';
+
+  @override
+  String get notif_type_task_assigned => 'New task for you';
+
+  @override
+  String get notif_type_task_ack_overdue => 'Task not acknowledged';
+
+  @override
+  String get notif_type_escalation_raised => 'Escalated to you';
+
+  @override
+  String get notif_type_approval_requested => 'Approval needed';
+
+  @override
+  String get notif_type_approval_decided => 'Approval decided';
+
+  @override
+  String get notif_type_wa_reply_overdue => 'WhatsApp reply is late';
+
+  @override
+  String get notif_type_email_assigned => 'Email assigned to you';
+
+  @override
+  String get notif_type_summary_daily => 'Daily summary';
+
+  @override
+  String get notif_wa_template_blocked_title => 'WhatsApp template blocked';
+
+  @override
+  String notif_wa_template_blocked_body(String template, String status) {
+    return 'Template $template is $status. Only approved templates can be sent.';
+  }
+
+  @override
+  String get notif_wa_template_variable_missing_title =>
+      'WhatsApp message blocked';
+
+  @override
+  String notif_wa_template_variable_missing_body(
+    String template,
+    String variable,
+  ) {
+    return 'Template $template needs a value for $variable.';
+  }
+
+  @override
+  String get notif_wa_template_status_title => 'WhatsApp template update';
+
+  @override
+  String notif_wa_template_status_body(
+    String code,
+    String language,
+    String status,
+  ) {
+    return 'Template $code ($language) is now $status.';
+  }
+
+  @override
+  String get notif_wa_template_category_title =>
+      'WhatsApp template category changed';
+
+  @override
+  String notif_wa_template_category_body(
+    String code,
+    String language,
+    String category,
+  ) {
+    return 'Template $code ($language) is now $category. Check the message cost.';
+  }
+
+  @override
+  String notif_wa_quality_title(String rating) {
+    return 'WhatsApp number quality: $rating';
+  }
+
+  @override
+  String notif_wa_quality_body(String rating) {
+    return 'The quality rating of the WhatsApp number is $rating. Review message volume and opt-outs.';
+  }
+
+  @override
+  String get notif_wa_budget_80_title => 'WhatsApp budget 80% used';
+
+  @override
+  String get notif_wa_budget_100_title => 'WhatsApp budget fully used';
+
+  @override
+  String notif_wa_budget_body(String month, String percent) {
+    return '$month: spend has reached $percent% of the monthly budget.';
+  }
+
+  @override
+  String get notif_wa_account_title => 'WhatsApp account update';
+
+  @override
+  String notif_wa_account_body(String event) {
+    return 'Meta reported: $event.';
+  }
+
+  @override
+  String get notif_wa_message_assigned_title => 'New WhatsApp message';
+
+  @override
+  String get notif_wa_message_assigned_body =>
+      'A WhatsApp conversation is assigned to you.';
+
+  @override
+  String get notif_wa_conversation_assigned_title =>
+      'WhatsApp conversation assigned to you';
+
+  @override
+  String get notif_wa_conversation_assigned_body => 'Open the inbox to reply.';
+
+  @override
+  String get notif_message_failed_title => 'Message not delivered';
+
+  @override
+  String notif_message_failed_body(String code) {
+    return 'A message you sent could not be delivered (code $code).';
+  }
 }

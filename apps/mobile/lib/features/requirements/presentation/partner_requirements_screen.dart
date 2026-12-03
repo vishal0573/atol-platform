@@ -5,6 +5,7 @@ import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
+import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/core/widgets/home_actions.dart';
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/last_updated_note.dart';
@@ -84,6 +85,13 @@ class PartnerRequirementsScreen extends ConsumerWidget {
                                 ),
                               ),
                             ],
+                            const SizedBox(height: 12),
+                            BigButton(
+                              label: l.quotes_title,
+                              icon: Icons.request_quote_outlined,
+                              outlined: true,
+                              onPressed: () => context.push(Routes.myQuotes),
+                            ),
                             const SizedBox(height: 12),
                             Text(
                               l.req_list_title,

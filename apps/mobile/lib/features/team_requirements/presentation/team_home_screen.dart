@@ -56,6 +56,16 @@ class TeamHomeScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: 16),
                   _Tile(
+                    icon: Icons.task_alt,
+                    label: l.tasks_title,
+                    onTap: () => context.push(Routes.tasks),
+                  ),
+                  _Tile(
+                    icon: Icons.forum_outlined,
+                    label: l.wa_title,
+                    onTap: () => context.push(Routes.whatsapp),
+                  ),
+                  _Tile(
                     icon: Icons.list_alt,
                     label: l.team_requirements_title,
                     onTap: () => context.push(Routes.requirements),

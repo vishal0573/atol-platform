@@ -1,6 +1,22 @@
 import 'package:atol_mobile/core/data/api_support.dart';
 import 'package:flutter/foundation.dart';
 
+/// One vehicle line of an enquiry (id needed to enter a rate on one line).
+@immutable
+class TeamLine {
+  const TeamLine({
+    required this.id,
+    required this.origin,
+    required this.destination,
+    required this.qty,
+  });
+
+  final String? id;
+  final String origin;
+  final String destination;
+  final int qty;
+}
+
 /// Row of the Team "my requirements" list: an enquiry or a placement of the
 /// caller's branch (the server scopes both lists).
 @immutable
@@ -17,6 +33,7 @@ class TeamRequirement {
     this.client,
     this.priority = 'NORMAL',
     this.moreLines = 0,
+    this.lines = const [],
     this.at,
     this.sortAt,
   });
@@ -39,6 +56,15 @@ class TeamRequirement {
       qty: (j['totalQty'] as num?)?.toInt() ?? 0,
       priority: (j['priority'] as String? ?? 'NORMAL').toUpperCase(),
       moreLines: lines.length > 1 ? lines.length - 1 : 0,
+      lines: [
+        for (final l in lines)
+          TeamLine(
+            id: asString(l['id']),
+            origin: _routeEnd(l['route'], 'origin'),
+            destination: _routeEnd(l['route'], 'destination'),
+            qty: (l['qty'] as num?)?.toInt() ?? 1,
+          ),
+      ],
       at: asDate(first['loadingAt']),
       sortAt: asDate(j['createdAt']),
     );
@@ -78,6 +104,9 @@ class TeamRequirement {
   final int qty;
   final String priority;
   final int moreLines;
+
+  /// Enquiry lines (empty for a placement).
+  final List<TeamLine> lines;
 
   /// Loading time, when known.
   final DateTime? at;

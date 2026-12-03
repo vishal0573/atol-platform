@@ -471,5 +471,448 @@
   "err_similar_exists": "A very similar entry already exists.",
   "err_import_has_errors": "The file still has errors. Fix them and upload again.",
   "err_import_prerequisite_missing": "Load the earlier masters first, then try this import.",
-  "err_import_file_invalid": "The file could not be read. Use the ATOL template."
+  "err_import_file_invalid": "The file could not be read. Use the ATOL template.",
+  "common_back": "Go back",
+  "rate_voice_tooltip": "Say the rate",
+  "rate_voice_stop": "Stop listening",
+  "rate_voice_listening": "Listening. Say the rate, for example \"fifteen thousand\".",
+  "rate_voice_heard": "Heard this. Please check the rate.",
+  "rate_voice_not_understood": "Could not understand. Say the rate again or type it.",
+  "rate_voice_unavailable": "Voice is not available on this phone. Please type the rate.",
+  "rate_words": "In words: {words} rupees",
+  "@rate_words": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "quote_title": "Your quotation",
+  "quote_edit_title": "Change your quotation",
+  "quote_now": "Send quotation",
+  "quote_rate_label": "Rate per vehicle (₹)",
+  "quote_rate_required": "Enter the rate in numbers",
+  "quote_rate_too_high": "This rate is too high. Please check.",
+  "quote_qty_label": "How many vehicles can you give",
+  "quote_qty_less": "One less",
+  "quote_qty_more": "One more",
+  "quote_availability_label": "When will the vehicle be free",
+  "quote_avail_now": "Available today",
+  "quote_avail_later": "Another date",
+  "quote_avail_date": "Choose date",
+  "quote_avail_time": "Choose time",
+  "quote_date_required": "Choose the date",
+  "quote_remarks_label": "Remarks (optional)",
+  "quote_pick_line": "Which vehicle line",
+  "quote_last_rate": "Your last rate on this route: {rate} ({date})",
+  "@quote_last_rate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quote_revision": "Changed {n} times",
+  "@quote_revision": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quote_submit": "Submit quotation",
+  "quote_save": "Save changes",
+  "quote_withdraw": "Withdraw quote",
+  "quote_not_available": "Cannot supply",
+  "quote_confirm_title": "Send this quotation?",
+  "quote_confirm_body": "{rate} per vehicle, {qty} vehicle(s), {route}. Send?",
+  "@quote_confirm_body": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      },
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "quote_confirm_yes": "Yes, send",
+  "quote_sent": "Quotation sent",
+  "quote_updated": "Quotation changed",
+  "quote_decline_title": "Cannot supply?",
+  "quote_decline_body": "We will tell ATOL that you cannot give a vehicle for this requirement.",
+  "quote_decline_yes": "Yes, cannot supply",
+  "quote_declined_done": "ATOL has been told",
+  "quote_withdraw_title": "Withdraw this quotation?",
+  "quote_withdraw_body": "ATOL will no longer see your rate. You can send a new quotation until the quote time ends.",
+  "quote_withdraw_yes": "Withdraw",
+  "quote_withdraw_keep": "Keep it",
+  "quote_withdrawn_done": "Quotation withdrawn",
+  "quote_not_sent_body": "Your quotation is saved on this phone and will be sent when the network returns.",
+  "quote_cancel_unsent": "Cancel and write again",
+  "quotes_title": "My quotes",
+  "quotes_filter_all": "All",
+  "quotes_filter_pending": "Waiting",
+  "quotes_filter_selected": "Selected",
+  "quotes_filter_not_selected": "Not selected",
+  "quotes_empty_title": "No quotations yet",
+  "quotes_empty_body": "Quotations you send will show here.",
+  "quotes_requirement_unknown": "Requirement",
+  "quotes_vehicles_offered": "{n} vehicle(s) offered",
+  "@quotes_vehicles_offered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quotes_sent_on": "Sent {when}",
+  "@quotes_sent_on": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "quotes_edit_until": "You can change it until {when}",
+  "@quotes_edit_until": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "quotes_unsent_title": "New quotation",
+  "assist_title": "Enter vendor rate",
+  "assist_vendor_label": "Vendor",
+  "assist_pick_vendor": "Choose vendor",
+  "assist_vendor_required": "Choose the vendor",
+  "assist_source_label": "How did you get the rate",
+  "assist_source_phone": "Phone call",
+  "assist_source_whatsapp": "WhatsApp reply",
+  "assist_note_label": "Call note (optional)",
+  "assist_save": "Save rate",
+  "assist_confirm_title": "Save this rate?",
+  "assist_confirm_body": "{vendor}: {rate} per vehicle, {qty} vehicle(s). Save?",
+  "@assist_confirm_body": {
+    "placeholders": {
+      "vendor": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "assist_confirm_yes": "Yes, save",
+  "assist_saved": "Rate saved",
+  "tasks_title": "Tasks",
+  "tasks_mine": "My tasks",
+  "tasks_team": "My team",
+  "tasks_empty_title": "No tasks",
+  "tasks_empty_body": "New tasks will show here.",
+  "tasks_overdue_count": "{n} late",
+  "@tasks_overdue_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "task_detail_title": "Task",
+  "task_acknowledge": "Seen, I will do it",
+  "task_acknowledged": "Task acknowledged",
+  "task_assigned_to": "With: {name}",
+  "@task_assigned_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_left": "{time} left",
+  "@task_left": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "task_late_by": "Late by {time}",
+  "@task_late_by": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "task_due_at": "Due {when}",
+  "@task_due_at": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "task_dur_dh": "{d} day {h} h",
+  "@task_dur_dh": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "task_dur_hm": "{h} h {m} min",
+  "@task_dur_hm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "task_dur_m": "{m} min",
+  "@task_dur_m": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "task_dur_lt1": "under 1 min",
+  "task_owner": "Owner",
+  "task_branch": "Branch",
+  "task_need_help": "Need help",
+  "task_help_title": "Ask for help",
+  "task_help_reason": "Why do you need help",
+  "task_help_send": "Send",
+  "task_help_sent": "Your manager has been told",
+  "task_escalation_steps": "Escalation steps",
+  "task_no_escalation": "Not escalated",
+  "task_sent_to": "Sent to {name}",
+  "@task_sent_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_fired_at": "At {when}",
+  "@task_fired_at": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "task_step_acknowledged": "Seen by {name}",
+  "@task_step_acknowledged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_step_waiting": "Waiting to be seen",
+  "task_escalation_ack": "I have seen this",
+  "task_escalation_acknowledged": "Escalation acknowledged",
+  "task_type_branch_ack": "Acknowledge new requirement",
+  "task_type_quote_collection": "Collect quotations",
+  "task_type_rate_to_client": "Send rate to client",
+  "task_type_placement_confirm": "Confirm vehicle",
+  "task_type_email_reply": "Reply to email",
+  "task_type_wa_reply": "Reply on WhatsApp",
+  "task_type_promise_followup": "Follow up on promise",
+  "task_type_approval": "Approval",
+  "task_type_general": "Task",
+  "task_reason_ack_overdue": "Not acknowledged in time",
+  "task_reason_quote_overdue": "Quotations are late",
+  "task_reason_rate_not_updated": "Rate not updated",
+  "task_reason_confirm_overdue": "Vehicle confirmation is late",
+  "task_reason_email_sla": "Email not answered in time",
+  "task_reason_failed_placement": "Placement failed",
+  "task_reason_manual": "Help asked by the owner",
+  "wa_title": "WhatsApp",
+  "wa_empty_title": "No conversations for you",
+  "wa_empty_body": "Messages assigned to you will show here.",
+  "wa_not_connected_title": "WhatsApp is not connected yet",
+  "wa_not_connected_body": "WhatsApp is not connected yet. Messages will appear here once ATOL connects it.",
+  "wa_unknown_contact": "Number not in vendor list",
+  "wa_media_message": "Photo or file",
+  "wa_unread": "{n} new",
+  "@wa_unread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wa_window_open": "Can reply",
+  "wa_window_closed_chip": "Template only",
+  "wa_no_messages": "No messages yet",
+  "wa_reply_hint": "Write a reply",
+  "wa_send": "Send",
+  "wa_quick_replies": "Quick replies",
+  "wa_no_quick_replies": "No quick replies saved.",
+  "wa_send_template": "Send approved template",
+  "wa_template_title": "Choose template",
+  "wa_template_hint": "The 24-hour window is closed. Only an approved template can be sent.",
+  "wa_template_none_title": "No template available",
+  "wa_template_none_body": "No approved template found. Ask the admin.",
+  "wa_template_forbidden_body": "You cannot see the template list. Ask the admin.",
+  "wa_template_value_required": "This is needed",
+  "wa_template_send": "Send template",
+  "wa_template_sent": "Template sent",
+  "notif_title": "Notifications",
+  "notif_mark_all_read": "Mark all as read",
+  "notif_bell_unread": "Notifications, {n} new",
+  "@notif_bell_unread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_new": "New",
+  "notif_acknowledge": "Got it",
+  "notif_acknowledged": "Acknowledged",
+  "notif_empty_title": "No notifications",
+  "notif_empty_body": "New alerts will show here.",
+  "notif_generic_title": "New notification",
+  "notif_type_requirement_posted": "New requirement",
+  "notif_type_requirement_updated": "Requirement changed",
+  "notif_type_requirement_cancelled": "Requirement cancelled",
+  "notif_type_quote_received": "Quotation received",
+  "notif_type_quote_revised": "Quotation changed",
+  "notif_type_quote_withdrawn": "Quotation withdrawn",
+  "notif_type_quote_not_selected": "Quotation not selected",
+  "notif_type_quote_selected": "Quotation selected",
+  "notif_type_placement_failed": "Placement failed",
+  "notif_type_task_assigned": "New task for you",
+  "notif_type_task_ack_overdue": "Task not acknowledged",
+  "notif_type_escalation_raised": "Escalated to you",
+  "notif_type_approval_requested": "Approval needed",
+  "notif_type_approval_decided": "Approval decided",
+  "notif_type_wa_reply_overdue": "WhatsApp reply is late",
+  "notif_type_email_assigned": "Email assigned to you",
+  "notif_type_summary_daily": "Daily summary",
+  "notif_wa_template_blocked_title": "WhatsApp template blocked",
+  "notif_wa_template_blocked_body": "Template {template} is {status}. Only approved templates can be sent.",
+  "@notif_wa_template_blocked_body": {
+    "placeholders": {
+      "template": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_template_variable_missing_title": "WhatsApp message blocked",
+  "notif_wa_template_variable_missing_body": "Template {template} needs a value for {variable}.",
+  "@notif_wa_template_variable_missing_body": {
+    "placeholders": {
+      "template": {
+        "type": "String"
+      },
+      "variable": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_template_status_title": "WhatsApp template update",
+  "notif_wa_template_status_body": "Template {code} ({language}) is now {status}.",
+  "@notif_wa_template_status_body": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_template_category_title": "WhatsApp template category changed",
+  "notif_wa_template_category_body": "Template {code} ({language}) is now {category}. Check the message cost.",
+  "@notif_wa_template_category_body": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_quality_title": "WhatsApp number quality: {rating}",
+  "@notif_wa_quality_title": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_quality_body": "The quality rating of the WhatsApp number is {rating}. Review message volume and opt-outs.",
+  "@notif_wa_quality_body": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_budget_80_title": "WhatsApp budget 80% used",
+  "notif_wa_budget_100_title": "WhatsApp budget fully used",
+  "notif_wa_budget_body": "{month}: spend has reached {percent}% of the monthly budget.",
+  "@notif_wa_budget_body": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_account_title": "WhatsApp account update",
+  "notif_wa_account_body": "Meta reported: {event}.",
+  "@notif_wa_account_body": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_message_assigned_title": "New WhatsApp message",
+  "notif_wa_message_assigned_body": "A WhatsApp conversation is assigned to you.",
+  "notif_wa_conversation_assigned_title": "WhatsApp conversation assigned to you",
+  "notif_wa_conversation_assigned_body": "Open the inbox to reply.",
+  "notif_message_failed_title": "Message not delivered",
+  "notif_message_failed_body": "A message you sent could not be delivered (code {code}).",
+  "@notif_message_failed_body": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

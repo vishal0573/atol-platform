@@ -1,9 +1,12 @@
+import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/utils/formatters.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
+import 'package:atol_mobile/core/widgets/big_button.dart';
+import 'package:atol_mobile/core/widgets/home_actions.dart';
 import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/not_sent_chip.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
@@ -33,19 +36,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AtolAppBar(
         title: config.appName,
-        actions: [
-          IconButton(
-            tooltip: l.nav_profile,
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: () => context.push(Routes.profile),
-          ),
-          IconButton(
-            tooltip: l.common_logout,
-            icon: const Icon(Icons.logout),
-            onPressed: () =>
-                ref.read(sessionControllerProvider.notifier).logout(),
-          ),
-        ],
+        actions: homeAppBarActions(context, ref),
       ),
       body: Column(
         children: [
@@ -69,6 +60,7 @@ class HomeScreen extends ConsumerWidget {
                         name.isEmpty ? config.appName : name,
                       ),
                       unsent: unsent,
+                      showTasks: config.flavor == Flavor.management,
                     ),
                   ),
                   ...list.when(
@@ -108,10 +100,15 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.greeting, required this.unsent});
+  const _Header({
+    required this.greeting,
+    required this.unsent,
+    this.showTasks = false,
+  });
 
   final String greeting;
   final int unsent;
+  final bool showTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +130,14 @@ class _Header extends StatelessWidget {
                 l.outbox_pending_count(unsent),
                 style: t.labelMedium,
               ),
+            ),
+          ],
+          if (showTasks) ...[
+            const SizedBox(height: 12),
+            BigButton(
+              label: l.tasks_title,
+              icon: Icons.task_alt,
+              onPressed: () => context.push(Routes.tasks),
             ),
           ],
           const SizedBox(height: 12),

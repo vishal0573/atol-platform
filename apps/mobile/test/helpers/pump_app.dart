@@ -4,6 +4,7 @@ import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/l10n/locale_controller.dart';
 import 'package:atol_mobile/core/theme/atol_theme.dart';
+import 'package:atol_mobile/features/notifications/data/notifications_providers.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,6 +37,8 @@ Future<ProviderContainer> pumpApp(
           env: 'test',
         ),
       ),
+      // The bell on the home screens asks the API; tests have none.
+      unreadCountProvider.overrideWith((ref) async => 0),
       ...overrides,
     ],
   );

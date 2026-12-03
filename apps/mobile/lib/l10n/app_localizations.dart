@@ -1669,6 +1669,1163 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file could not be read. Use the ATOL template.'**
   String get err_import_file_invalid;
+
+  /// No description provided for @common_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get common_back;
+
+  /// No description provided for @rate_voice_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the rate'**
+  String get rate_voice_tooltip;
+
+  /// No description provided for @rate_voice_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get rate_voice_stop;
+
+  /// No description provided for @rate_voice_listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Say the rate, for example \"fifteen thousand\".'**
+  String get rate_voice_listening;
+
+  /// No description provided for @rate_voice_heard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard this. Please check the rate.'**
+  String get rate_voice_heard;
+
+  /// No description provided for @rate_voice_not_understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not understand. Say the rate again or type it.'**
+  String get rate_voice_not_understood;
+
+  /// No description provided for @rate_voice_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not available on this phone. Please type the rate.'**
+  String get rate_voice_unavailable;
+
+  /// No description provided for @rate_words.
+  ///
+  /// In en, this message translates to:
+  /// **'In words: {words} rupees'**
+  String rate_words(String words);
+
+  /// No description provided for @quote_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quotation'**
+  String get quote_title;
+
+  /// No description provided for @quote_edit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your quotation'**
+  String get quote_edit_title;
+
+  /// No description provided for @quote_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Send quotation'**
+  String get quote_now;
+
+  /// No description provided for @quote_rate_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate per vehicle (₹)'**
+  String get quote_rate_label;
+
+  /// No description provided for @quote_rate_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the rate in numbers'**
+  String get quote_rate_required;
+
+  /// No description provided for @quote_rate_too_high.
+  ///
+  /// In en, this message translates to:
+  /// **'This rate is too high. Please check.'**
+  String get quote_rate_too_high;
+
+  /// No description provided for @quote_qty_label.
+  ///
+  /// In en, this message translates to:
+  /// **'How many vehicles can you give'**
+  String get quote_qty_label;
+
+  /// No description provided for @quote_qty_less.
+  ///
+  /// In en, this message translates to:
+  /// **'One less'**
+  String get quote_qty_less;
+
+  /// No description provided for @quote_qty_more.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get quote_qty_more;
+
+  /// No description provided for @quote_availability_label.
+  ///
+  /// In en, this message translates to:
+  /// **'When will the vehicle be free'**
+  String get quote_availability_label;
+
+  /// No description provided for @quote_avail_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Available today'**
+  String get quote_avail_now;
+
+  /// No description provided for @quote_avail_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Another date'**
+  String get quote_avail_later;
+
+  /// No description provided for @quote_avail_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get quote_avail_date;
+
+  /// No description provided for @quote_avail_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose time'**
+  String get quote_avail_time;
+
+  /// No description provided for @quote_date_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date'**
+  String get quote_date_required;
+
+  /// No description provided for @quote_remarks_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks (optional)'**
+  String get quote_remarks_label;
+
+  /// No description provided for @quote_pick_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Which vehicle line'**
+  String get quote_pick_line;
+
+  /// No description provided for @quote_last_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last rate on this route: {rate} ({date})'**
+  String quote_last_rate(String rate, String date);
+
+  /// No description provided for @quote_revision.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed {n} times'**
+  String quote_revision(int n);
+
+  /// No description provided for @quote_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit quotation'**
+  String get quote_submit;
+
+  /// No description provided for @quote_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get quote_save;
+
+  /// No description provided for @quote_withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw quote'**
+  String get quote_withdraw;
+
+  /// No description provided for @quote_not_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot supply'**
+  String get quote_not_available;
+
+  /// No description provided for @quote_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this quotation?'**
+  String get quote_confirm_title;
+
+  /// No description provided for @quote_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} per vehicle, {qty} vehicle(s), {route}. Send?'**
+  String quote_confirm_body(String rate, int qty, String route);
+
+  /// No description provided for @quote_confirm_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, send'**
+  String get quote_confirm_yes;
+
+  /// No description provided for @quote_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation sent'**
+  String get quote_sent;
+
+  /// No description provided for @quote_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation changed'**
+  String get quote_updated;
+
+  /// No description provided for @quote_decline_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot supply?'**
+  String get quote_decline_title;
+
+  /// No description provided for @quote_decline_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We will tell ATOL that you cannot give a vehicle for this requirement.'**
+  String get quote_decline_body;
+
+  /// No description provided for @quote_decline_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, cannot supply'**
+  String get quote_decline_yes;
+
+  /// No description provided for @quote_declined_done.
+  ///
+  /// In en, this message translates to:
+  /// **'ATOL has been told'**
+  String get quote_declined_done;
+
+  /// No description provided for @quote_withdraw_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this quotation?'**
+  String get quote_withdraw_title;
+
+  /// No description provided for @quote_withdraw_body.
+  ///
+  /// In en, this message translates to:
+  /// **'ATOL will no longer see your rate. You can send a new quotation until the quote time ends.'**
+  String get quote_withdraw_body;
+
+  /// No description provided for @quote_withdraw_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get quote_withdraw_yes;
+
+  /// No description provided for @quote_withdraw_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get quote_withdraw_keep;
+
+  /// No description provided for @quote_withdrawn_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation withdrawn'**
+  String get quote_withdrawn_done;
+
+  /// No description provided for @quote_not_sent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quotation is saved on this phone and will be sent when the network returns.'**
+  String get quote_not_sent_body;
+
+  /// No description provided for @quote_cancel_unsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and write again'**
+  String get quote_cancel_unsent;
+
+  /// No description provided for @quotes_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My quotes'**
+  String get quotes_title;
+
+  /// No description provided for @quotes_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get quotes_filter_all;
+
+  /// No description provided for @quotes_filter_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get quotes_filter_pending;
+
+  /// No description provided for @quotes_filter_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get quotes_filter_selected;
+
+  /// No description provided for @quotes_filter_not_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get quotes_filter_not_selected;
+
+  /// No description provided for @quotes_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No quotations yet'**
+  String get quotes_empty_title;
+
+  /// No description provided for @quotes_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotations you send will show here.'**
+  String get quotes_empty_body;
+
+  /// No description provided for @quotes_requirement_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement'**
+  String get quotes_requirement_unknown;
+
+  /// No description provided for @quotes_vehicles_offered.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} vehicle(s) offered'**
+  String quotes_vehicles_offered(int n);
+
+  /// No description provided for @quotes_sent_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {when}'**
+  String quotes_sent_on(String when);
+
+  /// No description provided for @quotes_edit_until.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it until {when}'**
+  String quotes_edit_until(String when);
+
+  /// No description provided for @quotes_unsent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New quotation'**
+  String get quotes_unsent_title;
+
+  /// No description provided for @assist_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter vendor rate'**
+  String get assist_title;
+
+  /// No description provided for @assist_vendor_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor'**
+  String get assist_vendor_label;
+
+  /// No description provided for @assist_pick_vendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose vendor'**
+  String get assist_pick_vendor;
+
+  /// No description provided for @assist_vendor_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the vendor'**
+  String get assist_vendor_required;
+
+  /// No description provided for @assist_source_label.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you get the rate'**
+  String get assist_source_label;
+
+  /// No description provided for @assist_source_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone call'**
+  String get assist_source_phone;
+
+  /// No description provided for @assist_source_whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp reply'**
+  String get assist_source_whatsapp;
+
+  /// No description provided for @assist_note_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Call note (optional)'**
+  String get assist_note_label;
+
+  /// No description provided for @assist_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rate'**
+  String get assist_save;
+
+  /// No description provided for @assist_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this rate?'**
+  String get assist_confirm_title;
+
+  /// No description provided for @assist_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{vendor}: {rate} per vehicle, {qty} vehicle(s). Save?'**
+  String assist_confirm_body(String vendor, String rate, int qty);
+
+  /// No description provided for @assist_confirm_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save'**
+  String get assist_confirm_yes;
+
+  /// No description provided for @assist_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate saved'**
+  String get assist_saved;
+
+  /// No description provided for @tasks_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasks_title;
+
+  /// No description provided for @tasks_mine.
+  ///
+  /// In en, this message translates to:
+  /// **'My tasks'**
+  String get tasks_mine;
+
+  /// No description provided for @tasks_team.
+  ///
+  /// In en, this message translates to:
+  /// **'My team'**
+  String get tasks_team;
+
+  /// No description provided for @tasks_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks'**
+  String get tasks_empty_title;
+
+  /// No description provided for @tasks_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'New tasks will show here.'**
+  String get tasks_empty_body;
+
+  /// No description provided for @tasks_overdue_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} late'**
+  String tasks_overdue_count(int n);
+
+  /// No description provided for @task_detail_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get task_detail_title;
+
+  /// No description provided for @task_acknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen, I will do it'**
+  String get task_acknowledge;
+
+  /// No description provided for @task_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Task acknowledged'**
+  String get task_acknowledged;
+
+  /// No description provided for @task_assigned_to.
+  ///
+  /// In en, this message translates to:
+  /// **'With: {name}'**
+  String task_assigned_to(String name);
+
+  /// No description provided for @task_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String task_left(String time);
+
+  /// No description provided for @task_late_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Late by {time}'**
+  String task_late_by(String time);
+
+  /// No description provided for @task_due_at.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {when}'**
+  String task_due_at(String when);
+
+  /// No description provided for @task_dur_dh.
+  ///
+  /// In en, this message translates to:
+  /// **'{d} day {h} h'**
+  String task_dur_dh(int d, int h);
+
+  /// No description provided for @task_dur_hm.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min'**
+  String task_dur_hm(int h, int m);
+
+  /// No description provided for @task_dur_m.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String task_dur_m(int m);
+
+  /// No description provided for @task_dur_lt1.
+  ///
+  /// In en, this message translates to:
+  /// **'under 1 min'**
+  String get task_dur_lt1;
+
+  /// No description provided for @task_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get task_owner;
+
+  /// No description provided for @task_branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get task_branch;
+
+  /// No description provided for @task_need_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help'**
+  String get task_need_help;
+
+  /// No description provided for @task_help_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for help'**
+  String get task_help_title;
+
+  /// No description provided for @task_help_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why do you need help'**
+  String get task_help_reason;
+
+  /// No description provided for @task_help_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get task_help_send;
+
+  /// No description provided for @task_help_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your manager has been told'**
+  String get task_help_sent;
+
+  /// No description provided for @task_escalation_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalation steps'**
+  String get task_escalation_steps;
+
+  /// No description provided for @task_no_escalation.
+  ///
+  /// In en, this message translates to:
+  /// **'Not escalated'**
+  String get task_no_escalation;
+
+  /// No description provided for @task_sent_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String task_sent_to(String name);
+
+  /// No description provided for @task_fired_at.
+  ///
+  /// In en, this message translates to:
+  /// **'At {when}'**
+  String task_fired_at(String when);
+
+  /// No description provided for @task_step_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen by {name}'**
+  String task_step_acknowledged(String name);
+
+  /// No description provided for @task_step_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be seen'**
+  String get task_step_waiting;
+
+  /// No description provided for @task_escalation_ack.
+  ///
+  /// In en, this message translates to:
+  /// **'I have seen this'**
+  String get task_escalation_ack;
+
+  /// No description provided for @task_escalation_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalation acknowledged'**
+  String get task_escalation_acknowledged;
+
+  /// No description provided for @task_type_branch_ack.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge new requirement'**
+  String get task_type_branch_ack;
+
+  /// No description provided for @task_type_quote_collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect quotations'**
+  String get task_type_quote_collection;
+
+  /// No description provided for @task_type_rate_to_client.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rate to client'**
+  String get task_type_rate_to_client;
+
+  /// No description provided for @task_type_placement_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm vehicle'**
+  String get task_type_placement_confirm;
+
+  /// No description provided for @task_type_email_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to email'**
+  String get task_type_email_reply;
+
+  /// No description provided for @task_type_wa_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply on WhatsApp'**
+  String get task_type_wa_reply;
+
+  /// No description provided for @task_type_promise_followup.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow up on promise'**
+  String get task_type_promise_followup;
+
+  /// No description provided for @task_type_approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval'**
+  String get task_type_approval;
+
+  /// No description provided for @task_type_general.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get task_type_general;
+
+  /// No description provided for @task_reason_ack_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not acknowledged in time'**
+  String get task_reason_ack_overdue;
+
+  /// No description provided for @task_reason_quote_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotations are late'**
+  String get task_reason_quote_overdue;
+
+  /// No description provided for @task_reason_rate_not_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate not updated'**
+  String get task_reason_rate_not_updated;
+
+  /// No description provided for @task_reason_confirm_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle confirmation is late'**
+  String get task_reason_confirm_overdue;
+
+  /// No description provided for @task_reason_email_sla.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not answered in time'**
+  String get task_reason_email_sla;
+
+  /// No description provided for @task_reason_failed_placement.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement failed'**
+  String get task_reason_failed_placement;
+
+  /// No description provided for @task_reason_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Help asked by the owner'**
+  String get task_reason_manual;
+
+  /// No description provided for @wa_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get wa_title;
+
+  /// No description provided for @wa_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations for you'**
+  String get wa_empty_title;
+
+  /// No description provided for @wa_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages assigned to you will show here.'**
+  String get wa_empty_body;
+
+  /// No description provided for @wa_not_connected_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is not connected yet'**
+  String get wa_not_connected_title;
+
+  /// No description provided for @wa_not_connected_body.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is not connected yet. Messages will appear here once ATOL connects it.'**
+  String get wa_not_connected_body;
+
+  /// No description provided for @wa_unknown_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Number not in vendor list'**
+  String get wa_unknown_contact;
+
+  /// No description provided for @wa_media_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo or file'**
+  String get wa_media_message;
+
+  /// No description provided for @wa_unread.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} new'**
+  String wa_unread(int n);
+
+  /// No description provided for @wa_window_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Can reply'**
+  String get wa_window_open;
+
+  /// No description provided for @wa_window_closed_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Template only'**
+  String get wa_window_closed_chip;
+
+  /// No description provided for @wa_no_messages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get wa_no_messages;
+
+  /// No description provided for @wa_reply_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply'**
+  String get wa_reply_hint;
+
+  /// No description provided for @wa_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get wa_send;
+
+  /// No description provided for @wa_quick_replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick replies'**
+  String get wa_quick_replies;
+
+  /// No description provided for @wa_no_quick_replies.
+  ///
+  /// In en, this message translates to:
+  /// **'No quick replies saved.'**
+  String get wa_no_quick_replies;
+
+  /// No description provided for @wa_send_template.
+  ///
+  /// In en, this message translates to:
+  /// **'Send approved template'**
+  String get wa_send_template;
+
+  /// No description provided for @wa_template_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose template'**
+  String get wa_template_title;
+
+  /// No description provided for @wa_template_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'The 24-hour window is closed. Only an approved template can be sent.'**
+  String get wa_template_hint;
+
+  /// No description provided for @wa_template_none_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No template available'**
+  String get wa_template_none_title;
+
+  /// No description provided for @wa_template_none_body.
+  ///
+  /// In en, this message translates to:
+  /// **'No approved template found. Ask the admin.'**
+  String get wa_template_none_body;
+
+  /// No description provided for @wa_template_forbidden_body.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot see the template list. Ask the admin.'**
+  String get wa_template_forbidden_body;
+
+  /// No description provided for @wa_template_value_required.
+  ///
+  /// In en, this message translates to:
+  /// **'This is needed'**
+  String get wa_template_value_required;
+
+  /// No description provided for @wa_template_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send template'**
+  String get wa_template_send;
+
+  /// No description provided for @wa_template_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Template sent'**
+  String get wa_template_sent;
+
+  /// No description provided for @notif_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notif_title;
+
+  /// No description provided for @notif_mark_all_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notif_mark_all_read;
+
+  /// No description provided for @notif_bell_unread.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, {n} new'**
+  String notif_bell_unread(int n);
+
+  /// No description provided for @notif_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get notif_new;
+
+  /// No description provided for @notif_acknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get notif_acknowledge;
+
+  /// No description provided for @notif_acknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged'**
+  String get notif_acknowledged;
+
+  /// No description provided for @notif_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get notif_empty_title;
+
+  /// No description provided for @notif_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'New alerts will show here.'**
+  String get notif_empty_body;
+
+  /// No description provided for @notif_generic_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New notification'**
+  String get notif_generic_title;
+
+  /// No description provided for @notif_type_requirement_posted.
+  ///
+  /// In en, this message translates to:
+  /// **'New requirement'**
+  String get notif_type_requirement_posted;
+
+  /// No description provided for @notif_type_requirement_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement changed'**
+  String get notif_type_requirement_updated;
+
+  /// No description provided for @notif_type_requirement_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirement cancelled'**
+  String get notif_type_requirement_cancelled;
+
+  /// No description provided for @notif_type_quote_received.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation received'**
+  String get notif_type_quote_received;
+
+  /// No description provided for @notif_type_quote_revised.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation changed'**
+  String get notif_type_quote_revised;
+
+  /// No description provided for @notif_type_quote_withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation withdrawn'**
+  String get notif_type_quote_withdrawn;
+
+  /// No description provided for @notif_type_quote_not_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation not selected'**
+  String get notif_type_quote_not_selected;
+
+  /// No description provided for @notif_type_quote_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation selected'**
+  String get notif_type_quote_selected;
+
+  /// No description provided for @notif_type_placement_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement failed'**
+  String get notif_type_placement_failed;
+
+  /// No description provided for @notif_type_task_assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'New task for you'**
+  String get notif_type_task_assigned;
+
+  /// No description provided for @notif_type_task_ack_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Task not acknowledged'**
+  String get notif_type_task_ack_overdue;
+
+  /// No description provided for @notif_type_escalation_raised.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalated to you'**
+  String get notif_type_escalation_raised;
+
+  /// No description provided for @notif_type_approval_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval needed'**
+  String get notif_type_approval_requested;
+
+  /// No description provided for @notif_type_approval_decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval decided'**
+  String get notif_type_approval_decided;
+
+  /// No description provided for @notif_type_wa_reply_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp reply is late'**
+  String get notif_type_wa_reply_overdue;
+
+  /// No description provided for @notif_type_email_assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Email assigned to you'**
+  String get notif_type_email_assigned;
+
+  /// No description provided for @notif_type_summary_daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary'**
+  String get notif_type_summary_daily;
+
+  /// No description provided for @notif_wa_template_blocked_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp template blocked'**
+  String get notif_wa_template_blocked_title;
+
+  /// No description provided for @notif_wa_template_blocked_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {template} is {status}. Only approved templates can be sent.'**
+  String notif_wa_template_blocked_body(String template, String status);
+
+  /// No description provided for @notif_wa_template_variable_missing_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp message blocked'**
+  String get notif_wa_template_variable_missing_title;
+
+  /// No description provided for @notif_wa_template_variable_missing_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {template} needs a value for {variable}.'**
+  String notif_wa_template_variable_missing_body(
+    String template,
+    String variable,
+  );
+
+  /// No description provided for @notif_wa_template_status_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp template update'**
+  String get notif_wa_template_status_title;
+
+  /// No description provided for @notif_wa_template_status_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {code} ({language}) is now {status}.'**
+  String notif_wa_template_status_body(
+    String code,
+    String language,
+    String status,
+  );
+
+  /// No description provided for @notif_wa_template_category_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp template category changed'**
+  String get notif_wa_template_category_title;
+
+  /// No description provided for @notif_wa_template_category_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {code} ({language}) is now {category}. Check the message cost.'**
+  String notif_wa_template_category_body(
+    String code,
+    String language,
+    String category,
+  );
+
+  /// No description provided for @notif_wa_quality_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp number quality: {rating}'**
+  String notif_wa_quality_title(String rating);
+
+  /// No description provided for @notif_wa_quality_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The quality rating of the WhatsApp number is {rating}. Review message volume and opt-outs.'**
+  String notif_wa_quality_body(String rating);
+
+  /// No description provided for @notif_wa_budget_80_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp budget 80% used'**
+  String get notif_wa_budget_80_title;
+
+  /// No description provided for @notif_wa_budget_100_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp budget fully used'**
+  String get notif_wa_budget_100_title;
+
+  /// No description provided for @notif_wa_budget_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: spend has reached {percent}% of the monthly budget.'**
+  String notif_wa_budget_body(String month, String percent);
+
+  /// No description provided for @notif_wa_account_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp account update'**
+  String get notif_wa_account_title;
+
+  /// No description provided for @notif_wa_account_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Meta reported: {event}.'**
+  String notif_wa_account_body(String event);
+
+  /// No description provided for @notif_wa_message_assigned_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New WhatsApp message'**
+  String get notif_wa_message_assigned_title;
+
+  /// No description provided for @notif_wa_message_assigned_body.
+  ///
+  /// In en, this message translates to:
+  /// **'A WhatsApp conversation is assigned to you.'**
+  String get notif_wa_message_assigned_body;
+
+  /// No description provided for @notif_wa_conversation_assigned_title.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp conversation assigned to you'**
+  String get notif_wa_conversation_assigned_title;
+
+  /// No description provided for @notif_wa_conversation_assigned_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the inbox to reply.'**
+  String get notif_wa_conversation_assigned_body;
+
+  /// No description provided for @notif_message_failed_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not delivered'**
+  String get notif_message_failed_title;
+
+  /// No description provided for @notif_message_failed_body.
+  ///
+  /// In en, this message translates to:
+  /// **'A message you sent could not be delivered (code {code}).'**
+  String notif_message_failed_body(String code);
 }
 
 class _AppLocalizationsDelegate

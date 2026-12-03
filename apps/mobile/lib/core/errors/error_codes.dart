@@ -20,7 +20,8 @@ abstract final class ErrorCodes {
   static const String accountLocked = 'ACCOUNT_LOCKED';
   static const String vendorBlacklisted = 'VENDOR_BLACKLISTED';
   static const String roleSelfEditForbidden = 'ROLE_SELF_EDIT_FORBIDDEN';
-  static const String privilegeEscalationForbidden = 'PRIVILEGE_ESCALATION_FORBIDDEN';
+  static const String privilegeEscalationForbidden =
+      'PRIVILEGE_ESCALATION_FORBIDDEN';
   static const String selfApprovalForbidden = 'SELF_APPROVAL_FORBIDDEN';
   static const String approverNotEligible = 'APPROVER_NOT_ELIGIBLE';
   static const String notFound = 'NOT_FOUND';

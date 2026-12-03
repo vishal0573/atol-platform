@@ -1,0 +1,63 @@
+import 'package:atol_mobile/core/data/api_support.dart';
+import 'package:atol_mobile/core/data/json_cache.dart';
+import 'package:atol_mobile/core/data/outbox_submitter.dart';
+import 'package:atol_mobile/features/tasks/domain/task_models.dart';
+import 'package:dio/dio.dart';
+
+/// Tasks (M07): lists, detail, one-tap acknowledge (through the outbox so it
+/// works offline) and "need help" escalation.
+class TasksRepository {
+  TasksRepository({
+    required this.dio,
+    required this.cache,
+    required this.submitter,
+  });
+
+  final Dio dio;
+  final JsonCacheStore cache;
+  final OutboxSubmitter submitter;
+
+  static String ackPath(String id) => '/tasks/$id/acknowledge';
+  static String escalatePath(String id) => '/tasks/$id/escalate';
+  static String escalationAckPath(String id, int level) =>
+      '/tasks/$id/escalations/$level/acknowledge';
+
+  /// Task id from an outbox path, or null.
+  static String? taskIdOf(String path) =>
+      RegExp('^/tasks/([^/]+)/').firstMatch(path)?.group(1);
+
+  /// [team] lists the people reporting to me instead of my own tasks.
+  Future<Cached<List<AtolTask>>> list({required bool team}) => cache.fetch(
+    key: 'tasks:${team ? 'team' : 'mine'}',
+    load: () => guardApi(
+      () async => (await dio.get<dynamic>(
+        '/tasks',
+        queryParameters: {
+          if (team) 'team': true else 'mine': true,
+          'status': 'OPEN,ACKNOWLEDGED,PAUSED',
+          'pageSize': 50,
+        },
+      )).data,
+    ),
+    parse: (j) => asJsonList(j).map(AtolTask.fromJson).toList(),
+  );
+
+  Future<Cached<AtolTask>> detail(String id) => cache.fetch(
+    key: 'task:$id',
+    load: () =>
+        guardApi(() async => (await dio.get<dynamic>('/tasks/$id')).data),
+    parse: (j) => AtolTask.fromJson(asJsonMap(j)),
+  );
+
+  Future<SubmitResult> acknowledge(String id) =>
+      submitter.submit(method: 'POST', path: ackPath(id));
+
+  Future<SubmitResult> acknowledgeEscalation(String id, int level) =>
+      submitter.submit(method: 'POST', path: escalationAckPath(id, level));
+
+  Future<SubmitResult> needHelp(String id, String reason) => submitter.submit(
+    method: 'POST',
+    path: escalatePath(id),
+    body: {'reason': reason.trim()},
+  );
+}

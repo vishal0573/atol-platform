@@ -419,5 +419,448 @@
   "err_similar_exists": "इससे मिलती-जुलती एंट्री पहले से मौजूद है।",
   "err_import_has_errors": "फ़ाइल में अभी भी गलतियाँ हैं। उन्हें ठीक करके फिर अपलोड करें।",
   "err_import_prerequisite_missing": "पहले पिछले मास्टर लोड करें, फिर यह इम्पोर्ट करें।",
-  "err_import_file_invalid": "फ़ाइल पढ़ी नहीं जा सकी। ATOL टेम्पलेट इस्तेमाल करें।"
+  "err_import_file_invalid": "फ़ाइल पढ़ी नहीं जा सकी। ATOL टेम्पलेट इस्तेमाल करें।",
+  "common_back": "वापस जाएँ",
+  "rate_voice_tooltip": "रेट बोलकर बताएँ",
+  "rate_voice_stop": "सुनना बंद करें",
+  "rate_voice_listening": "सुन रहे हैं। रेट बोलिए, जैसे \"पंद्रह हज़ार\"।",
+  "rate_voice_heard": "यह सुना। रेट एक बार देख लें।",
+  "rate_voice_not_understood": "समझ नहीं आया। रेट फिर से बोलें या लिखें।",
+  "rate_voice_unavailable": "इस फ़ोन पर बोलकर लिखना नहीं चल रहा। रेट लिखें।",
+  "rate_words": "शब्दों में: {words} रुपये",
+  "@rate_words": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "quote_title": "आपका कोटेशन",
+  "quote_edit_title": "कोटेशन बदलें",
+  "quote_now": "कोटेशन भेजें",
+  "quote_rate_label": "हर गाड़ी का रेट (₹)",
+  "quote_rate_required": "रेट अंकों में लिखें",
+  "quote_rate_too_high": "यह रेट बहुत ज़्यादा है। एक बार देख लें।",
+  "quote_qty_label": "कितनी गाड़ी दे सकते हैं",
+  "quote_qty_less": "एक कम",
+  "quote_qty_more": "एक ज़्यादा",
+  "quote_availability_label": "गाड़ी कब मिलेगी",
+  "quote_avail_now": "आज खाली",
+  "quote_avail_later": "दूसरी तारीख",
+  "quote_avail_date": "तारीख चुनें",
+  "quote_avail_time": "समय चुनें",
+  "quote_date_required": "तारीख चुनें",
+  "quote_remarks_label": "टिप्पणी (ज़रूरी नहीं)",
+  "quote_pick_line": "किस गाड़ी की लाइन",
+  "quote_last_rate": "इस रूट पर आपका पिछला रेट: {rate} ({date})",
+  "@quote_last_rate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quote_revision": "{n} बार बदला गया",
+  "@quote_revision": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quote_submit": "कोटेशन भेजें",
+  "quote_save": "बदलाव सेव करें",
+  "quote_withdraw": "कोटेशन वापस लें",
+  "quote_not_available": "गाड़ी नहीं दे सकते",
+  "quote_confirm_title": "यह कोटेशन भेजें?",
+  "quote_confirm_body": "{rate} हर गाड़ी, {qty} गाड़ी, {route}। भेजें?",
+  "@quote_confirm_body": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      },
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "quote_confirm_yes": "हाँ, भेजें",
+  "quote_sent": "कोटेशन भेज दिया गया",
+  "quote_updated": "कोटेशन बदल दिया गया",
+  "quote_decline_title": "गाड़ी नहीं दे सकते?",
+  "quote_decline_body": "हम ATOL को बता देंगे कि आप इस रिक्वायरमेंट के लिए गाड़ी नहीं दे सकते।",
+  "quote_decline_yes": "हाँ, नहीं दे सकते",
+  "quote_declined_done": "ATOL को बता दिया गया",
+  "quote_withdraw_title": "यह कोटेशन वापस लें?",
+  "quote_withdraw_body": "ATOL को आपका रेट नहीं दिखेगा। कोटेशन का समय खत्म होने तक आप नया कोटेशन भेज सकते हैं।",
+  "quote_withdraw_yes": "वापस लें",
+  "quote_withdraw_keep": "रहने दें",
+  "quote_withdrawn_done": "कोटेशन वापस ले लिया गया",
+  "quote_not_sent_body": "आपका कोटेशन इस फ़ोन में सेव है। नेटवर्क आने पर अपने आप जाएगा।",
+  "quote_cancel_unsent": "रद्द करें और फिर से लिखें",
+  "quotes_title": "मेरे कोटेशन",
+  "quotes_filter_all": "सभी",
+  "quotes_filter_pending": "जवाब बाकी",
+  "quotes_filter_selected": "चुना गया",
+  "quotes_filter_not_selected": "नहीं चुना गया",
+  "quotes_empty_title": "अभी कोई कोटेशन नहीं",
+  "quotes_empty_body": "आप जो कोटेशन भेजेंगे वे यहाँ दिखेंगे।",
+  "quotes_requirement_unknown": "रिक्वायरमेंट",
+  "quotes_vehicles_offered": "{n} गाड़ी दी",
+  "@quotes_vehicles_offered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quotes_sent_on": "भेजा: {when}",
+  "@quotes_sent_on": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "quotes_edit_until": "{when} तक बदल सकते हैं",
+  "@quotes_edit_until": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "quotes_unsent_title": "नया कोटेशन",
+  "assist_title": "वेंडर का रेट दर्ज करें",
+  "assist_vendor_label": "वेंडर",
+  "assist_pick_vendor": "वेंडर चुनें",
+  "assist_vendor_required": "वेंडर चुनें",
+  "assist_source_label": "रेट कैसे मिला",
+  "assist_source_phone": "फ़ोन कॉल",
+  "assist_source_whatsapp": "WhatsApp जवाब",
+  "assist_note_label": "कॉल का नोट (ज़रूरी नहीं)",
+  "assist_save": "रेट सेव करें",
+  "assist_confirm_title": "यह रेट सेव करें?",
+  "assist_confirm_body": "{vendor}: {rate} हर गाड़ी, {qty} गाड़ी। सेव करें?",
+  "@assist_confirm_body": {
+    "placeholders": {
+      "vendor": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "assist_confirm_yes": "हाँ, सेव करें",
+  "assist_saved": "रेट सेव हो गया",
+  "tasks_title": "काम",
+  "tasks_mine": "मेरे काम",
+  "tasks_team": "मेरी टीम",
+  "tasks_empty_title": "कोई काम नहीं",
+  "tasks_empty_body": "नए काम यहाँ दिखेंगे।",
+  "tasks_overdue_count": "{n} में देर हो गई",
+  "@tasks_overdue_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "task_detail_title": "काम",
+  "task_acknowledge": "देख लिया",
+  "task_acknowledged": "काम स्वीकार किया",
+  "task_assigned_to": "किसके पास: {name}",
+  "@task_assigned_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_left": "{time} बाकी",
+  "@task_left": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "task_late_by": "{time} की देर",
+  "@task_late_by": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "task_due_at": "आख़िरी समय: {when}",
+  "@task_due_at": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "task_dur_dh": "{d} दिन {h} घंटे",
+  "@task_dur_dh": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "task_dur_hm": "{h} घंटे {m} मिनट",
+  "@task_dur_hm": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "task_dur_m": "{m} मिनट",
+  "@task_dur_m": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "task_dur_lt1": "1 मिनट से कम",
+  "task_owner": "किसका काम",
+  "task_branch": "ब्रांच",
+  "task_need_help": "मदद चाहिए",
+  "task_help_title": "मदद माँगें",
+  "task_help_reason": "मदद क्यों चाहिए",
+  "task_help_send": "भेजें",
+  "task_help_sent": "आपके मैनेजर को बता दिया गया",
+  "task_escalation_steps": "ऊपर भेजे गए कदम",
+  "task_no_escalation": "अभी ऊपर नहीं भेजा गया",
+  "task_sent_to": "{name} को भेजा",
+  "@task_sent_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_fired_at": "समय: {when}",
+  "@task_fired_at": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "task_step_acknowledged": "{name} ने देख लिया",
+  "@task_step_acknowledged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_step_waiting": "देखा जाना बाकी",
+  "task_escalation_ack": "मैंने देख लिया",
+  "task_escalation_acknowledged": "स्वीकार किया",
+  "task_type_branch_ack": "नई रिक्वायरमेंट देखें",
+  "task_type_quote_collection": "कोटेशन इकट्ठा करें",
+  "task_type_rate_to_client": "क्लाइंट को रेट भेजें",
+  "task_type_placement_confirm": "गाड़ी पक्की करें",
+  "task_type_email_reply": "ईमेल का जवाब दें",
+  "task_type_wa_reply": "WhatsApp पर जवाब दें",
+  "task_type_promise_followup": "वादे की याद दिलाएँ",
+  "task_type_approval": "मंज़ूरी",
+  "task_type_general": "काम",
+  "task_reason_ack_overdue": "समय पर देखा नहीं गया",
+  "task_reason_quote_overdue": "कोटेशन आने में देर",
+  "task_reason_rate_not_updated": "रेट अपडेट नहीं हुआ",
+  "task_reason_confirm_overdue": "गाड़ी पक्की होने में देर",
+  "task_reason_email_sla": "ईमेल का जवाब समय पर नहीं गया",
+  "task_reason_failed_placement": "प्लेसमेंट असफल",
+  "task_reason_manual": "मालिक ने मदद माँगी",
+  "wa_title": "WhatsApp",
+  "wa_empty_title": "आपके पास कोई बातचीत नहीं",
+  "wa_empty_body": "आपको सौंपे गए संदेश यहाँ दिखेंगे।",
+  "wa_not_connected_title": "WhatsApp अभी जुड़ा नहीं है",
+  "wa_not_connected_body": "WhatsApp अभी जुड़ा नहीं है। जुड़ने के बाद संदेश यहाँ दिखेंगे।",
+  "wa_unknown_contact": "यह नंबर वेंडर लिस्ट में नहीं है",
+  "wa_media_message": "फ़ोटो या फ़ाइल",
+  "wa_unread": "{n} नए",
+  "@wa_unread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wa_window_open": "जवाब दे सकते हैं",
+  "wa_window_closed_chip": "सिर्फ़ टेम्पलेट",
+  "wa_no_messages": "अभी कोई संदेश नहीं",
+  "wa_reply_hint": "जवाब लिखें",
+  "wa_send": "भेजें",
+  "wa_quick_replies": "जल्दी वाले जवाब",
+  "wa_no_quick_replies": "कोई जल्दी वाला जवाब सेव नहीं है।",
+  "wa_send_template": "मंज़ूर टेम्पलेट भेजें",
+  "wa_template_title": "टेम्पलेट चुनें",
+  "wa_template_hint": "24 घंटे का समय खत्म हो गया है। अब सिर्फ़ मंज़ूर टेम्पलेट भेजा जा सकता है।",
+  "wa_template_none_title": "कोई टेम्पलेट उपलब्ध नहीं",
+  "wa_template_none_body": "मंज़ूर टेम्पलेट नहीं मिला। एडमिन से पूछें।",
+  "wa_template_forbidden_body": "आप टेम्पलेट की लिस्ट नहीं देख सकते। एडमिन से पूछें।",
+  "wa_template_value_required": "यह भरना ज़रूरी है",
+  "wa_template_send": "टेम्पलेट भेजें",
+  "wa_template_sent": "टेम्पलेट भेज दिया गया",
+  "notif_title": "सूचनाएँ",
+  "notif_mark_all_read": "सब देख लिया",
+  "notif_bell_unread": "सूचनाएँ, {n} नई",
+  "@notif_bell_unread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_new": "नया",
+  "notif_acknowledge": "देख लिया",
+  "notif_acknowledged": "स्वीकार किया",
+  "notif_empty_title": "कोई सूचना नहीं",
+  "notif_empty_body": "नई सूचनाएँ यहाँ दिखेंगी।",
+  "notif_generic_title": "नई सूचना",
+  "notif_type_requirement_posted": "नई रिक्वायरमेंट",
+  "notif_type_requirement_updated": "रिक्वायरमेंट बदली",
+  "notif_type_requirement_cancelled": "रिक्वायरमेंट रद्द",
+  "notif_type_quote_received": "कोटेशन आया",
+  "notif_type_quote_revised": "कोटेशन बदला गया",
+  "notif_type_quote_withdrawn": "कोटेशन वापस लिया गया",
+  "notif_type_quote_not_selected": "कोटेशन नहीं चुना गया",
+  "notif_type_quote_selected": "कोटेशन चुना गया",
+  "notif_type_placement_failed": "प्लेसमेंट असफल",
+  "notif_type_task_assigned": "आपके लिए नया काम",
+  "notif_type_task_ack_overdue": "काम देखा नहीं गया",
+  "notif_type_escalation_raised": "आपके पास ऊपर भेजा गया",
+  "notif_type_approval_requested": "मंज़ूरी चाहिए",
+  "notif_type_approval_decided": "मंज़ूरी पर फ़ैसला हुआ",
+  "notif_type_wa_reply_overdue": "WhatsApp जवाब में देर",
+  "notif_type_email_assigned": "ईमेल आपको सौंपा गया",
+  "notif_type_summary_daily": "आज की ब्रीफिंग",
+  "notif_wa_template_blocked_title": "WhatsApp टेम्पलेट रुका",
+  "notif_wa_template_blocked_body": "टेम्पलेट {template} की स्थिति: {status}। सिर्फ़ मंज़ूर टेम्पलेट भेजे जा सकते हैं।",
+  "@notif_wa_template_blocked_body": {
+    "placeholders": {
+      "template": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_template_variable_missing_title": "WhatsApp संदेश रुका",
+  "notif_wa_template_variable_missing_body": "टेम्पलेट {template} में {variable} की जानकारी चाहिए।",
+  "@notif_wa_template_variable_missing_body": {
+    "placeholders": {
+      "template": {
+        "type": "String"
+      },
+      "variable": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_template_status_title": "WhatsApp टेम्पलेट की जानकारी",
+  "notif_wa_template_status_body": "टेम्पलेट {code} ({language}) अब {status} है।",
+  "@notif_wa_template_status_body": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_template_category_title": "WhatsApp टेम्पलेट की श्रेणी बदली",
+  "notif_wa_template_category_body": "टेम्पलेट {code} ({language}) अब {category} है। संदेश का खर्च देखें।",
+  "@notif_wa_template_category_body": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_quality_title": "WhatsApp नंबर की क्वालिटी: {rating}",
+  "@notif_wa_quality_title": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_quality_body": "WhatsApp नंबर की क्वालिटी रेटिंग {rating} है। संदेशों की संख्या और बंद कराने वालों को देखें।",
+  "@notif_wa_quality_body": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_budget_80_title": "WhatsApp बजट का 80% खर्च हुआ",
+  "notif_wa_budget_100_title": "WhatsApp बजट पूरा खर्च हुआ",
+  "notif_wa_budget_body": "{month}: खर्च महीने के बजट का {percent}% हो गया है।",
+  "@notif_wa_budget_body": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_account_title": "WhatsApp खाते की जानकारी",
+  "notif_wa_account_body": "Meta ने बताया: {event}।",
+  "@notif_wa_account_body": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_wa_message_assigned_title": "नया WhatsApp संदेश",
+  "notif_wa_message_assigned_body": "एक WhatsApp बातचीत आपको सौंपी गई है।",
+  "notif_wa_conversation_assigned_title": "WhatsApp बातचीत आपको सौंपी गई",
+  "notif_wa_conversation_assigned_body": "जवाब देने के लिए इनबॉक्स खोलें।",
+  "notif_message_failed_title": "संदेश नहीं पहुँचा",
+  "notif_message_failed_body": "आपका भेजा संदेश नहीं पहुँचा (कोड {code})।",
+  "@notif_message_failed_body": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

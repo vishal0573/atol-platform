@@ -1,0 +1,90 @@
+import 'package:atol_mobile/core/data/api_support.dart';
+import 'package:atol_mobile/features/whatsapp/domain/wa_models.dart';
+import 'package:dio/dio.dart';
+
+/// WhatsApp conversations assigned to me. Replies need the network (a message
+/// cannot wait in a queue and still be a reply); lists are read live.
+class WaRepository {
+  WaRepository(this.dio);
+
+  final Dio dio;
+
+  Future<List<WaConversation>> conversations() => guardApi(() async {
+    final res = await dio.get<dynamic>(
+      '/wa/conversations',
+      queryParameters: {'assignedTo': 'me', 'limit': 50},
+    );
+    return asJsonList(res.data).map(WaConversation.fromJson).toList();
+  });
+
+  Future<WaConversation> conversation(String id) => guardApi(() async {
+    final res = await dio.get<dynamic>('/wa/conversations/$id');
+    return WaConversation.fromJson(asJsonMap(res.data));
+  });
+
+  /// Newest first, as the API sends them. [cursor] loads older messages.
+  Future<({List<WaMessage> items, String? next})> messages(
+    String id, {
+    String? cursor,
+  }) => guardApi(() async {
+    final res = await dio.get<dynamic>(
+      '/wa/conversations/$id/messages',
+      queryParameters: {'limit': 40, 'cursor': ?cursor},
+    );
+    final body = res.data;
+    final next = body is Map
+        ? asString((body['meta'] as Map?)?['nextCursor'])
+        : null;
+    return (
+      items: asJsonList(body).map(WaMessage.fromJson).toList(),
+      next: next,
+    );
+  });
+
+  Future<void> markRead(String id) => guardApi(() async {
+    await dio.post<dynamic>('/wa/conversations/$id/read');
+  });
+
+  /// Session text (inside the 24-hour window).
+  Future<void> replyText(String id, String text) => guardApi(() async {
+    await dio.post<dynamic>(
+      '/wa/conversations/$id/messages',
+      data: {'text': text.trim()},
+    );
+  });
+
+  /// Approved template (outside the window).
+  Future<void> replyTemplate(String id, TemplateChoice c) => guardApi(() async {
+    await dio.post<dynamic>(
+      '/wa/conversations/$id/messages',
+      data: {'templateCode': c.template.code, 'vars': c.vars},
+    );
+  });
+
+  Future<List<WaQuickReply>> quickReplies(String language) =>
+      guardApi(() async {
+        final res = await dio.get<dynamic>(
+          '/quick-replies',
+          queryParameters: {'language': language},
+        );
+        return asJsonList(res.data).map(WaQuickReply.fromJson).toList();
+      });
+
+  /// Approved templates. The API only lets template managers read this list
+  /// today, so a 403 means "no template available to you".
+  Future<List<WaTemplate>> approvedTemplates(String language) =>
+      guardApi(() async {
+        final res = await dio.get<dynamic>(
+          '/message-templates',
+          queryParameters: {
+            'status': 'APPROVED',
+            'language': language,
+            'pageSize': 50,
+          },
+        );
+        return [
+          for (final m in asJsonList(res.data))
+            if (m['sendable'] != false) WaTemplate.fromJson(m),
+        ];
+      });
+}

@@ -216,6 +216,19 @@ class TeamRequirementCard extends StatelessWidget {
                 PriorityChip(priority: item.priority),
               ],
             ),
+            const SizedBox(height: 12),
+            BigButton(
+              label: l.assist_title,
+              icon: Icons.edit_note,
+              outlined: true,
+              onPressed: () => context.push(
+                Routes.assisted(
+                  item.isEnquiry ? 'enquiry' : 'placement',
+                  item.id,
+                ),
+                extra: item,
+              ),
+            ),
           ],
         ),
       ),

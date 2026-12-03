@@ -26,6 +26,7 @@ dependencies:
   pub_semver: ^2.2.1
   shared_preferences: ^2.5.6
   skeletonizer: ^3.0.0
+  speech_to_text: ^7.4.0
   sqlite3_flutter_libs: ^0.6.0+eol
   uuid: ^4.6.0
 

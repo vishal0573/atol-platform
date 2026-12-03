@@ -15,6 +15,7 @@ class RequirementLine {
     this.material,
     this.weightT,
     this.specialNeeds,
+    this.lineId,
   });
 
   factory RequirementLine.fromJson(Map<String, dynamic> j) {
@@ -29,6 +30,7 @@ class RequirementLine {
       material: asString(j['material']),
       weightT: (j['weightT'] as num?)?.toDouble(),
       specialNeeds: asString(j['specialNeeds']),
+      lineId: asString(j['id']),
     );
   }
 
@@ -41,6 +43,9 @@ class RequirementLine {
   final String? material;
   final double? weightT;
   final String? specialNeeds;
+
+  /// Enquiry line id (needed to quote one line of a multi-line enquiry).
+  final String? lineId;
 }
 
 /// Row of the partner list (`GET /vendor/requirements`).

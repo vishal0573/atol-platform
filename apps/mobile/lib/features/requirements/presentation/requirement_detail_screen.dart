@@ -152,6 +152,9 @@ class _RequirementDetailScreenState
                         Routes.addVehicle(cached.value.id, a.lineNo),
                       ),
                       onDecline: _decline,
+                      onQuote: () => context.push(
+                        Routes.quote(widget.kind, widget.id),
+                      ),
                     ),
                   ],
                 ),
@@ -178,6 +181,11 @@ String rejectionMessage(AppLocalizations l, String? code) {
   return byCode ?? l.err_unknown;
 }
 
+/// Quotes are taken while the requirement is posted or collecting quotes.
+bool _quotable(VendorRequirementDetail d) => d.isEnquiry
+    ? d.status == 'posted' || d.status == 'quoting'
+    : d.status == 'posted' || d.status == 'quotes_received';
+
 /// Content of the detail screen (also pumped directly in golden tests).
 class DetailBody extends StatelessWidget {
   const DetailBody({
@@ -185,10 +193,13 @@ class DetailBody extends StatelessWidget {
     required this.unsent,
     required this.onAddVehicle,
     required this.onDecline,
+    this.onQuote,
     this.busy = const {},
     super.key,
   });
 
+  /// Opens the one-screen quote; null hides the button.
+  final VoidCallback? onQuote;
   final VendorRequirementDetail d;
   final List<OutboxEntry> unsent;
   final Set<int> busy;
@@ -215,6 +226,14 @@ class DetailBody extends StatelessWidget {
             PriorityChip(priority: d.priority),
           ],
         ),
+        if (onQuote != null && _quotable(d)) ...[
+          const SizedBox(height: 16),
+          BigButton(
+            label: l.quote_now,
+            icon: Icons.request_quote,
+            onPressed: onQuote,
+          ),
+        ],
         const SizedBox(height: 16),
         for (final line in d.lines)
           _LineCard(line: line, many: d.lines.length > 1),
