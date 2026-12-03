@@ -1,0 +1,108 @@
+{
+  "ai": {
+    "nav": { "admin": "AI usage and budget" },
+    "suggestion": {
+      "label": "AI suggestion",
+      "check": "Check it before you use it."
+    },
+    "outcome": {
+      "useful": "Helpful",
+      "not_useful": "Not helpful",
+      "recorded": "Thanks, noted.",
+      "done_accepted": "You marked this helpful.",
+      "done_edited": "You marked this as edited.",
+      "done_rejected": "You marked this not helpful.",
+      "accepted": "Accepted",
+      "edited": "Edited",
+      "rejected": "Rejected"
+    },
+    "unavailable": {
+      "ai_disabled": "AI is switched off. Do this by hand.",
+      "ai_budget_exhausted": "This month's AI limit is used up. Do this by hand; AI returns next month or when the limit is raised.",
+      "ai_not_consented": "AI is not approved for this mailbox. Do this by hand.",
+      "ai_output_invalid": "AI could not give a usable answer. Try again or do this by hand.",
+      "provider_unavailable": "The AI service is not reachable right now. Do this by hand and try again later.",
+      "language_not_supported": "Only English and Hindi can be translated.",
+      "generic": "AI is not available right now. Do this by hand."
+    },
+    "translate": {
+      "action": "Translate",
+      "to_en": "Translate to English",
+      "to_hi": "Translate to Hindi",
+      "title": "Translation",
+      "original_kept": "The original message is unchanged above.",
+      "truncated": "Only the first part was translated."
+    },
+    "briefing": {
+      "title": "Today's briefing",
+      "none": "Today's briefing has not been made yet.",
+      "generate": "Make today's briefing",
+      "refresh": "Refresh",
+      "plain": "AI is not available, so this is a plain list of today's figures.",
+      "actions": "Suggested next steps",
+      "open": "Open full briefing"
+    },
+    "feature": {
+      "email_triage": "Sort incoming emails",
+      "email_extract": "Find enquiry details in emails",
+      "email_draft": "Draft email replies",
+      "email_summarise": "Summarise email threads",
+      "enquiry_parse": "Fill the enquiry form from a message",
+      "text_translate": "Translate messages",
+      "summary_daily": "Daily briefing"
+    },
+    "provider": { "gemini": "Gemini", "openai": "OpenAI", "grok": "Grok" },
+    "admin": {
+      "title": "AI usage and budget",
+      "subtitle": "What AI has cost this month, the monthly limit and the switches",
+      "env_off_title": "AI is switched off on the server",
+      "env_off_body": "The server setting for AI is off, so nothing below turns AI on. Ask your technical contact to enable it.",
+      "off_title": "AI is switched off",
+      "off_body": "Staff do all work by hand. Turn it on below once ATOL has approved which sources AI may read.",
+      "unavailable_title": "AI is on but cannot answer right now",
+      "unavailable_body": "Check that a provider key is set and that the monthly limit is not used up. Staff keep working by hand.",
+      "ok": "AI is on and answering."
+    },
+    "usage": {
+      "title": "Usage in {{month}}",
+      "spent": "Spent so far",
+      "cap": "Monthly limit",
+      "left": "Left this month",
+      "meter": "Share of the monthly limit used",
+      "within": "Within the limit.",
+      "near_limit": "Above {{pct}}% of the limit. Administrators are alerted.",
+      "exhausted": "Limit reached. AI is paused and staff work by hand.",
+      "daily_title": "Spend per day",
+      "no_spend": "No AI spend yet this month.",
+      "by_feature": "By feature",
+      "feature": "Feature",
+      "calls": "Calls",
+      "cost": "Cost"
+    },
+    "settings": {
+      "general": "AI and provider",
+      "enabled": "AI is on",
+      "enable_note": "Turn AI on only after ATOL has agreed which sources AI may read. Each mailbox also needs its own permission.",
+      "provider": "Provider",
+      "no_key": "no key set",
+      "fallback": "Backup provider",
+      "fallback_none": "None",
+      "budget": "Monthly limit",
+      "monthly_cap": "Monthly limit",
+      "cap_preview": "That is {{amount}} each month.",
+      "alert_percent": "Alert at",
+      "daily_quota": "Calls per feature per day",
+      "daily_quota_hint": "0 means no daily limit.",
+      "features": "Switch features on or off",
+      "sources": "What AI may read",
+      "sources_note": "Everything is off until ATOL decides. Email also needs permission on each mailbox.",
+      "source_email": "Emails",
+      "source_whatsapp": "WhatsApp messages",
+      "briefing": "Daily briefing",
+      "briefing_on": "Make a briefing every morning",
+      "briefing_time": "Ready by (24-hour time)",
+      "reason": "Reason for the change (optional)",
+      "no_change": "Nothing was changed."
+    }
+  }
+}

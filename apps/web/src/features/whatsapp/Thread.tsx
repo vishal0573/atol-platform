@@ -17,6 +17,7 @@ import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
 import { QueryState } from '@/components/QueryState';
 import { StatusChip } from '@/components/StatusChip';
+import { TranslateButton } from '@/features/ai/TranslateButton';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
@@ -67,6 +68,7 @@ function Bubble({ m }: { m: WaMessage }) {
           </i>
         )}
       </div>
+      {!out && m.body && <TranslateButton text={m.body} />}
       <Flex
         gap={6}
         wrap

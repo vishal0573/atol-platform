@@ -45,7 +45,7 @@ import {
 } from './registry';
 
 /** Remount a card when its stored value or the viewed scope changes, so the form shows what was saved. */
-const vkey = (ctx: PanelCtx, key: string) =>
+export const vkey = (ctx: PanelCtx, key: string) =>
   `${key}:${ctx.scope}:${JSON.stringify(ctx.entries.get(key)?.value)}`;
 
 export interface PanelCtx {
@@ -56,7 +56,7 @@ export interface PanelCtx {
 }
 
 /** Re-throws API field errors under the form's own field names (server field = `<key>.<path>`). */
-function useSaver(ctx: PanelCtx, key: string, fallbackField: string) {
+export function useSaver(ctx: PanelCtx, key: string, fallbackField: string) {
   const { t } = useTranslation();
   return async (
     value: unknown,
@@ -369,7 +369,7 @@ function MaxRecipientsCard({ ctx }: { ctx: PanelCtx }) {
   );
 }
 
-function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string }) {
+export function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string }) {
   const { t } = useTranslation();
   const entry = ctx.entries.get(settingKey);
   const m = useMutation({ mutationFn: (v: boolean) => ctx.save(settingKey, v) });

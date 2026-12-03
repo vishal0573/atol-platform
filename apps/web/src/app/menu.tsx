@@ -14,10 +14,15 @@ import type { PermissionCode } from '@atol/shared';
 import { ACCESS_MENU_CHILDREN } from '@/features/access/menu';
 import { AUDIT_MENU_CHILDREN } from '@/features/audit/menu';
 import { TASKS_MENU_CHILDREN } from '@/features/tasks/menu';
+import { AI_MENU_CHILDREN } from '@/features/ai/menu';
+import { EMAIL_MENU_CHILDREN } from '@/features/email/menu';
 import { COMMUNICATION_MENU_CHILDREN } from '@/features/whatsapp/menu';
 import { MASTERS_MENU_CHILDREN } from '@/features/masters/menu';
 import { BROKERS_MENU_CHILDREN } from '@/features/supply/menu';
 import { ORG_MENU_CHILDREN } from '@/features/org/menu';
+import { FUNNEL_MENU_CHILDREN } from '@/features/dashboards/menu';
+import { FINDER_MENU_CHILDREN } from '@/features/finder/menu';
+import { COST_MENU_CHILDREN, REGISTER_MENU_CHILDREN } from '@/features/registers/menu';
 
 export interface MenuEntry {
   key: string;
@@ -57,7 +62,17 @@ export const MENU_ENTRIES: MenuEntry[] = [
     path: '/brokers',
     labelKey: 'nav.brokers',
     icon: <ApartmentOutlined />,
-    perm: ['vendors.view', 'ownfleet.update', 'wa.inbox', 'comms.templates', 'wa.report'],
+    perm: [
+      'vendors.view',
+      'ownfleet.update',
+      'wa.inbox',
+      'comms.templates',
+      'wa.report',
+      'comms.cost',
+      'email.inbox',
+      'email.report',
+      'email.connect',
+    ],
     children: [
       ...BROKERS_MENU_CHILDREN,
       {
@@ -67,8 +82,16 @@ export const MENU_ENTRIES: MenuEntry[] = [
         path: '/communication', // group only
         labelKey: 'nav.communication',
         icon: <MessageOutlined />,
-        perm: ['wa.inbox', 'comms.templates', 'wa.report'],
-        children: COMMUNICATION_MENU_CHILDREN,
+        perm: [
+          'wa.inbox',
+          'comms.templates',
+          'wa.report',
+          'comms.cost',
+          'email.inbox',
+          'email.report',
+          'email.connect',
+        ],
+        children: [...COMMUNICATION_MENU_CHILDREN, ...COST_MENU_CHILDREN, ...EMAIL_MENU_CHILDREN],
       },
     ],
   },
@@ -89,10 +112,11 @@ export const MENU_ENTRIES: MenuEntry[] = [
   },
   {
     key: 'reports',
-    path: '/reports',
+    path: '/reports', // group only: Registers, Funnels and the Vendor finder are its children (D-36: 8 top-level items)
     labelKey: 'nav.reports',
     icon: <BarChartOutlined />,
-    perm: ['reports.registers'],
+    perm: ['reports.registers', 'analytics.funnels', 'finder.view'],
+    children: [...REGISTER_MENU_CHILDREN, ...FUNNEL_MENU_CHILDREN, ...FINDER_MENU_CHILDREN],
   },
   {
     key: 'admin',
@@ -110,12 +134,14 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'clients.view',
       'import.run',
       'audit.view',
+      'config.ai',
     ],
     children: [
       ...ORG_MENU_CHILDREN,
       ...ACCESS_MENU_CHILDREN,
       ...MASTERS_MENU_CHILDREN,
       ...AUDIT_MENU_CHILDREN,
+      ...AI_MENU_CHILDREN,
     ],
   },
 ];

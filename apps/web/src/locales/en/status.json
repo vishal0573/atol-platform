@@ -98,8 +98,8 @@
       "in_progress": "In progress",
       "replied": "Replied",
       "closed": "Closed",
-      "reply_overdue": "Reply overdue (overlay)",
-      "urgent": "Urgent flag (overlay)"
+      "reply_overdue": "Reply overdue",
+      "urgent": "Urgent"
     },
     "whatsapp_conversation": {
       "new": "New",

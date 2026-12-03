@@ -7,6 +7,9 @@ import { ErrorState } from '@/components/ErrorState';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { accessRoutes } from '@/features/access/routes';
 import { auditRoutes } from '@/features/audit/routes';
+import { dashboardRoutes } from '@/features/dashboards/routes';
+import { finderRoutes } from '@/features/finder/routes';
+import { registerRoutes } from '@/features/registers/routes';
 import { enquiryRoutes } from '@/features/enquiries/routes';
 import { fleetRoutes } from '@/features/fleet/routes';
 import { mastersRoutes } from '@/features/masters/routes';
@@ -20,6 +23,8 @@ import { notificationRoutes } from '@/features/notifications/routes';
 import { supplyRoutes } from '@/features/supply/routes';
 import { taskRoutes } from '@/features/tasks/routes';
 import { whatsappRoutes } from '@/features/whatsapp/routes';
+import { aiRoutes } from '@/features/ai/routes';
+import { emailRoutes } from '@/features/email/routes';
 
 // Lazy route modules: each feature becomes its own chunk (doc 10 s2).
 const lazyDefault =
@@ -35,7 +40,8 @@ const placeholderRoutes: RouteObject[] = MENU_ENTRIES.filter(
     m.key !== 'placements' &&
     m.key !== 'rates' &&
     m.key !== 'escalations' &&
-    m.key !== 'communication',
+    m.key !== 'communication' &&
+    m.key !== 'reports',
 ).map((m) => ({
   path: m.path.slice(1),
   element: m.perm ? (
@@ -59,15 +65,20 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorState onRetry={() => window.location.reload()} />,
     hydrateFallbackElement: <PageSkeleton variant="dashboard" />,
     children: [
-      { index: true, lazy: lazyDefault(() => import('@/pages/DashboardPage')) },
+      { index: true, lazy: lazyDefault(() => import('@/features/dashboards/DashboardPage')) },
       ...placeholderRoutes,
       ...enquiryRoutes,
+      ...dashboardRoutes,
+      ...registerRoutes,
+      ...finderRoutes,
       ...placementRoutes,
       ...quoteRoutes,
       ...rateRoutes,
       ...blacklistRoutes,
       ...taskRoutes,
       ...whatsappRoutes,
+      ...emailRoutes,
+      ...aiRoutes,
       ...notificationRoutes,
       { path: 'admin', lazy: lazyDefault(() => import('./AdminHome')) },
       ...orgRoutes,

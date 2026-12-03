@@ -1,0 +1,261 @@
+{
+  "dashboards": {
+    "title": "ओवरव्यू",
+    "nav": {
+      "funnels": "फ़नल"
+    },
+    "reload": "दोबारा लोड करें",
+    "refresh_now": "डेटा अभी रिफ्रेश करें",
+    "as_of": "डेटा {{at}} तक का",
+    "stale": "पुराना हो सकता है",
+    "not_refreshed": "डेटा अभी रिफ्रेश नहीं हुआ",
+    "empty": "इस भूमिका और अवधि के लिए कुछ दिखाने को नहीं है।",
+    "none_open": "कुछ भी खुला नहीं है",
+    "needs_attention": "ध्यान चाहिए",
+    "view_list": "सूची देखें",
+    "view_list_for": "{{name}} के पीछे की सूची देखें",
+    "view": {
+      "label": "चार्ट या टेबल",
+      "chart": "चार्ट",
+      "table": "टेबल"
+    },
+    "filter": {
+      "period": "अवधि",
+      "range": "अपनी तारीखें",
+      "branch": "ब्रांच",
+      "all_branches": "सभी ब्रांच",
+      "group_by": "इसके हिसाब से बाँटें",
+      "unit": "सफलता दर की इकाई",
+      "lost_by": "गँवाया काम किसके हिसाब से",
+      "lost_kind": "गँवाए काम का प्रकार"
+    },
+    "period": {
+      "today": "आज",
+      "week": "इस हफ़्ते",
+      "mtd": "इस महीने अब तक",
+      "last7": "पिछले 7 दिन",
+      "last30": "पिछले 30 दिन",
+      "lastMonth": "पिछला महीना",
+      "ytd": "इस साल अब तक",
+      "custom": "अपनी तारीखें"
+    },
+    "group": {
+      "none": "बिना बाँटे",
+      "branch": "ब्रांच",
+      "region": "रीजन",
+      "zone": "ज़ोन",
+      "employee": "कर्मचारी",
+      "month": "महीना",
+      "day": "दिन"
+    },
+    "kind": {
+      "mine": "मेरा डैशबोर्ड",
+      "md": "एमडी और डायरेक्टर",
+      "cmo": "सीएमओ",
+      "cfo": "सीएफओ",
+      "marketing": "मार्केटिंग",
+      "branch": "ब्रांच मैनेजर",
+      "ops": "ऑपरेशंस",
+      "zonal": "रीजनल और ज़ोनल",
+      "management-app": "मैनेजमेंट ऐप",
+      "label": "डैशबोर्ड"
+    },
+    "tile": {
+      "open_enquiries": "खुली पूछताछ",
+      "open_placements": "खुले प्लेसमेंट",
+      "enquiries_received": "आई पूछताछ",
+      "enquiry_conversion": "पूछताछ से काम बनने की दर",
+      "placement_success": "प्लेसमेंट सफलता दर",
+      "anomalous_quotes": "अजीब कोटेशन",
+      "message_cost": "मैसेज का खर्च",
+      "margin": "मार्जिन",
+      "placements_completed": "पूरे हुए प्लेसमेंट",
+      "won": "मिला काम",
+      "lost": "गँवाया काम",
+      "rate_not_updated": "रेट अपडेट नहीं हुआ",
+      "pending_tasks": "बाकी टास्क",
+      "overdue_tasks": "देर वाले टास्क",
+      "own_fleet_available": "खाली अपनी गाड़ियाँ",
+      "escalations_to_me": "मुझ तक आए एस्केलेशन",
+      "my_open_tasks": "मेरे खुले टास्क",
+      "my_overdue_tasks": "मेरे देर वाले टास्क",
+      "pending_confirmations": "कन्फर्मेशन बाकी",
+      "my_open_enquiries": "मेरी खुली पूछताछ",
+      "my_open_placements": "मेरे खुले प्लेसमेंट",
+      "my_today": "आज की डेडलाइन",
+      "red_branches": "लाल ब्रांच"
+    },
+    "target": {
+      "met": "टारगेट {{target}}% पूरा (+{{gap}} अंक)",
+      "missed": "टारगेट {{target}}% से कम (-{{gap}} अंक)",
+      "none": "टारगेट तय नहीं",
+      "tick": "टारगेट {{pct}}%"
+    },
+    "stage": {
+      "received": "आई",
+      "goodRate": "अच्छा रेट मिला",
+      "rateSentInTime": "रेट समय पर भेजा",
+      "rateSentLate": "रेट देर से भेजा",
+      "rateNotUpdated": "रेट अपडेट नहीं हुआ",
+      "converted": "काम बना",
+      "closedWon": "जीता और बंद",
+      "closedLost": "हारा और बंद",
+      "noResponse": "कोई जवाब नहीं",
+      "cancelled": "रद्द"
+    },
+    "pstage": {
+      "requested": "माँगे गए",
+      "placed": "पूरे लगे",
+      "partial": "कुछ लगे",
+      "failed": "नहीं लगे",
+      "open": "अभी खुले",
+      "cancelled": "रद्द"
+    },
+    "source": {
+      "OWN_FLEET": "अपनी गाड़ी",
+      "OWN": "अपनी गाड़ी",
+      "OWNER": "गाड़ी मालिक",
+      "BROKER": "ब्रोकर",
+      "BROKER_OWNER": "ब्रोकर और मालिक",
+      "UNKNOWN": "स्रोत दर्ज नहीं"
+    },
+    "unit": {
+      "placements": "प्लेसमेंट",
+      "vehicles": "गाड़ियाँ"
+    },
+    "rate": {
+      "conversion": "काम बनने की दर",
+      "rate_sent_in_time": "रेट समय पर भेजा",
+      "success": "सफलता दर ({{unit}})"
+    },
+    "of_parent": "{{parent}} का {{pct}}%",
+    "funnel": {
+      "enquiry": "पूछताछ फ़नल",
+      "placement": "प्लेसमेंट फ़नल",
+      "enquiry_summary": "{{received}} पूछताछ आई, {{converted}} में काम बना ({{pct}})।",
+      "placement_summary": "{{requested}} प्लेसमेंट माँगे गए, {{placed}} पूरे लगे, {{unit}} के हिसाब से सफलता दर {{pct}}।"
+    },
+    "funnels": {
+      "title": "फ़नल",
+      "intro": "टारगेट के सामने पूछताछ और प्लेसमेंट फ़नल। किसी बार पर क्लिक करके उसके पीछे की सूची खोलें।",
+      "by_group": "{{group}} के हिसाब से",
+      "no_groups": "इस अवधि का डेटा नहीं।"
+    },
+    "col": {
+      "stage": "चरण",
+      "count": "गिनती",
+      "pct_parent": "पिछले का %",
+      "pct_total": "कुल का %",
+      "group": "समूह",
+      "reason": "कारण",
+      "month": "महीना",
+      "samples": "ट्रिप",
+      "zone": "ज़ोन",
+      "region": "रीजन",
+      "branch": "ब्रांच",
+      "branches": "ब्रांच की संख्या",
+      "received": "आई",
+      "converted": "काम बना",
+      "placed": "लगे",
+      "failed": "नहीं लगे",
+      "success_short": "सफल",
+      "client": "क्लाइंट",
+      "enquiries": "पूछताछ",
+      "employee": "कर्मचारी",
+      "open": "खुले",
+      "overdue": "देर वाले",
+      "reg_no": "गाड़ी नंबर",
+      "vehicle_type": "गाड़ी का प्रकार",
+      "requirement": "ज़रूरत",
+      "task": "टास्क",
+      "due": "समय",
+      "brokers_to_call": "फ़ोन करने वाले ब्रोकर",
+      "reporting": "रिपोर्टिंग समय",
+      "enquiry": "पूछताछ",
+      "status": "स्थिति",
+      "quotes": "कोटेशन",
+      "deadline": "कोटेशन का समय",
+      "rate_to_send": "क्लाइंट को रेट",
+      "best_quote": "सबसे अच्छा कोटेशन",
+      "benchmark": "मानक रेट",
+      "esc_l2": "लेवल 2+ एस्केलेशन",
+      "rnu": "रेट अपडेट नहीं"
+    },
+    "rate_to_send": "रेट भेजें",
+    "due": {
+      "in_m": "{{n}} मिनट में",
+      "in_h": "{{n}} घंटे में",
+      "over_m": "{{n}} मिनट देर",
+      "over_h": "{{n}} घंटे देर"
+    },
+    "heat": {
+      "RED": "लाल",
+      "AMBER": "पीला",
+      "GREEN": "ठीक"
+    },
+    "sec": {
+      "live": "अभी की ज़रूरतें",
+      "live_enquiries": "पूछताछ",
+      "live_placements": "प्लेसमेंट",
+      "red": "अभी ध्यान चाहिए",
+      "league": "ज़ोन और ब्रांच",
+      "cost": "मैसेज का खर्च, {{month}}",
+      "cost_open": "ब्रांच और चैनल के हिसाब से खर्च",
+      "variance": "रेट में अंतर",
+      "clients": "मुख्य क्लाइंट",
+      "workload": "स्टाफ का काम",
+      "fleet": "अपनी गाड़ियाँ",
+      "escalations_to_me": "मुझ तक आए एस्केलेशन",
+      "my_tasks": "मेरे टास्क",
+      "pending_conf": "कन्फर्मेशन बाकी",
+      "my_enquiries": "मेरी पूछताछ",
+      "area": "ब्रांच आमने-सामने",
+      "share": "स्रोत के हिसाब से गाड़ियाँ",
+      "lost": "गँवाया काम",
+      "margin_trend": "महीने का मार्जिन",
+      "rate_trend": "महीने का औसत रेट"
+    },
+    "red": {
+      "escalations_l2": "लेवल 2+ एस्केलेशन",
+      "rate_not_updated": "रेट अपडेट नहीं हुआ",
+      "overdue_placements": "देर वाले प्लेसमेंट",
+      "overdue_tasks": "देर वाले टास्क",
+      "oldest": "सबसे पुराना {{at}} से"
+    },
+    "cost": {
+      "spend": "खर्च",
+      "messages": "मैसेज",
+      "with_gst": "GST सहित",
+      "unattributed": "कोई ब्रांच नहीं",
+      "budget": "{{budget}} के मासिक बजट का {{used}}% इस्तेमाल हुआ",
+      "alert": "अलर्ट स्तर {{level}}%"
+    },
+    "variance": {
+      "anomalous": "अजीब कोटेशन"
+    },
+    "share": {
+      "total": "सभी ब्रांच",
+      "empty": "इस अवधि में कोई कन्फर्म गाड़ी नहीं।",
+      "summary": "{{n}} गाड़ियाँ; सबसे ज़्यादा {{top}} से ({{pct}}%)।"
+    },
+    "lost": {
+      "empty": "इस अवधि में कोई काम नहीं गँवाया।",
+      "unspecified": "बताया नहीं गया",
+      "summary": "{{n}} गँवाए; सबसे ज़्यादा: {{top}}।",
+      "by_reason": "कारण",
+      "by_client": "क्लाइंट",
+      "by_month": "महीना",
+      "kind_enquiry": "गँवाई पूछताछ",
+      "kind_placement": "नाकाम प्लेसमेंट"
+    },
+    "trend": {
+      "empty": "इस अवधि का डेटा नहीं।",
+      "summary": "{{from}} से {{to}}: {{a}} से {{b}}।",
+      "summary_one": "{{month}}: {{v}}।",
+      "n": "n = {{n}}",
+      "hollow_note": "खाली निशान: {{n}} से कम ट्रिप।",
+      "margin_y": "मार्जिन (₹)",
+      "rate_y": "रेट (₹ प्रति गाड़ी)"
+    }
+  }
+}

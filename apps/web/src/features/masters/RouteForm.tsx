@@ -94,6 +94,7 @@ export function RouteForm({
         render={(f, invalid, id) => (
           <LocationSelect
             id={id}
+            ariaLabel={t('masters.route.field.origin')}
             value={f.value as string}
             onChange={(v) => f.onChange(v ?? '')}
             onBlur={f.onBlur}
@@ -109,6 +110,7 @@ export function RouteForm({
         render={(f, invalid, id) => (
           <LocationSelect
             id={id}
+            ariaLabel={t('masters.route.field.destination')}
             value={f.value as string}
             onChange={(v) => f.onChange(v ?? '')}
             onBlur={f.onBlur}

@@ -1,0 +1,261 @@
+{
+  "dashboards": {
+    "title": "Overview",
+    "nav": {
+      "funnels": "Funnels"
+    },
+    "reload": "Reload",
+    "refresh_now": "Refresh data now",
+    "as_of": "Data as of {{at}}",
+    "stale": "may be out of date",
+    "not_refreshed": "Data not refreshed yet",
+    "empty": "Nothing to show for this role and period.",
+    "none_open": "Nothing open",
+    "needs_attention": "Needs attention",
+    "view_list": "View list",
+    "view_list_for": "View the list behind {{name}}",
+    "view": {
+      "label": "Chart or table",
+      "chart": "Chart",
+      "table": "Table"
+    },
+    "filter": {
+      "period": "Period",
+      "range": "Custom date range",
+      "branch": "Branch",
+      "all_branches": "All branches",
+      "group_by": "Group by",
+      "unit": "Success rate unit",
+      "lost_by": "Lost business by",
+      "lost_kind": "Lost business kind"
+    },
+    "period": {
+      "today": "Today",
+      "week": "This week",
+      "mtd": "Month to date",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "lastMonth": "Last month",
+      "ytd": "Year to date",
+      "custom": "Custom range"
+    },
+    "group": {
+      "none": "No grouping",
+      "branch": "Branch",
+      "region": "Region",
+      "zone": "Zone",
+      "employee": "Employee",
+      "month": "Month",
+      "day": "Day"
+    },
+    "kind": {
+      "mine": "My dashboard",
+      "md": "MD and directors",
+      "cmo": "CMO",
+      "cfo": "CFO",
+      "marketing": "Marketing",
+      "branch": "Branch manager",
+      "ops": "Operations",
+      "zonal": "Regional and zonal",
+      "management-app": "Management app",
+      "label": "Dashboard"
+    },
+    "tile": {
+      "open_enquiries": "Open enquiries",
+      "open_placements": "Open placements",
+      "enquiries_received": "Enquiries received",
+      "enquiry_conversion": "Enquiry conversion",
+      "placement_success": "Placement success",
+      "anomalous_quotes": "Unusual quotes",
+      "message_cost": "Message cost",
+      "margin": "Margin",
+      "placements_completed": "Placements completed",
+      "won": "Won",
+      "lost": "Lost",
+      "rate_not_updated": "Rate not updated",
+      "pending_tasks": "Pending tasks",
+      "overdue_tasks": "Overdue tasks",
+      "own_fleet_available": "Own vehicles free",
+      "escalations_to_me": "Escalations to me",
+      "my_open_tasks": "My open tasks",
+      "my_overdue_tasks": "My overdue tasks",
+      "pending_confirmations": "Confirmations pending",
+      "my_open_enquiries": "My open enquiries",
+      "my_open_placements": "My open placements",
+      "my_today": "Due today",
+      "red_branches": "Red branches"
+    },
+    "target": {
+      "met": "target {{target}}% met (+{{gap}} pts)",
+      "missed": "below target {{target}}% (-{{gap}} pts)",
+      "none": "no target set",
+      "tick": "Target {{pct}}%"
+    },
+    "stage": {
+      "received": "Received",
+      "goodRate": "Good rate quoted",
+      "rateSentInTime": "Rate sent in time",
+      "rateSentLate": "Rate sent late",
+      "rateNotUpdated": "Rate not updated",
+      "converted": "Converted",
+      "closedWon": "Closed won",
+      "closedLost": "Closed lost",
+      "noResponse": "No response",
+      "cancelled": "Cancelled"
+    },
+    "pstage": {
+      "requested": "Requested",
+      "placed": "Fully placed",
+      "partial": "Partly placed",
+      "failed": "Failed",
+      "open": "Still open",
+      "cancelled": "Cancelled"
+    },
+    "source": {
+      "OWN_FLEET": "Own fleet",
+      "OWN": "Own fleet",
+      "OWNER": "Lorry owner",
+      "BROKER": "Broker",
+      "BROKER_OWNER": "Broker-cum-owner",
+      "UNKNOWN": "Source not recorded"
+    },
+    "unit": {
+      "placements": "placements",
+      "vehicles": "vehicles"
+    },
+    "rate": {
+      "conversion": "Conversion",
+      "rate_sent_in_time": "Rate sent in time",
+      "success": "Success rate ({{unit}})"
+    },
+    "of_parent": "{{pct}}% of {{parent}}",
+    "funnel": {
+      "enquiry": "Enquiry funnel",
+      "placement": "Placement funnel",
+      "enquiry_summary": "{{received}} enquiries received, {{converted}} converted ({{pct}}).",
+      "placement_summary": "{{requested}} placements requested, {{placed}} fully placed, success rate {{pct}} by {{unit}}."
+    },
+    "funnels": {
+      "title": "Funnels",
+      "intro": "Enquiry and placement funnels against target. Click a bar to open the list behind it.",
+      "by_group": "By {{group}}",
+      "no_groups": "No data for this period."
+    },
+    "col": {
+      "stage": "Stage",
+      "count": "Count",
+      "pct_parent": "% of previous",
+      "pct_total": "% of total",
+      "group": "Group",
+      "reason": "Reason",
+      "month": "Month",
+      "samples": "Trips",
+      "zone": "Zone",
+      "region": "Region",
+      "branch": "Branch",
+      "branches": "Branches",
+      "received": "Received",
+      "converted": "Converted",
+      "placed": "Placed",
+      "failed": "Failed",
+      "success_short": "success",
+      "client": "Client",
+      "enquiries": "Enquiries",
+      "employee": "Employee",
+      "open": "Open",
+      "overdue": "Overdue",
+      "reg_no": "Vehicle no.",
+      "vehicle_type": "Vehicle type",
+      "requirement": "Requirement",
+      "task": "Task",
+      "due": "Due",
+      "brokers_to_call": "Brokers to call",
+      "reporting": "Reporting time",
+      "enquiry": "Enquiry",
+      "status": "Status",
+      "quotes": "Quotes",
+      "deadline": "Quote by",
+      "rate_to_send": "Rate to client",
+      "best_quote": "Best quote",
+      "benchmark": "Benchmark",
+      "esc_l2": "Level 2+ escalations",
+      "rnu": "Rate not updated"
+    },
+    "rate_to_send": "Send rate",
+    "due": {
+      "in_m": "in {{n}} min",
+      "in_h": "in {{n}} h",
+      "over_m": "Overdue {{n}} min",
+      "over_h": "Overdue {{n}} h"
+    },
+    "heat": {
+      "RED": "Red",
+      "AMBER": "Amber",
+      "GREEN": "On track"
+    },
+    "sec": {
+      "live": "Live requirements",
+      "live_enquiries": "Enquiries",
+      "live_placements": "Placements",
+      "red": "Needs attention now",
+      "league": "Zones and branches",
+      "cost": "Message cost, {{month}}",
+      "cost_open": "Cost by branch and channel",
+      "variance": "Rate variance",
+      "clients": "Top clients",
+      "workload": "Staff workload",
+      "fleet": "Own fleet",
+      "escalations_to_me": "Escalations to me",
+      "my_tasks": "My tasks",
+      "pending_conf": "Confirmations pending",
+      "my_enquiries": "My enquiries",
+      "area": "Branches side by side",
+      "share": "Vehicles by source",
+      "lost": "Lost business",
+      "margin_trend": "Margin by month",
+      "rate_trend": "Average rate by month"
+    },
+    "red": {
+      "escalations_l2": "Level 2+ escalations",
+      "rate_not_updated": "Rate not updated",
+      "overdue_placements": "Overdue placements",
+      "overdue_tasks": "Overdue tasks",
+      "oldest": "Oldest since {{at}}"
+    },
+    "cost": {
+      "spend": "Spend",
+      "messages": "Messages",
+      "with_gst": "With GST",
+      "unattributed": "No branch",
+      "budget": "{{used}}% of the {{budget}} monthly budget used",
+      "alert": "alert level {{level}}%"
+    },
+    "variance": {
+      "anomalous": "Unusual quotes"
+    },
+    "share": {
+      "total": "All branches",
+      "empty": "No confirmed vehicles in this period.",
+      "summary": "{{n}} vehicles; most from {{top}} ({{pct}}%)."
+    },
+    "lost": {
+      "empty": "No lost business in this period.",
+      "unspecified": "Not specified",
+      "summary": "{{n}} lost; most common: {{top}}.",
+      "by_reason": "Reason",
+      "by_client": "Client",
+      "by_month": "Month",
+      "kind_enquiry": "Lost enquiries",
+      "kind_placement": "Failed placements"
+    },
+    "trend": {
+      "empty": "No data for this period.",
+      "summary": "{{from}} to {{to}}: {{a}} to {{b}}.",
+      "summary_one": "{{month}}: {{v}}.",
+      "n": "n = {{n}}",
+      "hollow_note": "Hollow marker: fewer than {{n}} trips.",
+      "margin_y": "Margin (₹)",
+      "rate_y": "Rate (₹ per vehicle)"
+    }
+  }
+}

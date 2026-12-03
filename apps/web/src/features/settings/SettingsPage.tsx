@@ -7,6 +7,7 @@ import { api } from '@/api/axios';
 import { EmptyState } from '@/components/EmptyState';
 import { QueryState } from '@/components/QueryState';
 import { useSettingsView, useSettingWrites } from './api';
+import { EmailPanel } from './emailPanels';
 import {
   AppVersionsPanel,
   MatchingPanel,
@@ -23,6 +24,7 @@ const TABS = [
   { key: 'quotes', Panel: QuotesPanel },
   { key: 'hours', Panel: WorkingHoursPanel },
   { key: 'app-versions', Panel: AppVersionsPanel },
+  { key: 'email', Panel: EmailPanel },
 ] as const;
 
 interface BranchOption {

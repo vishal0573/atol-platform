@@ -305,6 +305,8 @@ export interface LocationSelectProps {
   seed?: { id: string; name: string; state: string }[];
   /** Skip these ids (an origin cannot also be its own destination). */
   exclude?: string[];
+  /** Accessible name (screen readers, Playwright getByRole) when no visible label is bound to `id`. */
+  ariaLabel?: string;
 }
 
 /** Server-side fuzzy search over names and aliases (GET /locations?q=): "Bangalore" finds Bengaluru. */
@@ -319,6 +321,7 @@ export function LocationSelect({
   disabled,
   seed = [],
   exclude = [],
+  ariaLabel,
 }: LocationSelectProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
@@ -345,6 +348,7 @@ export function LocationSelect({
   return (
     <Select
       id={id}
+      aria-label={ariaLabel}
       showSearch
       allowClear
       mode={multiple ? 'multiple' : undefined}

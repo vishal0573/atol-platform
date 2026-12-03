@@ -1,0 +1,130 @@
+{
+  "registers": {
+    "title": "Registers",
+    "nav": {
+      "registers": "Registers",
+      "cost": "Message cost"
+    },
+    "intro": "Filtered lists of enquiries, placements, lost business and quotes. Export exactly what you see.",
+    "pick": "Register",
+    "name": {
+      "enquiries": "Enquiries",
+      "placements": "Placements",
+      "failed-placements": "Failed placements",
+      "lost-business": "Lost business",
+      "quotes": "Quotes"
+    },
+    "empty": "Nothing in this register yet.",
+    "yes": "Yes",
+    "no": "No",
+    "filter": {
+      "range": "Date range",
+      "branch": "Branch",
+      "status": "Status",
+      "search": "Number or search"
+    },
+    "chip": {
+      "remove": "Remove filter {{name}}",
+      "stage": "Stage",
+      "reasonCode": "Reason",
+      "reasonId": "Reason",
+      "source": "Source",
+      "clientId": "Client",
+      "ownerId": "Owner",
+      "regionId": "Region",
+      "zoneId": "Zone",
+      "routeId": "Route",
+      "vehicleTypeId": "Vehicle type",
+      "vendorId": "Vendor",
+      "creatorId": "Created by",
+      "type": "Type",
+      "excludeTypes": "Excluding types",
+      "outcome": "Outcome",
+      "flagged": "Flagged",
+      "overdue": "Overdue"
+    },
+    "enum": {
+      "SINGLE": "Single",
+      "MULTIPLE": "Multiple",
+      "RFQ": "RFQ",
+      "CONTRACT": "Contract",
+      "PLACEMENT": "Placement",
+      "WON": "Won",
+      "LOST": "Lost",
+      "NO_RESPONSE": "No response"
+    },
+    "col": {
+      "number": "Number",
+      "type": "Type",
+      "status": "Status",
+      "outcome": "Outcome",
+      "client": "Client",
+      "branch": "Branch",
+      "owner": "Owner",
+      "marketing_person": "Marketing person",
+      "routes": "Routes",
+      "route": "Route",
+      "vehicle_types": "Vehicle types",
+      "vehicle_type": "Vehicle type",
+      "qty": "Vehicles",
+      "qty_required": "Required",
+      "qty_confirmed": "Confirmed",
+      "quotes": "Quotes",
+      "created_at": "Created",
+      "first_quote_at": "First quote",
+      "rate_sent_at": "Rate sent",
+      "rate_sent_late": "Sent late",
+      "reason": "Reason",
+      "closed_at": "Closed",
+      "client_rate": "Client rate",
+      "loading_at": "Loading",
+      "deadline_at": "Deadline",
+      "overdue": "Overdue",
+      "vendor_rate_avg": "Average vendor rate",
+      "margin": "Margin",
+      "requirement": "Requirement",
+      "requirement_type": "Requirement type",
+      "vendor": "Vendor",
+      "vendor_rate": "Vendor rate",
+      "source": "Source",
+      "late": "Late",
+      "revision": "Revision",
+      "received_at": "Received"
+    },
+    "export": {
+      "button": "Export",
+      "offline": "Export (offline)",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "preparing": "Preparing your file...",
+      "done": "Downloaded {{file}} ({{count}} rows)."
+    },
+    "cost": {
+      "title": "Message cost",
+      "intro": "Cost per branch and channel for any month or range of months. GST is shown separately.",
+      "months": "Months",
+      "empty": "No messages in these months.",
+      "unattributed": "No branch",
+      "by_branch": "Cost by branch and channel",
+      "by_month": "Cost by month",
+      "gst_note": "Amounts exclude GST unless marked.",
+      "summary": "Total {{total}} across {{branches}} branches; highest: {{top}}.",
+      "col": {
+        "channel": "Channel"
+      },
+      "channel": {
+        "WHATSAPP": "WhatsApp",
+        "SMS": "SMS",
+        "EMAIL": "Email",
+        "OTHER": "Other"
+      },
+      "tile": {
+        "messages": "Messages",
+        "billable": "Billable",
+        "cost": "Cost",
+        "gst": "GST",
+        "total": "Total with GST"
+      }
+    }
+  }
+}

@@ -44,6 +44,8 @@ interface OneRow {
 export const BRANCH_KEYS: string[] = [
   ...TIMER_KINDS.flatMap((k) => PRIORITIES.map((p) => timerKey(k.kind, p))),
   'workingHours.default',
+  'email.sla.minutes',
+  'email.escalation',
 ];
 
 export const ALL_KEYS: string[] = [

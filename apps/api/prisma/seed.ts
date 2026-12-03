@@ -667,6 +667,21 @@ async function seedUsers(roleIds: Map<string, string>, org: Awaited<ReturnType<t
       managerId: null as string | null,
     },
     {
+      // company-wide management view (dashboards, briefing, management app)
+      email: 'md@atol.local',
+      password: 'Demo@12345',
+      name: 'Managing Director (demo)',
+      mobile: '919800000009',
+      code: 'EMP-0009',
+      role: 'MD',
+      title: 'Managing Director',
+      rank: 1,
+      scopeType: 'COMPANY' as const,
+      scopeId: null as string | null,
+      branchId: null as string | null,
+      managerId: null as string | null,
+    },
+    {
       email: 'bm.mumbai@atol.local',
       password: 'Demo@12345',
       name: 'Mumbai Branch Manager',

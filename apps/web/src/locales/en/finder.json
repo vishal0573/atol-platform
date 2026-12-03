@@ -1,0 +1,67 @@
+{
+  "finder": {
+    "title": "Vendor finder",
+    "nav": {
+      "finder": "Vendor finder"
+    },
+    "intro": "Past vendors for a route and vehicle type, cheapest first. Show the contact and call from here.",
+    "pick_both": "Choose a route and a vehicle type to see past vendors.",
+    "filter": {
+      "route": "From and to route",
+      "vehicle_type": "Vehicle type",
+      "months": "History window",
+      "vendor_type": "Vendor type",
+      "search": "Firm name",
+      "rank": "Rank by",
+      "nearby": "Include nearby routes",
+      "blacklisted": "Show blacklisted"
+    },
+    "months": {
+      "0": "This month",
+      "1": "Last month and this",
+      "3": "Last 3 months",
+      "6": "Last 6 months",
+      "12": "Last 12 months"
+    },
+    "rank": {
+      "lowest": "Lowest rate",
+      "average": "Average rate",
+      "last": "Last rate",
+      "trips": "Most trips",
+      "score": "Best score",
+      "name": "Name"
+    },
+    "col": {
+      "rank": "#",
+      "vendor": "Vendor",
+      "lowest": "Lowest",
+      "average": "Average",
+      "last": "Last",
+      "trips": "Trips",
+      "last_trip": "Last trip",
+      "quotes": "Won / quoted",
+      "contact": "Contact"
+    },
+    "cheapest": "Cheapest",
+    "few_trips": "few trips",
+    "blacklisted": "Blacklisted",
+    "nearby": "Nearby: {{route}}",
+    "reveal": "Show contact",
+    "reveal_aria": "Show contact of {{firm}}",
+    "no_phone": "No number",
+    "call_aria": "Call {{firm}} on {{phone}}",
+    "whatsapp": "WhatsApp",
+    "wa_aria": "Open WhatsApp with {{firm}}",
+    "wa": {
+      "NO_NUMBER": "No WhatsApp number",
+      "OPTED_OUT": "Has not agreed to WhatsApp",
+      "BLACKLISTED": "Blacklisted vendors cannot be messaged"
+    },
+    "rates_hidden": "Rates are not shown for your role.",
+    "benchmark": "3-month average rate",
+    "benchmark_n": "{{n}} trips",
+    "empty": "No past vendor for this route and vehicle type.",
+    "fallback": "Find vendors who could cover it with matching.",
+    "fallback_cta": "Open broker network"
+  }
+}

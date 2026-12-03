@@ -13,7 +13,8 @@
       "matching": "Matching",
       "quotes": "Quotes",
       "hours": "Working hours",
-      "app-versions": "App versions"
+      "app-versions": "App versions",
+      "email": "Email"
     },
     "scope": {
       "label": "Applies to",
@@ -80,6 +81,12 @@
       "push": {
         "firstForAppUsers": "Push first for app users",
         "firstForAppUsers_hint": "Send a push notification first to vendors who use the app."
+      },
+      "channel": {
+        "email": {
+          "enabled": "Email channel is on",
+          "enabled_hint": "Off stops mailbox checking and sending. Old emails stay readable."
+        }
       }
     },
     "quote": {
@@ -130,6 +137,34 @@
       "days_required": "Choose at least one working day.",
       "end_after_start": "Closing time must be after opening time.",
       "semver": "Use the format 1.2.0."
+    },
+    "email": {
+      "links": "Related screens",
+      "time_hint": "24-hour time, like 08:30",
+      "unit_min": "min",
+      "unit_mb": "MB",
+      "unit_days": "days",
+      "unit_pct": "%",
+      "sla": "Reply timer by category",
+      "sla_hint": "Working minutes allowed for the first reply. A branch can set its own.",
+      "escalation": "Escalation of unanswered emails",
+      "escalation_hint": "A reminder goes to the owner at the first percentage, then the Branch Manager, then the General Manager after the set minutes.",
+      "summary": "Daily email summary",
+      "attachments": "Attachment limits",
+      "attachments_hint": "Larger files are not stored or sent; share a link instead.",
+      "sync_days": "First sync: days of history",
+      "sync_days_hint": "How many days of old email load when a mailbox is first connected.",
+      "f": {
+        "reminderPct": "Reminder at (% of timer)",
+        "gmAfterMin": "General Manager after (minutes)",
+        "minStepMin": "Least gap between steps (minutes)",
+        "respectWorkingHours": "Count working hours only",
+        "time": "Summary time",
+        "scorecardTime": "Scorecard run time",
+        "sendWhenEmpty": "Send even when nothing is pending",
+        "maxStoreMb": "Largest file stored (MB)",
+        "maxSendMb": "Largest file sent (MB)"
+      }
     }
   }
 }

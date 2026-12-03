@@ -5,7 +5,8 @@ import { CanvasRenderer } from 'echarts/renderers';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatInr, formatIndianNumber } from '@atol/shared';
+import { formatInr } from '@atol/shared';
+import { compactInr } from '@/lib/money';
 import { brand, neutral } from '@/theme';
 
 echarts.use([LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
@@ -22,14 +23,7 @@ export interface MonthPoint {
 /** Fewer trips than this in a month is drawn hollow and called "few trips" (design 03 s7.2). */
 export const FEW_TRIPS = 5;
 
-/** Compact rupees for axis ticks: 1.25 L, 3.4 Cr (Hindi lakh / crore words come from the locale). */
-export function compactInr(paise: number, t: (k: string) => string): string {
-  const r = paise / 100;
-  const trim = (n: number) => String(Math.round(n * 100) / 100);
-  if (r >= 1e7) return `\u20B9${trim(r / 1e7)} ${t('rates.unit.crore')}`;
-  if (r >= 1e5) return `\u20B9${trim(r / 1e5)} ${t('rates.unit.lakh')}`;
-  return `\u20B9${formatIndianNumber(Math.round(r))}`;
-}
+export { compactInr };
 
 /**
  * One question: how did the average paid rate move month by month? One series (no legend needed, the title names it),

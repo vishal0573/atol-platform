@@ -85,6 +85,8 @@ interface SelectBase<V> {
   invalid?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  /** Accessible name when the picker has no visible label (toolbars). */
+  ariaLabel?: string;
 }
 
 /** Server-side vendor search (GET /vendors?q=). Brokers can be excluded for owner pickers. */
@@ -155,6 +157,7 @@ export function RouteSelect({
   invalid,
   disabled,
   placeholder,
+  ariaLabel,
   multiple,
   onRoutes,
   seed = [],
@@ -188,6 +191,7 @@ export function RouteSelect({
   return (
     <Select
       id={id}
+      aria-label={ariaLabel}
       mode={multiple ? 'multiple' : undefined}
       showSearch
       allowClear={allowClear}
@@ -215,6 +219,7 @@ export function VehicleTypeSelect({
   invalid,
   disabled,
   placeholder,
+  ariaLabel,
   multiple,
 }: SelectBase<string | string[] | undefined> & { multiple?: boolean }) {
   const { t } = useTranslation();
@@ -226,6 +231,7 @@ export function VehicleTypeSelect({
   return (
     <Select
       id={id}
+      aria-label={ariaLabel}
       mode={multiple ? 'multiple' : undefined}
       showSearch
       allowClear
@@ -253,12 +259,14 @@ export function BranchSelect({
   invalid,
   disabled,
   placeholder,
+  ariaLabel,
 }: SelectBase<string | undefined>) {
   const { t } = useTranslation();
   const res = useBranches();
   return (
     <Select
       id={id}
+      aria-label={ariaLabel}
       showSearch
       allowClear
       optionFilterProp="label"

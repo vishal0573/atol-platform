@@ -168,3 +168,35 @@ html[data-lang='hi'] body {
     display: inline-flex;
   }
 }
+
+/* Email shared inbox: list + thread side by side from 1024px, one pane at a time below. */
+.eml-inbox {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1023.98px) {
+  .eml-inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eml-inbox--thread .eml-inbox__list,
+  .eml-inbox--list .eml-inbox__thread {
+    display: none;
+  }
+}
+.eml-back {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  .eml-back {
+    display: inline-flex;
+  }
+}
+
+/* AI settings forms: fields flow into columns that stay readable in Hindi. */
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
