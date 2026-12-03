@@ -49,6 +49,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthUser> {
+    if (await this.access.isDeviceRevoked(payload.did)) throw new AppException('DEVICE_REVOKED');
     const principal = await this.access.getPrincipal(payload.sub, payload.did);
     if (!principal) throw new AppException('UNAUTHENTICATED');
     return principal;

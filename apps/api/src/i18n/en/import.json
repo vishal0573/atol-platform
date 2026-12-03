@@ -1,0 +1,290 @@
+{
+  "readme": {
+    "title": "How to fill this template",
+    "limits": "Up to 10 MB or 20,000 rows. Save as .xlsx or UTF-8 .csv.",
+    "mandatory": "Columns marked * on the Data sheet are mandatory. Do not rename the headers.",
+    "formats": "Mobile: 10 digits. PIN: 6 digits. Dates: YYYY-MM-DD. Hindi text is allowed.",
+    "duplicates": "Rows that match an existing record are shown as duplicates; you choose to skip or update them before approving."
+  },
+  "row": {
+    "REQUIRED": "{column} is required",
+    "INVALID_FORMAT": "{column} has an invalid format",
+    "MAX_LENGTH": "{column} is longer than {max} characters",
+    "INVALID_PIN": "{column} must be a 6-digit PIN",
+    "INVALID_MOBILE": "{column} is not a valid Indian phone number",
+    "INVALID_GSTIN": "{column} is not a valid GSTIN",
+    "INVALID_NUMBER": "{column} must be a number",
+    "OUT_OF_RANGE": "{column} must be between {min} and {max}",
+    "INVALID_ENUM": "{column} must be one of: {values}",
+    "DUPLICATE_IN_FILE": "{column} repeats row {row} of this file",
+    "DUPLICATE_EXISTING": "{column} already belongs to {name}",
+    "ALIAS_TAKEN": "\"{alias}\" already belongs to {location}",
+    "LOCATION_NOT_FOUND": "City \"{value}\" was not found",
+    "LOCATION_AMBIGUOUS": "City \"{value}\" exists in several states: {states}",
+    "LOCATION_INACTIVE": "City \"{value}\" is inactive",
+    "SAME_VALUE": "{column} cannot be the same as {other}",
+    "REGION_NOT_FOUND": "Region \"{value}\" was not found",
+    "REGION_INACTIVE": "Region \"{value}\" is inactive",
+    "BRANCH_NOT_FOUND": "Branch \"{value}\" was not found",
+    "OWNER_NOT_FOUND": "Account owner \"{value}\" was not found",
+    "OWNER_INACTIVE": "Account owner \"{value}\" is not active",
+    "OWNER_NOT_MARKETING": "Account owner \"{value}\" is not in Marketing",
+    "VERTICAL_NOT_FOUND": "Vertical \"{value}\" was not found",
+    "DESIGNATION_NOT_FOUND": "Designation \"{value}\" was not found",
+    "LEVEL_OFF": "The level of \"{value}\" is switched off for this vertical",
+    "SCOPE_NOT_FOUND": "{scope} \"{value}\" was not found",
+    "MANAGER_NOT_FOUND": "Manager \"{value}\" was not found",
+    "MANAGER_INACTIVE": "Manager \"{value}\" is not active",
+    "REPORTING_LOOP": "The reporting line forms a loop",
+    "MOBILE_TAKEN": "This mobile is already used by {name}",
+    "NO_BRANCH_MANAGER": "No branch manager given; escalations will skip level 8"
+  },
+  "hint": {
+    "REQUIRED": "Fill in {column}",
+    "INVALID_FORMAT": "Check the example in the template",
+    "MAX_LENGTH": "Shorten the text to {max} characters",
+    "INVALID_PIN": "Use 6 digits, for example 560001",
+    "INVALID_MOBILE": "Use a 10-digit number like 98765 43210",
+    "INVALID_GSTIN": "Check the 15 characters, for example 27AAPFU0939F1ZV",
+    "INVALID_NUMBER": "Use digits only, for example 1400",
+    "OUT_OF_RANGE": "Use a value from {min} to {max}",
+    "INVALID_ENUM": "Pick one of: {values}",
+    "DUPLICATE_IN_FILE": "Remove the repeated row or change the value",
+    "DUPLICATE_EXISTING": "Use a different value or fix the existing record",
+    "ALIAS_TAKEN": "Remove this spelling or edit {location}",
+    "LOCATION_NOT_FOUND": "Add the city in Locations first, or correct the spelling",
+    "LOCATION_NOT_FOUND_SUGGEST": "Did you mean {suggestion}?",
+    "LOCATION_AMBIGUOUS": "Fill the state column to choose one",
+    "LOCATION_INACTIVE": "Reactivate the city or choose another",
+    "SAME_VALUE": "Choose two different values",
+    "REGION_NOT_FOUND": "Load regions first or fix the code",
+    "REGION_INACTIVE": "Choose an active region",
+    "BRANCH_NOT_FOUND": "Load branches first or fix the code",
+    "OWNER_NOT_FOUND": "Use an employee code, mobile or email that exists",
+    "OWNER_INACTIVE": "Choose an active employee",
+    "OWNER_NOT_MARKETING": "Choose a Marketing employee",
+    "VERTICAL_NOT_FOUND": "Use MARKETING, OPERATIONS or FINANCE",
+    "DESIGNATION_NOT_FOUND": "Add the designation first or fix the spelling",
+    "LEVEL_OFF": "Switch the level on or choose another designation",
+    "SCOPE_NOT_FOUND": "Use the code of an existing {scope}",
+    "MANAGER_NOT_FOUND": "Use an existing employee code or mobile, or add the manager to this file",
+    "MANAGER_INACTIVE": "Choose an active manager",
+    "REPORTING_LOOP": "Change one manager in the loop",
+    "MOBILE_TAKEN": "Use a different mobile",
+    "NO_BRANCH_MANAGER": "Add a manager later from the branch screen"
+  },
+  "col": {
+    "locations": {
+      "name": {
+        "label": "City name",
+        "help": "Official spelling, 2 to 100 characters"
+      },
+      "state": {
+        "label": "State",
+        "help": "State of the city"
+      },
+      "district": {
+        "label": "District",
+        "help": "Optional"
+      },
+      "pin": {
+        "label": "PIN code",
+        "help": "6 digits, optional"
+      },
+      "lat": {
+        "label": "Latitude",
+        "help": "Optional, 6 to 38"
+      },
+      "lng": {
+        "label": "Longitude",
+        "help": "Optional, 68 to 98"
+      },
+      "aliases": {
+        "label": "Other spellings",
+        "help": "Separate with ; for example Bangalore; Blr"
+      }
+    },
+    "vehicle-types": {
+      "category": {
+        "label": "Category",
+        "help": "CONTAINER, OPEN, TRAILER or TANKER"
+      },
+      "name": {
+        "label": "Type name",
+        "help": "For example 32ft SXL; \"32 ft\" and \"32ft\" are the same"
+      },
+      "length_ft": {
+        "label": "Length (ft)",
+        "help": "Optional"
+      },
+      "body": {
+        "label": "Body",
+        "help": "Optional, for example Closed"
+      },
+      "axle": {
+        "label": "Axle",
+        "help": "Optional"
+      },
+      "capacity_t": {
+        "label": "Capacity (tonnes)",
+        "help": "Optional, up to 1 decimal"
+      }
+    },
+    "routes": {
+      "origin": {
+        "label": "From city",
+        "help": "City name or alias that exists in Locations"
+      },
+      "origin_state": {
+        "label": "From state",
+        "help": "Only needed when the city name exists in two states"
+      },
+      "destination": {
+        "label": "To city",
+        "help": "City name or alias that exists in Locations"
+      },
+      "destination_state": {
+        "label": "To state",
+        "help": "Only needed when the city name exists in two states"
+      },
+      "stops": {
+        "label": "Stops",
+        "help": "Up to 5 cities separated by ;"
+      },
+      "distance_km": {
+        "label": "Distance (km)",
+        "help": "Optional, 0 to 6000"
+      },
+      "create_return": {
+        "label": "Create return route",
+        "help": "yes or no"
+      }
+    },
+    "clients": {
+      "name": {
+        "label": "Client name",
+        "help": "Required"
+      },
+      "code": {
+        "label": "Client code",
+        "help": "Optional, unique"
+      },
+      "gstin": {
+        "label": "GSTIN",
+        "help": "15 characters with a valid check digit"
+      },
+      "city": {
+        "label": "City",
+        "help": "City name or alias that exists in Locations"
+      },
+      "city_state": {
+        "label": "City state",
+        "help": "Only needed for ambiguous city names"
+      },
+      "account_owner": {
+        "label": "Account owner",
+        "help": "Employee code, mobile or email of a Marketing employee"
+      },
+      "contact_name": {
+        "label": "Contact name",
+        "help": "Optional"
+      },
+      "contact_mobile": {
+        "label": "Contact mobile",
+        "help": "10-digit Indian mobile"
+      },
+      "contact_email": {
+        "label": "Contact email",
+        "help": "Optional"
+      },
+      "language": {
+        "label": "Language",
+        "help": "EN or HI"
+      }
+    },
+    "branches": {
+      "code": {
+        "label": "Branch code",
+        "help": "Unique, 2 to 12 letters, digits, - or _"
+      },
+      "name": {
+        "label": "Branch name",
+        "help": "Required"
+      },
+      "region_code": {
+        "label": "Region code",
+        "help": "Code of an existing region; the zone follows the region"
+      },
+      "phones": {
+        "label": "Phones",
+        "help": "At least one mobile or STD landline, separated by ;"
+      },
+      "city": {
+        "label": "City",
+        "help": "City name or alias that exists in Locations"
+      },
+      "city_state": {
+        "label": "City state",
+        "help": "Only needed for ambiguous city names"
+      },
+      "address": {
+        "label": "Address",
+        "help": "Optional"
+      },
+      "manager": {
+        "label": "Branch manager",
+        "help": "Employee code or mobile"
+      }
+    },
+    "employees": {
+      "name": {
+        "label": "Name",
+        "help": "Required"
+      },
+      "mobile": {
+        "label": "Mobile",
+        "help": "10-digit Indian mobile, unique"
+      },
+      "vertical": {
+        "label": "Vertical",
+        "help": "MARKETING, OPERATIONS or FINANCE"
+      },
+      "designation": {
+        "label": "Designation",
+        "help": "Name of an existing designation"
+      },
+      "scope_type": {
+        "label": "Area type",
+        "help": "COMPANY, ZONE, REGION or BRANCH"
+      },
+      "scope_code": {
+        "label": "Area code",
+        "help": "Zone, region or branch code (not for COMPANY)"
+      },
+      "code": {
+        "label": "Employee code",
+        "help": "Optional, unique"
+      },
+      "email": {
+        "label": "Email",
+        "help": "Optional, unique"
+      },
+      "home_branch": {
+        "label": "Home branch",
+        "help": "Branch code"
+      },
+      "manager": {
+        "label": "Reporting manager",
+        "help": "Employee code or mobile (may be a row of this file)"
+      },
+      "language": {
+        "label": "Language",
+        "help": "EN or HI"
+      },
+      "joined_on": {
+        "label": "Joined on",
+        "help": "YYYY-MM-DD"
+      }
+    }
+  }
+}

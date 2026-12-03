@@ -133,15 +133,13 @@ describe('Health and auth (e2e)', () => {
       .send({ mobile: '9876543210', purpose: 'LOGIN', deviceId: 'e2e-partner-device-1' })
       .expect(200);
     expect(req.body).toMatchObject({ expiresInSec: 300 });
-    const ver = await http()
-      .post('/api/v1/auth/otp/verify')
-      .send({
-        challengeId: req.body.challengeId,
-        code: '000000',
-        deviceId: 'e2e-partner-device-1',
-        platform: 'ANDROID',
-        appFlavor: 'partner',
-      });
+    const ver = await http().post('/api/v1/auth/otp/verify').send({
+      challengeId: req.body.challengeId,
+      code: '000000',
+      deviceId: 'e2e-partner-device-1',
+      platform: 'ANDROID',
+      appFlavor: 'partner',
+    });
     expect(ver.status).toBe(200);
     expect(ver.body.user.type).toBe('VENDOR');
   });

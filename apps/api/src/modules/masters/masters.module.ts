@@ -1,0 +1,37 @@
+import { Module } from '@nestjs/common';
+import { ClientsService } from './clients.service';
+import {
+  ClientsController,
+  LocationsController,
+  PincodesController,
+  ReasonCodesController,
+  RoutesController,
+  VehicleTypesController,
+} from './masters.controller';
+import { LocationsService } from './locations.service';
+import { PincodesService } from './pincodes.service';
+import { ReasonCodesService } from './reason-codes.service';
+import { RoutesService } from './routes.service';
+import { VehicleTypesService } from './vehicle-types.service';
+
+/** M02 master data + M22 PIN lookup. */
+@Module({
+  controllers: [
+    LocationsController,
+    PincodesController,
+    RoutesController,
+    VehicleTypesController,
+    ReasonCodesController,
+    ClientsController,
+  ],
+  providers: [
+    LocationsService,
+    PincodesService,
+    RoutesService,
+    VehicleTypesService,
+    ReasonCodesService,
+    ClientsService,
+  ],
+  exports: [LocationsService],
+})
+export class MastersModule {}

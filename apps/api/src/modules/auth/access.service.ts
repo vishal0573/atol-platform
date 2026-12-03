@@ -2,10 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { DataScope } from '@atol/shared';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { RedisService } from '../../common/redis/redis.service';
 import type { AuthUser, ResolvedScope } from '../../common/auth-user';
 import { widestScope } from './domain/scope';
 
 const PRINCIPAL_TTL_MS = 30_000;
+/** Access tokens live 15 min; a revoked device id is rejected for that long (doc 06 section 2.2). */
+const REVOKED_DEVICE_TTL_SEC = 15 * 60;
+const revokedKey = (deviceRowId: string) => `revoked_did:${deviceRowId}`;
 
 const userInclude = {
   employee: { include: { employeeBranches: true, designation: true } },
@@ -33,10 +37,33 @@ export type UserWithAccess = Prisma.UserGetPayload<{ include: typeof userInclude
 export class AccessService {
   private readonly cache = new Map<string, { at: number; user: AuthUser | null }>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   invalidate(userId: string): void {
     for (const key of this.cache.keys()) if (key.startsWith(`${userId}:`)) this.cache.delete(key);
+  }
+
+  invalidateMany(userIds: readonly string[]): void {
+    for (const id of userIds) this.invalidate(id);
+  }
+
+  /** Marks a device row as signed out so its still-valid access tokens stop working on every instance. */
+  async markDeviceRevoked(deviceRowId: string): Promise<void> {
+    await this.redis.cache
+      .set(revokedKey(deviceRowId), '1', 'EX', REVOKED_DEVICE_TTL_SEC)
+      .catch(() => null);
+  }
+
+  /** Called when a device signs in again (same row is reused). */
+  async clearDeviceRevoked(deviceRowId: string): Promise<void> {
+    await this.redis.cache.del(revokedKey(deviceRowId)).catch(() => null);
+  }
+
+  async isDeviceRevoked(deviceRowId: string): Promise<boolean> {
+    return (await this.redis.cache.exists(revokedKey(deviceRowId)).catch(() => 0)) === 1;
   }
 
   loadUser(userId: string): Promise<UserWithAccess | null> {
@@ -72,6 +99,7 @@ export class AccessService {
       deviceId,
       roles: roles.map((r) => r.code),
       permissions,
+      fieldGroups: new Set(roles.flatMap((r) => r.roleFieldGroups.map((g) => g.fieldGroup.code))),
       language: user.language === 'HI' ? 'hi' : 'en',
       scope: await this.resolveScope(user),
     };

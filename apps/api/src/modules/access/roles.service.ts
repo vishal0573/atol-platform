@@ -1,0 +1,456 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import type { AuthUser } from '../../common/auth-user';
+import { AuditService } from '../../common/audit/audit.service';
+import { paginate } from '../../common/dto/paginate';
+import { parseSort } from '../../common/dto/sort';
+import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
+import { PrismaService } from '../../common/prisma/prisma.service';
+import { ScopeService } from '../../common/scope/scope.service';
+import { AccessService } from '../auth/access.service';
+import { SessionsService } from '../sessions/sessions.service';
+import type {
+  CreateRoleDto,
+  RoleListQueryDto,
+  SetUserRolesDto,
+  UpdateRoleDto,
+} from './dto/access.dto';
+
+const ROLE_SORTS = ['code', 'name', 'createdAt'] as const;
+/** The built-in administrator must always be able to manage access, or the system locks itself out. */
+const LOCKOUT_GUARD: Record<string, readonly string[]> = {
+  ADMIN: ['access.roles', 'access.field_groups'],
+};
+
+const setDiff = (before: readonly string[], after: readonly string[]) => ({
+  added: after.filter((c) => !before.includes(c)).sort(),
+  removed: before.filter((c) => !after.includes(c)).sort(),
+});
+
+/** Role and permission administration (ATOL-206). All writes are transactional and audited with before/after sets. */
+@Injectable()
+export class RolesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly access: AccessService,
+    private readonly sessions: SessionsService,
+    private readonly scope: ScopeService,
+  ) {}
+
+  // ---------------------------------------------------------------- catalogues
+
+  async listPermissions() {
+    const rows = await this.prisma.permission.findMany({
+      select: { code: true, module: true, action: true, description: true },
+      orderBy: { code: 'asc' },
+    });
+    return { data: rows };
+  }
+
+  async listFieldGroups() {
+    const rows = await this.prisma.fieldGroup.findMany({
+      select: { code: true, name: true, description: true },
+      orderBy: { code: 'asc' },
+    });
+    return { data: rows };
+  }
+
+  // ---------------------------------------------------------------- roles
+
+  private summary(role: {
+    id: string;
+    code: string;
+    name: string;
+    description: string | null;
+    dataScope: string;
+    isSystem: boolean;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    _count?: { rolePermissions: number; roleFieldGroups: number; userRoles: number };
+  }) {
+    const { _count, ...rest } = role;
+    return {
+      ...rest,
+      permissionCount: _count?.rolePermissions,
+      fieldGroupCount: _count?.roleFieldGroups,
+      userCount: _count?.userRoles,
+    };
+  }
+
+  async list(query: RoleListQueryDto) {
+    const where: Prisma.RoleWhereInput = {
+      ...(query.includeInactive ? {} : { isActive: true }),
+      ...(query.q
+        ? {
+            OR: [
+              { code: { contains: query.q, mode: 'insensitive' } },
+              { name: { contains: query.q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+    const orderBy = parseSort(query.sort, ROLE_SORTS, [{ code: 'asc' }]);
+    return paginate(query, async ({ skip, take }) => {
+      const [rows, total] = await this.prisma.$transaction([
+        this.prisma.role.findMany({
+          where,
+          orderBy: orderBy as Prisma.RoleOrderByWithRelationInput[],
+          skip,
+          take,
+          include: {
+            _count: { select: { rolePermissions: true, roleFieldGroups: true, userRoles: true } },
+          },
+        }),
+        this.prisma.role.count({ where }),
+      ]);
+      return [rows.map((r) => this.summary(r)), total] as const;
+    });
+  }
+
+  async get(id: string) {
+    const role = await this.prisma.role.findUnique({
+      where: { id },
+      include: {
+        _count: { select: { rolePermissions: true, roleFieldGroups: true, userRoles: true } },
+        rolePermissions: { select: { permission: { select: { code: true } } } },
+        roleFieldGroups: { select: { fieldGroup: { select: { code: true } } } },
+      },
+    });
+    if (!role) throw new AppException('NOT_FOUND');
+    const { rolePermissions, roleFieldGroups, ...rest } = role;
+    return {
+      ...this.summary(rest),
+      permissions: rolePermissions.map((p) => p.permission.code).sort(),
+      fieldGroups: roleFieldGroups.map((g) => g.fieldGroup.code).sort(),
+    };
+  }
+
+  private async resolveCodes(
+    kind: 'permission' | 'fieldGroup',
+    codes: readonly string[],
+    field: string,
+  ): Promise<Map<string, string>> {
+    const rows =
+      kind === 'permission'
+        ? await this.prisma.permission.findMany({
+            where: { code: { in: [...codes] } },
+            select: { id: true, code: true },
+          })
+        : await this.prisma.fieldGroup.findMany({
+            where: { code: { in: [...codes] } },
+            select: { id: true, code: true },
+          });
+    const found = new Map(rows.map((r) => [r.code, r.id]));
+    const errors: RawFieldError[] = codes
+      .filter((c) => !found.has(c))
+      .map((c) => ({ field, code: 'ENUM', params: { values: c } }));
+    if (errors.length) throw new AppException('VALIDATION_FAILED', undefined, { errors });
+    return found;
+  }
+
+  async create(actor: AuthUser, dto: CreateRoleDto) {
+    const perms = await this.resolveCodes('permission', dto.permissions ?? [], 'permissions');
+    const groups = await this.resolveCodes('fieldGroup', dto.fieldGroups ?? [], 'fieldGroups');
+    const role = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.role.create({
+        data: {
+          code: dto.code,
+          name: dto.name,
+          description: dto.description,
+          dataScope: dto.dataScope,
+          isSystem: false,
+          createdBy: actor.id,
+          rolePermissions: {
+            create: [...perms.values()].map((permissionId) => ({ permissionId })),
+          },
+          roleFieldGroups: {
+            create: [...groups.values()].map((fieldGroupId) => ({ fieldGroupId })),
+          },
+        },
+      });
+      await this.audit.record(
+        {
+          action: 'CREATE',
+          entity: 'Role',
+          entityId: created.id,
+          actorId: actor.id,
+          after: {
+            ...created,
+            permissions: [...perms.keys()].sort(),
+            fieldGroups: [...groups.keys()].sort(),
+          },
+        },
+        tx,
+      );
+      return created;
+    });
+    return this.get(role.id);
+  }
+
+  async update(actor: AuthUser, id: string, dto: UpdateRoleDto) {
+    const role = await this.prisma.role.findUnique({
+      where: { id },
+      include: { _count: { select: { userRoles: true } } },
+    });
+    if (!role) throw new AppException('NOT_FOUND');
+    if (dto.isActive === false && role.isActive) await this.assertDeactivatable(role);
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.role.update({ where: { id }, data: dto });
+      await this.audit.record(
+        {
+          action: dto.isActive === false ? 'DEACTIVATE' : 'UPDATE',
+          entity: 'Role',
+          entityId: id,
+          actorId: actor.id,
+          before: role,
+          after: updated,
+        },
+        tx,
+      );
+    });
+    // scope or active flag changed: holders must see it on their next principal load
+    if (dto.dataScope !== undefined || dto.isActive !== undefined) await this.invalidateHolders(id);
+    return this.get(id);
+  }
+
+  async deactivate(actor: AuthUser, id: string) {
+    return this.update(actor, id, { isActive: false });
+  }
+
+  private async assertDeactivatable(role: {
+    isSystem: boolean;
+    _count: { userRoles: number };
+  }): Promise<void> {
+    if (role.isSystem) throw new AppException('SYSTEM_ROLE_PROTECTED');
+    if (role._count.userRoles > 0) {
+      throw new AppException('ROLE_IN_USE', { users: role._count.userRoles });
+    }
+  }
+
+  // ---------------------------------------------------------------- permission and field-group sets
+
+  async setPermissions(actor: AuthUser, id: string, codes: string[]) {
+    return this.replaceSet(actor, id, codes, 'permission');
+  }
+
+  async setFieldGroups(actor: AuthUser, id: string, codes: string[]) {
+    return this.replaceSet(actor, id, codes, 'fieldGroup');
+  }
+
+  private async replaceSet(
+    actor: AuthUser,
+    id: string,
+    codes: string[],
+    kind: 'permission' | 'fieldGroup',
+  ) {
+    const role = await this.prisma.role.findUnique({
+      where: { id },
+      select: { id: true, code: true },
+    });
+    if (!role) throw new AppException('NOT_FOUND');
+    const ids = await this.resolveCodes(kind, codes, kind === 'permission' ? 'codes' : 'codes');
+    const guard = LOCKOUT_GUARD[role.code];
+    if (kind === 'permission' && guard?.some((c) => !codes.includes(c))) {
+      throw new AppException('SYSTEM_ROLE_PROTECTED');
+    }
+
+    const current =
+      kind === 'permission'
+        ? (
+            await this.prisma.rolePermission.findMany({
+              where: { roleId: id },
+              select: { permission: { select: { code: true } } },
+            })
+          ).map((r) => r.permission.code)
+        : (
+            await this.prisma.roleFieldGroup.findMany({
+              where: { roleId: id },
+              select: { fieldGroup: { select: { code: true } } },
+            })
+          ).map((r) => r.fieldGroup.code);
+    const diff = setDiff(current, codes);
+    const affectedUsers = await this.prisma.userRole.count({ where: { roleId: id } });
+
+    if (diff.added.length || diff.removed.length) {
+      await this.prisma.$transaction(async (tx) => {
+        if (kind === 'permission') {
+          if (diff.removed.length) {
+            await tx.rolePermission.deleteMany({
+              where: { roleId: id, permission: { code: { in: diff.removed } } },
+            });
+          }
+          if (diff.added.length) {
+            await tx.rolePermission.createMany({
+              data: diff.added.map((c) => ({
+                roleId: id,
+                permissionId: ids.get(c) as string,
+                createdBy: actor.id,
+              })),
+            });
+          }
+        } else {
+          if (diff.removed.length) {
+            await tx.roleFieldGroup.deleteMany({
+              where: { roleId: id, fieldGroup: { code: { in: diff.removed } } },
+            });
+          }
+          if (diff.added.length) {
+            await tx.roleFieldGroup.createMany({
+              data: diff.added.map((c) => ({
+                roleId: id,
+                fieldGroupId: ids.get(c) as string,
+                createdBy: actor.id,
+              })),
+            });
+          }
+        }
+        await this.audit.record(
+          {
+            action: 'UPDATE',
+            entity: 'Role',
+            entityId: id,
+            actorId: actor.id,
+            before: {
+              [kind === 'permission' ? 'permissions' : 'fieldGroups']: [...current].sort(),
+            },
+            after: {
+              [kind === 'permission' ? 'permissions' : 'fieldGroups']: [...codes].sort(),
+              ...diff,
+              affectedUsers,
+            },
+          },
+          tx,
+        );
+      });
+      // Role changes apply on the holders' next principal load (cache <= 30 s) / token refresh.
+      await this.invalidateHolders(id);
+    }
+    return {
+      roleId: id,
+      codes: [...codes].sort(),
+      added: diff.added,
+      removed: diff.removed,
+      affectedUsers,
+    };
+  }
+
+  private async invalidateHolders(roleId: string): Promise<void> {
+    const holders = await this.prisma.userRole.findMany({
+      where: { roleId },
+      select: { userId: true },
+    });
+    this.access.invalidateMany(holders.map((h) => h.userId));
+  }
+
+  // ---------------------------------------------------------------- user role assignment
+
+  private async requireTarget(actor: AuthUser, userId: string): Promise<void> {
+    const where = await this.scope.scoped(actor, 'User', { id: userId });
+    const found = await this.prisma.user.findFirst({ where, select: { id: true } });
+    if (!found) throw new AppException('NOT_FOUND');
+  }
+
+  async getUserRoles(actor: AuthUser, userId: string) {
+    await this.requireTarget(actor, userId);
+    const rows = await this.prisma.userRole.findMany({
+      where: { userId },
+      select: {
+        scopeType: true,
+        scopeId: true,
+        role: { select: { id: true, code: true, name: true, dataScope: true, isActive: true } },
+      },
+      orderBy: { role: { code: 'asc' } },
+    });
+    return {
+      data: rows.map((r) => ({
+        ...r.role,
+        roleId: r.role.id,
+        scopeType: r.scopeType,
+        scopeId: r.scopeId,
+      })),
+    };
+  }
+
+  /**
+   * Replaces a user's roles. A changed set signs the user out everywhere (ATOL-209) so no stale token carries
+   * the old rights. Users cannot change their own roles.
+   */
+  async setUserRoles(actor: AuthUser, userId: string, dto: SetUserRolesDto) {
+    if (actor.id === userId) throw new AppException('FORBIDDEN');
+    await this.requireTarget(actor, userId);
+    const roleIds = dto.roles.map((r) => r.roleId);
+    if (new Set(roleIds).size !== roleIds.length) {
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'roles', code: 'UNIQUE' }],
+      });
+    }
+    const roles = await this.prisma.role.findMany({
+      where: { id: { in: roleIds }, isActive: true },
+      select: { id: true, code: true },
+    });
+    if (roles.length !== roleIds.length) {
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'roles', code: 'INVALID_FORMAT' }],
+      });
+    }
+    const target = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { type: true },
+    });
+    if (target?.type === 'VENDOR' && roles.some((r) => r.code !== 'VENDOR')) {
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'roles', code: 'INVALID_FORMAT' }],
+      });
+    }
+    for (const [i, r] of dto.roles.entries()) {
+      if (!!r.scopeType !== !!r.scopeId && r.scopeType !== 'COMPANY') {
+        throw new AppException('VALIDATION_FAILED', undefined, {
+          errors: [{ field: `roles[${i}].scopeId`, code: 'REQUIRED' }],
+        });
+      }
+    }
+
+    const before = await this.prisma.userRole.findMany({
+      where: { userId },
+      select: { roleId: true, scopeType: true, scopeId: true, role: { select: { code: true } } },
+    });
+    const beforeCodes = before.map((b) => b.role.code);
+    const afterCodes = roles.map((r) => r.code);
+    const changed =
+      JSON.stringify([...before].map((b) => [b.roleId, b.scopeType, b.scopeId]).sort()) !==
+      JSON.stringify(
+        dto.roles.map((r) => [r.roleId, r.scopeType ?? null, r.scopeId ?? null]).sort(),
+      );
+
+    if (changed) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.userRole.deleteMany({ where: { userId } });
+        await tx.userRole.createMany({
+          data: dto.roles.map((r) => ({
+            userId,
+            roleId: r.roleId,
+            scopeType: r.scopeType,
+            scopeId: r.scopeId,
+            createdBy: actor.id,
+          })),
+        });
+        await this.audit.record(
+          {
+            action: 'UPDATE',
+            entity: 'User',
+            entityId: userId,
+            actorId: actor.id,
+            before: { roles: beforeCodes.sort() },
+            after: { roles: afterCodes.sort(), assignments: dto.roles },
+            reason: 'ROLES_CHANGED',
+          },
+          tx,
+        );
+      });
+      await this.sessions.revokeAllSessions(actor, userId, 'ROLES_CHANGED');
+    }
+    return { userId, roles: afterCodes.sort(), sessionsRevoked: changed };
+  }
+}

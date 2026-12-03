@@ -14,6 +14,11 @@ const CODE_BY_CONSTRAINT: Record<string, string> = {
   matches: 'PATTERN',
   isEnum: 'ENUM',
   isIn: 'ENUM',
+  isIndianMobile: 'INVALID_MOBILE',
+  isIndianPhone: 'INVALID_MOBILE',
+  isGstin: 'INVALID_GSTIN',
+  isPin: 'INVALID_PIN',
+  isHm: 'INVALID_TIME',
   whitelistValidation: 'UNKNOWN_FIELD',
 };
 

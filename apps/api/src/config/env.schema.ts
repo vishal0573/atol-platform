@@ -70,6 +70,7 @@ export const envSchema = z
     METRICS_ENABLED: bool.default(true),
     GIT_SHA: z.string().default('dev'),
     SWAGGER_ENABLED: optStr,
+    STORAGE_LOCAL_ROOT: z.string().default('./uploads'),
   })
   .superRefine((env, ctx) => {
     const hasHs = !!env.JWT_SECRET && env.JWT_SECRET.length >= 32;

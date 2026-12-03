@@ -1,14 +1,17 @@
 import { join } from 'node:path';
 import type { IncomingMessage } from 'node:http';
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { ClsModule, ClsService } from 'nestjs-cls';
 import { AcceptLanguageResolver, I18nModule, I18nService } from 'nestjs-i18n';
 import { LoggerModule } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { FieldMaskInterceptor } from './common/field-mask/field-mask.interceptor';
+import { IdempotencyInterceptor } from './common/idempotency/idempotency.interceptor';
+import { ScopeModule } from './common/scope/scope.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { PermissionsGuard } from './common/guards/permissions.guard';
 import { PrismaModule } from './common/prisma/prisma.module';
@@ -18,7 +21,15 @@ import { AppConfigModule } from './config/config.module';
 import type { Env } from './config/env.schema';
 import { throttleLimits } from './config/throttle-limits';
 import { HealthModule } from './health/health.module';
+import { AccessAdminModule } from './modules/access/access-admin.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ImportsModule } from './modules/imports/imports.module';
+import { MastersModule } from './modules/masters/masters.module';
+import { OrgModule } from './modules/org/org.module';
+import { AppVersionMiddleware } from './modules/config/app-version.middleware';
+import { ConfigAdminModule } from './modules/config/config-admin.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
+import { SessionsModule } from './modules/sessions/sessions.module';
 
 const headerValue = (v: string | string[] | undefined): string | undefined =>
   Array.isArray(v) ? v[0] : v;
@@ -105,12 +116,23 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     PrismaModule,
     HealthModule,
     AuthModule,
+    ScopeModule,
+    ConfigAdminModule,
+    SessionsModule,
+    RealtimeModule,
+    AccessAdminModule,
+    OrgModule,
+    MastersModule,
+    ImportsModule,
   ],
   providers: [
     // Order matters: throttle -> authenticate -> authorise (doc 09 section 4).
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
+    // Outermost first: idempotency stores the already-masked response; field masking runs inside it.
+    { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: FieldMaskInterceptor },
     {
       provide: APP_FILTER,
       inject: [I18nService, ClsService],
@@ -119,7 +141,11 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     },
   ],
 })
-export class AppModule {
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(AppVersionMiddleware).forRoutes('*');
+  }
+
   constructor(config: ConfigService<Env, true>) {
     throttleLimits.login = config.get('THROTTLE_LOGIN_PER_MIN', { infer: true });
     throttleLimits.otpRequest = config.get('THROTTLE_OTP_PER_10MIN', { infer: true });

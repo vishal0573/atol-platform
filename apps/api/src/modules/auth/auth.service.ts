@@ -173,9 +173,11 @@ export class AuthService {
             data: { revokedAt: now },
           }),
         ]);
+        await Promise.all(ids.map((id) => this.access.markDeviceRevoked(id)));
       }
     }
     this.access.invalidate(userId);
+    await this.access.clearDeviceRevoked(device.id);
     return device;
   }
 
@@ -273,6 +275,14 @@ export class AuthService {
 
   async logout(user: AuthUser, dto: LogoutDto): Promise<void> {
     const now = new Date();
+    const revokedDeviceIds = dto.allDevices
+      ? (
+          await this.prisma.device.findMany({
+            where: { userId: user.id, revokedAt: null },
+            select: { id: true },
+          })
+        ).map((d) => d.id)
+      : [user.deviceId];
     if (dto.allDevices) {
       await this.prisma.$transaction([
         this.prisma.refreshToken.updateMany({
@@ -308,6 +318,7 @@ export class AuthService {
       ]);
     }
     this.access.invalidate(user.id);
+    await Promise.all(revokedDeviceIds.map((id) => this.access.markDeviceRevoked(id)));
     await this.audit.record({
       action: 'LOGOUT',
       entity: 'User',

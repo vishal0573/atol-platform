@@ -46,6 +46,8 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Queue UI | `@bull-board/nestjs`, `@bull-board/api`, `@bull-board/express` | ^6 | admin dead-letter handling | custom UI |
 | Redis client | `ioredis` | ^5 | required by BullMQ, adapter, cache | `node-redis` (BullMQ needs ioredis) |
 | Cache | `@nestjs/cache-manager`, `cache-manager`, `@keyv/redis` | ^2 / ^5 / ^4 | TTL cache with Redis store | manual Redis get/set |
+| Version compare | `semver` | ^7 | minimum app version check (`X-App-Version`) | string compare |
+| Canonical JSON | `safe-stable-stringify` | ^2 | idempotency request hash (key-sorted body) | hand-rolled sort |
 | Events | `@nestjs/event-emitter` | ^2 | in-process domain events (listeners enqueue outbox/jobs) | RxJS subjects |
 | WebSockets | `@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io`, `@socket.io/redis-adapter` | ^10 / ^4 / ^8 | rooms, reconnect, scale-out | raw `ws` |
 | Socket emit from workers | `@socket.io/redis-emitter` | ^5 | workers emit to rooms through Redis without hosting sockets | second socket server |
@@ -72,6 +74,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Dates / tz | `date-fns`, `date-fns-tz` | ^3 / ^3 | IST/working-hours arithmetic | moment, manual offset math |
 | Money | integers (paise) + `Intl.NumberFormat('en-IN')`; `dinero.js` rejected | - | integer paise needs no library | decimal.js (not needed) |
 | GSTIN/PAN/IFSC | validator regexes via `class-validator` `@Matches` + `validator` (`isIdentityCard`/`isIFSC` etc. where present) | ^13 | maintained validators | custom regex copies |
+| GSTIN checksum | `gstin-utils` | ^1 | format and check-digit validation (used by `@IsGstin`) | `gstin-validator` (broken package: missing `./certs` module), hand-written checksum |
 | Scheduling/cron | BullMQ schedulers | - | persistent, cluster safe | `@nestjs/schedule` |
 | Static env/secrets scan | `gitleaks` (CI) | - | secret scanning | - |
 | Unit tests | `jest`, `ts-jest`, `jest-mock-extended`, `@nestjs/testing` | ^29 | standard | vitest on backend (Nest tooling is Jest-first) |

@@ -20,6 +20,8 @@ export interface AuthUser {
   deviceId: string;
   roles: string[];
   permissions: ReadonlySet<string>;
+  /** Confidential field groups held through roles (client_rate, margin, ...); drives response masking. */
+  fieldGroups: ReadonlySet<string>;
   language: 'en' | 'hi';
   scope: ResolvedScope;
 }

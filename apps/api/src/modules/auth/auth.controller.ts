@@ -4,6 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import type { AuthUser } from '../../common/auth-user';
 import { Authenticated, CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators';
 import { throttleLimits } from '../../config/throttle-limits';
 import { AuthService, ClientContext } from './auth.service';
 import { LoginDto, LogoutDto, OtpRequestDto, OtpVerifyDto, RefreshDto } from './dto/auth.dto';
@@ -16,6 +17,7 @@ const ctxOf = (req: Request): ClientContext => ({
 });
 
 @ApiTags('auth')
+@SkipIdempotency() // responses carry credentials: never stored
 @Controller('auth')
 export class AuthController {
   constructor(

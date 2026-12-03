@@ -43,6 +43,6 @@ import { TokenService } from './token.service';
     JwtStrategy,
     { provide: SmsSender, useClass: StubSmsSender },
   ],
-  exports: [AccessService, PasswordService],
+  exports: [AccessService, PasswordService, JwtModule],
 })
 export class AuthModule {}

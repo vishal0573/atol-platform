@@ -1,0 +1,225 @@
+import { z } from 'zod';
+
+export type SettingScopeName = 'GLOBAL' | 'BRANCH';
+
+export interface SettingDef<T = unknown> {
+  key: string;
+  group: 'timers' | 'matching' | 'quote' | 'workingHours' | 'app';
+  description: string;
+  schema: z.ZodType<T>;
+  default: T;
+  /** Scopes an override may be stored at; GLOBAL is always allowed. Precedence: BRANCH, then GLOBAL, then default. */
+  scopes: readonly SettingScopeName[];
+}
+
+const PRIORITIES = ['NORMAL', 'URGENT', 'CRITICAL'] as const;
+type Priority = (typeof PRIORITIES)[number];
+
+const int = (min: number, max: number) => z.number().int().min(min).max(max);
+
+// ---------------------------------------------------------------- timers (doc 04 section 3; ranges are Assumed until Q-09)
+
+interface TimerKind {
+  kind: 'placement' | 'enquiry' | 'enquiryLarge';
+  label: string;
+  ack: [number, number];
+  firstQuote: [number, number];
+  deadline: [number, number];
+  defaults: {
+    ackMin: number;
+    firstQuoteMin: number;
+    quoteDeadlineMin: number;
+    respectWorkingHours: boolean;
+  };
+}
+
+const TIMER_KINDS: TimerKind[] = [
+  {
+    kind: 'placement',
+    label: 'Placement',
+    ack: [1, 60],
+    firstQuote: [5, 240],
+    deadline: [15, 120],
+    defaults: { ackMin: 10, firstQuoteMin: 30, quoteDeadlineMin: 45, respectWorkingHours: false },
+  },
+  {
+    kind: 'enquiry',
+    label: 'Immediate enquiry',
+    ack: [5, 240],
+    firstQuote: [15, 720],
+    deadline: [60, 1440],
+    defaults: { ackMin: 30, firstQuoteMin: 120, quoteDeadlineMin: 360, respectWorkingHours: true },
+  },
+  {
+    kind: 'enquiryLarge',
+    label: 'Large / contract enquiry',
+    ack: [30, 1440],
+    firstQuote: [60, 2880],
+    deadline: [360, 10080],
+    defaults: {
+      ackMin: 240,
+      firstQuoteMin: 720,
+      quoteDeadlineMin: 1440,
+      respectWorkingHours: true,
+    },
+  },
+];
+
+/** Priority factor for acknowledgement and first-quote timers (URGENT halves, CRITICAL quarters; Assumed). */
+const PRIORITY_FACTOR: Record<Priority, number> = { NORMAL: 1, URGENT: 0.5, CRITICAL: 0.25 };
+
+function timerDef(k: TimerKind, priority: Priority): SettingDef {
+  const f = PRIORITY_FACTOR[priority];
+  const schema = z
+    .object({
+      ackMin: int(...k.ack),
+      firstQuoteMin: int(...k.firstQuote),
+      quoteDeadlineMin: int(...k.deadline),
+      respectWorkingHours: z.boolean(),
+    })
+    .strict()
+    .superRefine((v, ctx) => {
+      // M16 US-M16-01: ack < first quote < deadline
+      if (v.ackMin >= v.firstQuoteMin) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['ackMin'],
+          message: 'ackMin must be below firstQuoteMin',
+        });
+      }
+      if (v.firstQuoteMin >= v.quoteDeadlineMin) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['firstQuoteMin'],
+          message: 'firstQuoteMin must be below quoteDeadlineMin',
+        });
+      }
+    });
+  const d = k.defaults;
+  return {
+    key: `timers.${k.kind}.${priority}`,
+    group: 'timers',
+    description: `${k.label} timers (${priority.toLowerCase()} priority), minutes`,
+    schema,
+    default: {
+      ackMin: Math.max(k.ack[0], Math.round(d.ackMin * f)),
+      firstQuoteMin: Math.max(k.firstQuote[0], Math.round(d.firstQuoteMin * f)),
+      quoteDeadlineMin: d.quoteDeadlineMin,
+      respectWorkingHours: d.respectWorkingHours,
+    },
+    scopes: ['GLOBAL', 'BRANCH'],
+  };
+}
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:mm');
+
+const workingHours: SettingDef<{ days: number[]; start: string; end: string }> = {
+  key: 'workingHours.default',
+  group: 'workingHours',
+  description:
+    'Default working week (ISO weekdays 1=Mon..7=Sun) and hours, IST. Branches may override.',
+  schema: z
+    .object({
+      days: z
+        .array(int(1, 7))
+        .min(1)
+        .max(7)
+        .refine((d) => new Set(d).size === d.length, 'unique'),
+      start: hhmm,
+      end: hhmm,
+    })
+    .strict()
+    .refine((v) => v.start < v.end, { path: ['end'], message: 'end must be after start' }),
+  default: { days: [1, 2, 3, 4, 5, 6], start: '09:30', end: '18:30' },
+  scopes: ['GLOBAL', 'BRANCH'],
+};
+
+const semver = z.string().regex(/^\d+\.\d+\.\d+$/, 'semver x.y.z');
+
+const bool = (
+  key: string,
+  description: string,
+  group: SettingDef['group'],
+  def = true,
+): SettingDef<boolean> => ({
+  key,
+  group,
+  description,
+  schema: z.boolean(),
+  default: def,
+  scopes: ['GLOBAL'],
+});
+
+export const APP_MIN_VERSION_FLAVORS = ['partner', 'team', 'management', 'desktop', 'web'] as const;
+
+const DEFS: SettingDef[] = [
+  ...TIMER_KINDS.flatMap((k) => PRIORITIES.map((p) => timerDef(k, p))),
+  workingHours as SettingDef,
+  {
+    key: 'matching.maxVendorRecipients',
+    group: 'matching',
+    description: 'Maximum vendors a requirement is sent to; null = no cap (R-35). At least 5.',
+    schema: z.number().int().min(5).max(5000).nullable(),
+    default: 50,
+    scopes: ['GLOBAL'],
+  },
+  bool('matching.ownFleetFirst', 'Check own fleet before external vendors', 'matching'),
+  bool('matching.includeReturnRoute', 'Include vendors with a matching return route', 'matching'),
+  bool(
+    'matching.regionFallback',
+    'Fall back to region-level vendors when route matches are few',
+    'matching',
+  ),
+  bool('matching.preferApprovedFirst', 'Rank approved vendors before others', 'matching'),
+  bool('push.firstForAppUsers', 'Send push first to vendors using the app', 'matching'),
+  {
+    key: 'quote.lateQuotePolicy',
+    group: 'quote',
+    description: 'What happens to a quote that arrives after the deadline',
+    schema: z.enum(['REJECT', 'ACCEPT_FLAGGED', 'ACCEPT_UNTIL_SELECTION']),
+    default: 'ACCEPT_FLAGGED',
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'quote.maxRatePaise',
+    group: 'quote',
+    description: 'Highest quote accepted, in paise (default Rs 5,00,000)',
+    schema: int(100, 10_000_000_000),
+    default: 50_000_000,
+    scopes: ['GLOBAL'],
+  },
+  ...APP_MIN_VERSION_FLAVORS.map((flavor): SettingDef => ({
+    key: `app.minVersion.${flavor}`,
+    group: 'app',
+    description: `Lowest ${flavor} app version allowed to call the API (older gets 426)`,
+    schema: semver,
+    default: '0.0.0',
+    scopes: ['GLOBAL'],
+  })),
+];
+
+export const SETTING_DEFS: ReadonlyMap<string, SettingDef> = new Map(DEFS.map((d) => [d.key, d]));
+
+type TimerValue = {
+  ackMin: number;
+  firstQuoteMin: number;
+  quoteDeadlineMin: number;
+  respectWorkingHours: boolean;
+};
+type TimerKey = `timers.${'placement' | 'enquiry' | 'enquiryLarge'}.${Priority}`;
+type AppMinVersionKey = `app.minVersion.${(typeof APP_MIN_VERSION_FLAVORS)[number]}`;
+
+/** Typed view of the registry for callers: `settings.get('quote.lateQuotePolicy')` is a union of strings. */
+export type SettingValues = {
+  'matching.maxVendorRecipients': number | null;
+  'matching.ownFleetFirst': boolean;
+  'matching.includeReturnRoute': boolean;
+  'matching.regionFallback': boolean;
+  'matching.preferApprovedFirst': boolean;
+  'push.firstForAppUsers': boolean;
+  'quote.lateQuotePolicy': 'REJECT' | 'ACCEPT_FLAGGED' | 'ACCEPT_UNTIL_SELECTION';
+  'quote.maxRatePaise': number;
+  'workingHours.default': { days: number[]; start: string; end: string };
+} & Record<TimerKey, TimerValue> &
+  Record<AppMinVersionKey, string>;
+export type SettingKey = keyof SettingValues;

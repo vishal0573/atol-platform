@@ -1,0 +1,290 @@
+{
+  "readme": {
+    "title": "यह टेम्पलेट कैसे भरें",
+    "limits": "अधिकतम 10 MB या 20,000 पंक्तियाँ। .xlsx या UTF-8 .csv में सेव करें।",
+    "mandatory": "Data शीट में * वाले कॉलम ज़रूरी हैं। हेडर का नाम न बदलें।",
+    "formats": "मोबाइल: 10 अंक। पिन: 6 अंक। तारीख: YYYY-MM-DD। हिंदी टेक्स्ट चलेगा।",
+    "duplicates": "जो पंक्तियाँ मौजूदा रिकॉर्ड से मिलती हैं वे डुप्लिकेट दिखेंगी; मंज़ूरी से पहले छोड़ने या अपडेट करने का चुनाव करें।"
+  },
+  "row": {
+    "REQUIRED": "{column} भरना ज़रूरी है",
+    "INVALID_FORMAT": "{column} का फ़ॉर्मेट सही नहीं है",
+    "MAX_LENGTH": "{column} {max} अक्षरों से लंबा है",
+    "INVALID_PIN": "{column} 6 अंकों का पिन होना चाहिए",
+    "INVALID_MOBILE": "{column} सही भारतीय फ़ोन नंबर नहीं है",
+    "INVALID_GSTIN": "{column} सही GSTIN नहीं है",
+    "INVALID_NUMBER": "{column} संख्या होनी चाहिए",
+    "OUT_OF_RANGE": "{column} {min} और {max} के बीच होना चाहिए",
+    "INVALID_ENUM": "{column} इनमें से एक हो: {values}",
+    "DUPLICATE_IN_FILE": "{column} इसी फ़ाइल की पंक्ति {row} से दोहराया गया है",
+    "DUPLICATE_EXISTING": "{column} पहले से {name} का है",
+    "ALIAS_TAKEN": "\"{alias}\" पहले से {location} का नाम/उपनाम है",
+    "LOCATION_NOT_FOUND": "शहर \"{value}\" नहीं मिला",
+    "LOCATION_AMBIGUOUS": "शहर \"{value}\" कई राज्यों में है: {states}",
+    "LOCATION_INACTIVE": "शहर \"{value}\" निष्क्रिय है",
+    "SAME_VALUE": "{column} और {other} एक जैसे नहीं हो सकते",
+    "REGION_NOT_FOUND": "क्षेत्र \"{value}\" नहीं मिला",
+    "REGION_INACTIVE": "क्षेत्र \"{value}\" निष्क्रिय है",
+    "BRANCH_NOT_FOUND": "शाखा \"{value}\" नहीं मिली",
+    "OWNER_NOT_FOUND": "अकाउंट मालिक \"{value}\" नहीं मिला",
+    "OWNER_INACTIVE": "अकाउंट मालिक \"{value}\" सक्रिय नहीं है",
+    "OWNER_NOT_MARKETING": "अकाउंट मालिक \"{value}\" मार्केटिंग में नहीं है",
+    "VERTICAL_NOT_FOUND": "वर्टिकल \"{value}\" नहीं मिला",
+    "DESIGNATION_NOT_FOUND": "पद \"{value}\" नहीं मिला",
+    "LEVEL_OFF": "\"{value}\" का स्तर इस वर्टिकल के लिए बंद है",
+    "SCOPE_NOT_FOUND": "{scope} \"{value}\" नहीं मिला",
+    "MANAGER_NOT_FOUND": "मैनेजर \"{value}\" नहीं मिला",
+    "MANAGER_INACTIVE": "मैनेजर \"{value}\" सक्रिय नहीं है",
+    "REPORTING_LOOP": "रिपोर्टिंग लाइन में लूप बन रहा है",
+    "MOBILE_TAKEN": "यह मोबाइल पहले से {name} के पास है",
+    "NO_BRANCH_MANAGER": "शाखा प्रबंधक नहीं दिया; एस्केलेशन स्तर 8 छोड़ देगा"
+  },
+  "hint": {
+    "REQUIRED": "{column} भरें",
+    "INVALID_FORMAT": "टेम्पलेट का उदाहरण देखें",
+    "MAX_LENGTH": "टेक्स्ट {max} अक्षरों तक छोटा करें",
+    "INVALID_PIN": "6 अंक डालें, जैसे 560001",
+    "INVALID_MOBILE": "98765 43210 जैसा 10 अंकों का नंबर डालें",
+    "INVALID_GSTIN": "15 अक्षर जाँचें, जैसे 27AAPFU0939F1ZV",
+    "INVALID_NUMBER": "सिर्फ़ अंक डालें, जैसे 1400",
+    "OUT_OF_RANGE": "{min} से {max} के बीच मान डालें",
+    "INVALID_ENUM": "इनमें से चुनें: {values}",
+    "DUPLICATE_IN_FILE": "दोहराई पंक्ति हटाएँ या मान बदलें",
+    "DUPLICATE_EXISTING": "दूसरा मान डालें या मौजूदा रिकॉर्ड ठीक करें",
+    "ALIAS_TAKEN": "यह नाम हटाएँ या {location} को बदलें",
+    "LOCATION_NOT_FOUND": "पहले लोकेशन में शहर जोड़ें या वर्तनी ठीक करें",
+    "LOCATION_NOT_FOUND_SUGGEST": "क्या आपका मतलब {suggestion} है?",
+    "LOCATION_AMBIGUOUS": "एक चुनने के लिए राज्य का कॉलम भरें",
+    "LOCATION_INACTIVE": "शहर फिर से चालू करें या दूसरा चुनें",
+    "SAME_VALUE": "दो अलग मान चुनें",
+    "REGION_NOT_FOUND": "पहले क्षेत्र लोड करें या कोड ठीक करें",
+    "REGION_INACTIVE": "सक्रिय क्षेत्र चुनें",
+    "BRANCH_NOT_FOUND": "पहले शाखाएँ लोड करें या कोड ठीक करें",
+    "OWNER_NOT_FOUND": "मौजूदा कर्मचारी कोड, मोबाइल या ईमेल डालें",
+    "OWNER_INACTIVE": "सक्रिय कर्मचारी चुनें",
+    "OWNER_NOT_MARKETING": "मार्केटिंग कर्मचारी चुनें",
+    "VERTICAL_NOT_FOUND": "MARKETING, OPERATIONS या FINANCE डालें",
+    "DESIGNATION_NOT_FOUND": "पहले पद जोड़ें या वर्तनी ठीक करें",
+    "LEVEL_OFF": "स्तर चालू करें या दूसरा पद चुनें",
+    "SCOPE_NOT_FOUND": "मौजूदा {scope} का कोड डालें",
+    "MANAGER_NOT_FOUND": "मौजूदा कर्मचारी कोड/मोबाइल डालें या मैनेजर को इसी फ़ाइल में जोड़ें",
+    "MANAGER_INACTIVE": "सक्रिय मैनेजर चुनें",
+    "REPORTING_LOOP": "लूप में से एक मैनेजर बदलें",
+    "MOBILE_TAKEN": "दूसरा मोबाइल डालें",
+    "NO_BRANCH_MANAGER": "बाद में शाखा स्क्रीन से प्रबंधक जोड़ें"
+  },
+  "col": {
+    "locations": {
+      "name": {
+        "label": "शहर का नाम",
+        "help": "सही वर्तनी, 2 से 100 अक्षर"
+      },
+      "state": {
+        "label": "राज्य",
+        "help": "शहर का राज्य"
+      },
+      "district": {
+        "label": "ज़िला",
+        "help": "वैकल्पिक"
+      },
+      "pin": {
+        "label": "पिन कोड",
+        "help": "6 अंक, वैकल्पिक"
+      },
+      "lat": {
+        "label": "अक्षांश",
+        "help": "वैकल्पिक, 6 से 38"
+      },
+      "lng": {
+        "label": "देशांतर",
+        "help": "वैकल्पिक, 68 से 98"
+      },
+      "aliases": {
+        "label": "अन्य नाम",
+        "help": "अलग करने के लिए ; लगाएँ, जैसे Bangalore; Blr"
+      }
+    },
+    "vehicle-types": {
+      "category": {
+        "label": "श्रेणी",
+        "help": "CONTAINER, OPEN, TRAILER या TANKER"
+      },
+      "name": {
+        "label": "प्रकार का नाम",
+        "help": "जैसे 32ft SXL; \"32 ft\" और \"32ft\" एक ही हैं"
+      },
+      "length_ft": {
+        "label": "लंबाई (फ़ुट)",
+        "help": "वैकल्पिक"
+      },
+      "body": {
+        "label": "बॉडी",
+        "help": "वैकल्पिक, जैसे Closed"
+      },
+      "axle": {
+        "label": "एक्सल",
+        "help": "वैकल्पिक"
+      },
+      "capacity_t": {
+        "label": "क्षमता (टन)",
+        "help": "वैकल्पिक, 1 दशमलव तक"
+      }
+    },
+    "routes": {
+      "origin": {
+        "label": "कहाँ से",
+        "help": "लोकेशन में मौजूद शहर का नाम या उपनाम"
+      },
+      "origin_state": {
+        "label": "कहाँ से (राज्य)",
+        "help": "तभी चाहिए जब शहर का नाम दो राज्यों में हो"
+      },
+      "destination": {
+        "label": "कहाँ तक",
+        "help": "लोकेशन में मौजूद शहर का नाम या उपनाम"
+      },
+      "destination_state": {
+        "label": "कहाँ तक (राज्य)",
+        "help": "तभी चाहिए जब शहर का नाम दो राज्यों में हो"
+      },
+      "stops": {
+        "label": "रास्ते के पड़ाव",
+        "help": "5 शहर तक, ; से अलग करें"
+      },
+      "distance_km": {
+        "label": "दूरी (किमी)",
+        "help": "वैकल्पिक, 0 से 6000"
+      },
+      "create_return": {
+        "label": "वापसी रूट बनाएँ",
+        "help": "yes या no"
+      }
+    },
+    "clients": {
+      "name": {
+        "label": "ग्राहक का नाम",
+        "help": "ज़रूरी"
+      },
+      "code": {
+        "label": "ग्राहक कोड",
+        "help": "वैकल्पिक, अलग होना चाहिए"
+      },
+      "gstin": {
+        "label": "GSTIN",
+        "help": "15 अक्षर, सही चेक अंक के साथ"
+      },
+      "city": {
+        "label": "शहर",
+        "help": "लोकेशन में मौजूद शहर का नाम या उपनाम"
+      },
+      "city_state": {
+        "label": "शहर का राज्य",
+        "help": "सिर्फ़ तब जब शहर का नाम दो राज्यों में हो"
+      },
+      "account_owner": {
+        "label": "अकाउंट मालिक",
+        "help": "मार्केटिंग कर्मचारी का कोड, मोबाइल या ईमेल"
+      },
+      "contact_name": {
+        "label": "संपर्क व्यक्ति",
+        "help": "वैकल्पिक"
+      },
+      "contact_mobile": {
+        "label": "संपर्क मोबाइल",
+        "help": "10 अंकों का भारतीय मोबाइल"
+      },
+      "contact_email": {
+        "label": "संपर्क ईमेल",
+        "help": "वैकल्पिक"
+      },
+      "language": {
+        "label": "भाषा",
+        "help": "EN या HI"
+      }
+    },
+    "branches": {
+      "code": {
+        "label": "शाखा कोड",
+        "help": "अलग हो, 2 से 12 अक्षर/अंक, - या _"
+      },
+      "name": {
+        "label": "शाखा का नाम",
+        "help": "ज़रूरी"
+      },
+      "region_code": {
+        "label": "क्षेत्र कोड",
+        "help": "मौजूदा क्षेत्र का कोड; ज़ोन क्षेत्र से तय होता है"
+      },
+      "phones": {
+        "label": "फ़ोन",
+        "help": "कम से कम एक मोबाइल या STD लैंडलाइन, ; से अलग करें"
+      },
+      "city": {
+        "label": "शहर",
+        "help": "लोकेशन में मौजूद शहर का नाम या उपनाम"
+      },
+      "city_state": {
+        "label": "शहर का राज्य",
+        "help": "सिर्फ़ तब जब शहर का नाम दो राज्यों में हो"
+      },
+      "address": {
+        "label": "पता",
+        "help": "वैकल्पिक"
+      },
+      "manager": {
+        "label": "शाखा प्रबंधक",
+        "help": "कर्मचारी कोड या मोबाइल"
+      }
+    },
+    "employees": {
+      "name": {
+        "label": "नाम",
+        "help": "ज़रूरी"
+      },
+      "mobile": {
+        "label": "मोबाइल",
+        "help": "10 अंकों का भारतीय मोबाइल, अलग होना चाहिए"
+      },
+      "vertical": {
+        "label": "वर्टिकल",
+        "help": "MARKETING, OPERATIONS या FINANCE"
+      },
+      "designation": {
+        "label": "पद",
+        "help": "मौजूदा पद का नाम"
+      },
+      "scope_type": {
+        "label": "क्षेत्र का प्रकार",
+        "help": "COMPANY, ZONE, REGION या BRANCH"
+      },
+      "scope_code": {
+        "label": "क्षेत्र कोड",
+        "help": "ज़ोन, क्षेत्र या शाखा का कोड (COMPANY के लिए नहीं)"
+      },
+      "code": {
+        "label": "कर्मचारी कोड",
+        "help": "वैकल्पिक, अलग होना चाहिए"
+      },
+      "email": {
+        "label": "ईमेल",
+        "help": "वैकल्पिक, अलग होना चाहिए"
+      },
+      "home_branch": {
+        "label": "मुख्य शाखा",
+        "help": "शाखा कोड"
+      },
+      "manager": {
+        "label": "रिपोर्टिंग मैनेजर",
+        "help": "कर्मचारी कोड या मोबाइल (इसी फ़ाइल की कोई पंक्ति भी हो सकती है)"
+      },
+      "language": {
+        "label": "भाषा",
+        "help": "EN या HI"
+      },
+      "joined_on": {
+        "label": "ज्वाइन की तारीख",
+        "help": "YYYY-MM-DD"
+      }
+    }
+  }
+}

@@ -1,7 +1,9 @@
 # CLAUDE.md — working rules for this repo
 
 ## What this is
+
 This repo holds the ATOL Transport Operations Platform, built by Splicity Dynamics for Adhunik Transport Organisation Ltd. It is a pnpm + Turborepo monorepo:
+
 - `apps/api`: NestJS modular monolith
 - `apps/web`: React + Vite + Ant Design
 - `apps/desktop`: Electron
@@ -9,6 +11,7 @@ This repo holds the ATOL Transport Operations Platform, built by Splicity Dynami
 - `packages/shared`: shared code
 
 ## Sources of truth (read before building a feature)
+
 1. `docs/product/modules/Mxx-*.md`: user stories and acceptance criteria. Build exactly these.
 2. `docs/product/04-business-rules-and-states.md`: status machines, timers, matching and escalation.
 3. `docs/product/03-roles-permissions.md`: permission and confidential-field matrix.
@@ -20,6 +23,7 @@ This repo holds the ATOL Transport Operations Platform, built by Splicity Dynami
 If code and docs disagree, raise it. Don't silently diverge. Record decisions in `docs/process/07-decision-log.md`.
 
 ## Non-negotiable rules
+
 - **Permissions are enforced on the server.** Every query is filtered by the user's data scope (company / zone / region / branch / own). Confidential fields (client sell rate, margin, outstanding) are removed in the API response, not hidden in the UI.
 - **Every state change writes an audit log entry.** Nothing used in history is hard-deleted.
 - **Timers and escalation run only through BullMQ delayed jobs.** Jobs must be idempotent, and their delays must respect branch working hours.
@@ -31,6 +35,7 @@ If code and docs disagree, raise it. Don't silently diverge. Record decisions in
 - No secrets in git. Use `.env` files with `.env.example` kept up to date.
 
 ## Use proven packages, not custom code
+
 - Before writing any utility, component or integration, check `docs/architecture/08-package-catalog.md`. If a mature, maintained package exists, use it. Never hand-roll crypto, date/timezone handling, phone or GSTIN parsing, Excel I/O, retries, validation, tables, charts or forms.
 - UI kits:
   - Web/desktop: **Ant Design 5 + @ant-design/pro-components** (ProLayout, ProTable, ProForm), @ant-design/icons, echarts-for-react.
@@ -39,12 +44,15 @@ If code and docs disagree, raise it. Don't silently diverge. Record decisions in
 - Adding a new package needs a one-line justification in the PR, and an update to the catalog.
 
 ## Brand and colour
+
 - The ATOL logo is in `assets/brand/`. The brand colours come from the logo: **ATOL blue `#008CD1`** (brand). For buttons and primary actions, use `#0078B4`: the brand blue is only 3.7:1 on white and fails AA. **lime `#B5CC3A`** (accent; use the darker lime for text), and dark `#292927`.
 - Every status uses the colour, icon and Hindi label from the master status table in `docs/design/03-design-system.md`. Never pick colours ad hoc, and never show status by colour alone.
 - Charts use the analytics palettes from the design system, with fixed colours for vehicle sources and zones.
 
 ## Complete UI, every time
+
 Every screen ships with:
+
 - loading skeletons;
 - empty, error (with retry), offline / "not sent", and permission-denied states;
 - responsive layout at the defined breakpoints;
@@ -55,20 +63,23 @@ Every screen ships with:
 See `docs/design/08-…`, `09-…` and `10-…`.
 
 ## Claude Code skills to use
-| When | Skill |
-|---|---|
-| Before merging any PR | `/code-review` |
+
+| When                                      | Skill              |
+| ----------------------------------------- | ------------------ |
+| Before merging any PR                     | `/code-review`     |
 | Auth, permissions, webhooks, file uploads | `/security-review` |
-| After a feature lands | `/simplify` |
-| Any chart, KPI tile or dashboard | `dataviz` |
-| Web portal performance, before UAT | `web-perf` |
-| Launching and verifying the app | `run` |
+| After a feature lands                     | `/simplify`        |
+| Any chart, KPI tile or dashboard          | `dataviz`          |
+| Web portal performance, before UAT        | `web-perf`         |
+| Launching and verifying the app           | `run`              |
 
 ## Conventions
+
 - Conventional commits (`feat(enquiry): …`). Branch from `develop` as `feature/ATOL-123-short-name`.
 - TypeScript strict. Use DTOs with class-validator. Return errors as RFC 7807 problem+json `{ type, title, status, code, detail, requestId, errors[] }` (`errors[]` items: `{ field, code, message, params }`).
 - Tests: write unit tests for rules (matching, timers, permissions) and e2e tests for each endpoint group.
 - Run lint, typecheck and tests before saying a task is done.
 
 ## Client documents
+
 Client-facing documents (the blueprint, agreement, deck and kickoff pack) live outside this repo, in `../docs`. Don't copy commercial or costing content into this repo.

@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
 import type { Express } from 'express';
 import helmet from 'helmet';
+import { RedisIoAdapter } from './modules/realtime/redis-io.adapter';
 import { createValidationPipe } from './common/pipes/validation.pipe';
 import type { Env } from './config/env.schema';
 
@@ -43,6 +44,7 @@ export function configureApp(app: INestApplication): void {
     exposedHeaders: ['X-Request-Id', 'Retry-After', 'X-Min-App-Version', 'Idempotent-Replay'],
   });
   app.useGlobalPipes(createValidationPipe());
+  app.useWebSocketAdapter(new RedisIoAdapter(app));
   app.enableShutdownHooks();
 }
 

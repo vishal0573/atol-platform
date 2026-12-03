@@ -2,6 +2,7 @@
  * Demo credentials below are for LOCAL development only. */
 import * as argon2 from 'argon2';
 import { DataScope, Employee, PrismaClient, VerticalCode } from '@prisma/client';
+import { seedMasters } from './seed-masters';
 import { PERMISSIONS } from '@atol/shared';
 
 try {
@@ -702,6 +703,7 @@ async function main(): Promise<void> {
   const permissionIds = await seedPermissions();
   const roleIds = await seedRoles(permissionIds);
   const org = await seedOrg();
+  await seedMasters(prisma, org);
   // Demo users have published passwords: never create them in production.
   if (process.env.NODE_ENV === 'production') {
     console.log('NODE_ENV=production: skipping demo users. Create the first admin manually.');
