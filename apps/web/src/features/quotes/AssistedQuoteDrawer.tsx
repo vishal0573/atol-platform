@@ -113,10 +113,17 @@ function AssistedForm({ onClose, kind, requirementId, grid, presetVendorId }: Om
   // The drawer traps focus while it animates open, so autoFocus does not stick: focus after it settles.
   // Preset vendor (from a row) -> rate; otherwise the vendor picker. Runs again for "keep open" rounds.
   useEffect(() => {
-    const timer = setTimeout(
-      () => document.getElementById(presetVendorId && round === 0 ? 'rate' : 'vendorId')?.focus(),
-      300,
-    );
+    // Never steal focus from a field the user is already typing in: that blurred the rate mid-entry,
+    // reformatted it and sent the rest of the digits to the vendor search.
+    const timer = setTimeout(() => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        active.matches('input, textarea, [contenteditable="true"]')
+      )
+        return;
+      document.getElementById(presetVendorId && round === 0 ? 'rate' : 'vendorId')?.focus();
+    }, 300);
     return () => clearTimeout(timer);
   }, [presetVendorId, round]);
 

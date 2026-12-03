@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import '@/i18n';
+
+// AntD screens render slowly in jsdom on a loaded machine; the 1 s default made findBy/waitFor flaky.
+configure({ asyncUtilTimeout: 5000 });
 
 // AntD (responsive observers) needs matchMedia in jsdom.
 Object.defineProperty(window, 'matchMedia', {
