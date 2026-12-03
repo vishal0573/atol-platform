@@ -150,6 +150,18 @@ const bool = (
   scopes: ['GLOBAL'],
 });
 
+/** Rate-sent-to-client limit after the first quote (Q-24: 4 h immediate, 24 h large/contract). */
+function rateNotUpdatedDef(kind: 'immediate' | 'large', limitMin: number): SettingDef {
+  return {
+    key: `timers.rateNotUpdated.${kind}`,
+    group: 'timers',
+    description: `Minutes after the first quote before an ${kind} enquiry without a rate sent to the client is flagged RATE_NOT_UPDATED`,
+    schema: z.object({ limitMin: int(15, 20160), respectWorkingHours: z.boolean() }).strict(),
+    default: { limitMin, respectWorkingHours: true },
+    scopes: ['GLOBAL', 'BRANCH'],
+  };
+}
+
 export const APP_MIN_VERSION_FLAVORS = ['partner', 'team', 'management', 'desktop', 'web'] as const;
 
 const DEFS: SettingDef[] = [
@@ -171,6 +183,12 @@ const DEFS: SettingDef[] = [
     'matching',
   ),
   bool('matching.preferApprovedFirst', 'Rank approved vendors before others', 'matching'),
+  bool(
+    'matching.includeLinkedOwners',
+    'Also reach owners linked to a matched broker, even when the owner has no route mapping of their own',
+    'matching',
+    false,
+  ),
   bool('push.firstForAppUsers', 'Send push first to vendors using the app', 'matching'),
   {
     key: 'quote.lateQuotePolicy',
@@ -188,6 +206,39 @@ const DEFS: SettingDef[] = [
     default: 50_000_000,
     scopes: ['GLOBAL'],
   },
+  rateNotUpdatedDef('immediate', 240),
+  rateNotUpdatedDef('large', 1440),
+  {
+    key: 'timers.enquiry.expireGraceMin',
+    group: 'timers',
+    description:
+      'Minutes after the quote deadline before an enquiry with no quote and no action expires',
+    schema: int(0, 2880),
+    default: 120,
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'timers.enquiry.extensionLimitMin',
+    group: 'timers',
+    description: 'Deadline extension (minutes) an owner may grant alone; more needs a manager',
+    schema: int(1, 10080),
+    default: 1440,
+    scopes: ['GLOBAL'],
+  },
+  {
+    key: 'timers.placement.extensionLimitMin',
+    group: 'timers',
+    description:
+      'Placement deadline extension (minutes) an owner may grant alone; more needs a manager',
+    schema: int(1, 1440),
+    default: 120,
+    scopes: ['GLOBAL'],
+  },
+  bool(
+    'placement.requireVehicleDetails',
+    'Vehicle number and driver mobile are mandatory before an allocation line is CONFIRMED (Q-07)',
+    'app',
+  ),
   ...APP_MIN_VERSION_FLAVORS.map((flavor): SettingDef => ({
     key: `app.minVersion.${flavor}`,
     group: 'app',
@@ -216,10 +267,17 @@ export type SettingValues = {
   'matching.includeReturnRoute': boolean;
   'matching.regionFallback': boolean;
   'matching.preferApprovedFirst': boolean;
+  'matching.includeLinkedOwners': boolean;
   'push.firstForAppUsers': boolean;
   'quote.lateQuotePolicy': 'REJECT' | 'ACCEPT_FLAGGED' | 'ACCEPT_UNTIL_SELECTION';
   'quote.maxRatePaise': number;
   'workingHours.default': { days: number[]; start: string; end: string };
+  'timers.rateNotUpdated.immediate': { limitMin: number; respectWorkingHours: boolean };
+  'timers.rateNotUpdated.large': { limitMin: number; respectWorkingHours: boolean };
+  'timers.enquiry.expireGraceMin': number;
+  'timers.enquiry.extensionLimitMin': number;
+  'timers.placement.extensionLimitMin': number;
+  'placement.requireVehicleDetails': boolean;
 } & Record<TimerKey, TimerValue> &
   Record<AppMinVersionKey, string>;
 export type SettingKey = keyof SettingValues;

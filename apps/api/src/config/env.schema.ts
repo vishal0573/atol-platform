@@ -62,6 +62,16 @@ export const envSchema = z
     OTP_RESENDS_PER_HOUR: int(3),
     OTP_RESEND_AFTER_SEC: int(30),
 
+    // Messaging (ATOL-321). Provider flags are off by default: the dev LogProvider records to `messages` instead.
+    WORKERS_ENABLED: z.preprocess(emptyToUndefined, bool.optional()),
+    PUSH_ENABLED: bool.default(false),
+    WHATSAPP_ENABLED: bool.default(false),
+    SMS_ENABLED: bool.default(false),
+    MESSAGING_CONCURRENCY: int(10),
+    MESSAGING_RATE_PER_SEC: int(70),
+    MESSAGING_MAX_ATTEMPTS: int(5),
+    MESSAGING_BACKOFF_MS: int(10_000),
+
     THROTTLE_DEFAULT_PER_MIN: int(300),
     THROTTLE_LOGIN_PER_MIN: int(10),
     THROTTLE_OTP_PER_10MIN: int(3),

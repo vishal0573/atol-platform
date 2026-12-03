@@ -1,0 +1,71 @@
+import type { Language } from '@prisma/client';
+
+export const MESSAGING_QUEUE = 'messaging';
+export const SEND_JOB = 'send';
+
+/** Channels the queue sends on (ATOL-321). */
+export type MessageChannel = 'PUSH' | 'WHATSAPP' | 'SMS';
+
+export interface MessageRecipient {
+  /** Partner contact (WhatsApp / SMS need their recorded consent). */
+  vendorContactId?: string;
+  /** Staff member. */
+  employeeId?: string;
+  /** Explicit address (mobile, device token ref); derived from the recipient when omitted. */
+  address?: string;
+}
+
+export interface EnqueueMessageInput {
+  channel: MessageChannel;
+  /** Same key = same message: a repeat returns the existing message and never sends twice. */
+  idempotencyKey: string;
+  recipient: MessageRecipient;
+  /** message_templates.code (approved WhatsApp template / push template); resolved by code + language. */
+  templateCode?: string;
+  language?: Language;
+  /** Template variables / push title+body+data. Never put secrets here (it is stored). */
+  payload?: Record<string, unknown>;
+  entityType?: string;
+  entityId?: string;
+  delayMs?: number;
+  createdBy?: string;
+}
+
+export interface EnqueueResult {
+  messageId: string;
+  status: 'QUEUED' | 'SENT' | 'DELIVERED' | 'READ' | 'FAILED' | 'SUPPRESSED';
+  /** true when `idempotencyKey` already existed. */
+  duplicate: boolean;
+}
+
+export interface ProviderMessage {
+  id: string;
+  channel: MessageChannel;
+  address: string;
+  language: Language;
+  templateCode?: string;
+  payload: Record<string, unknown>;
+  idempotencyKey: string;
+}
+
+export interface ProviderResult {
+  providerMsgId: string;
+  costPaise?: number;
+}
+
+export interface MessageProvider {
+  readonly name: string;
+  send(message: ProviderMessage): Promise<ProviderResult>;
+}
+
+/** Thrown by providers. `retryable: false` (4xx, invalid number, template paused) fails the message at once. */
+export class ProviderError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message);
+    this.name = 'ProviderError';
+  }
+}

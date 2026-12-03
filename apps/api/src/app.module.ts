@@ -23,9 +23,15 @@ import { throttleLimits } from './config/throttle-limits';
 import { HealthModule } from './health/health.module';
 import { AccessAdminModule } from './modules/access/access-admin.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AuditQueryModule } from './modules/audit/audit-query.module';
 import { ImportsModule } from './modules/imports/imports.module';
+import { MessagingModule } from './modules/messaging/messaging.module';
 import { MastersModule } from './modules/masters/masters.module';
 import { OrgModule } from './modules/org/org.module';
+import { EnquiriesModule } from './modules/enquiries/enquiries.module';
+import { PlacementsModule } from './modules/placements/placements.module';
+import { RequirementsModule } from './modules/requirements/requirements.module';
+import { SupplyModule } from './modules/supply/supply.module';
 import { AppVersionMiddleware } from './modules/config/app-version.middleware';
 import { ConfigAdminModule } from './modules/config/config-admin.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
@@ -124,6 +130,12 @@ const headerValue = (v: string | string[] | undefined): string | undefined =>
     OrgModule,
     MastersModule,
     ImportsModule,
+    SupplyModule,
+    MessagingModule,
+    RequirementsModule,
+    EnquiriesModule,
+    PlacementsModule,
+    AuditQueryModule,
   ],
   providers: [
     // Order matters: throttle -> authenticate -> authorise (doc 09 section 4).

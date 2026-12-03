@@ -2,7 +2,9 @@
  * Demo credentials below are for LOCAL development only. */
 import * as argon2 from 'argon2';
 import { DataScope, Employee, PrismaClient, VerticalCode } from '@prisma/client';
+import { seedDemand } from './seed-demand';
 import { seedMasters } from './seed-masters';
+import { seedSupply } from './seed-supply';
 import { PERMISSIONS } from '@atol/shared';
 
 try {
@@ -27,7 +29,8 @@ const only = (...codes: string[]): string[] => {
 };
 const withPrefix = (...prefixes: string[]): string[] =>
   PERMISSIONS.filter((c) => prefixes.some((p) => c.startsWith(p)));
-const views = PERMISSIONS.filter((c) => c.endsWith('.view'));
+// audit.view is not a general view right: only MD, Director, CFO and the administrator hold it (doc 03 matrix)
+const views = PERMISSIONS.filter((c) => c.endsWith('.view') && c !== 'audit.view');
 const uniq = (...lists: string[][]): string[] => [...new Set(lists.flat())];
 
 // ---------------------------------------------------------------- hierarchy (docs/product/03 section 1)
@@ -84,6 +87,10 @@ const ROLES: RoleDef[] = [
         'docs.',
       ),
       only(
+        'vendors.view',
+        'vendors.create',
+        'vendors.manage',
+        'vendors.approve',
         'email.connect',
         'clients.view',
         'clients.manage',
@@ -131,6 +138,7 @@ const ROLES: RoleDef[] = [
     permissions: uniq(
       views,
       only(
+        'audit.view',
         'access.approvals',
         'analytics.advanced',
         'analytics.funnels',
@@ -177,6 +185,7 @@ const ROLES: RoleDef[] = [
     permissions: uniq(
       views,
       only(
+        'audit.view',
         'reports.export',
         'reports.registers',
         'export.run',
@@ -453,6 +462,10 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
         update: {},
       });
     }
+    if (!r.permissions.includes('audit.view'))
+      await prisma.rolePermission.deleteMany({
+        where: { roleId: role.id, permission: { code: 'audit.view' } },
+      });
     for (const g of r.fieldGroups) {
       const fieldGroupId = groupIds.get(g) as string;
       await prisma.roleFieldGroup.upsert({
@@ -709,6 +722,8 @@ async function main(): Promise<void> {
     console.log('NODE_ENV=production: skipping demo users. Create the first admin manually.');
   } else {
     await seedUsers(roleIds, org);
+    await seedSupply(prisma, org);
+    await seedDemand(prisma, roleIds, hash);
   }
   console.log(
     `Seed complete: ${PERMISSIONS.length} permissions, ${ROLES.length} roles, ${LEVELS.length} levels, zones E/N/S/W, demo users ready.`,

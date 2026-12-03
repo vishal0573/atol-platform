@@ -1,0 +1,54 @@
+{
+  "status": {
+    "enquiry": {
+      "DRAFT": "Draft",
+      "SCHEDULED": "Scheduled",
+      "POSTED": "Posted",
+      "QUOTING": "Quoting",
+      "PAUSED": "Paused",
+      "UNDER_EVALUATION": "Under evaluation",
+      "RATE_SENT_TO_CLIENT": "Rate sent to client",
+      "RATE_NOT_UPDATED": "Rate not updated",
+      "CONVERTED": "Converted",
+      "CLOSED_WON": "Closed - won",
+      "CLOSED_LOST": "Closed - lost",
+      "CLOSED_NO_RESPONSE": "Closed - no response",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
+    "placement": {
+      "DRAFT": "Draft",
+      "POSTED": "Posted",
+      "QUOTES_RECEIVED": "Quotes received",
+      "VENDOR_SELECTED": "Vendor selected",
+      "PARTIALLY_PLACED": "Partially placed",
+      "FULLY_PLACED": "Fully placed",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled"
+    },
+    "allocation": {
+      "PENDING": "Pending",
+      "SELECTED": "Selected (vehicle details awaited)",
+      "CONFIRMED": "Confirmed",
+      "COMPLETED": "Completed (reported for loading)",
+      "BACKED_OUT": "Vendor backed out",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "source": {
+    "OWN_FLEET": "Own fleet",
+    "OWNER": "Owner",
+    "BROKER": "Broker",
+    "BROKER_OWNER": "Broker-cum-owner"
+  },
+  "priority": {
+    "NORMAL": "Normal",
+    "URGENT": "Urgent",
+    "CRITICAL": "Critical"
+  },
+  "kind": {
+    "ENQUIRY": "Enquiry",
+    "PLACEMENT": "Placement"
+  }
+}

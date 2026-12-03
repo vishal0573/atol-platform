@@ -1620,6 +1620,10 @@ model Enquiry {
   rateDueAt             DateTime?              @db.Timestamptz(3) @map("rate_due_at")
   rateSentAt            DateTime?              @db.Timestamptz(3) @map("rate_sent_at")
   rateSentById          String?                @db.Uuid @map("rate_sent_by_id")
+  rateSentChannel       String?                @db.VarChar(20) @map("rate_sent_channel")
+  rateSentLate          Boolean                @default(false) @map("rate_sent_late")
+  firstQuoteAt          DateTime?              @db.Timestamptz(3) @map("first_quote_at")
+  pausedTotalSec        Int                    @default(0) @map("paused_total_sec")
   clientRatePaise       BigInt?                @map("client_rate_paise")
   outcome               EnquiryOutcome?
   reasonId              String?                @db.Uuid @map("reason_id")
@@ -1684,6 +1688,7 @@ model EnquiryLine {
   route           Route       @relation("EnquiryLine_route", fields: [routeId], references: [id])
   vehicleType     VehicleType @relation("EnquiryLine_vehicleType", fields: [vehicleTypeId], references: [id])
   quotes          Quote[]     @relation("Quote_enquiryLine")
+  placements      Placement[] @relation("Placement_enquiryLine")
 
   @@unique([enquiryId, lineNo])
   @@index([routeId])
@@ -1696,6 +1701,8 @@ model Placement {
   id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   number                String                 @db.VarChar(20) @unique
   enquiryId             String?                @db.Uuid @map("enquiry_id")
+  enquiryLineId         String?                @db.Uuid @map("enquiry_line_id")
+  overdue               Boolean                @default(false)
   clientId              String                 @db.Uuid @map("client_id")
   branchId              String                 @db.Uuid @map("branch_id")
   ownerId               String                 @db.Uuid @map("owner_id")
@@ -1723,6 +1730,7 @@ model Placement {
   createdBy             String?                @db.Uuid @map("created_by")
   deletedAt             DateTime?              @db.Timestamptz(3) @map("deleted_at")
   enquiry               Enquiry?               @relation("Placement_enquiry", fields: [enquiryId], references: [id])
+  enquiryLine           EnquiryLine?           @relation("Placement_enquiryLine", fields: [enquiryLineId], references: [id])
   client                Client                 @relation("Placement_client", fields: [clientId], references: [id])
   branch                Branch                 @relation("Placement_branch", fields: [branchId], references: [id])
   owner                 Employee               @relation("Placement_owner", fields: [ownerId], references: [id])
@@ -1745,6 +1753,7 @@ model Placement {
   @@index([ownerId, status])
   @@index([routeId, vehicleTypeId, createdAt(sort: Desc)])
   @@index([enquiryId])
+  @@index([enquiryLineId])
   @@index([clientId])
   @@index([branchId])
   @@index([vehicleTypeId])
@@ -1773,6 +1782,7 @@ model PlacementAllocation {
   confirmedAt     DateTime?        @db.Timestamptz(3) @map("confirmed_at")
   confirmedById   String?          @db.Uuid @map("confirmed_by_id")
   backedOutAt     DateTime?        @db.Timestamptz(3) @map("backed_out_at")
+  completedAt     DateTime?        @db.Timestamptz(3) @map("completed_at")
   backOutReasonId String?          @db.Uuid @map("back_out_reason_id")
   createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
@@ -2920,4 +2930,13 @@ model ReportSchedule {
 
   @@index([ownerId])
   @@map("report_schedules")
+}
+
+/// Gap-free per-year document numbers (EN-2026-000123); one row per key, incremented in the same transaction
+model NumberCounter {
+  key       String   @id @db.VarChar(40)
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+
+  @@map("number_counters")
 }

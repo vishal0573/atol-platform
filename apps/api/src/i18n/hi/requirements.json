@@ -1,0 +1,54 @@
+{
+  "status": {
+    "enquiry": {
+      "DRAFT": "ड्राफ्ट",
+      "SCHEDULED": "तय समय पर",
+      "POSTED": "भेजा गया",
+      "QUOTING": "कोटेशन आ रहे हैं",
+      "PAUSED": "रुका हुआ",
+      "UNDER_EVALUATION": "जाँच में",
+      "RATE_SENT_TO_CLIENT": "रेट क्लाइंट को भेजा",
+      "RATE_NOT_UPDATED": "रेट अपडेट नहीं",
+      "CONVERTED": "प्लेसमेंट बना",
+      "CLOSED_WON": "बंद - बिज़नेस मिला",
+      "CLOSED_LOST": "बंद - बिज़नेस नहीं मिला",
+      "CLOSED_NO_RESPONSE": "बंद - जवाब नहीं आया",
+      "EXPIRED": "समय खत्म",
+      "CANCELLED": "रद्द"
+    },
+    "placement": {
+      "DRAFT": "ड्राफ्ट",
+      "POSTED": "भेजा गया",
+      "QUOTES_RECEIVED": "कोटेशन आ गए",
+      "VENDOR_SELECTED": "वेंडर चुना गया",
+      "PARTIALLY_PLACED": "कुछ गाड़ियाँ तय",
+      "FULLY_PLACED": "सभी गाड़ियाँ तय",
+      "COMPLETED": "पूरा हुआ",
+      "FAILED": "असफल",
+      "CANCELLED": "रद्द"
+    },
+    "allocation": {
+      "PENDING": "बाकी",
+      "SELECTED": "चुना गया, गाड़ी की जानकारी बाकी",
+      "CONFIRMED": "पक्का",
+      "COMPLETED": "पूरा, लोडिंग पर पहुँची",
+      "BACKED_OUT": "ऐन वक्त पर मना किया",
+      "CANCELLED": "रद्द"
+    }
+  },
+  "source": {
+    "OWN_FLEET": "अपनी गाड़ी",
+    "OWNER": "मालिक",
+    "BROKER": "ब्रोकर",
+    "BROKER_OWNER": "ब्रोकर-मालिक"
+  },
+  "priority": {
+    "NORMAL": "सामान्य",
+    "URGENT": "जरूरी",
+    "CRITICAL": "अति आवश्यक"
+  },
+  "kind": {
+    "ENQUIRY": "पूछताछ",
+    "PLACEMENT": "प्लेसमेंट"
+  }
+}
