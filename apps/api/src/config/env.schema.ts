@@ -1,0 +1,114 @@
+import { z } from 'zod';
+
+/** Empty strings in .env mean "unset". */
+const emptyToUndefined = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
+const optStr = z.preprocess(emptyToUndefined, z.string().optional());
+const bool = z.preprocess(
+  (v) => (typeof v === 'string' ? ['true', '1', 'yes'].includes(v.toLowerCase()) : v),
+  z.boolean(),
+);
+const int = (def: number) => z.preprocess(emptyToUndefined, z.coerce.number().int().default(def));
+const duration = (def: string) =>
+  z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^\d+\s?(s|m|h|d)$/, 'use e.g. 15m, 30d')
+      .default(def),
+  );
+
+/**
+ * Typed env schema. Keep in sync with apps/api/.env.example
+ * (docs/architecture/07-environments-deployment.md section 2). Fails fast at boot.
+ */
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+    APP_ENV: z.enum(['local', 'staging', 'production']).default('local'),
+    TZ: z.string().default('Asia/Kolkata'),
+    PORT: int(3000),
+    APP_BASE_URL: z.string().url().default('http://localhost:5173'),
+    API_BASE_URL: z.string().url().default('http://localhost:3000'),
+    CORS_ORIGINS: z.string().default('http://localhost:5173,app://atol'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    TRUST_PROXY: int(0),
+    PROCESS_ROLE: z.enum(['api', 'worker']).default('api'),
+
+    DATABASE_URL: z.string().min(1),
+    DATABASE_URL_RO: optStr,
+    SHADOW_DATABASE_URL: optStr,
+    REDIS_URL: z.string().min(1),
+    REDIS_CACHE_URL: optStr,
+    BULL_PREFIX: z.string().default('atol'),
+
+    JWT_ACCESS_TTL: duration('15m'),
+    JWT_REFRESH_TTL_STAFF: duration('30d'),
+    JWT_REFRESH_TTL_VENDOR: duration('90d'),
+    JWT_PRIVATE_KEY_PATH: optStr,
+    JWT_PUBLIC_KEY_PATH: optStr,
+    JWT_KEY_ID: z.string().default('local'),
+    JWT_SECRET: optStr,
+    SECRETS_ENC_KEY: optStr,
+    SECRETS_ENC_KEY_ID: z.string().default('k1'),
+    TOKEN_HMAC_KEY: z.string().min(16, 'TOKEN_HMAC_KEY must be at least 16 chars'),
+    OTP_DEV_BYPASS: optStr,
+    LOGIN_MAX_FAILURES: int(5),
+    LOGIN_LOCK_MINUTES: int(15),
+    REFRESH_REUSE_GRACE_SEC: int(0),
+    OTP_TTL_SEC: int(300),
+    OTP_MAX_ATTEMPTS: int(5),
+    OTP_RESENDS_PER_HOUR: int(3),
+    OTP_RESEND_AFTER_SEC: int(30),
+
+    THROTTLE_DEFAULT_PER_MIN: int(300),
+    THROTTLE_LOGIN_PER_MIN: int(10),
+    THROTTLE_OTP_PER_10MIN: int(3),
+
+    SENTRY_DSN: optStr,
+    METRICS_ENABLED: bool.default(true),
+    GIT_SHA: z.string().default('dev'),
+    SWAGGER_ENABLED: optStr,
+  })
+  .superRefine((env, ctx) => {
+    const hasHs = !!env.JWT_SECRET && env.JWT_SECRET.length >= 32;
+    const hasRs = !!env.JWT_PRIVATE_KEY_PATH && !!env.JWT_PUBLIC_KEY_PATH;
+    if (!hasHs && !hasRs) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['JWT_SECRET'],
+        message:
+          'Set JWT_SECRET (>= 32 chars) or both JWT_PRIVATE_KEY_PATH and JWT_PUBLIC_KEY_PATH',
+      });
+    }
+    if (env.NODE_ENV === 'production') {
+      if (env.OTP_DEV_BYPASS) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['OTP_DEV_BYPASS'],
+          message: 'must be empty in production',
+        });
+      }
+      if (!hasRs) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['JWT_PRIVATE_KEY_PATH'],
+          message: 'production requires RS256 key files',
+        });
+      }
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const parsed = envSchema.safeParse(raw);
+  if (!parsed.success) {
+    const lines = parsed.error.issues.map(
+      (i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`,
+    );
+    throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`);
+  }
+  return parsed.data;
+}

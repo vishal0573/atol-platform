@@ -1,0 +1,127 @@
+import { join } from 'node:path';
+import type { IncomingMessage } from 'node:http';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
+import { ClsModule, ClsService } from 'nestjs-cls';
+import { AcceptLanguageResolver, I18nModule, I18nService } from 'nestjs-i18n';
+import { LoggerModule } from 'nestjs-pino';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { PermissionsGuard } from './common/guards/permissions.guard';
+import { PrismaModule } from './common/prisma/prisma.module';
+import { RedisModule, RedisService } from './common/redis/redis.service';
+import { ensureRequestId } from './common/request-id';
+import { AppConfigModule } from './config/config.module';
+import type { Env } from './config/env.schema';
+import { throttleLimits } from './config/throttle-limits';
+import { HealthModule } from './health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
+
+const headerValue = (v: string | string[] | undefined): string | undefined =>
+  Array.isArray(v) ? v[0] : v;
+
+@Module({
+  imports: [
+    AppConfigModule,
+    ClsModule.forRoot({
+      global: true,
+      middleware: {
+        mount: true,
+        generateId: true,
+        idGenerator: (req: IncomingMessage) => ensureRequestId(req),
+        setup: (cls, req, res) => {
+          cls.set('ip', (req as { ip?: string }).ip);
+          cls.set('device', headerValue(req.headers['x-device-id']));
+          cls.set('reason', headerValue(req.headers['x-action-reason']));
+          res.setHeader('X-Request-Id', cls.getId());
+        },
+      },
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const isDev = config.get('NODE_ENV', { infer: true }) === 'development';
+        return {
+          pinoHttp: {
+            level: config.get('LOG_LEVEL', { infer: true }),
+            genReqId: (req: IncomingMessage) => ensureRequestId(req),
+            transport: isDev
+              ? { target: 'pino-pretty', options: { singleLine: true, colorize: true } }
+              : undefined,
+            redact: {
+              paths: [
+                'req.headers.authorization',
+                'req.headers.cookie',
+                'res.headers["set-cookie"]',
+                '*.password',
+                '*.otp',
+                '*.code',
+                '*.refreshToken',
+                '*.accessToken',
+              ],
+              censor: '[redacted]',
+            },
+            autoLogging: { ignore: (req: IncomingMessage) => (req.url ?? '').endsWith('/health') },
+            customProps: (req: IncomingMessage & { id?: unknown }) => ({ requestId: req.id }),
+            serializers: {
+              req: (req: { id: string; method: string; url: string }) => ({
+                id: req.id,
+                method: req.method,
+                url: req.url,
+              }),
+              res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+            },
+          },
+        };
+      },
+    }),
+    I18nModule.forRoot({
+      fallbackLanguage: 'en',
+      loaderOptions: { path: join(__dirname, 'i18n'), watch: false },
+      resolvers: [AcceptLanguageResolver],
+      logging: false,
+    }),
+    RedisModule,
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService, RedisService],
+      useFactory: (config: ConfigService<Env, true>, redis: RedisService) => ({
+        throttlers: [
+          {
+            name: 'default',
+            ttl: 60_000,
+            limit: config.get('THROTTLE_DEFAULT_PER_MIN', { infer: true }),
+          },
+        ],
+        // Redis-backed (doc 03); tests use the in-memory default so runs do not share counters.
+        storage:
+          config.get('NODE_ENV', { infer: true }) === 'test'
+            ? undefined
+            : new ThrottlerStorageRedisService(redis.cache),
+      }),
+    }),
+    PrismaModule,
+    HealthModule,
+    AuthModule,
+  ],
+  providers: [
+    // Order matters: throttle -> authenticate -> authorise (doc 09 section 4).
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
+    {
+      provide: APP_FILTER,
+      inject: [I18nService, ClsService],
+      useFactory: (i18n: I18nService, cls: ClsService) =>
+        new AllExceptionsFilter(i18n as never, () => (cls.isActive() ? cls.getId() : undefined)),
+    },
+  ],
+})
+export class AppModule {
+  constructor(config: ConfigService<Env, true>) {
+    throttleLimits.login = config.get('THROTTLE_LOGIN_PER_MIN', { infer: true });
+    throttleLimits.otpRequest = config.get('THROTTLE_OTP_PER_10MIN', { infer: true });
+  }
+}

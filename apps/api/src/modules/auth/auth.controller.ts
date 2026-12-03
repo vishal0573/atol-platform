@@ -1,0 +1,81 @@
+import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
+import type { AuthUser } from '../../common/auth-user';
+import { Authenticated, CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import { throttleLimits } from '../../config/throttle-limits';
+import { AuthService, ClientContext } from './auth.service';
+import { LoginDto, LogoutDto, OtpRequestDto, OtpVerifyDto, RefreshDto } from './dto/auth.dto';
+import { MeService } from './me.service';
+import { OtpService } from './otp.service';
+
+const ctxOf = (req: Request): ClientContext => ({
+  ip: req.ip,
+  userAgent: req.headers['user-agent'],
+});
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly otp: OtpService,
+  ) {}
+
+  @Post('login')
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { limit: () => throttleLimits.login, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Staff login with email or mobile and password' })
+  login(@Body() dto: LoginDto, @Req() req: Request) {
+    return this.auth.login(dto, ctxOf(req));
+  }
+
+  @Post('otp/request')
+  @Public()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Partner OTP request (always 200; no account enumeration)' })
+  otpRequest(@Body() dto: OtpRequestDto, @Req() req: Request) {
+    return this.otp.request(dto, ctxOf(req));
+  }
+
+  @Post('otp/verify')
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { limit: () => throttleLimits.login, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Partner OTP verify; returns tokens (90-day refresh)' })
+  otpVerify(@Body() dto: OtpVerifyDto, @Req() req: Request) {
+    return this.otp.verify(dto, ctxOf(req));
+  }
+
+  @Post('refresh')
+  @Public()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Rotate the refresh token; reuse revokes the whole family' })
+  refresh(@Body() dto: RefreshDto, @Req() req: Request) {
+    return this.auth.refresh(dto, ctxOf(req));
+  }
+
+  @Post('logout')
+  @Authenticated()
+  @ApiBearerAuth()
+  @HttpCode(204)
+  async logout(@CurrentUser() user: AuthUser, @Body() dto: LogoutDto): Promise<void> {
+    await this.auth.logout(user, dto);
+  }
+}
+
+@ApiTags('me')
+@ApiBearerAuth()
+@Controller('me')
+export class MeController {
+  constructor(private readonly me: MeService) {}
+
+  @Get()
+  @Authenticated()
+  @ApiOperation({ summary: 'Profile, roles, effective permissions, data scope, language' })
+  get(@CurrentUser() user: AuthUser) {
+    return this.me.get(user);
+  }
+}

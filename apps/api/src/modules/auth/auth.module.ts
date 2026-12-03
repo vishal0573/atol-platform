@@ -1,0 +1,48 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import type { Env } from '../../config/env.schema';
+import { AccessService } from './access.service';
+import { AuthController, MeController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { JwtStrategy, jwtKeyMaterial } from './jwt.strategy';
+import { MeService } from './me.service';
+import { OtpService } from './otp.service';
+import { PasswordService } from './password.service';
+import { SmsSender, StubSmsSender } from './sms-sender';
+import { TokenService } from './token.service';
+
+@Module({
+  imports: [
+    PassportModule,
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const keys = jwtKeyMaterial(config);
+        return {
+          privateKey: keys.algorithm === 'RS256' ? keys.signKey : undefined,
+          publicKey: keys.algorithm === 'RS256' ? keys.verifyKey : undefined,
+          secret: keys.algorithm === 'HS256' ? keys.signKey : undefined,
+          signOptions: {
+            algorithm: keys.algorithm,
+            keyid: config.get('JWT_KEY_ID', { infer: true }),
+          },
+        };
+      },
+    }),
+  ],
+  controllers: [AuthController, MeController],
+  providers: [
+    AuthService,
+    OtpService,
+    TokenService,
+    AccessService,
+    PasswordService,
+    MeService,
+    JwtStrategy,
+    { provide: SmsSender, useClass: StubSmsSender },
+  ],
+  exports: [AccessService, PasswordService],
+})
+export class AuthModule {}

@@ -1,0 +1,2923 @@
+// ATOL Transport Operations Platform - DRAFT Prisma schema (matches docs/architecture/02-data-model.md)
+// Generated from the data-model source; hand edits belong in apps/api/prisma/schema.prisma once the project is scaffolded.
+// Raw-SQL-only items (partitions, GIN/trigram indexes, partial uniques, CHECKs, materialized views) are listed in 02-data-model.md section 15.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  extensions = [pg_trgm, pgcrypto]
+}
+
+enum VerticalCode {
+  MARKETING
+  OPERATIONS
+  FINANCE
+}
+
+enum ScopeType {
+  COMPANY
+  ZONE
+  REGION
+  BRANCH
+}
+
+enum DataScope {
+  OWN
+  TEAM
+  BRANCH
+  REGION
+  ZONE
+  VERTICAL
+  COMPANY
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+  EXITED
+}
+
+enum Language {
+  EN
+  HI
+}
+
+enum UserType {
+  STAFF
+  VENDOR
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+  DISABLED
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+  WINDOWS
+  WEB
+}
+
+enum OtpPurpose {
+  LOGIN
+  STAFF_2FA
+  REVERIFY
+}
+
+enum ApprovalType {
+  VENDOR_ONBOARD
+  BLACKLIST
+  BLACKLIST_LIFT
+  DEADLINE_EXTENSION
+  COSTLIER_SELECTION
+  REOPEN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum CoverageRole {
+  SERVICE
+  RETURN_HUB
+}
+
+enum SettingScope {
+  GLOBAL
+  ZONE
+  BRANCH
+  VERTICAL
+}
+
+enum ReasonType {
+  CANCEL
+  FAIL
+  LOST
+  BLACKLIST
+  LATE_QUOTE
+  CLOSE
+  BACKOUT
+  PAUSE
+}
+
+enum FileKind {
+  ATTACHMENT
+  RFQ
+  EMAIL_ATTACHMENT
+  IMPORT
+  EXPORT
+  VENDOR_DOC
+  REPORT
+  HELP_VIDEO
+  WA_MEDIA
+}
+
+enum VehicleCategory {
+  CONTAINER
+  OPEN
+  TRAILER
+  TANKER
+}
+
+enum VendorType {
+  OWNER
+  BROKER
+  BROKER_OWNER
+}
+
+enum VendorStatus {
+  PENDING_APPROVAL
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BLACKLISTED
+}
+
+enum AppStatus {
+  NOT_INVITED
+  INVITED
+  INSTALLED
+  ACTIVE
+}
+
+enum FleetStatus {
+  AVAILABLE
+  ON_TRIP
+  MAINTENANCE
+}
+
+enum BlacklistEntityType {
+  VENDOR
+  OWNER
+  VEHICLE
+  DRIVER
+}
+
+enum BlacklistKind {
+  BLACKLIST
+  SUSPENSION
+}
+
+enum BlacklistStatus {
+  REQUESTED
+  APPROVED_SCHEDULED
+  ACTIVE
+  REINSTATEMENT_REQUESTED
+  REINSTATED
+  REJECTED
+  EXPIRED
+}
+
+enum EnquiryType {
+  SINGLE
+  MULTIPLE
+  RFQ
+  CONTRACT
+}
+
+enum EnquiryDuration {
+  IMMEDIATE
+  M3
+  M6
+  M12
+  CUSTOM
+}
+
+enum Priority {
+  NORMAL
+  URGENT
+  CRITICAL
+}
+
+enum EnquiryStatus {
+  DRAFT
+  SCHEDULED
+  POSTED
+  QUOTING
+  PAUSED
+  UNDER_EVALUATION
+  RATE_SENT_TO_CLIENT
+  RATE_NOT_UPDATED
+  CONVERTED
+  CLOSED_WON
+  CLOSED_LOST
+  CLOSED_NO_RESPONSE
+  EXPIRED
+  CANCELLED
+}
+
+enum EnquiryOutcome {
+  WON
+  LOST
+  NO_RESPONSE
+}
+
+enum IntakeChannel {
+  MANUAL
+  EMAIL
+  WA_PASTE
+  WEBSITE
+}
+
+enum PlacementStatus {
+  DRAFT
+  POSTED
+  QUOTES_RECEIVED
+  VENDOR_SELECTED
+  PARTIALLY_PLACED
+  FULLY_PLACED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum AllocationSource {
+  OWN_FLEET
+  OWNER
+  BROKER
+  BROKER_OWNER
+}
+
+enum AllocationStatus {
+  PENDING
+  SELECTED
+  CONFIRMED
+  COMPLETED
+  BACKED_OUT
+  CANCELLED
+}
+
+enum VehicleSource {
+  OWN
+  OWNER
+  BROKER
+  BROKER_OWNER
+}
+
+enum RecipientKind {
+  VENDOR
+  BRANCH
+  EMPLOYEE
+}
+
+enum ContactStatus {
+  SENT
+  DELIVERED
+  SEEN
+  CALLED
+  QUOTED
+  DECLINED
+  NOT_REACHABLE
+}
+
+enum Channel {
+  WHATSAPP
+  PUSH
+  DESKTOP
+  EMAIL
+  SMS
+  INAPP
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SUPPRESSED
+}
+
+enum QuoteSource {
+  APP
+  FLOW
+  LINK
+  PHONE
+  WA_REPLY
+  EXCEL
+}
+
+enum QuoteStatus {
+  SUBMITTED
+  WITHDRAWN
+  DECLINED
+  SELECTED
+  NOT_SELECTED
+  EXPIRED
+}
+
+enum Availability {
+  NOW
+  FROM_DATE
+  NOT_AVAILABLE
+}
+
+enum QuoteTokenPurpose {
+  QUOTE_LINK
+  WA_FLOW
+}
+
+enum TokenStatus {
+  ISSUED
+  CONSUMED
+  REVOKED
+  EXPIRED
+}
+
+enum TaskType {
+  BRANCH_ACK
+  QUOTE_COLLECTION
+  RATE_TO_CLIENT
+  PLACEMENT_CONFIRM
+  EMAIL_REPLY
+  WA_REPLY
+  PROMISE_FOLLOWUP
+  APPROVAL
+  GENERAL
+}
+
+enum TaskStatus {
+  OPEN
+  ACKNOWLEDGED
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum EscalationReason {
+  ACK_OVERDUE
+  QUOTE_OVERDUE
+  RATE_NOT_UPDATED
+  CONFIRM_OVERDUE
+  EMAIL_SLA
+  MANUAL
+  FAILED_PLACEMENT
+}
+
+enum ScoreSubject {
+  VENDOR
+  BRANCH
+  EMPLOYEE
+}
+
+enum PeriodType {
+  DAY
+  WEEK
+  MONTH
+}
+
+enum TemplateCategory {
+  UTILITY
+  MARKETING
+  AUTHENTICATION
+}
+
+enum TemplateStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  PAUSED
+  DISABLED
+}
+
+enum ConversationStatus {
+  NEW
+  ASSIGNED
+  REPLIED
+  RESOLVED
+}
+
+enum Direction {
+  IN
+  OUT
+}
+
+enum WaMessageType {
+  TEXT
+  TEMPLATE
+  IMAGE
+  DOCUMENT
+  AUDIO
+  VIDEO
+  LOCATION
+  INTERACTIVE
+  FLOW_RESPONSE
+  REACTION
+}
+
+enum Severity {
+  INFO
+  WARN
+  CRITICAL
+}
+
+enum FollowUpKind {
+  CALLBACK
+  PROMISED_RATE
+  CONTRACT_RENEWAL
+  OTHER
+}
+
+enum FollowUpStatus {
+  OPEN
+  DONE
+  MISSED
+  CANCELLED
+}
+
+enum EmailProvider {
+  ZOHO_API
+  IMAP_SMTP
+}
+
+enum EmailThreadStatus {
+  NEW
+  IN_PROGRESS
+  REPLIED
+  CLOSED
+}
+
+enum Urgency {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum AiCategory {
+  ENQUIRY
+  RATE_REQUEST
+  VENDOR_RATE
+  CLIENT_FOLLOWUP
+  COMPLAINT
+  PAYMENT
+  OTHER
+}
+
+enum AiOutcome {
+  PENDING
+  ACCEPTED
+  EDITED
+  REJECTED
+  FAILED
+}
+
+enum PromiseStatus {
+  OPEN
+  DONE
+  MISSED
+}
+
+enum ImportStatus {
+  UPLOADED
+  VALIDATED
+  APPROVED
+  COMMITTED
+  FAILED
+  REJECTED
+}
+
+enum OutboxStatus {
+  PENDING
+  DISPATCHED
+  FAILED
+}
+
+enum SyncDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum SyncMode {
+  API
+  FILE
+}
+
+enum SyncStatus {
+  OK
+  PARTIAL
+  FAILED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DEACTIVATE
+  READ_CONFIDENTIAL
+  EXPORT
+  LOGIN
+  LOGOUT
+  LOGIN_FAILED
+  APPROVE
+  REJECT
+}
+
+// ======================================================================
+// DOMAIN: org - Organisation and hierarchy
+// ======================================================================
+
+/// East / North / South / West
+model Zone {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String    @db.VarChar(10) @unique
+  name           String    @db.VarChar(60)
+  headEmployeeId String?   @db.Uuid @map("head_employee_id")
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?   @db.Uuid @map("created_by")
+  isActive       Boolean   @default(true) @map("is_active")
+  headEmployee   Employee? @relation("Zone_headEmployee", fields: [headEmployeeId], references: [id])
+  regions        Region[]  @relation("Region_zone")
+  branches       Branch[]  @relation("Branch_zone")
+  holidays       Holiday[] @relation("Holiday_zone")
+
+  @@index([headEmployeeId])
+  @@map("zones")
+}
+
+/// Region under a zone
+model Region {
+  id                         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                       String        @db.VarChar(10) @unique
+  name                       String        @db.VarChar(60)
+  zoneId                     String        @db.Uuid @map("zone_id")
+  managerEmployeeId          String?       @db.Uuid @map("manager_employee_id")
+  createdAt                  DateTime      @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt                  DateTime      @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy                  String?       @db.Uuid @map("created_by")
+  isActive                   Boolean       @default(true) @map("is_active")
+  zone                       Zone          @relation("Region_zone", fields: [zoneId], references: [id])
+  managerEmployee            Employee?     @relation("Region_managerEmployee", fields: [managerEmployeeId], references: [id])
+  branches                   Branch[]      @relation("Branch_region")
+  vendorRoutesAsOriginRegion VendorRoute[] @relation("VendorRoute_originRegion")
+  vendorRoutesAsDestRegion   VendorRoute[] @relation("VendorRoute_destRegion")
+
+  @@index([zoneId])
+  @@index([managerEmployeeId])
+  @@map("regions")
+}
+
+/// Company branch (30-38 at go-live)
+model Branch {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                  String                 @db.VarChar(12) @unique
+  name                  String                 @db.VarChar(80)
+  regionId              String                 @db.Uuid @map("region_id")
+  zoneId                String                 @db.Uuid @map("zone_id")
+  locationId            String?                @db.Uuid @map("location_id")
+  address               String?                @db.Text
+  phones                String[]
+  managerEmployeeId     String?                @db.Uuid @map("manager_employee_id")
+  timezone              String                 @db.VarChar(40) @default("Asia/Kolkata")
+  createdAt             DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt             DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy             String?                @db.Uuid @map("created_by")
+  isActive              Boolean                @default(true) @map("is_active")
+  region                Region                 @relation("Branch_region", fields: [regionId], references: [id])
+  zone                  Zone                   @relation("Branch_zone", fields: [zoneId], references: [id])
+  location              Location?              @relation("Branch_location", fields: [locationId], references: [id])
+  managerEmployee       Employee?              @relation("Branch_managerEmployee", fields: [managerEmployeeId], references: [id])
+  branchWorkingHours    BranchWorkingHour[]    @relation("BranchWorkingHour_branch")
+  holidays              Holiday[]              @relation("Holiday_branch")
+  branchCoverages       BranchCoverage[]       @relation("BranchCoverage_branch")
+  employees             Employee[]             @relation("Employee_homeBranch")
+  employeeBranches      EmployeeBranch[]       @relation("EmployeeBranch_branch")
+  vendors               Vendor[]               @relation("Vendor_onboardingBranch")
+  vendorRoutes          VendorRoute[]          @relation("VendorRoute_approvedBranch")
+  vehicles              Vehicle[]              @relation("Vehicle_homeBranch")
+  drivers               Driver[]               @relation("Driver_homeBranch")
+  enquiries             Enquiry[]              @relation("Enquiry_branch")
+  placements            Placement[]            @relation("Placement_branch")
+  requirementRecipients RequirementRecipient[] @relation("RequirementRecipient_branch")
+  tasks                 Task[]                 @relation("Task_branch")
+  rateHistories         RateHistory[]          @relation("RateHistory_branch")
+  aggDailyBranches      AggDailyBranch[]       @relation("AggDailyBranch_branch")
+  aggDailyEmployees     AggDailyEmployee[]     @relation("AggDailyEmployee_branch")
+  aggDailyFunnels       AggDailyFunnel[]       @relation("AggDailyFunnel_branch")
+  waConversations       WaConversation[]       @relation("WaConversation_branch")
+  emailAccounts         EmailAccount[]         @relation("EmailAccount_branch")
+
+  @@index([regionId])
+  @@index([zoneId])
+  @@index([locationId])
+  @@index([managerEmployeeId])
+  @@map("branches")
+}
+
+/// Per-weekday hours used by timers
+model BranchWorkingHour {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId  String   @db.Uuid @map("branch_id")
+  weekday   Int
+  opensAt   String   @db.VarChar(5) @map("opens_at")
+  closesAt  String   @db.VarChar(5) @map("closes_at")
+  isOff     Boolean  @default(false) @map("is_off")
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?  @db.Uuid @map("created_by")
+  branch    Branch   @relation("BranchWorkingHour_branch", fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, weekday])
+  @@map("branch_working_hours")
+}
+
+/// Holiday calendar; zone/branch both null means company-wide
+model Holiday {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date      DateTime @db.Date
+  name      String   @db.VarChar(80)
+  zoneId    String?  @db.Uuid @map("zone_id")
+  branchId  String?  @db.Uuid @map("branch_id")
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?  @db.Uuid @map("created_by")
+  isActive  Boolean  @default(true) @map("is_active")
+  zone      Zone?    @relation("Holiday_zone", fields: [zoneId], references: [id])
+  branch    Branch?  @relation("Holiday_branch", fields: [branchId], references: [id])
+
+  @@index([date])
+  @@index([zoneId])
+  @@index([branchId])
+  @@map("holidays")
+}
+
+/// Locations a branch serves; return hubs get return-vehicle alerts
+model BranchCoverage {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId   String       @db.Uuid @map("branch_id")
+  locationId String       @db.Uuid @map("location_id")
+  role       CoverageRole @default(SERVICE)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt  DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy  String?      @db.Uuid @map("created_by")
+  branch     Branch       @relation("BranchCoverage_branch", fields: [branchId], references: [id], onDelete: Cascade)
+  location   Location     @relation("BranchCoverage_location", fields: [locationId], references: [id])
+
+  @@unique([branchId, locationId, role])
+  @@index([locationId])
+  @@map("branch_coverages")
+}
+
+/// Marketing / Operations / Finance
+model Vertical {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           VerticalCode    @unique
+  name           String          @db.VarChar(40)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?         @db.Uuid @map("created_by")
+  isActive       Boolean         @default(true) @map("is_active")
+  verticalLevels VerticalLevel[] @relation("VerticalLevel_vertical")
+  designations   Designation[]   @relation("Designation_vertical")
+  employees      Employee[]      @relation("Employee_vertical")
+  approvalRules  ApprovalRule[]  @relation("ApprovalRule_vertical")
+  emailAccounts  EmailAccount[]  @relation("EmailAccount_vertical")
+
+  @@map("verticals")
+}
+
+/// 9 hierarchy ranks (MD=1 ... staff=9)
+model Level {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rank           Int             @unique
+  name           String          @db.VarChar(60)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?         @db.Uuid @map("created_by")
+  isActive       Boolean         @default(true) @map("is_active")
+  verticalLevels VerticalLevel[] @relation("VerticalLevel_level")
+  designations   Designation[]   @relation("Designation_level")
+
+  @@map("levels")
+}
+
+/// Switch a level on/off per vertical (R-43)
+model VerticalLevel {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  verticalId  String   @db.Uuid @map("vertical_id")
+  levelId     String   @db.Uuid @map("level_id")
+  isEnabled   Boolean  @default(true) @map("is_enabled")
+  displayName String?  @db.VarChar(60) @map("display_name")
+  createdAt   DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy   String?  @db.Uuid @map("created_by")
+  vertical    Vertical @relation("VerticalLevel_vertical", fields: [verticalId], references: [id])
+  level       Level    @relation("VerticalLevel_level", fields: [levelId], references: [id])
+
+  @@unique([verticalId, levelId])
+  @@index([levelId])
+  @@map("vertical_levels")
+}
+
+/// Job title mapped to a level
+model Designation {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String     @db.VarChar(80)
+  levelId    String     @db.Uuid @map("level_id")
+  verticalId String?    @db.Uuid @map("vertical_id")
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy  String?    @db.Uuid @map("created_by")
+  isActive   Boolean    @default(true) @map("is_active")
+  level      Level      @relation("Designation_level", fields: [levelId], references: [id])
+  vertical   Vertical?  @relation("Designation_vertical", fields: [verticalId], references: [id])
+  employees  Employee[] @relation("Employee_designation")
+
+  @@index([levelId])
+  @@index([verticalId])
+  @@map("designations")
+}
+
+/// Staff member; chain manager -> ... drives escalation
+model Employee {
+  id                              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                            String?                @db.VarChar(20) @unique
+  name                            String                 @db.VarChar(100)
+  mobile                          String                 @db.VarChar(15) @unique
+  email                           String?                @db.VarChar(120) @unique
+  verticalId                      String                 @db.Uuid @map("vertical_id")
+  designationId                   String                 @db.Uuid @map("designation_id")
+  scopeType                       ScopeType              @map("scope_type")
+  scopeId                         String?                @db.Uuid @map("scope_id")
+  homeBranchId                    String?                @db.Uuid @map("home_branch_id")
+  managerId                       String?                @db.Uuid @map("manager_id")
+  backupId                        String?                @db.Uuid @map("backup_id")
+  delegateId                      String?                @db.Uuid @map("delegate_id")
+  language                        Language               @default(EN)
+  status                          EmployeeStatus         @default(ACTIVE)
+  joinedOn                        DateTime?              @db.Date @map("joined_on")
+  exitedOn                        DateTime?              @db.Date @map("exited_on")
+  createdAt                       DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt                       DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy                       String?                @db.Uuid @map("created_by")
+  isActive                        Boolean                @default(true) @map("is_active")
+  deletedAt                       DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  vertical                        Vertical               @relation("Employee_vertical", fields: [verticalId], references: [id])
+  designation                     Designation            @relation("Employee_designation", fields: [designationId], references: [id])
+  homeBranch                      Branch?                @relation("Employee_homeBranch", fields: [homeBranchId], references: [id])
+  manager                         Employee?              @relation("Employee_manager", fields: [managerId], references: [id])
+  backup                          Employee?              @relation("Employee_backup", fields: [backupId], references: [id])
+  delegate                        Employee?              @relation("Employee_delegate", fields: [delegateId], references: [id])
+  zones                           Zone[]                 @relation("Zone_headEmployee")
+  regions                         Region[]               @relation("Region_managerEmployee")
+  branches                        Branch[]               @relation("Branch_managerEmployee")
+  employeesAsManager              Employee[]             @relation("Employee_manager")
+  employeesAsBackup               Employee[]             @relation("Employee_backup")
+  employeesAsDelegate             Employee[]             @relation("Employee_delegate")
+  employeeBranches                EmployeeBranch[]       @relation("EmployeeBranch_employee")
+  delegationsAsEmployee           Delegation[]           @relation("Delegation_employee")
+  delegationsAsDelegate           Delegation[]           @relation("Delegation_delegate")
+  users                           User?                  @relation("User_employee")
+  approvalRequestsAsRequestedBy   ApprovalRequest[]      @relation("ApprovalRequest_requestedBy")
+  approvalRequestsAsApprover      ApprovalRequest[]      @relation("ApprovalRequest_approver")
+  clients                         Client[]               @relation("Client_accountOwner")
+  vendors                         Vendor[]               @relation("Vendor_approvedBy")
+  blacklistEntriesAsRequestedBy   BlacklistEntry[]       @relation("BlacklistEntry_requestedBy")
+  blacklistEntriesAsApprovedBy    BlacklistEntry[]       @relation("BlacklistEntry_approvedBy")
+  enquiriesAsOwner                Enquiry[]              @relation("Enquiry_owner")
+  enquiriesAsRateSentBy           Enquiry[]              @relation("Enquiry_rateSentBy")
+  placements                      Placement[]            @relation("Placement_owner")
+  placementAllocations            PlacementAllocation[]  @relation("PlacementAllocation_confirmedBy")
+  requirementRecipients           RequirementRecipient[] @relation("RequirementRecipient_employee")
+  tasksAsAssignee                 Task[]                 @relation("Task_assignee")
+  tasksAsBackup                   Task[]                 @relation("Task_backup")
+  tasksAsAcknowledgedBy           Task[]                 @relation("Task_acknowledgedBy")
+  taskEscalationsAsTargetEmployee TaskEscalation[]       @relation("TaskEscalation_targetEmployee")
+  taskEscalationsAsAcknowledgedBy TaskEscalation[]       @relation("TaskEscalation_acknowledgedBy")
+  aggDailyEmployees               AggDailyEmployee[]     @relation("AggDailyEmployee_employee")
+  aggDailyFunnels                 AggDailyFunnel[]       @relation("AggDailyFunnel_employee")
+  messages                        Message[]              @relation("Message_recipientEmployee")
+  waConversations                 WaConversation[]       @relation("WaConversation_assignedTo")
+  waMessages                      WaMessage[]            @relation("WaMessage_sentBy")
+  followUps                       FollowUp[]             @relation("FollowUp_owner")
+  emailAccounts                   EmailAccount[]         @relation("EmailAccount_ownerEmployee")
+  emailThreads                    EmailThread[]          @relation("EmailThread_assignedTo")
+  emailMessages                   EmailMessage[]         @relation("EmailMessage_sentBy")
+  emailPromises                   EmailPromise[]         @relation("EmailPromise_employee")
+  reportSchedules                 ReportSchedule[]       @relation("ReportSchedule_owner")
+
+  @@index([scopeType, scopeId])
+  @@index([managerId])
+  @@index([verticalId])
+  @@index([designationId])
+  @@index([homeBranchId])
+  @@index([backupId])
+  @@index([delegateId])
+  @@map("employees")
+}
+
+/// Extra branch mappings (R: staff mapped to >1 branch)
+model EmployeeBranch {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId String   @db.Uuid @map("employee_id")
+  branchId   String   @db.Uuid @map("branch_id")
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  createdAt  DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy  String?  @db.Uuid @map("created_by")
+  employee   Employee @relation("EmployeeBranch_employee", fields: [employeeId], references: [id], onDelete: Cascade)
+  branch     Branch   @relation("EmployeeBranch_branch", fields: [branchId], references: [id])
+
+  @@unique([employeeId, branchId])
+  @@index([branchId])
+  @@map("employee_branches")
+}
+
+/// Leave-period delegation
+model Delegation {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId String   @db.Uuid @map("employee_id")
+  delegateId String   @db.Uuid @map("delegate_id")
+  fromAt     DateTime @db.Timestamptz(3) @map("from_at")
+  toAt       DateTime @db.Timestamptz(3) @map("to_at")
+  reason     String?  @db.VarChar(200)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy  String?  @db.Uuid @map("created_by")
+  employee   Employee @relation("Delegation_employee", fields: [employeeId], references: [id])
+  delegate   Employee @relation("Delegation_delegate", fields: [delegateId], references: [id])
+
+  @@index([employeeId, fromAt, toAt])
+  @@index([delegateId])
+  @@map("delegations")
+}
+
+// ======================================================================
+// DOMAIN: access - Identity, roles, sessions
+// ======================================================================
+
+/// Login identity (staff or vendor contact)
+model User {
+  id                        String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type                      UserType
+  employeeId                String?                  @db.Uuid @map("employee_id") @unique
+  vendorContactId           String?                  @db.Uuid @map("vendor_contact_id") @unique
+  mobile                    String                   @db.VarChar(15)
+  email                     String?                  @db.VarChar(120)
+  passwordHash              String?                  @db.VarChar(200) @map("password_hash")
+  twoFactorEnabled          Boolean                  @default(false) @map("two_factor_enabled")
+  language                  Language                 @default(EN)
+  status                    UserStatus               @default(ACTIVE)
+  failedLogins              Int                      @default(0) @map("failed_logins")
+  lockedUntil               DateTime?                @db.Timestamptz(3) @map("locked_until")
+  lastLoginAt               DateTime?                @db.Timestamptz(3) @map("last_login_at")
+  mustChangePassword        Boolean                  @default(false) @map("must_change_password")
+  createdAt                 DateTime                 @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt                 DateTime                 @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy                 String?                  @db.Uuid @map("created_by")
+  employee                  Employee?                @relation("User_employee", fields: [employeeId], references: [id])
+  vendorContact             VendorContact?           @relation("User_vendorContact", fields: [vendorContactId], references: [id])
+  userRoles                 UserRole[]               @relation("UserRole_user")
+  devices                   Device[]                 @relation("Device_user")
+  refreshTokens             RefreshToken[]           @relation("RefreshToken_user")
+  otpChallenges             OtpChallenge[]           @relation("OtpChallenge_user")
+  quotes                    Quote[]                  @relation("Quote_enteredBy")
+  quoteRevisions            QuoteRevision[]          @relation("QuoteRevision_changedBy")
+  notifications             Notification[]           @relation("Notification_user")
+  notificationPreferences   NotificationPreference[] @relation("NotificationPreference_user")
+  announcementReads         AnnouncementRead[]       @relation("AnnouncementRead_user")
+  aiRequests                AiRequest[]              @relation("AiRequest_user")
+  importBatchesAsUploadedBy ImportBatch[]            @relation("ImportBatch_uploadedBy")
+  importBatchesAsApprovedBy ImportBatch[]            @relation("ImportBatch_approvedBy")
+
+  @@unique([type, mobile])
+  @@map("users")
+}
+
+/// Bundle of permissions + default data scope
+model Role {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code            String           @db.VarChar(40) @unique
+  name            String           @db.VarChar(80)
+  dataScope       DataScope        @map("data_scope")
+  isSystem        Boolean          @default(false) @map("is_system")
+  description     String?          @db.VarChar(300)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy       String?          @db.Uuid @map("created_by")
+  isActive        Boolean          @default(true) @map("is_active")
+  rolePermissions RolePermission[] @relation("RolePermission_role")
+  roleFieldGroups RoleFieldGroup[] @relation("RoleFieldGroup_role")
+  userRoles       UserRole[]       @relation("UserRole_role")
+  approvalRules   ApprovalRule[]   @relation("ApprovalRule_approverRole")
+
+  @@map("roles")
+}
+
+/// Permission code e.g. quotes.select
+model Permission {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code            String           @db.VarChar(80) @unique
+  module          String           @db.VarChar(40)
+  action          String           @db.VarChar(40)
+  description     String?          @db.VarChar(200)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy       String?          @db.Uuid @map("created_by")
+  rolePermissions RolePermission[] @relation("RolePermission_permission")
+
+  @@map("permissions")
+}
+
+/// Role to permission
+model RolePermission {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleId       String     @db.Uuid @map("role_id")
+  permissionId String     @db.Uuid @map("permission_id")
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy    String?    @db.Uuid @map("created_by")
+  role         Role       @relation("RolePermission_role", fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation("RolePermission_permission", fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+/// Confidential field group: client_rate, margin, outstanding, other_branch_perf
+model FieldGroup {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code            String           @db.VarChar(40) @unique
+  name            String           @db.VarChar(80)
+  description     String?          @db.VarChar(300)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy       String?          @db.Uuid @map("created_by")
+  roleFieldGroups RoleFieldGroup[] @relation("RoleFieldGroup_fieldGroup")
+
+  @@map("field_groups")
+}
+
+/// Role may see a field group
+model RoleFieldGroup {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleId       String     @db.Uuid @map("role_id")
+  fieldGroupId String     @db.Uuid @map("field_group_id")
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy    String?    @db.Uuid @map("created_by")
+  role         Role       @relation("RoleFieldGroup_role", fields: [roleId], references: [id], onDelete: Cascade)
+  fieldGroup   FieldGroup @relation("RoleFieldGroup_fieldGroup", fields: [fieldGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, fieldGroupId])
+  @@index([fieldGroupId])
+  @@map("role_field_groups")
+}
+
+/// User holds role; optional scope override
+model UserRole {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String     @db.Uuid @map("user_id")
+  roleId    String     @db.Uuid @map("role_id")
+  scopeType ScopeType? @map("scope_type")
+  scopeId   String?    @db.Uuid @map("scope_id")
+  createdAt DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?    @db.Uuid @map("created_by")
+  user      User       @relation("UserRole_user", fields: [userId], references: [id], onDelete: Cascade)
+  role      Role       @relation("UserRole_role", fields: [roleId], references: [id])
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+/// Registered device (binding)
+model Device {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String         @db.Uuid @map("user_id")
+  deviceId      String         @db.VarChar(80) @map("device_id")
+  platform      DevicePlatform
+  appFlavor     String?        @db.VarChar(20) @map("app_flavor")
+  appVersion    String?        @db.VarChar(20) @map("app_version")
+  name          String?        @db.VarChar(80)
+  fcmToken      String?        @db.VarChar(300) @map("fcm_token")
+  firstSeenAt   DateTime       @db.Timestamptz(3) @default(now()) @map("first_seen_at")
+  lastSeenAt    DateTime       @db.Timestamptz(3) @default(now()) @map("last_seen_at")
+  revokedAt     DateTime?      @db.Timestamptz(3) @map("revoked_at")
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy     String?        @db.Uuid @map("created_by")
+  user          User           @relation("Device_user", fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[] @relation("RefreshToken_device")
+
+  @@unique([userId, deviceId])
+  @@map("devices")
+}
+
+/// Rotating refresh token; family used for reuse detection
+model RefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid @map("user_id")
+  deviceId  String?   @db.Uuid @map("device_id")
+  familyId  String    @db.Uuid @map("family_id")
+  tokenHash String    @db.VarChar(64) @map("token_hash") @unique
+  expiresAt DateTime  @db.Timestamptz(3) @map("expires_at")
+  usedAt    DateTime? @db.Timestamptz(3) @map("used_at")
+  revokedAt DateTime? @db.Timestamptz(3) @map("revoked_at")
+  ip        String?   @db.VarChar(45)
+  userAgent String?   @db.VarChar(200) @map("user_agent")
+  createdAt DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?   @db.Uuid @map("created_by")
+  user      User      @relation("RefreshToken_user", fields: [userId], references: [id], onDelete: Cascade)
+  device    Device?   @relation("RefreshToken_device", fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([deviceId])
+  @@map("refresh_tokens")
+}
+
+/// One-time password challenge (vendor login, staff 2FA)
+model OtpChallenge {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?    @db.Uuid @map("user_id")
+  mobile      String     @db.VarChar(15)
+  purpose     OtpPurpose
+  channel     Channel
+  codeHash    String     @db.VarChar(64) @map("code_hash")
+  expiresAt   DateTime   @db.Timestamptz(3) @map("expires_at")
+  attempts    Int        @default(0)
+  maxAttempts Int        @default(5) @map("max_attempts")
+  consumedAt  DateTime?  @db.Timestamptz(3) @map("consumed_at")
+  ip          String?    @db.VarChar(45)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy   String?    @db.Uuid @map("created_by")
+  user        User?      @relation("OtpChallenge_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([mobile, purpose, createdAt(sort: Desc)])
+  @@index([userId])
+  @@map("otp_challenges")
+}
+
+/// Who approves which request type
+model ApprovalRule {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type           ApprovalType
+  verticalId     String?      @db.Uuid @map("vertical_id")
+  approverRoleId String       @db.Uuid @map("approver_role_id")
+  threshold      Json?
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?      @db.Uuid @map("created_by")
+  vertical       Vertical?    @relation("ApprovalRule_vertical", fields: [verticalId], references: [id])
+  approverRole   Role         @relation("ApprovalRule_approverRole", fields: [approverRoleId], references: [id])
+
+  @@index([verticalId])
+  @@index([approverRoleId])
+  @@map("approval_rules")
+}
+
+/// Generic approval workflow row
+model ApprovalRequest {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type          ApprovalType
+  entityType    String         @db.VarChar(40) @map("entity_type")
+  entityId      String         @db.Uuid @map("entity_id")
+  requestedById String         @db.Uuid @map("requested_by_id")
+  approverId    String?        @db.Uuid @map("approver_id")
+  status        ApprovalStatus @default(PENDING)
+  reason        String?        @db.Text
+  decisionNote  String?        @db.Text @map("decision_note")
+  decidedAt     DateTime?      @db.Timestamptz(3) @map("decided_at")
+  payload       Json?
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy     String?        @db.Uuid @map("created_by")
+  requestedBy   Employee       @relation("ApprovalRequest_requestedBy", fields: [requestedById], references: [id])
+  approver      Employee?      @relation("ApprovalRequest_approver", fields: [approverId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([status, approverId])
+  @@index([requestedById])
+  @@index([approverId])
+  @@map("approval_requests")
+}
+
+// ======================================================================
+// DOMAIN: masters - Locations, routes, vehicle types, clients, settings
+// ======================================================================
+
+/// City/town with PIN; aliases for spelling variants
+model Location {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String              @db.VarChar(100)
+  district            String?             @db.VarChar(100)
+  state               String              @db.VarChar(60)
+  pin                 String?             @db.VarChar(6)
+  lat                 Decimal?            @db.Decimal(9,6)
+  lng                 Decimal?            @db.Decimal(9,6)
+  aliases             String[]
+  createdAt           DateTime            @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt           DateTime            @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy           String?             @db.Uuid @map("created_by")
+  isActive            Boolean             @default(true) @map("is_active")
+  branches            Branch[]            @relation("Branch_location")
+  branchCoverages     BranchCoverage[]    @relation("BranchCoverage_location")
+  routesAsOrigin      Route[]             @relation("Route_origin")
+  routesAsDestination Route[]             @relation("Route_destination")
+  routeStops          RouteStop[]         @relation("RouteStop_location")
+  clients             Client[]            @relation("Client_city")
+  vendors             Vendor[]            @relation("Vendor_baseLocation")
+  vehicles            Vehicle[]           @relation("Vehicle_currentLocation")
+  ownFleetStatusLogs  OwnFleetStatusLog[] @relation("OwnFleetStatusLog_location")
+
+  @@unique([name, state])
+  @@index([pin])
+  @@map("locations")
+}
+
+/// India Post PIN dataset (read-only reference)
+model Pincode {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pin            String   @db.VarChar(6)
+  officeName     String   @db.VarChar(120) @map("office_name")
+  district       String   @db.VarChar(100)
+  state          String   @db.VarChar(60)
+  lat            Decimal? @db.Decimal(9,6)
+  lng            Decimal? @db.Decimal(9,6)
+  datasetVersion String   @db.VarChar(20) @map("dataset_version")
+  createdAt      DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?  @db.Uuid @map("created_by")
+
+  @@unique([pin, officeName])
+  @@index([pin])
+  @@map("pincodes")
+}
+
+/// Origin -> destination; links to its return route
+model Route {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  originId             String                @db.Uuid @map("origin_id")
+  destinationId        String                @db.Uuid @map("destination_id")
+  returnRouteId        String?               @db.Uuid @map("return_route_id")
+  distanceKm           Decimal?              @db.Decimal(8,1) @map("distance_km")
+  distanceSource       String?               @db.VarChar(20) @map("distance_source")
+  distanceFetchedAt    DateTime?             @db.Timestamptz(3) @map("distance_fetched_at")
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?               @db.Uuid @map("created_by")
+  isActive             Boolean               @default(true) @map("is_active")
+  origin               Location              @relation("Route_origin", fields: [originId], references: [id])
+  destination          Location              @relation("Route_destination", fields: [destinationId], references: [id])
+  returnRoute          Route?                @relation("Route_returnRoute", fields: [returnRouteId], references: [id])
+  routesAsReturnRoute  Route[]               @relation("Route_returnRoute")
+  routeStops           RouteStop[]           @relation("RouteStop_route")
+  vendorRoutes         VendorRoute[]         @relation("VendorRoute_route")
+  enquiryLines         EnquiryLine[]         @relation("EnquiryLine_route")
+  placements           Placement[]           @relation("Placement_route")
+  rateHistories        RateHistory[]         @relation("RateHistory_route")
+  aggDailyVendorRoutes AggDailyVendorRoute[] @relation("AggDailyVendorRoute_route")
+
+  @@unique([originId, destinationId])
+  @@index([destinationId])
+  @@index([returnRouteId])
+  @@map("routes")
+}
+
+/// Intermediate stops
+model RouteStop {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  routeId    String   @db.Uuid @map("route_id")
+  locationId String   @db.Uuid @map("location_id")
+  seq        Int
+  createdAt  DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy  String?  @db.Uuid @map("created_by")
+  route      Route    @relation("RouteStop_route", fields: [routeId], references: [id], onDelete: Cascade)
+  location   Location @relation("RouteStop_location", fields: [locationId], references: [id])
+
+  @@unique([routeId, seq])
+  @@index([locationId])
+  @@map("route_stops")
+}
+
+/// Category + length/body/axle/capacity
+model VehicleType {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  category             VehicleCategory
+  name                 String                @db.VarChar(60)
+  lengthFt             Decimal?              @db.Decimal(5,1) @map("length_ft")
+  body                 String?               @db.VarChar(40)
+  axle                 String?               @db.VarChar(20)
+  capacityT            Decimal?              @db.Decimal(6,2) @map("capacity_t")
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?               @db.Uuid @map("created_by")
+  isActive             Boolean               @default(true) @map("is_active")
+  vehicles             Vehicle[]             @relation("Vehicle_vehicleType")
+  enquiryLines         EnquiryLine[]         @relation("EnquiryLine_vehicleType")
+  placements           Placement[]           @relation("Placement_vehicleType")
+  quotes               Quote[]               @relation("Quote_vehicleType")
+  rateHistories        RateHistory[]         @relation("RateHistory_vehicleType")
+  aggDailyVendorRoutes AggDailyVendorRoute[] @relation("AggDailyVendorRoute_vehicleType")
+
+  @@unique([category, name])
+  @@map("vehicle_types")
+}
+
+/// Customer; account owner in marketing
+model Client {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String           @db.VarChar(150)
+  code                String?          @db.VarChar(20) @unique
+  gstin               String?          @db.VarChar(15) @unique
+  cityId              String?          @db.Uuid @map("city_id")
+  accountOwnerId      String?          @db.Uuid @map("account_owner_id")
+  outstandingPaise    BigInt?          @map("outstanding_paise")
+  outstandingSyncedAt DateTime?        @db.Timestamptz(3) @map("outstanding_synced_at")
+  defaultLanguage     Language         @default(EN) @map("default_language")
+  createdAt           DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt           DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy           String?          @db.Uuid @map("created_by")
+  isActive            Boolean          @default(true) @map("is_active")
+  deletedAt           DateTime?        @db.Timestamptz(3) @map("deleted_at")
+  city                Location?        @relation("Client_city", fields: [cityId], references: [id])
+  accountOwner        Employee?        @relation("Client_accountOwner", fields: [accountOwnerId], references: [id])
+  clientContacts      ClientContact[]  @relation("ClientContact_client")
+  enquiries           Enquiry[]        @relation("Enquiry_client")
+  placements          Placement[]      @relation("Placement_client")
+  rateHistories       RateHistory[]    @relation("RateHistory_client")
+  clientFeedbacks     ClientFeedback[] @relation("ClientFeedback_client")
+  followUps           FollowUp[]       @relation("FollowUp_client")
+  emailThreads        EmailThread[]    @relation("EmailThread_client")
+
+  @@index([cityId])
+  @@index([accountOwnerId])
+  @@map("clients")
+}
+
+/// Client contact person
+model ClientContact {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId  String    @db.Uuid @map("client_id")
+  name      String    @db.VarChar(100)
+  mobile    String?   @db.VarChar(15)
+  email     String?   @db.VarChar(120)
+  isPrimary Boolean   @default(false) @map("is_primary")
+  createdAt DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?   @db.Uuid @map("created_by")
+  client    Client    @relation("ClientContact_client", fields: [clientId], references: [id], onDelete: Cascade)
+  enquiries Enquiry[] @relation("Enquiry_clientContact")
+
+  @@index([clientId])
+  @@map("client_contacts")
+}
+
+/// Cancel / fail / lost / blacklist / late-quote reasons
+model ReasonCode {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type                 ReasonType
+  code                 String                @db.VarChar(40)
+  label                String                @db.VarChar(120)
+  labelHi              String?               @db.VarChar(120) @map("label_hi")
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?               @db.Uuid @map("created_by")
+  isActive             Boolean               @default(true) @map("is_active")
+  blacklistEntries     BlacklistEntry[]      @relation("BlacklistEntry_reason")
+  enquiries            Enquiry[]             @relation("Enquiry_reason")
+  placements           Placement[]           @relation("Placement_reason")
+  placementAllocations PlacementAllocation[] @relation("PlacementAllocation_backOutReason")
+  tasks                Task[]                @relation("Task_pauseReason")
+
+  @@unique([type, code])
+  @@map("reason_codes")
+}
+
+/// Typed system settings (timers, limits, channel, AI)
+model Setting {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key       String       @db.VarChar(80)
+  scope     SettingScope @default(GLOBAL)
+  scopeId   String?      @db.Uuid @map("scope_id")
+  value     Json
+  isSecret  Boolean      @default(false) @map("is_secret")
+  updatedBy String?      @db.Uuid @map("updated_by")
+  createdAt DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?      @db.Uuid @map("created_by")
+
+  @@unique([key, scope, scopeId])
+  @@map("settings")
+}
+
+/// Runtime feature flags
+model FeatureFlag {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key       String   @db.VarChar(60) @unique
+  enabled   Boolean  @default(false)
+  rollout   Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?  @db.Uuid @map("created_by")
+
+  @@map("feature_flags")
+}
+
+/// Metadata for every stored file; bytes behind storage adapter
+model FileObject {
+  id                       String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind                     FileKind
+  storageKey               String            @db.VarChar(300) @map("storage_key") @unique
+  fileName                 String            @db.VarChar(200) @map("file_name")
+  mime                     String            @db.VarChar(100)
+  sizeBytes                BigInt            @map("size_bytes")
+  sha256                   String            @db.VarChar(64)
+  entityType               String?           @db.VarChar(40) @map("entity_type")
+  entityId                 String?           @db.Uuid @map("entity_id")
+  expiresOn                DateTime?         @db.Date @map("expires_on")
+  deletedAt                DateTime?         @db.Timestamptz(3) @map("deleted_at")
+  createdAt                DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt                DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy                String?           @db.Uuid @map("created_by")
+  blacklistEntries         BlacklistEntry[]  @relation("BlacklistEntry_evidenceFile")
+  waMessages               WaMessage[]       @relation("WaMessage_mediaFile")
+  helpVideos               HelpVideo[]       @relation("HelpVideo_file")
+  emailAttachments         EmailAttachment[] @relation("EmailAttachment_file")
+  importBatchesAsFile      ImportBatch[]     @relation("ImportBatch_file")
+  importBatchesAsErrorFile ImportBatch[]     @relation("ImportBatch_errorFile")
+
+  @@index([entityType, entityId])
+  @@map("file_objects")
+}
+
+// ======================================================================
+// DOMAIN: supply - Vendors, vehicles, own fleet, blacklist
+// ======================================================================
+
+/// Owner / broker / broker-cum-owner
+model Vendor {
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type                       VendorType
+  firm                       String                 @db.VarChar(150)
+  code                       String?                @db.VarChar(20) @unique
+  gstin                      String?                @db.VarChar(15) @unique
+  pan                        String?                @db.VarChar(10)
+  baseLocationId             String?                @db.Uuid @map("base_location_id")
+  onboardingBranchId         String?                @db.Uuid @map("onboarding_branch_id")
+  status                     VendorStatus           @default(PENDING_APPROVAL)
+  appStatus                  AppStatus              @default(NOT_INVITED) @map("app_status")
+  language                   Language               @default(HI)
+  score                      Decimal?               @db.Decimal(5,2)
+  lastActivityAt             DateTime?              @db.Timestamptz(3) @map("last_activity_at")
+  approvedById               String?                @db.Uuid @map("approved_by_id")
+  approvedAt                 DateTime?              @db.Timestamptz(3) @map("approved_at")
+  createdAt                  DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt                  DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy                  String?                @db.Uuid @map("created_by")
+  isActive                   Boolean                @default(true) @map("is_active")
+  deletedAt                  DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  baseLocation               Location?              @relation("Vendor_baseLocation", fields: [baseLocationId], references: [id])
+  onboardingBranch           Branch?                @relation("Vendor_onboardingBranch", fields: [onboardingBranchId], references: [id])
+  approvedBy                 Employee?              @relation("Vendor_approvedBy", fields: [approvedById], references: [id])
+  vendorContacts             VendorContact[]        @relation("VendorContact_vendor")
+  ownerBrokerLinksAsOwner    OwnerBrokerLink[]      @relation("OwnerBrokerLink_owner")
+  ownerBrokerLinksAsBroker   OwnerBrokerLink[]      @relation("OwnerBrokerLink_broker")
+  vendorRoutes               VendorRoute[]          @relation("VendorRoute_vendor")
+  vehiclesAsOwnerVendor      Vehicle[]              @relation("Vehicle_ownerVendor")
+  vehiclesAsArrangedByVendor Vehicle[]              @relation("Vehicle_arrangedByVendor")
+  drivers                    Driver[]               @relation("Driver_vendor")
+  placementAllocations       PlacementAllocation[]  @relation("PlacementAllocation_vendor")
+  requirementRecipients      RequirementRecipient[] @relation("RequirementRecipient_vendor")
+  quotes                     Quote[]                @relation("Quote_vendor")
+  quoteTokens                QuoteToken[]           @relation("QuoteToken_vendor")
+  rateHistories              RateHistory[]          @relation("RateHistory_vendor")
+  aggDailyVendorRoutes       AggDailyVendorRoute[]  @relation("AggDailyVendorRoute_vendor")
+  waConversations            WaConversation[]       @relation("WaConversation_vendor")
+  emailThreads               EmailThread[]          @relation("EmailThread_vendor")
+
+  @@index([type, status])
+  @@index([baseLocationId])
+  @@index([onboardingBranchId])
+  @@index([approvedById])
+  @@map("vendors")
+}
+
+/// Contact person; mobile unique platform-wide
+model VendorContact {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId        String           @db.Uuid @map("vendor_id")
+  name            String           @db.VarChar(100)
+  mobile          String           @db.VarChar(15) @unique
+  whatsapp        String?          @db.VarChar(15)
+  isPrimary       Boolean          @default(false) @map("is_primary")
+  isActive        Boolean          @default(true) @map("is_active")
+  waOptInAt       DateTime?        @db.Timestamptz(3) @map("wa_opt_in_at")
+  waOptOutAt      DateTime?        @db.Timestamptz(3) @map("wa_opt_out_at")
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy       String?          @db.Uuid @map("created_by")
+  vendor          Vendor           @relation("VendorContact_vendor", fields: [vendorId], references: [id], onDelete: Cascade)
+  users           User?            @relation("User_vendorContact")
+  messages        Message[]        @relation("Message_recipientVendorContact")
+  waConversations WaConversation[] @relation("WaConversation_vendorContact")
+
+  @@index([vendorId])
+  @@map("vendor_contacts")
+}
+
+/// Owner under a broker (n-n)
+model OwnerBrokerLink {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId   String    @db.Uuid @map("owner_id")
+  brokerId  String    @db.Uuid @map("broker_id")
+  isActive  Boolean   @default(true) @map("is_active")
+  since     DateTime? @db.Date
+  createdAt DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?   @db.Uuid @map("created_by")
+  owner     Vendor    @relation("OwnerBrokerLink_owner", fields: [ownerId], references: [id])
+  broker    Vendor    @relation("OwnerBrokerLink_broker", fields: [brokerId], references: [id])
+
+  @@unique([ownerId, brokerId])
+  @@index([brokerId])
+  @@map("owner_broker_links")
+}
+
+/// Approved/eligible coverage: route OR origin/dest region
+model VendorRoute {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId         String   @db.Uuid @map("vendor_id")
+  routeId          String?  @db.Uuid @map("route_id")
+  originRegionId   String?  @db.Uuid @map("origin_region_id")
+  destRegionId     String?  @db.Uuid @map("dest_region_id")
+  vehicleTypeIds   String[] @db.Uuid @map("vehicle_type_ids")
+  approvedBranchId String?  @db.Uuid @map("approved_branch_id")
+  isPreferred      Boolean  @default(false) @map("is_preferred")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?  @db.Uuid @map("created_by")
+  vendor           Vendor   @relation("VendorRoute_vendor", fields: [vendorId], references: [id], onDelete: Cascade)
+  route            Route?   @relation("VendorRoute_route", fields: [routeId], references: [id])
+  originRegion     Region?  @relation("VendorRoute_originRegion", fields: [originRegionId], references: [id])
+  destRegion       Region?  @relation("VendorRoute_destRegion", fields: [destRegionId], references: [id])
+  approvedBranch   Branch?  @relation("VendorRoute_approvedBranch", fields: [approvedBranchId], references: [id])
+
+  @@index([vendorId])
+  @@index([routeId])
+  @@index([originRegionId])
+  @@index([destRegionId])
+  @@index([approvedBranchId])
+  @@map("vendor_routes")
+}
+
+/// Registered vehicle; own fleet or vendor-owned
+model Vehicle {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  regNo                String                @db.VarChar(15) @map("reg_no") @unique
+  vehicleTypeId        String                @db.Uuid @map("vehicle_type_id")
+  ownerVendorId        String?               @db.Uuid @map("owner_vendor_id")
+  arrangedByVendorId   String?               @db.Uuid @map("arranged_by_vendor_id")
+  isOwnFleet           Boolean               @default(false) @map("is_own_fleet")
+  homeBranchId         String?               @db.Uuid @map("home_branch_id")
+  currentLocationId    String?               @db.Uuid @map("current_location_id")
+  status               FleetStatus           @default(AVAILABLE)
+  rcExpiry             DateTime?             @db.Date @map("rc_expiry")
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?               @db.Uuid @map("created_by")
+  isActive             Boolean               @default(true) @map("is_active")
+  deletedAt            DateTime?             @db.Timestamptz(3) @map("deleted_at")
+  vehicleType          VehicleType           @relation("Vehicle_vehicleType", fields: [vehicleTypeId], references: [id])
+  ownerVendor          Vendor?               @relation("Vehicle_ownerVendor", fields: [ownerVendorId], references: [id])
+  arrangedByVendor     Vendor?               @relation("Vehicle_arrangedByVendor", fields: [arrangedByVendorId], references: [id])
+  homeBranch           Branch?               @relation("Vehicle_homeBranch", fields: [homeBranchId], references: [id])
+  currentLocation      Location?             @relation("Vehicle_currentLocation", fields: [currentLocationId], references: [id])
+  ownFleetStatusLogs   OwnFleetStatusLog[]   @relation("OwnFleetStatusLog_vehicle")
+  placementAllocations PlacementAllocation[] @relation("PlacementAllocation_vehicle")
+
+  @@index([vehicleTypeId])
+  @@index([ownerVendorId])
+  @@index([arrangedByVendorId])
+  @@index([homeBranchId])
+  @@index([currentLocationId])
+  @@map("vehicles")
+}
+
+/// Driver
+model Driver {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                @db.VarChar(100)
+  mobile               String                @db.VarChar(15)
+  licenceNo            String?               @db.VarChar(30) @map("licence_no")
+  licenceExpiry        DateTime?             @db.Date @map("licence_expiry")
+  vendorId             String?               @db.Uuid @map("vendor_id")
+  isOwnFleet           Boolean               @default(false) @map("is_own_fleet")
+  homeBranchId         String?               @db.Uuid @map("home_branch_id")
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?               @db.Uuid @map("created_by")
+  isActive             Boolean               @default(true) @map("is_active")
+  deletedAt            DateTime?             @db.Timestamptz(3) @map("deleted_at")
+  vendor               Vendor?               @relation("Driver_vendor", fields: [vendorId], references: [id])
+  homeBranch           Branch?               @relation("Driver_homeBranch", fields: [homeBranchId], references: [id])
+  ownFleetStatusLogs   OwnFleetStatusLog[]   @relation("OwnFleetStatusLog_driver")
+  placementAllocations PlacementAllocation[] @relation("PlacementAllocation_driver")
+
+  @@index([mobile])
+  @@index([vendorId])
+  @@index([homeBranchId])
+  @@map("drivers")
+}
+
+/// Availability history of own vehicles
+model OwnFleetStatusLog {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vehicleId  String      @db.Uuid @map("vehicle_id")
+  status     FleetStatus
+  locationId String?     @db.Uuid @map("location_id")
+  driverId   String?     @db.Uuid @map("driver_id")
+  fromAt     DateTime    @db.Timestamptz(3) @map("from_at")
+  toAt       DateTime?   @db.Timestamptz(3) @map("to_at")
+  updatedBy  String?     @db.Uuid @map("updated_by")
+  createdAt  DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+  vehicle    Vehicle     @relation("OwnFleetStatusLog_vehicle", fields: [vehicleId], references: [id])
+  location   Location?   @relation("OwnFleetStatusLog_location", fields: [locationId], references: [id])
+  driver     Driver?     @relation("OwnFleetStatusLog_driver", fields: [driverId], references: [id])
+
+  @@index([vehicleId, fromAt(sort: Desc)])
+  @@index([locationId])
+  @@index([driverId])
+  @@map("own_fleet_status_logs")
+}
+
+/// Blacklist / suspension (vendor, owner, vehicle, driver); lifecycle per product 04 s1.9
+model BlacklistEntry {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType     BlacklistEntityType @map("entity_type")
+  entityId       String              @db.Uuid @map("entity_id")
+  kind           BlacklistKind       @default(BLACKLIST)
+  status         BlacklistStatus     @default(REQUESTED)
+  reasonId       String              @db.Uuid @map("reason_id")
+  remarks        String?             @db.Text
+  evidenceFileId String?             @db.Uuid @map("evidence_file_id")
+  requestedById  String              @db.Uuid @map("requested_by_id")
+  approvedById   String?             @db.Uuid @map("approved_by_id")
+  effectiveFrom  DateTime            @db.Timestamptz(3) @default(now()) @map("effective_from")
+  until          DateTime?           @db.Timestamptz(3)
+  reviewOn       DateTime?           @db.Date @map("review_on")
+  liftedAt       DateTime?           @db.Timestamptz(3) @map("lifted_at")
+  liftedBy       String?             @db.Uuid @map("lifted_by")
+  active         Boolean             @default(false)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?             @db.Uuid @map("created_by")
+  reason         ReasonCode          @relation("BlacklistEntry_reason", fields: [reasonId], references: [id])
+  evidenceFile   FileObject?         @relation("BlacklistEntry_evidenceFile", fields: [evidenceFileId], references: [id])
+  requestedBy    Employee            @relation("BlacklistEntry_requestedBy", fields: [requestedById], references: [id])
+  approvedBy     Employee?           @relation("BlacklistEntry_approvedBy", fields: [approvedById], references: [id])
+
+  @@index([entityType, entityId, active])
+  @@index([reasonId])
+  @@index([evidenceFileId])
+  @@index([requestedById])
+  @@index([approvedById])
+  @@map("blacklist_entries")
+}
+
+// ======================================================================
+// DOMAIN: demand - Enquiries and placements
+// ======================================================================
+
+/// Rate/capacity request from a client
+model Enquiry {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                String                 @db.VarChar(20) @unique
+  type                  EnquiryType
+  duration              EnquiryDuration        @default(IMMEDIATE)
+  priority              Priority               @default(NORMAL)
+  clientId              String                 @db.Uuid @map("client_id")
+  clientContactId       String?                @db.Uuid @map("client_contact_id")
+  branchId              String                 @db.Uuid @map("branch_id")
+  ownerId               String                 @db.Uuid @map("owner_id")
+  status                EnquiryStatus          @default(DRAFT)
+  intakeChannel         IntakeChannel          @default(MANUAL) @map("intake_channel")
+  sourceEmailThreadId   String?                @db.Uuid @map("source_email_thread_id")
+  scheduledFor          DateTime?              @db.Timestamptz(3) @map("scheduled_for")
+  postedAt              DateTime?              @db.Timestamptz(3) @map("posted_at")
+  quoteDeadlineAt       DateTime?              @db.Timestamptz(3) @map("quote_deadline_at")
+  rateDueAt             DateTime?              @db.Timestamptz(3) @map("rate_due_at")
+  rateSentAt            DateTime?              @db.Timestamptz(3) @map("rate_sent_at")
+  rateSentById          String?                @db.Uuid @map("rate_sent_by_id")
+  clientRatePaise       BigInt?                @map("client_rate_paise")
+  outcome               EnquiryOutcome?
+  reasonId              String?                @db.Uuid @map("reason_id")
+  contractMonths        Int?                   @map("contract_months")
+  contractMonthlyQty    Int?                   @map("contract_monthly_qty")
+  contractStartOn       DateTime?              @db.Date @map("contract_start_on")
+  remarks               String?                @db.Text
+  internalRemarks       String?                @db.Text @map("internal_remarks")
+  version               Int                    @default(1)
+  pausedAt              DateTime?              @db.Timestamptz(3) @map("paused_at")
+  closedAt              DateTime?              @db.Timestamptz(3) @map("closed_at")
+  createdAt             DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt             DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy             String?                @db.Uuid @map("created_by")
+  deletedAt             DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  client                Client                 @relation("Enquiry_client", fields: [clientId], references: [id])
+  clientContact         ClientContact?         @relation("Enquiry_clientContact", fields: [clientContactId], references: [id])
+  branch                Branch                 @relation("Enquiry_branch", fields: [branchId], references: [id])
+  owner                 Employee               @relation("Enquiry_owner", fields: [ownerId], references: [id])
+  sourceEmailThread     EmailThread?           @relation("Enquiry_sourceEmailThread", fields: [sourceEmailThreadId], references: [id])
+  rateSentBy            Employee?              @relation("Enquiry_rateSentBy", fields: [rateSentById], references: [id])
+  reason                ReasonCode?            @relation("Enquiry_reason", fields: [reasonId], references: [id])
+  enquiryLines          EnquiryLine[]          @relation("EnquiryLine_enquiry")
+  placements            Placement[]            @relation("Placement_enquiry")
+  requirementRecipients RequirementRecipient[] @relation("RequirementRecipient_enquiry")
+  quotes                Quote[]                @relation("Quote_enquiry")
+  quoteTokens           QuoteToken[]           @relation("QuoteToken_enquiry")
+  tasks                 Task[]                 @relation("Task_enquiry")
+  waConversations       WaConversation[]       @relation("WaConversation_linkedEnquiry")
+  followUps             FollowUp[]             @relation("FollowUp_enquiry")
+  emailThreads          EmailThread[]          @relation("EmailThread_enquiry")
+
+  @@index([status, branchId])
+  @@index([ownerId, status])
+  @@index([clientId, createdAt(sort: Desc)])
+  @@index([clientContactId])
+  @@index([branchId])
+  @@index([sourceEmailThreadId])
+  @@index([rateSentById])
+  @@index([reasonId])
+  @@map("enquiries")
+}
+
+/// Lane / vehicle line of an enquiry
+model EnquiryLine {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enquiryId       String      @db.Uuid @map("enquiry_id")
+  lineNo          Int         @map("line_no")
+  routeId         String      @db.Uuid @map("route_id")
+  vehicleTypeId   String      @db.Uuid @map("vehicle_type_id")
+  qty             Int
+  material        String?     @db.VarChar(100)
+  weightT         Decimal?    @db.Decimal(8,2) @map("weight_t")
+  loadingAt       DateTime?   @db.Timestamptz(3) @map("loading_at")
+  specialNeeds    String?     @db.Text @map("special_needs")
+  stops           Json?
+  targetRatePaise BigInt?     @map("target_rate_paise")
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt       DateTime    @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy       String?     @db.Uuid @map("created_by")
+  enquiry         Enquiry     @relation("EnquiryLine_enquiry", fields: [enquiryId], references: [id], onDelete: Cascade)
+  route           Route       @relation("EnquiryLine_route", fields: [routeId], references: [id])
+  vehicleType     VehicleType @relation("EnquiryLine_vehicleType", fields: [vehicleTypeId], references: [id])
+  quotes          Quote[]     @relation("Quote_enquiryLine")
+
+  @@unique([enquiryId, lineNo])
+  @@index([routeId])
+  @@index([vehicleTypeId])
+  @@map("enquiry_lines")
+}
+
+/// Vehicle(s) needed at a loading point by a time
+model Placement {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number                String                 @db.VarChar(20) @unique
+  enquiryId             String?                @db.Uuid @map("enquiry_id")
+  clientId              String                 @db.Uuid @map("client_id")
+  branchId              String                 @db.Uuid @map("branch_id")
+  ownerId               String                 @db.Uuid @map("owner_id")
+  routeId               String                 @db.Uuid @map("route_id")
+  vehicleTypeId         String                 @db.Uuid @map("vehicle_type_id")
+  qtyRequired           Int                    @map("qty_required")
+  qtyConfirmed          Int                    @default(0) @map("qty_confirmed")
+  priority              Priority               @default(NORMAL)
+  status                PlacementStatus        @default(DRAFT)
+  loadingAt             DateTime               @db.Timestamptz(3) @map("loading_at")
+  loadingPoint          String?                @db.Text @map("loading_point")
+  unloadingPoint        String?                @db.Text @map("unloading_point")
+  postedAt              DateTime?              @db.Timestamptz(3) @map("posted_at")
+  quoteDeadlineAt       DateTime?              @db.Timestamptz(3) @map("quote_deadline_at")
+  deadlineAt            DateTime               @db.Timestamptz(3) @map("deadline_at")
+  clientRatePaise       BigInt?                @map("client_rate_paise")
+  reasonId              String?                @db.Uuid @map("reason_id")
+  remarks               String?                @db.Text
+  internalRemarks       String?                @db.Text @map("internal_remarks")
+  sourceEmailThreadId   String?                @db.Uuid @map("source_email_thread_id")
+  version               Int                    @default(1)
+  closedAt              DateTime?              @db.Timestamptz(3) @map("closed_at")
+  createdAt             DateTime               @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt             DateTime               @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy             String?                @db.Uuid @map("created_by")
+  deletedAt             DateTime?              @db.Timestamptz(3) @map("deleted_at")
+  enquiry               Enquiry?               @relation("Placement_enquiry", fields: [enquiryId], references: [id])
+  client                Client                 @relation("Placement_client", fields: [clientId], references: [id])
+  branch                Branch                 @relation("Placement_branch", fields: [branchId], references: [id])
+  owner                 Employee               @relation("Placement_owner", fields: [ownerId], references: [id])
+  route                 Route                  @relation("Placement_route", fields: [routeId], references: [id])
+  vehicleType           VehicleType            @relation("Placement_vehicleType", fields: [vehicleTypeId], references: [id])
+  reason                ReasonCode?            @relation("Placement_reason", fields: [reasonId], references: [id])
+  sourceEmailThread     EmailThread?           @relation("Placement_sourceEmailThread", fields: [sourceEmailThreadId], references: [id])
+  placementAllocations  PlacementAllocation[]  @relation("PlacementAllocation_placement")
+  requirementRecipients RequirementRecipient[] @relation("RequirementRecipient_placement")
+  quotes                Quote[]                @relation("Quote_placement")
+  quoteTokens           QuoteToken[]           @relation("QuoteToken_placement")
+  placementTokens       PlacementToken[]       @relation("PlacementToken_placement")
+  tasks                 Task[]                 @relation("Task_placement")
+  rateHistories         RateHistory[]          @relation("RateHistory_placement")
+  waConversations       WaConversation[]       @relation("WaConversation_linkedPlacement")
+  clientFeedbacks       ClientFeedback[]       @relation("ClientFeedback_placement")
+  emailThreads          EmailThread[]          @relation("EmailThread_placement")
+
+  @@index([status, branchId])
+  @@index([ownerId, status])
+  @@index([routeId, vehicleTypeId, createdAt(sort: Desc)])
+  @@index([enquiryId])
+  @@index([clientId])
+  @@index([branchId])
+  @@index([vehicleTypeId])
+  @@index([reasonId])
+  @@index([sourceEmailThreadId])
+  @@map("placements")
+}
+
+/// One row per vehicle line in a placement
+model PlacementAllocation {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  placementId     String           @db.Uuid @map("placement_id")
+  lineNo          Int              @map("line_no")
+  source          AllocationSource
+  vendorId        String?          @db.Uuid @map("vendor_id")
+  vehicleId       String?          @db.Uuid @map("vehicle_id")
+  driverId        String?          @db.Uuid @map("driver_id")
+  quoteId         String?          @db.Uuid @map("quote_id")
+  ratePaise       BigInt?          @map("rate_paise")
+  isInternalRate  Boolean          @default(false) @map("is_internal_rate")
+  status          AllocationStatus @default(PENDING)
+  vehicleRegNo    String?          @db.VarChar(15) @map("vehicle_reg_no")
+  driverName      String?          @db.VarChar(100) @map("driver_name")
+  driverMobile    String?          @db.VarChar(15) @map("driver_mobile")
+  reportingAt     DateTime?        @db.Timestamptz(3) @map("reporting_at")
+  confirmedAt     DateTime?        @db.Timestamptz(3) @map("confirmed_at")
+  confirmedById   String?          @db.Uuid @map("confirmed_by_id")
+  backedOutAt     DateTime?        @db.Timestamptz(3) @map("backed_out_at")
+  backOutReasonId String?          @db.Uuid @map("back_out_reason_id")
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy       String?          @db.Uuid @map("created_by")
+  placement       Placement        @relation("PlacementAllocation_placement", fields: [placementId], references: [id], onDelete: Cascade)
+  vendor          Vendor?          @relation("PlacementAllocation_vendor", fields: [vendorId], references: [id])
+  vehicle         Vehicle?         @relation("PlacementAllocation_vehicle", fields: [vehicleId], references: [id])
+  driver          Driver?          @relation("PlacementAllocation_driver", fields: [driverId], references: [id])
+  quote           Quote?           @relation("PlacementAllocation_quote", fields: [quoteId], references: [id])
+  confirmedBy     Employee?        @relation("PlacementAllocation_confirmedBy", fields: [confirmedById], references: [id])
+  backOutReason   ReasonCode?      @relation("PlacementAllocation_backOutReason", fields: [backOutReasonId], references: [id])
+  placementTokens PlacementToken?  @relation("PlacementToken_allocation")
+  rateHistories   RateHistory[]    @relation("RateHistory_allocation")
+
+  @@unique([placementId, lineNo])
+  @@index([vendorId, status])
+  @@index([vehicleId])
+  @@index([driverId])
+  @@index([quoteId])
+  @@index([confirmedById])
+  @@index([backOutReasonId])
+  @@map("placement_allocations")
+}
+
+/// Who a requirement was distributed to (exactly one of enquiry/placement set)
+model RequirementRecipient {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enquiryId      String?        @db.Uuid @map("enquiry_id")
+  placementId    String?        @db.Uuid @map("placement_id")
+  kind           RecipientKind
+  vendorId       String?        @db.Uuid @map("vendor_id")
+  branchId       String?        @db.Uuid @map("branch_id")
+  employeeId     String?        @db.Uuid @map("employee_id")
+  channel        Channel?
+  rank           Int?
+  matchTrace     Json?          @map("match_trace")
+  contactStatus  ContactStatus  @default(SENT) @map("contact_status")
+  deliveryStatus DeliveryStatus @default(QUEUED) @map("delivery_status")
+  providerMsgId  String?        @db.VarChar(100) @map("provider_msg_id")
+  sentAt         DateTime?      @db.Timestamptz(3) @map("sent_at")
+  deliveredAt    DateTime?      @db.Timestamptz(3) @map("delivered_at")
+  readAt         DateTime?      @db.Timestamptz(3) @map("read_at")
+  openedAt       DateTime?      @db.Timestamptz(3) @map("opened_at")
+  respondedAt    DateTime?      @db.Timestamptz(3) @map("responded_at")
+  addedManually  Boolean        @default(false) @map("added_manually")
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?        @db.Uuid @map("created_by")
+  enquiry        Enquiry?       @relation("RequirementRecipient_enquiry", fields: [enquiryId], references: [id], onDelete: Cascade)
+  placement      Placement?     @relation("RequirementRecipient_placement", fields: [placementId], references: [id], onDelete: Cascade)
+  vendor         Vendor?        @relation("RequirementRecipient_vendor", fields: [vendorId], references: [id])
+  branch         Branch?        @relation("RequirementRecipient_branch", fields: [branchId], references: [id])
+  employee       Employee?      @relation("RequirementRecipient_employee", fields: [employeeId], references: [id])
+
+  @@unique([placementId, vendorId])
+  @@unique([enquiryId, vendorId])
+  @@index([vendorId, createdAt(sort: Desc)])
+  @@index([branchId])
+  @@index([employeeId])
+  @@map("requirement_recipients")
+}
+
+// ======================================================================
+// DOMAIN: quotes - Quotes, revisions, links, tokens
+// ======================================================================
+
+/// Vendor rate for a requirement line
+model Quote {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enquiryId            String?               @db.Uuid @map("enquiry_id")
+  placementId          String?               @db.Uuid @map("placement_id")
+  enquiryLineId        String?               @db.Uuid @map("enquiry_line_id")
+  vendorId             String                @db.Uuid @map("vendor_id")
+  vehicleTypeId        String?               @db.Uuid @map("vehicle_type_id")
+  ratePaise            BigInt                @map("rate_paise")
+  rate2Paise           BigInt?               @map("rate2_paise")
+  qtyAvailable         Int                   @default(1) @map("qty_available")
+  availability         Availability          @default(NOW)
+  availableAt          DateTime?             @db.Timestamptz(3) @map("available_at")
+  validTill            DateTime?             @db.Timestamptz(3) @map("valid_till")
+  remarks              String?               @db.Text
+  source               QuoteSource
+  enteredById          String?               @db.Uuid @map("entered_by_id")
+  isAssisted           Boolean               @default(false) @map("is_assisted")
+  status               QuoteStatus           @default(SUBMITTED)
+  isLate               Boolean               @default(false) @map("is_late")
+  revisionNo           Int                   @default(1) @map("revision_no")
+  benchmark            Json?
+  anomalyFlag          Boolean               @default(false) @map("anomaly_flag")
+  clientRequestId      String?               @db.VarChar(64) @map("client_request_id") @unique
+  receivedAt           DateTime              @db.Timestamptz(3) @default(now()) @map("received_at")
+  lockedAt             DateTime?             @db.Timestamptz(3) @map("locked_at")
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?               @db.Uuid @map("created_by")
+  enquiry              Enquiry?              @relation("Quote_enquiry", fields: [enquiryId], references: [id])
+  placement            Placement?            @relation("Quote_placement", fields: [placementId], references: [id])
+  enquiryLine          EnquiryLine?          @relation("Quote_enquiryLine", fields: [enquiryLineId], references: [id])
+  vendor               Vendor                @relation("Quote_vendor", fields: [vendorId], references: [id])
+  vehicleType          VehicleType?          @relation("Quote_vehicleType", fields: [vehicleTypeId], references: [id])
+  enteredBy            User?                 @relation("Quote_enteredBy", fields: [enteredById], references: [id])
+  placementAllocations PlacementAllocation[] @relation("PlacementAllocation_quote")
+  quoteRevisions       QuoteRevision[]       @relation("QuoteRevision_quote")
+
+  @@index([placementId, status])
+  @@index([enquiryId, status])
+  @@index([vendorId, receivedAt(sort: Desc)])
+  @@index([enquiryLineId])
+  @@index([vehicleTypeId])
+  @@index([enteredById])
+  @@map("quotes")
+}
+
+/// Immutable history of each quote edit
+model QuoteRevision {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quoteId      String       @db.Uuid @map("quote_id")
+  revisionNo   Int          @map("revision_no")
+  ratePaise    BigInt       @map("rate_paise")
+  rate2Paise   BigInt?      @map("rate2_paise")
+  qtyAvailable Int          @map("qty_available")
+  availability Availability
+  availableAt  DateTime?    @db.Timestamptz(3) @map("available_at")
+  remarks      String?      @db.Text
+  source       QuoteSource
+  changedById  String?      @db.Uuid @map("changed_by_id")
+  reason       String?      @db.VarChar(200)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy    String?      @db.Uuid @map("created_by")
+  quote        Quote        @relation("QuoteRevision_quote", fields: [quoteId], references: [id], onDelete: Cascade)
+  changedBy    User?        @relation("QuoteRevision_changedBy", fields: [changedById], references: [id])
+
+  @@unique([quoteId, revisionNo])
+  @@index([changedById])
+  @@map("quote_revisions")
+}
+
+/// Signed single-use quote link / WhatsApp Flow token
+model QuoteToken {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash   String            @db.VarChar(64) @map("token_hash") @unique
+  purpose     QuoteTokenPurpose
+  enquiryId   String?           @db.Uuid @map("enquiry_id")
+  placementId String?           @db.Uuid @map("placement_id")
+  vendorId    String            @db.Uuid @map("vendor_id")
+  expiresAt   DateTime          @db.Timestamptz(3) @map("expires_at")
+  usedAt      DateTime?         @db.Timestamptz(3) @map("used_at")
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy   String?           @db.Uuid @map("created_by")
+  enquiry     Enquiry?          @relation("QuoteToken_enquiry", fields: [enquiryId], references: [id])
+  placement   Placement?        @relation("QuoteToken_placement", fields: [placementId], references: [id])
+  vendor      Vendor            @relation("QuoteToken_vendor", fields: [vendorId], references: [id])
+
+  @@index([vendorId])
+  @@index([enquiryId])
+  @@index([placementId])
+  @@map("quote_tokens")
+}
+
+/// Token for legacy software acceptance (Phase 3)
+model PlacementToken {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  placementId   String               @db.Uuid @map("placement_id")
+  allocationId  String?              @db.Uuid @map("allocation_id") @unique
+  token         String               @db.VarChar(24) @unique
+  status        TokenStatus          @default(ISSUED)
+  issuedAt      DateTime             @db.Timestamptz(3) @default(now()) @map("issued_at")
+  expiresAt     DateTime?            @db.Timestamptz(3) @map("expires_at")
+  consumedAt    DateTime?            @db.Timestamptz(3) @map("consumed_at")
+  legacyRef     String?              @db.VarChar(80) @map("legacy_ref")
+  revokedReason String?              @db.VarChar(200) @map("revoked_reason")
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt     DateTime             @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy     String?              @db.Uuid @map("created_by")
+  placement     Placement            @relation("PlacementToken_placement", fields: [placementId], references: [id])
+  allocation    PlacementAllocation? @relation("PlacementToken_allocation", fields: [allocationId], references: [id])
+
+  @@index([placementId])
+  @@map("placement_tokens")
+}
+
+// ======================================================================
+// DOMAIN: tasks - Tasks, timers, escalation
+// ======================================================================
+
+/// Owned unit of work with a clock
+model Task {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type             TaskType
+  enquiryId        String?          @db.Uuid @map("enquiry_id")
+  placementId      String?          @db.Uuid @map("placement_id")
+  emailThreadId    String?          @db.Uuid @map("email_thread_id")
+  assigneeId       String           @db.Uuid @map("assignee_id")
+  backupId         String?          @db.Uuid @map("backup_id")
+  branchId         String           @db.Uuid @map("branch_id")
+  priority         Priority         @default(NORMAL)
+  status           TaskStatus       @default(OPEN)
+  ackDueAt         DateTime?        @db.Timestamptz(3) @map("ack_due_at")
+  dueAt            DateTime         @db.Timestamptz(3) @map("due_at")
+  acknowledgedAt   DateTime?        @db.Timestamptz(3) @map("acknowledged_at")
+  acknowledgedById String?          @db.Uuid @map("acknowledged_by_id")
+  completedAt      DateTime?        @db.Timestamptz(3) @map("completed_at")
+  escalationLevel  Int              @default(0) @map("escalation_level")
+  overdue          Boolean          @default(false)
+  pausedAt         DateTime?        @db.Timestamptz(3) @map("paused_at")
+  pausedTotalSec   Int              @default(0) @map("paused_total_sec")
+  pauseReasonId    String?          @db.Uuid @map("pause_reason_id")
+  policy           Json
+  timerVersion     Int              @default(1) @map("timer_version")
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?          @db.Uuid @map("created_by")
+  enquiry          Enquiry?         @relation("Task_enquiry", fields: [enquiryId], references: [id])
+  placement        Placement?       @relation("Task_placement", fields: [placementId], references: [id])
+  emailThread      EmailThread?     @relation("Task_emailThread", fields: [emailThreadId], references: [id])
+  assignee         Employee         @relation("Task_assignee", fields: [assigneeId], references: [id])
+  backup           Employee?        @relation("Task_backup", fields: [backupId], references: [id])
+  branch           Branch           @relation("Task_branch", fields: [branchId], references: [id])
+  acknowledgedBy   Employee?        @relation("Task_acknowledgedBy", fields: [acknowledgedById], references: [id])
+  pauseReason      ReasonCode?      @relation("Task_pauseReason", fields: [pauseReasonId], references: [id])
+  taskEscalations  TaskEscalation[] @relation("TaskEscalation_task")
+  taskEvents       TaskEvent[]      @relation("TaskEvent_task")
+  emailPromises    EmailPromise[]   @relation("EmailPromise_task")
+
+  @@index([assigneeId, status, dueAt])
+  @@index([status, dueAt])
+  @@index([branchId, status])
+  @@index([enquiryId])
+  @@index([placementId])
+  @@index([emailThreadId])
+  @@index([backupId])
+  @@index([acknowledgedById])
+  @@index([pauseReasonId])
+  @@map("tasks")
+}
+
+/// One row per escalation level fired
+model TaskEscalation {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId           String           @db.Uuid @map("task_id")
+  level            Int
+  reason           EscalationReason
+  targetEmployeeId String           @db.Uuid @map("target_employee_id")
+  notifiedIds      String[]         @db.Uuid @map("notified_ids")
+  skippedLevels    Json?            @map("skipped_levels")
+  jobId            String           @db.VarChar(80) @map("job_id")
+  firedAt          DateTime         @db.Timestamptz(3) @default(now()) @map("fired_at")
+  acknowledgedAt   DateTime?        @db.Timestamptz(3) @map("acknowledged_at")
+  acknowledgedById String?          @db.Uuid @map("acknowledged_by_id")
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?          @db.Uuid @map("created_by")
+  task             Task             @relation("TaskEscalation_task", fields: [taskId], references: [id], onDelete: Cascade)
+  targetEmployee   Employee         @relation("TaskEscalation_targetEmployee", fields: [targetEmployeeId], references: [id])
+  acknowledgedBy   Employee?        @relation("TaskEscalation_acknowledgedBy", fields: [acknowledgedById], references: [id])
+
+  @@unique([taskId, level])
+  @@index([targetEmployeeId])
+  @@index([acknowledgedById])
+  @@map("task_escalations")
+}
+
+/// Task history
+model TaskEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId    String   @db.Uuid @map("task_id")
+  event     String   @db.VarChar(30)
+  actorId   String?  @db.Uuid @map("actor_id")
+  data      Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  task      Task     @relation("TaskEvent_task", fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+  @@map("task_events")
+}
+
+// ======================================================================
+// DOMAIN: rates - Rate history, aggregates, scorecards
+// ======================================================================
+
+/// Completed placements only; range-partitioned by month on placed_at
+model RateHistory {
+  id            String               @db.Uuid @default(dbgenerated("gen_random_uuid()"))
+  placedAt      DateTime             @db.Timestamptz(3) @map("placed_at")
+  placementId   String               @db.Uuid @map("placement_id")
+  allocationId  String?              @db.Uuid @map("allocation_id")
+  routeId       String               @db.Uuid @map("route_id")
+  vehicleTypeId String               @db.Uuid @map("vehicle_type_id")
+  vendorId      String?              @db.Uuid @map("vendor_id")
+  branchId      String               @db.Uuid @map("branch_id")
+  clientId      String?              @db.Uuid @map("client_id")
+  ratePaise     BigInt               @map("rate_paise")
+  qty           Int                  @default(1)
+  sourceVehicle VehicleSource        @map("source_vehicle")
+  isInternal    Boolean              @default(false) @map("is_internal")
+  placement     Placement            @relation("RateHistory_placement", fields: [placementId], references: [id])
+  allocation    PlacementAllocation? @relation("RateHistory_allocation", fields: [allocationId], references: [id])
+  route         Route                @relation("RateHistory_route", fields: [routeId], references: [id])
+  vehicleType   VehicleType          @relation("RateHistory_vehicleType", fields: [vehicleTypeId], references: [id])
+  vendor        Vendor?              @relation("RateHistory_vendor", fields: [vendorId], references: [id])
+  branch        Branch               @relation("RateHistory_branch", fields: [branchId], references: [id])
+  client        Client?              @relation("RateHistory_client", fields: [clientId], references: [id])
+
+  @@id([id, placedAt])
+  @@index([routeId, vehicleTypeId, placedAt(sort: Desc)])
+  @@index([vendorId, placedAt(sort: Desc)])
+  @@index([placementId])
+  @@index([allocationId])
+  @@index([vehicleTypeId])
+  @@index([branchId])
+  @@index([clientId])
+  @@map("rate_history")
+}
+
+/// Daily branch KPIs; upsert key (date, branch)
+model AggDailyBranch {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date                    DateTime @db.Date
+  branchId                String   @db.Uuid @map("branch_id")
+  enquiriesReceived       Int      @default(0) @map("enquiries_received")
+  enquiriesGoodRate       Int      @default(0) @map("enquiries_good_rate")
+  enquiriesRateSent       Int      @default(0) @map("enquiries_rate_sent")
+  enquiriesRateNotUpdated Int      @default(0) @map("enquiries_rate_not_updated")
+  enquiriesConverted      Int      @default(0) @map("enquiries_converted")
+  placementsRequested     Int      @default(0) @map("placements_requested")
+  placementsPlaced        Int      @default(0) @map("placements_placed")
+  placementsFailed        Int      @default(0) @map("placements_failed")
+  vehiclesOwnFleet        Int      @default(0) @map("vehicles_own_fleet")
+  vehiclesOwner           Int      @default(0) @map("vehicles_owner")
+  vehiclesBroker          Int      @default(0) @map("vehicles_broker")
+  vehiclesBrokerOwner     Int      @default(0) @map("vehicles_broker_owner")
+  tasksCreated            Int      @default(0) @map("tasks_created")
+  tasksBreached           Int      @default(0) @map("tasks_breached")
+  escalations             Int      @default(0)
+  avgAckSec               Int?     @map("avg_ack_sec")
+  avgFirstQuoteSec        Int?     @map("avg_first_quote_sec")
+  emailsReceived          Int      @default(0) @map("emails_received")
+  emailsReplied           Int      @default(0) @map("emails_replied")
+  avgEmailReplySec        Int?     @map("avg_email_reply_sec")
+  messageCostPaise        BigInt   @default(0) @map("message_cost_paise")
+  createdAt               DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt               DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy               String?  @db.Uuid @map("created_by")
+  branch                  Branch   @relation("AggDailyBranch_branch", fields: [branchId], references: [id])
+
+  @@unique([date, branchId])
+  @@index([branchId])
+  @@map("agg_daily_branches")
+}
+
+/// Daily vendor x route x vehicle type performance
+model AggDailyVendorRoute {
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date             DateTime    @db.Date
+  vendorId         String      @db.Uuid @map("vendor_id")
+  routeId          String      @db.Uuid @map("route_id")
+  vehicleTypeId    String      @db.Uuid @map("vehicle_type_id")
+  requirementsSent Int         @default(0) @map("requirements_sent")
+  responded        Int         @default(0)
+  quotes           Int         @default(0)
+  wins             Int         @default(0)
+  trips            Int         @default(0)
+  backedOut        Int         @default(0) @map("backed_out")
+  minRatePaise     BigInt?     @map("min_rate_paise")
+  sumRatePaise     BigInt      @default(0) @map("sum_rate_paise")
+  avgResponseSec   Int?        @map("avg_response_sec")
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime    @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?     @db.Uuid @map("created_by")
+  vendor           Vendor      @relation("AggDailyVendorRoute_vendor", fields: [vendorId], references: [id])
+  route            Route       @relation("AggDailyVendorRoute_route", fields: [routeId], references: [id])
+  vehicleType      VehicleType @relation("AggDailyVendorRoute_vehicleType", fields: [vehicleTypeId], references: [id])
+
+  @@unique([date, vendorId, routeId, vehicleTypeId])
+  @@index([routeId, vehicleTypeId, date])
+  @@index([vendorId])
+  @@index([vehicleTypeId])
+  @@map("agg_daily_vendor_routes")
+}
+
+/// Daily employee KPIs
+model AggDailyEmployee {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date                DateTime @db.Date
+  employeeId          String   @db.Uuid @map("employee_id")
+  branchId            String?  @db.Uuid @map("branch_id")
+  tasksHandled        Int      @default(0) @map("tasks_handled")
+  avgAckSec           Int?     @map("avg_ack_sec")
+  slaBreaches         Int      @default(0) @map("sla_breaches")
+  escalationsReceived Int      @default(0) @map("escalations_received")
+  ratesSentOnTime     Int      @default(0) @map("rates_sent_on_time")
+  enquiriesConverted  Int      @default(0) @map("enquiries_converted")
+  emailsAnswered      Int      @default(0) @map("emails_answered")
+  avgEmailReplySec    Int?     @map("avg_email_reply_sec")
+  createdAt           DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt           DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy           String?  @db.Uuid @map("created_by")
+  employee            Employee @relation("AggDailyEmployee_employee", fields: [employeeId], references: [id])
+  branch              Branch?  @relation("AggDailyEmployee_branch", fields: [branchId], references: [id])
+
+  @@unique([date, employeeId])
+  @@index([employeeId])
+  @@index([branchId])
+  @@map("agg_daily_employees")
+}
+
+/// Funnel counters by dimension; null = all (key via expression index)
+model AggDailyFunnel {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date                DateTime  @db.Date
+  branchId            String?   @db.Uuid @map("branch_id")
+  employeeId          String?   @db.Uuid @map("employee_id")
+  received            Int       @default(0)
+  goodRate            Int       @default(0) @map("good_rate")
+  rateSent            Int       @default(0) @map("rate_sent")
+  rateNotUpdated      Int       @default(0) @map("rate_not_updated")
+  converted           Int       @default(0)
+  placementsRequested Int       @default(0) @map("placements_requested")
+  placed              Int       @default(0)
+  failed              Int       @default(0)
+  lostByReason        Json?     @map("lost_by_reason")
+  createdAt           DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy           String?   @db.Uuid @map("created_by")
+  branch              Branch?   @relation("AggDailyFunnel_branch", fields: [branchId], references: [id])
+  employee            Employee? @relation("AggDailyFunnel_employee", fields: [employeeId], references: [id])
+
+  @@index([date, branchId])
+  @@index([branchId])
+  @@index([employeeId])
+  @@map("agg_daily_funnels")
+}
+
+/// Score snapshot per subject and period
+model Scorecard {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectType ScoreSubject @map("subject_type")
+  subjectId   String       @db.Uuid @map("subject_id")
+  periodType  PeriodType   @map("period_type")
+  periodStart DateTime     @db.Date @map("period_start")
+  score       Decimal      @db.Decimal(5,2)
+  rank        Int?
+  sampleSize  Int          @default(0) @map("sample_size")
+  metrics     Json
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy   String?      @db.Uuid @map("created_by")
+
+  @@unique([subjectType, subjectId, periodType, periodStart])
+  @@map("scorecards")
+}
+
+// ======================================================================
+// DOMAIN: comms - Messaging, WhatsApp inbox, notifications
+// ======================================================================
+
+/// WhatsApp/SMS/email template per language
+model MessageTemplate {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code               String           @db.VarChar(60)
+  language           Language
+  channel            Channel          @default(WHATSAPP)
+  category           TemplateCategory
+  body               String           @db.Text
+  variables          String[]
+  waTemplateName     String?          @db.VarChar(100) @map("wa_template_name")
+  providerTemplateId String?          @db.VarChar(60) @map("provider_template_id")
+  providerStatus     TemplateStatus   @default(DRAFT) @map("provider_status")
+  rejectionReason    String?          @db.VarChar(300) @map("rejection_reason")
+  buttons            Json?
+  flowId             String?          @db.VarChar(60) @map("flow_id")
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy          String?          @db.Uuid @map("created_by")
+  isActive           Boolean          @default(true) @map("is_active")
+  messages           Message[]        @relation("Message_template")
+
+  @@unique([code, language])
+  @@map("message_templates")
+}
+
+/// Every outbound message (all channels) with cost
+model Message {
+  id                       String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  channel                  Channel
+  templateId               String?          @db.Uuid @map("template_id")
+  recipientVendorContactId String?          @db.Uuid @map("recipient_vendor_contact_id")
+  recipientEmployeeId      String?          @db.Uuid @map("recipient_employee_id")
+  recipientAddress         String           @db.VarChar(150) @map("recipient_address")
+  language                 Language         @default(EN)
+  entityType               String?          @db.VarChar(40) @map("entity_type")
+  entityId                 String?          @db.Uuid @map("entity_id")
+  payload                  Json?
+  idempotencyKey           String           @db.VarChar(100) @map("idempotency_key") @unique
+  providerMsgId            String?          @db.VarChar(120) @map("provider_msg_id")
+  status                   DeliveryStatus   @default(QUEUED)
+  attempts                 Int              @default(0)
+  errorCode                String?          @db.VarChar(40) @map("error_code")
+  error                    String?          @db.VarChar(500)
+  billable                 Boolean          @default(false)
+  costCategory             String?          @db.VarChar(20) @map("cost_category")
+  costPaise                BigInt?          @map("cost_paise")
+  fallbackOfId             String?          @db.Uuid @map("fallback_of_id")
+  queuedAt                 DateTime         @db.Timestamptz(3) @default(now()) @map("queued_at")
+  sentAt                   DateTime?        @db.Timestamptz(3) @map("sent_at")
+  deliveredAt              DateTime?        @db.Timestamptz(3) @map("delivered_at")
+  readAt                   DateTime?        @db.Timestamptz(3) @map("read_at")
+  failedAt                 DateTime?        @db.Timestamptz(3) @map("failed_at")
+  createdAt                DateTime         @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt                DateTime         @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy                String?          @db.Uuid @map("created_by")
+  template                 MessageTemplate? @relation("Message_template", fields: [templateId], references: [id])
+  recipientVendorContact   VendorContact?   @relation("Message_recipientVendorContact", fields: [recipientVendorContactId], references: [id])
+  recipientEmployee        Employee?        @relation("Message_recipientEmployee", fields: [recipientEmployeeId], references: [id])
+  fallbackOf               Message?         @relation("Message_fallbackOf", fields: [fallbackOfId], references: [id])
+  messagesAsFallbackOf     Message[]        @relation("Message_fallbackOf")
+  waMessages               WaMessage[]      @relation("WaMessage_message")
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([providerMsgId])
+  @@index([templateId])
+  @@index([recipientVendorContactId])
+  @@index([recipientEmployeeId])
+  @@index([fallbackOfId])
+  @@map("messages")
+}
+
+/// WhatsApp thread with one contact number
+model WaConversation {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phoneNumberId      String             @db.VarChar(30) @map("phone_number_id")
+  contactPhone       String             @db.VarChar(15) @map("contact_phone")
+  vendorId           String?            @db.Uuid @map("vendor_id")
+  vendorContactId    String?            @db.Uuid @map("vendor_contact_id")
+  assignedToId       String?            @db.Uuid @map("assigned_to_id")
+  branchId           String?            @db.Uuid @map("branch_id")
+  status             ConversationStatus @default(NEW)
+  lastInboundAt      DateTime?          @db.Timestamptz(3) @map("last_inbound_at")
+  lastOutboundAt     DateTime?          @db.Timestamptz(3) @map("last_outbound_at")
+  lastMessageAt      DateTime?          @db.Timestamptz(3) @map("last_message_at")
+  unreadCount        Int                @default(0) @map("unread_count")
+  linkedEnquiryId    String?            @db.Uuid @map("linked_enquiry_id")
+  linkedPlacementId  String?            @db.Uuid @map("linked_placement_id")
+  firstResponseDueAt DateTime?          @db.Timestamptz(3) @map("first_response_due_at")
+  firstRespondedAt   DateTime?          @db.Timestamptz(3) @map("first_responded_at")
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy          String?            @db.Uuid @map("created_by")
+  vendor             Vendor?            @relation("WaConversation_vendor", fields: [vendorId], references: [id])
+  vendorContact      VendorContact?     @relation("WaConversation_vendorContact", fields: [vendorContactId], references: [id])
+  assignedTo         Employee?          @relation("WaConversation_assignedTo", fields: [assignedToId], references: [id])
+  branch             Branch?            @relation("WaConversation_branch", fields: [branchId], references: [id])
+  linkedEnquiry      Enquiry?           @relation("WaConversation_linkedEnquiry", fields: [linkedEnquiryId], references: [id])
+  linkedPlacement    Placement?         @relation("WaConversation_linkedPlacement", fields: [linkedPlacementId], references: [id])
+  waMessages         WaMessage[]        @relation("WaMessage_conversation")
+
+  @@unique([phoneNumberId, contactPhone])
+  @@index([status, assignedToId])
+  @@index([lastMessageAt(sort: Desc)])
+  @@index([vendorId])
+  @@index([vendorContactId])
+  @@index([assignedToId])
+  @@index([branchId])
+  @@index([linkedEnquiryId])
+  @@index([linkedPlacementId])
+  @@map("wa_conversations")
+}
+
+/// Individual WhatsApp message
+model WaMessage {
+  id                   String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId       String         @db.Uuid @map("conversation_id")
+  direction            Direction
+  type                 WaMessageType
+  body                 String?        @db.Text
+  mediaFileId          String?        @db.Uuid @map("media_file_id")
+  providerMsgId        String?        @db.VarChar(120) @map("provider_msg_id") @unique
+  replyToProviderMsgId String?        @db.VarChar(120) @map("reply_to_provider_msg_id")
+  status               DeliveryStatus @default(QUEUED)
+  messageId            String?        @db.Uuid @map("message_id")
+  sentById             String?        @db.Uuid @map("sent_by_id")
+  aiExtract            Json?          @map("ai_extract")
+  timestamp            DateTime       @db.Timestamptz(3)
+  createdAt            DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt            DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy            String?        @db.Uuid @map("created_by")
+  conversation         WaConversation @relation("WaMessage_conversation", fields: [conversationId], references: [id], onDelete: Cascade)
+  mediaFile            FileObject?    @relation("WaMessage_mediaFile", fields: [mediaFileId], references: [id])
+  message              Message?       @relation("WaMessage_message", fields: [messageId], references: [id])
+  sentBy               Employee?      @relation("WaMessage_sentBy", fields: [sentById], references: [id])
+
+  @@index([conversationId, timestamp(sort: Desc)])
+  @@index([mediaFileId])
+  @@index([messageId])
+  @@index([sentById])
+  @@map("wa_messages")
+}
+
+/// Canned replies, bilingual
+model QuickReply {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String   @db.VarChar(40)
+  language  Language
+  channel   Channel  @default(WHATSAPP)
+  title     String   @db.VarChar(80)
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?  @db.Uuid @map("created_by")
+  isActive  Boolean  @default(true) @map("is_active")
+
+  @@unique([code, language, channel])
+  @@map("quick_replies")
+}
+
+/// Raw inbound webhook log + dedupe
+model WebhookEvent {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider       String    @db.VarChar(20)
+  eventId        String    @db.VarChar(150) @map("event_id")
+  signatureValid Boolean   @map("signature_valid")
+  payload        Json
+  status         String    @db.VarChar(15) @default("RECEIVED")
+  receivedAt     DateTime  @db.Timestamptz(3) @default(now()) @map("received_at")
+  processedAt    DateTime? @db.Timestamptz(3) @map("processed_at")
+  error          String?   @db.VarChar(500)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?   @db.Uuid @map("created_by")
+
+  @@unique([provider, eventId])
+  @@index([status, receivedAt])
+  @@map("webhook_events")
+}
+
+/// In-app notification inbox
+model Notification {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @db.Uuid @map("user_id")
+  type           String    @db.VarChar(40)
+  titleKey       String    @db.VarChar(80) @map("title_key")
+  params         Json?
+  severity       Severity  @default(INFO)
+  entityType     String?   @db.VarChar(40) @map("entity_type")
+  entityId       String?   @db.Uuid @map("entity_id")
+  requiresAck    Boolean   @default(false) @map("requires_ack")
+  acknowledgedAt DateTime? @db.Timestamptz(3) @map("acknowledged_at")
+  readAt         DateTime? @db.Timestamptz(3) @map("read_at")
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?   @db.Uuid @map("created_by")
+  user           User      @relation("Notification_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+/// Mute non-critical events per channel
+model NotificationPreference {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid @map("user_id")
+  eventType String   @db.VarChar(40) @map("event_type")
+  channel   Channel
+  muted     Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?  @db.Uuid @map("created_by")
+  user      User     @relation("NotificationPreference_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventType, channel])
+  @@map("notification_preferences")
+}
+
+/// Management announcement to staff/partners
+model Announcement {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title             String             @db.VarChar(150)
+  titleHi           String?            @db.VarChar(150) @map("title_hi")
+  body              String             @db.Text
+  bodyHi            String?            @db.Text @map("body_hi")
+  audience          Json
+  publishAt         DateTime           @db.Timestamptz(3) @default(now()) @map("publish_at")
+  expiresAt         DateTime?          @db.Timestamptz(3) @map("expires_at")
+  requireRead       Boolean            @default(false) @map("require_read")
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy         String?            @db.Uuid @map("created_by")
+  announcementReads AnnouncementRead[] @relation("AnnouncementRead_announcement")
+
+  @@map("announcements")
+}
+
+/// Read receipts
+model AnnouncementRead {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  announcementId String       @db.Uuid @map("announcement_id")
+  userId         String       @db.Uuid @map("user_id")
+  readAt         DateTime     @db.Timestamptz(3) @default(now()) @map("read_at")
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?      @db.Uuid @map("created_by")
+  announcement   Announcement @relation("AnnouncementRead_announcement", fields: [announcementId], references: [id], onDelete: Cascade)
+  user           User         @relation("AnnouncementRead_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, userId])
+  @@index([userId])
+  @@map("announcement_reads")
+}
+
+/// Hindi/English help video per screen
+model HelpVideo {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  screenKey String      @db.VarChar(60) @map("screen_key")
+  language  Language
+  title     String      @db.VarChar(120)
+  fileId    String?     @db.Uuid @map("file_id")
+  url       String?     @db.VarChar(300)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime    @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?     @db.Uuid @map("created_by")
+  isActive  Boolean     @default(true) @map("is_active")
+  file      FileObject? @relation("HelpVideo_file", fields: [fileId], references: [id])
+
+  @@unique([screenKey, language])
+  @@index([fileId])
+  @@map("help_videos")
+}
+
+/// Post-placement client rating
+model ClientFeedback {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  placementId String    @db.Uuid @map("placement_id")
+  clientId    String    @db.Uuid @map("client_id")
+  rating      Int
+  comment     String?   @db.Text
+  alertRaised Boolean   @default(false) @map("alert_raised")
+  receivedAt  DateTime  @db.Timestamptz(3) @default(now()) @map("received_at")
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy   String?   @db.Uuid @map("created_by")
+  placement   Placement @relation("ClientFeedback_placement", fields: [placementId], references: [id])
+  client      Client    @relation("ClientFeedback_client", fields: [clientId], references: [id])
+
+  @@index([placementId])
+  @@index([clientId])
+  @@map("client_feedbacks")
+}
+
+/// Follow-up calendar (call-backs, promised rates, renewals)
+model FollowUp {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId   String         @db.Uuid @map("owner_id")
+  clientId  String?        @db.Uuid @map("client_id")
+  enquiryId String?        @db.Uuid @map("enquiry_id")
+  kind      FollowUpKind
+  status    FollowUpStatus @default(OPEN)
+  dueAt     DateTime       @db.Timestamptz(3) @map("due_at")
+  note      String?        @db.Text
+  source    String         @db.VarChar(20) @default("MANUAL")
+  createdAt DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?        @db.Uuid @map("created_by")
+  owner     Employee       @relation("FollowUp_owner", fields: [ownerId], references: [id])
+  client    Client?        @relation("FollowUp_client", fields: [clientId], references: [id])
+  enquiry   Enquiry?       @relation("FollowUp_enquiry", fields: [enquiryId], references: [id])
+
+  @@index([ownerId, status, dueAt])
+  @@index([clientId])
+  @@index([enquiryId])
+  @@map("follow_ups")
+}
+
+// ======================================================================
+// DOMAIN: email - Zoho Mail integration
+// ======================================================================
+
+/// Connected mailbox
+model EmailAccount {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  address           String         @db.VarChar(150) @unique
+  displayName       String?        @db.VarChar(100) @map("display_name")
+  provider          EmailProvider  @default(ZOHO_API)
+  zohoAccountId     String?        @db.VarChar(40) @map("zoho_account_id")
+  dataCentre        String         @db.VarChar(10) @default("in") @map("data_centre")
+  accessTokenEnc    String?        @db.Text @map("access_token_enc")
+  refreshTokenEnc   String?        @db.Text @map("refresh_token_enc")
+  tokenExpiresAt    DateTime?      @db.Timestamptz(3) @map("token_expires_at")
+  imapHost          String?        @db.VarChar(100) @map("imap_host")
+  smtpHost          String?        @db.VarChar(100) @map("smtp_host")
+  passwordEnc       String?        @db.Text @map("password_enc")
+  ownerEmployeeId   String?        @db.Uuid @map("owner_employee_id")
+  branchId          String?        @db.Uuid @map("branch_id")
+  verticalId        String?        @db.Uuid @map("vertical_id")
+  isShared          Boolean        @default(true) @map("is_shared")
+  isActive          Boolean        @default(true) @map("is_active")
+  aiConsent         Boolean        @default(false) @map("ai_consent")
+  autoAck           Boolean        @default(false) @map("auto_ack")
+  defaultSlaMinutes Int            @default(240) @map("default_sla_minutes")
+  syncCursor        Json?          @map("sync_cursor")
+  lastSyncAt        DateTime?      @db.Timestamptz(3) @map("last_sync_at")
+  lastSyncError     String?        @db.VarChar(500) @map("last_sync_error")
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy         String?        @db.Uuid @map("created_by")
+  ownerEmployee     Employee?      @relation("EmailAccount_ownerEmployee", fields: [ownerEmployeeId], references: [id])
+  branch            Branch?        @relation("EmailAccount_branch", fields: [branchId], references: [id])
+  vertical          Vertical?      @relation("EmailAccount_vertical", fields: [verticalId], references: [id])
+  emailThreads      EmailThread[]  @relation("EmailThread_account")
+  emailMessages     EmailMessage[] @relation("EmailMessage_account")
+
+  @@index([ownerEmployeeId])
+  @@index([branchId])
+  @@index([verticalId])
+  @@map("email_accounts")
+}
+
+/// Conversation grouped by Message-ID chain
+model EmailThread {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId        String            @db.Uuid @map("account_id")
+  threadKey        String            @db.VarChar(64) @map("thread_key")
+  subject          String            @db.VarChar(300)
+  clientId         String?           @db.Uuid @map("client_id")
+  vendorId         String?           @db.Uuid @map("vendor_id")
+  enquiryId        String?           @db.Uuid @map("enquiry_id")
+  placementId      String?           @db.Uuid @map("placement_id")
+  assignedToId     String?           @db.Uuid @map("assigned_to_id")
+  status           EmailThreadStatus @default(NEW)
+  urgency          Urgency           @default(NORMAL)
+  aiCategory       AiCategory?       @map("ai_category")
+  summary          String?           @db.Text
+  labels           String[]
+  aiExtract        Json?             @map("ai_extract")
+  slaDueAt         DateTime?         @db.Timestamptz(3) @map("sla_due_at")
+  firstRespondedAt DateTime?         @db.Timestamptz(3) @map("first_responded_at")
+  overdue          Boolean           @default(false)
+  lastMessageAt    DateTime?         @db.Timestamptz(3) @map("last_message_at")
+  messageCount     Int               @default(0) @map("message_count")
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?           @db.Uuid @map("created_by")
+  account          EmailAccount      @relation("EmailThread_account", fields: [accountId], references: [id])
+  client           Client?           @relation("EmailThread_client", fields: [clientId], references: [id])
+  vendor           Vendor?           @relation("EmailThread_vendor", fields: [vendorId], references: [id])
+  enquiry          Enquiry?          @relation("EmailThread_enquiry", fields: [enquiryId], references: [id])
+  placement        Placement?        @relation("EmailThread_placement", fields: [placementId], references: [id])
+  assignedTo       Employee?         @relation("EmailThread_assignedTo", fields: [assignedToId], references: [id])
+  enquiries        Enquiry[]         @relation("Enquiry_sourceEmailThread")
+  placements       Placement[]       @relation("Placement_sourceEmailThread")
+  tasks            Task[]            @relation("Task_emailThread")
+  emailMessages    EmailMessage[]    @relation("EmailMessage_thread")
+  emailPromises    EmailPromise[]    @relation("EmailPromise_thread")
+
+  @@unique([accountId, threadKey])
+  @@index([assignedToId, status, slaDueAt])
+  @@index([lastMessageAt(sort: Desc)])
+  @@index([clientId])
+  @@index([vendorId])
+  @@index([enquiryId])
+  @@index([placementId])
+  @@map("email_threads")
+}
+
+/// Single email (inbound, outbound, draft)
+model EmailMessage {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId         String            @db.Uuid @map("thread_id")
+  accountId        String            @db.Uuid @map("account_id")
+  providerMsgId    String            @db.VarChar(120) @map("provider_msg_id")
+  messageIdHeader  String            @db.VarChar(300) @map("message_id_header")
+  inReplyTo        String?           @db.VarChar(300) @map("in_reply_to")
+  references       String[]
+  direction        Direction
+  fromAddr         String            @db.VarChar(150) @map("from_addr")
+  toAddrs          String[]          @map("to_addrs")
+  ccAddrs          String[]          @map("cc_addrs")
+  bccAddrs         String[]          @map("bcc_addrs")
+  subject          String            @db.VarChar(300)
+  bodyText         String            @db.Text @map("body_text")
+  bodyHtml         String?           @db.Text @map("body_html")
+  folder           String?           @db.VarChar(30)
+  isDraft          Boolean           @default(false) @map("is_draft")
+  sentById         String?           @db.Uuid @map("sent_by_id")
+  aiRequestId      String?           @db.Uuid @map("ai_request_id")
+  occurredAt       DateTime          @db.Timestamptz(3) @map("occurred_at")
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?           @db.Uuid @map("created_by")
+  thread           EmailThread       @relation("EmailMessage_thread", fields: [threadId], references: [id], onDelete: Cascade)
+  account          EmailAccount      @relation("EmailMessage_account", fields: [accountId], references: [id])
+  sentBy           Employee?         @relation("EmailMessage_sentBy", fields: [sentById], references: [id])
+  aiRequest        AiRequest?        @relation("EmailMessage_aiRequest", fields: [aiRequestId], references: [id])
+  emailAttachments EmailAttachment[] @relation("EmailAttachment_message")
+  emailPromises    EmailPromise[]    @relation("EmailPromise_message")
+
+  @@unique([accountId, providerMsgId])
+  @@index([threadId, occurredAt])
+  @@index([messageIdHeader])
+  @@index([sentById])
+  @@index([aiRequestId])
+  @@map("email_messages")
+}
+
+/// Attachment metadata
+model EmailAttachment {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  messageId String       @db.Uuid @map("message_id")
+  fileId    String       @db.Uuid @map("file_id")
+  fileName  String       @db.VarChar(200) @map("file_name")
+  mime      String       @db.VarChar(100)
+  contentId String?      @db.VarChar(100) @map("content_id")
+  createdAt DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?      @db.Uuid @map("created_by")
+  message   EmailMessage @relation("EmailAttachment_message", fields: [messageId], references: [id], onDelete: Cascade)
+  file      FileObject   @relation("EmailAttachment_file", fields: [fileId], references: [id])
+
+  @@index([messageId])
+  @@index([fileId])
+  @@map("email_attachments")
+}
+
+/// Commitment detected in outgoing mail
+model EmailPromise {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId    String?       @db.Uuid @map("thread_id")
+  messageId   String        @db.Uuid @map("message_id")
+  employeeId  String        @db.Uuid @map("employee_id")
+  text        String        @db.VarChar(500)
+  dueAt       DateTime      @db.Timestamptz(3) @map("due_at")
+  status      PromiseStatus @default(OPEN)
+  taskId      String?       @db.Uuid @map("task_id")
+  aiRequestId String?       @db.Uuid @map("ai_request_id")
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy   String?       @db.Uuid @map("created_by")
+  thread      EmailThread?  @relation("EmailPromise_thread", fields: [threadId], references: [id])
+  message     EmailMessage  @relation("EmailPromise_message", fields: [messageId], references: [id])
+  employee    Employee      @relation("EmailPromise_employee", fields: [employeeId], references: [id])
+  task        Task?         @relation("EmailPromise_task", fields: [taskId], references: [id])
+  aiRequest   AiRequest?    @relation("EmailPromise_aiRequest", fields: [aiRequestId], references: [id])
+
+  @@index([threadId])
+  @@index([messageId])
+  @@index([employeeId])
+  @@index([taskId])
+  @@index([aiRequestId])
+  @@map("email_promises")
+}
+
+// ======================================================================
+// DOMAIN: ai - AI logging
+// ======================================================================
+
+/// Every AI call; prompt stored masked/hashed only
+model AiRequest {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  feature          String         @db.VarChar(40)
+  provider         String         @db.VarChar(20)
+  model            String         @db.VarChar(60)
+  userId           String?        @db.Uuid @map("user_id")
+  entityType       String?        @db.VarChar(40) @map("entity_type")
+  entityId         String?        @db.Uuid @map("entity_id")
+  tokensIn         Int            @default(0) @map("tokens_in")
+  tokensOut        Int            @default(0) @map("tokens_out")
+  costPaise        BigInt         @default(0) @map("cost_paise")
+  latencyMs        Int            @default(0) @map("latency_ms")
+  maskedPromptHash String         @db.VarChar(64) @map("masked_prompt_hash")
+  schemaValid      Boolean        @default(true) @map("schema_valid")
+  retries          Int            @default(0)
+  usedFallback     Boolean        @default(false) @map("used_fallback")
+  outcome          AiOutcome      @default(PENDING)
+  errorCode        String?        @db.VarChar(40) @map("error_code")
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy        String?        @db.Uuid @map("created_by")
+  user             User?          @relation("AiRequest_user", fields: [userId], references: [id])
+  emailMessages    EmailMessage[] @relation("EmailMessage_aiRequest")
+  emailPromises    EmailPromise[] @relation("EmailPromise_aiRequest")
+
+  @@index([feature, createdAt])
+  @@index([provider, createdAt])
+  @@index([userId])
+  @@map("ai_requests")
+}
+
+/// Daily AI usage per feature for budget guard
+model AiUsageDaily {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date      DateTime @db.Date
+  feature   String   @db.VarChar(40)
+  provider  String   @db.VarChar(20)
+  calls     Int      @default(0)
+  tokensIn  BigInt   @default(0) @map("tokens_in")
+  tokensOut BigInt   @default(0) @map("tokens_out")
+  costPaise BigInt   @default(0) @map("cost_paise")
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy String?  @db.Uuid @map("created_by")
+
+  @@unique([date, feature, provider])
+  @@map("ai_usage_dailies")
+}
+
+// ======================================================================
+// DOMAIN: platform - Audit, outbox, idempotency, imports, legacy sync
+// ======================================================================
+
+/// Append-only; partitioned by month on at; UPDATE/DELETE revoked
+model AuditLog {
+  id        String      @db.Uuid @default(dbgenerated("gen_random_uuid()"))
+  at        DateTime    @db.Timestamptz(3) @default(now())
+  actorId   String?     @db.Uuid @map("actor_id")
+  actorRole String?     @db.VarChar(40) @map("actor_role")
+  action    AuditAction
+  entity    String      @db.VarChar(40)
+  entityId  String?     @db.Uuid @map("entity_id")
+  branchId  String?     @db.Uuid @map("branch_id")
+  before    Json?
+  after     Json?
+  reason    String?     @db.VarChar(300)
+  ip        String?     @db.VarChar(45)
+  device    String?     @db.VarChar(120)
+  requestId String?     @db.VarChar(40) @map("request_id")
+
+  @@id([id, at])
+  @@index([entity, entityId, at(sort: Desc)])
+  @@index([actorId, at(sort: Desc)])
+  @@map("audit_log")
+}
+
+/// Transactional outbox; dispatcher enqueues to BullMQ
+model Outbox {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topic         String       @db.VarChar(60)
+  aggregateType String       @db.VarChar(40) @map("aggregate_type")
+  aggregateId   String       @db.Uuid @map("aggregate_id")
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  availableAt   DateTime     @db.Timestamptz(3) @default(now()) @map("available_at")
+  dispatchedAt  DateTime?    @db.Timestamptz(3) @map("dispatched_at")
+  error         String?      @db.VarChar(500)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy     String?      @db.Uuid @map("created_by")
+
+  @@index([status, availableAt])
+  @@map("outboxes")
+}
+
+/// Replay protection for POSTs; 24h TTL
+model IdempotencyKey {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope          String   @db.VarChar(60)
+  key            String   @db.VarChar(100)
+  method         String   @db.VarChar(8)
+  path           String   @db.VarChar(200)
+  requestHash    String   @db.VarChar(64) @map("request_hash")
+  responseStatus Int?     @map("response_status")
+  responseBody   Json?    @map("response_body")
+  expiresAt      DateTime @db.Timestamptz(3) @map("expires_at")
+  createdAt      DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy      String?  @db.Uuid @map("created_by")
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+/// Excel import job with validation preview
+model ImportBatch {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type         String       @db.VarChar(30)
+  fileId       String       @db.Uuid @map("file_id")
+  status       ImportStatus @default(UPLOADED)
+  totalRows    Int          @default(0) @map("total_rows")
+  validRows    Int          @default(0) @map("valid_rows")
+  errorRows    Int          @default(0) @map("error_rows")
+  errorFileId  String?      @db.Uuid @map("error_file_id")
+  uploadedById String       @db.Uuid @map("uploaded_by_id")
+  approvedById String?      @db.Uuid @map("approved_by_id")
+  committedAt  DateTime?    @db.Timestamptz(3) @map("committed_at")
+  summary      Json?
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy    String?      @db.Uuid @map("created_by")
+  file         FileObject   @relation("ImportBatch_file", fields: [fileId], references: [id])
+  errorFile    FileObject?  @relation("ImportBatch_errorFile", fields: [errorFileId], references: [id])
+  uploadedBy   User         @relation("ImportBatch_uploadedBy", fields: [uploadedById], references: [id])
+  approvedBy   User?        @relation("ImportBatch_approvedBy", fields: [approvedById], references: [id])
+
+  @@index([type, status])
+  @@index([fileId])
+  @@index([errorFileId])
+  @@index([uploadedById])
+  @@index([approvedById])
+  @@map("import_batches")
+}
+
+/// Phase 3 legacy software sync/file exchange log
+model LegacySyncLog {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  direction     SyncDirection
+  mode          SyncMode
+  entity        String        @db.VarChar(40)
+  status        SyncStatus
+  recordsTotal  Int           @default(0) @map("records_total")
+  recordsOk     Int           @default(0) @map("records_ok")
+  recordsFailed Int           @default(0) @map("records_failed")
+  cursor        String?       @db.VarChar(100)
+  fileName      String?       @db.VarChar(200) @map("file_name")
+  startedAt     DateTime      @db.Timestamptz(3) @default(now()) @map("started_at")
+  finishedAt    DateTime?     @db.Timestamptz(3) @map("finished_at")
+  error         String?       @db.VarChar(500)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy     String?       @db.Uuid @map("created_by")
+
+  @@index([entity, startedAt(sort: Desc)])
+  @@map("legacy_sync_logs")
+}
+
+/// Scheduled report delivery
+model ReportSchedule {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  report     String    @db.VarChar(40)
+  format     String    @db.VarChar(8) @default("xlsx")
+  filters    Json?
+  cron       String    @db.VarChar(60)
+  channel    Channel   @default(EMAIL)
+  recipients Json
+  ownerId    String    @db.Uuid @map("owner_id")
+  isActive   Boolean   @default(true) @map("is_active")
+  lastRunAt  DateTime? @db.Timestamptz(3) @map("last_run_at")
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3) @map("updated_at")
+  createdBy  String?   @db.Uuid @map("created_by")
+  owner      Employee  @relation("ReportSchedule_owner", fields: [ownerId], references: [id])
+
+  @@index([ownerId])
+  @@map("report_schedules")
+}
