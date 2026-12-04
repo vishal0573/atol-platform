@@ -19,7 +19,7 @@ import {
 import { AppException } from '../../common/exceptions/app.exception';
 import { ScopeService } from '../../common/scope/scope.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { RegisterDeviceDto } from './dto/sessions.dto';
+import { RegisterDeviceDto, SetUserActiveDto } from './dto/sessions.dto';
 import { SessionsService } from './sessions.service';
 
 @ApiTags('me')
@@ -105,5 +105,34 @@ export class UserSessionsController {
     await this.requireTarget(actor, userId);
     const devices = await this.sessions.revokeAllSessions(actor, userId, 'REMOTE_LOGOUT_ADMIN');
     return { revokedDevices: devices };
+  }
+
+  @Post('deactivate')
+  @RequirePermissions('access.sessions')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Deactivate a login and sign it out everywhere (administrators; not the last administrator)',
+  })
+  async deactivate(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: SetUserActiveDto,
+  ) {
+    await this.requireTarget(actor, userId);
+    return this.sessions.setUserActive(actor, userId, false, dto.reason);
+  }
+
+  @Post('activate')
+  @RequirePermissions('access.sessions')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Activate a deactivated login (administrators)' })
+  async activate(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: SetUserActiveDto,
+  ) {
+    await this.requireTarget(actor, userId);
+    return this.sessions.setUserActive(actor, userId, true, dto.reason);
   }
 }

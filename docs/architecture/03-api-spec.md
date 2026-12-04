@@ -83,7 +83,7 @@ All strings are trimmed (`@Transform`), `whitelist: true` + `forbidNonWhiteliste
 | Free text | max 2,000 chars (remarks), 150 (names); control characters stripped; HTML not allowed (stored as plain text, escaped on output) |
 | Enums | `@IsEnum`; unknown value = `ENUM` error |
 | Collections | `@ArrayMaxSize` (lines <= 50, recipients <= 500 per call) |
-| Files | MIME sniffed with `file-type` (not trusted from header); allow-list: pdf, xlsx, xls, csv, png, jpg, webp, docx, msg/eml; max 15 MB (attachments), 10 MB (imports), 5 MB (images); AV scan optional via `clamscan` job |
+| Files | MIME sniffed with `file-type` (not trusted from header); allow-list: pdf, xlsx, xls, csv, png, jpg, webp, docx, msg/eml; max 15 MB (attachments), 25 MB (enquiry customer email / RFQ files, M03-US-03), 10 MB (imports), 5 MB (images); AV scan optional via `clamscan` job |
 | Business rules | Run in domain layer, not DTOs: contract/RFQ enquiries cannot be distributed to brokers (`BROKERS_NOT_ALLOWED_FOR_TYPE`); blacklisted entities rejected at every entry point; vehicle number + driver mobile mandatory before `CONFIRMED` (setting `placement.requireVehicleDetails`, Q-07) |
 
 ## 5. Idempotency
@@ -108,7 +108,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /auth/refresh | public | `{refreshToken, deviceId}` -> new token pair (rotation; reuse revokes family) |
 | POST | /auth/logout | auth | `{refreshToken?, allDevices?}` -> 204 |
 | POST | /auth/password/change | auth | `{currentPassword, newPassword}` -> 204 |
-| POST | /auth/password/forgot, /auth/password/reset | public | staff reset by OTP to registered mobile |
+| POST | /auth/password/forgot | public | `{identifier (staff mobile or email)}` -> `200 {challengeId, resendAfterSec, expiresInSec}`. If an ACTIVE, unlocked staff user matches, a 6-digit OTP (purpose `PASSWORD_RESET`) is sent to the user's registered mobile; the answer is the same 200 shape for unknown, vendor, inactive or locked identifiers (no account enumeration). Limits: `THROTTLE_OTP_PER_10MIN` per IP and `OTP_RESENDS_PER_HOUR` per account (429 `OTP_THROTTLED`, `Retry-After`). OTP uses `OTP_TTL_SEC` and `OTP_MAX_ATTEMPTS` |
+| POST | /auth/password/reset | public | `{identifier, code (6 digits), newPassword}` -> `204`. Password policy: 10-128 characters with at least one lower-case letter, one upper-case letter and one digit (422 `VALIDATION_FAILED`, `errors[]` on `newPassword`). Errors: 401 `OTP_INVALID` (wrong code, unknown identifier, no pending code), 401 `OTP_EXPIRED`, 429 `OTP_THROTTLED` (attempts exhausted, 5 per code). On success all refresh tokens and devices of the user are revoked (every session ends), the failed-login counter and lock are cleared, the user gets an in-app notification `password.changed`, and must log in again with the new password. Audit: `UPDATE User` with reason `PASSWORD_RESET_REQUESTED` / `PASSWORD_RESET` (never the code or the password) |
 | GET | /me | auth | profile, roles, permission codes, field groups, data scope (resolved ids), language, feature flags, min app version |
 | PATCH | /me | auth | `{language?, name?}` -> profile |
 | PUT | /me/devices/current | auth | `{fcmToken, appVersion, name}` -> 204 (token refresh) |
@@ -175,6 +176,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET/POST/PATCH/DELETE | /clients/{id}/contacts | clients.view / manage | |
 | GET/POST/PATCH | /reason-codes | masters.view / manage | `?type=` |
 | GET/PATCH | /settings, /settings/{key} | config.manage / config.manage | secrets returned masked; changes audited; Redis-cached |
+| GET/PUT | /escalation-ladder, GET /escalation-ladder/chain?branchId | config.manage | escalation ladder (US-M16-05): PUT validates offsets (422 `OFFSET_ORDER` etc.), 409 `VERSION_CONFLICT` on a stale `expectedVersion`, audited, raises version; chain = branch escalation names from reporting lines |
 | GET/PUT | /feature-flags | config.manage | |
 
 ### 6.5 Supply network (`supply`)
@@ -224,8 +226,11 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST/DELETE | /enquiries/{id}/recipients | enquiries.post | add/remove vendor or branch before/after posting |
 | GET | /enquiries/{id}/quotes | quotes.view_all | grid + benchmarks |
 | GET | /enquiries/{id}/timeline | enquiries.view | tasks, escalations, messages, status changes |
-| POST | /enquiries/duplicate-check | enquiries.create | `{clientId, routeId, vehicleTypeId, date}` -> likely duplicates |
-| POST | /enquiries/{id}/copy | enquiries.create | new DRAFT |
+| POST | /enquiries/duplicate-check | enquiries.create | `{clientId, routeId, vehicleTypeId, date}` -> `{data: likely duplicates in scope, hidden: count outside scope}` (same client, open status, same route and vehicle type, loading within 12 h of the date) |
+| POST | /enquiries/{id}/copy | enquiries.create | new DRAFT with every field except dates (loading, quote deadline, contract start), status, quotes, recipients and attachments; needs `Idempotency-Key`; an enquiry outside the caller scope is 404; a caller who only sees it as a recipient branch gets the copy in their home branch |
+| POST | /enquiries/attachments | enquiries.create | multipart `file` (PDF, XLSX, XLS, DOCX, MSG, EML, JPG, PNG; up to 25 MB; content sniffed) -> `{id, fileName, mime, sizeBytes}`; pass the id in `attachmentFileIds`; an id can be claimed only by the user who uploaded it |
+| GET | /enquiries/{id}/attachments/{fileId}/link | enquiries.view | scope-checked signed, expiring download link (audited); 404 outside scope, 403 for partners |
+| DELETE | /enquiries/{id}/attachments/{fileId} | enquiries.create | removes the file from an editable enquiry (soft delete, audited) |
 | POST | /enquiries/parse | enquiries.create | `{text|fileId}` -> AI-filled draft (`wa.extract/ email.triage` path; never saved) |
 
 ### 6.7 Placements (`placements`)
@@ -365,6 +370,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /messages | wa.report | delivery log; filter `channel,status,entity,from,to` |
 | GET | /messages/{id} | wa.report | |
 | POST | /messages/{id}/retry | wa.reply | |
+| POST | /messages/{id}/seen | signed in | 204, idempotent. The recipient's own push only (404 otherwise); sets READ and cancels the waiting WhatsApp copy (D-87) |
 | GET | /messages/cost-summary | wa.report | budget vs usage |
 | GET | /wa/conversations | wa.inbox | cursor; `status,assignedTo=me,branchId,unread=true,q`; row has `windowOpen` (<24h since `lastInboundAt`) and SLA clock |
 | GET | /wa/conversations/{id} | wa.inbox | with linked vendor/requirement |

@@ -69,3 +69,30 @@ export async function logout(): Promise<void> {
     useAuthStore.getState().clear();
   }
 }
+
+export interface PasswordForgotResult {
+  challengeId: string;
+  resendAfterSec: number;
+  expiresInSec: number;
+}
+
+const noRefresh = { skipAuthRefresh: true } as AxiosAuthRefreshRequestConfig;
+
+/** POST /auth/password/forgot: always 200, the same shape for every identifier (no account enumeration). */
+export async function requestPasswordReset(identifier: string): Promise<PasswordForgotResult> {
+  const { data } = await api.post<PasswordForgotResult>(
+    '/auth/password/forgot',
+    { identifier },
+    noRefresh,
+  );
+  return data;
+}
+
+/** POST /auth/password/reset: 204 on success; every session of the user is ended server-side. */
+export async function resetPassword(input: {
+  identifier: string;
+  code: string;
+  newPassword: string;
+}): Promise<void> {
+  await api.post('/auth/password/reset', input, noRefresh);
+}

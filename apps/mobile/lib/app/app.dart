@@ -2,6 +2,7 @@ import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/l10n/locale_controller.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/atol_theme.dart';
+import 'package:atol_mobile/features/auth/presentation/biometric_gate.dart';
 import 'package:atol_mobile/features/notifications/application/push_providers.dart';
 import 'package:atol_mobile/features/profile/application/app_startup.dart';
 import 'package:atol_mobile/features/update/presentation/upgrade_required_screen.dart';
@@ -43,7 +44,7 @@ class AtolApp extends ConsumerWidget {
           ),
           child: upgrade != null
               ? UpgradeRequiredScreen(info: upgrade)
-              : child!,
+              : BiometricGate(child: child!),
         );
       },
     );

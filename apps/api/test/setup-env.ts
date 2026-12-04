@@ -9,6 +9,7 @@ process.env['NODE_ENV'] = 'test';
 process.env['LOG_LEVEL'] = process.env['E2E_LOG'] ?? 'silent';
 // many tests sign in from one IP: keep the login throttle out of the way
 process.env['THROTTLE_LOGIN_PER_MIN'] = '1000';
+process.env['THROTTLE_OTP_PER_10MIN'] = '1000';
 // queues of the e2e run must not be consumed by a dev API sharing the same Redis
 // per test file (setup files run once per file): with --runInBand every suite shares one process, and a job left queued
 // by one suite (e.g. a requirement's WhatsApp fan-out) must not be delivered while the next suite counts its sends

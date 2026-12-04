@@ -180,5 +180,11 @@
       "title": "Low rating from {{client}}",
       "body": "{{client}} rated placement {{placement}} {{rating}} out of 5. Please follow up."
     }
+  },
+  "password": {
+    "changed": {
+      "title": "Your password was changed",
+      "body": "Your ATOL password was just reset using an OTP. If this was not you, contact your administrator now."
+    }
   }
 }

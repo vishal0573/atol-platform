@@ -1,7 +1,7 @@
 import { EditOutlined, SendOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, Descriptions, Input, Modal, Space, Typography } from 'antd';
+import { Alert, Button, Card, Descriptions, Input, List, Modal, Space, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -19,13 +19,24 @@ import { DateTimeInput } from './fields';
 import { applyDemandErrors } from './formErrors';
 import { RecipientReview } from './RecipientReview';
 import { EnquiryStatus, routeSummary } from './shared';
+import type { EnquiryStatus as EnquiryStatusCode } from './api';
 import { FormField } from '@/components/Form';
 import { z } from 'zod';
 import dayjs from 'dayjs';
 
+interface DuplicateItem {
+  id: string;
+  number: string;
+  status: EnquiryStatusCode;
+  owner: string;
+}
+
 interface PendingConfirm {
   warnings: string[];
   duplicates: string[];
+  items: DuplicateItem[];
+  /** Duplicates the user may not open (outside the data scope): only counted. */
+  hidden: number;
 }
 
 /** W-ENQ-05: review the matched recipients, take people out, then post now or schedule. */
@@ -93,8 +104,12 @@ function PostReview({ enquiry }: { enquiry: Enquiry }) {
         const duplicates = Array.isArray(err.params['duplicates'])
           ? (err.params['duplicates'] as string[])
           : [];
+        const items = Array.isArray(err.params['duplicateItems'])
+          ? (err.params['duplicateItems'] as DuplicateItem[])
+          : [];
+        const hidden = Number(err.params['duplicatesHidden'] ?? 0) || 0;
         setReason('');
-        setPending({ warnings, duplicates });
+        setPending({ warnings, duplicates, items, hidden });
         return;
       }
       setPostError(applyDemandErrors(null, e).messages);
@@ -268,9 +283,47 @@ function PostReview({ enquiry }: { enquiry: Enquiry }) {
           ))}
           {needsDup && (
             <>
-              {pending && pending.duplicates.length > 0 && (
-                <Typography.Text>
-                  {t('enq.confirm.similar', { numbers: pending.duplicates.join(', ') })}
+              {pending && pending.items.length > 0 ? (
+                <List
+                  size="small"
+                  bordered
+                  aria-label={t('enq.duplicate.list')}
+                  dataSource={pending.items}
+                  renderItem={(d) => (
+                    <List.Item
+                      key={d.id}
+                      actions={[
+                        <Link key="open" to={`/enquiries/${d.id}`} target="_blank" rel="noreferrer">
+                          {t('enq.duplicate.open_existing')}
+                        </Link>,
+                      ]}
+                    >
+                      <Space wrap>
+                        <Typography.Text strong>{d.number}</Typography.Text>
+                        <EnquiryStatus
+                          e={{
+                            status: d.status,
+                            flags: { rateNotUpdated: false, rateSentLate: false },
+                          }}
+                        />
+                        <Typography.Text type="secondary">
+                          {t('enq.duplicate.owner', { name: d.owner })}
+                        </Typography.Text>
+                      </Space>
+                    </List.Item>
+                  )}
+                />
+              ) : (
+                pending &&
+                pending.duplicates.length > 0 && (
+                  <Typography.Text>
+                    {t('enq.confirm.similar', { numbers: pending.duplicates.join(', ') })}
+                  </Typography.Text>
+                )
+              )}
+              {pending && pending.hidden > 0 && (
+                <Typography.Text type="secondary">
+                  {t('enq.duplicate.hidden', { count: pending.hidden })}
                 </Typography.Text>
               )}
               <label htmlFor="dup-reason">{t('enq.confirm.reason_label')}</label>

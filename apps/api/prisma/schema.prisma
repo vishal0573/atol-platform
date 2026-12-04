@@ -71,6 +71,7 @@ enum OtpPurpose {
   LOGIN
   STAFF_2FA
   REVERIFY
+  PASSWORD_RESET
 }
 
 enum ApprovalType {

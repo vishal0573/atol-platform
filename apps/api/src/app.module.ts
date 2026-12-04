@@ -25,6 +25,7 @@ import { HealthModule } from './health/health.module';
 import { AccessAdminModule } from './modules/access/access-admin.module';
 import { AdminQueuesModule } from './modules/admin-queues/admin-queues.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ApprovalsModule } from './modules/approvals/approvals.module';
 import { BlacklistModule } from './modules/blacklist/blacklist.module';
 import { EscalationModule } from './modules/escalation/escalation.module';
 import { TasksModule } from './modules/tasks/tasks.module';
@@ -183,6 +184,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     LegacyModule,
     AiModule,
     BlacklistModule,
+    ApprovalsModule,
     AdminQueuesModule,
     AuditQueryModule,
     AnalyticsModule,

@@ -45,6 +45,8 @@ export const NOTIFICATION_TYPES = {
   'doc.expiring': { mutable: true },
   'wa.rate_draft': { mutable: true },
   'maps.alert': { mutable: false },
+  // D-86
+  'password.changed': { mutable: false },
 } as const;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;

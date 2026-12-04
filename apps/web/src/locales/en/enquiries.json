@@ -14,7 +14,9 @@
       "close": "Close",
       "reopen": "Reopen",
       "cancel": "Cancel enquiry",
-      "cancel_confirm": "Cancel enquiry"
+      "cancel_confirm": "Cancel enquiry",
+      "copy": "Copy",
+      "copy_named": "Copy enquiry {{number}}"
     },
     "list": {
       "title": "Enquiries",
@@ -63,7 +65,8 @@
       "remarks": "Remarks",
       "summary": "Short summary",
       "internal_remarks": "Internal remarks",
-      "reason": "Reason"
+      "reason": "Reason",
+      "actions": "Actions"
     },
     "type": {
       "SINGLE": "Single vehicle",
@@ -137,7 +140,7 @@
       "remove": "Remove",
       "remove_line": "Remove route {{n}}",
       "use_rfq": "Too many routes. Use a large (RFQ) enquiry with the customer file attached.",
-      "attach_note": "The customer email or RFQ file must be attached before posting. File upload is being added; until then the enquiry is saved as a draft.",
+      "attach_note": "The customer email or RFQ file must be attached before the enquiry can be posted.",
       "deadline_help": "Leave empty to use the standard time for this branch.",
       "internal_help": "Never shown to brokers.",
       "save_review": "Save and choose who gets it",
@@ -148,7 +151,12 @@
     },
     "duplicate": {
       "title": "A similar enquiry already exists",
-      "body": "Same client, route, vehicle and day. Check before you continue:"
+      "body": "Same client, route, vehicle and day. Check before you continue:",
+      "list": "Similar enquiries",
+      "open_existing": "Open existing",
+      "owner": "Owner: {{name}}",
+      "hidden_one": "One more similar enquiry is in a branch you cannot open.",
+      "hidden_other": "{{count}} more similar enquiries are in branches you cannot open."
     },
     "post": {
       "title": "Who gets this enquiry",
@@ -189,7 +197,7 @@
     "confirm": {
       "title": "Please confirm",
       "post_anyway": "Post anyway",
-      "go_back": "Go back",
+      "go_back": "Cancel",
       "similar": "Similar: {{numbers}}",
       "reason_label": "Why post it again?"
     },
@@ -233,7 +241,8 @@
       "lines": "Routes and vehicles",
       "recipients": "Recipients",
       "placements": "Placements ({{count}})",
-      "timeline": "Timeline"
+      "timeline": "Timeline",
+      "attachments": "Attachments ({{count}})"
     },
     "lines": {
       "none": "No routes on this enquiry. See the attached file.",
@@ -329,6 +338,28 @@
       "start_past": "The start date cannot be in the past.",
       "weight": "Weight must be between 0.1 and 60 tonne.",
       "convert_none": "Enter at least one vehicle to place."
+    },
+    "copy": {
+      "done": "Copied as draft {{number}}. Fill in the dates and check it."
+    },
+    "attach": {
+      "title": "Customer email or RFQ",
+      "choose": "Choose file",
+      "help": "PDF, Excel, Word, Outlook mail, JPG or PNG. Up to {{max}} MB each.",
+      "required": "Attach the customer email or RFQ",
+      "uploading": "Uploading...",
+      "attached": "Attached",
+      "not_uploaded": "Not uploaded",
+      "remove": "Remove",
+      "remove_named": "Remove {{name}}",
+      "remove_confirm": "Remove this file from the enquiry?",
+      "wait": "Wait for the file upload to finish, then save.",
+      "err_type": "This file type is not allowed. Use {{types}}.",
+      "err_size": "The file is larger than {{max}} MB.",
+      "err_empty": "The file is empty.",
+      "download": "Download",
+      "download_named": "Download {{name}}",
+      "none": "No file is attached to this enquiry."
     }
   }
 }

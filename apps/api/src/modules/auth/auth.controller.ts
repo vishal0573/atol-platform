@@ -12,11 +12,14 @@ import {
   LogoutDto,
   OtpRequestDto,
   OtpVerifyDto,
+  PasswordForgotDto,
+  PasswordResetDto,
   RefreshDto,
   UpdateMeDto,
 } from './dto/auth.dto';
 import { MeService } from './me.service';
 import { OtpService } from './otp.service';
+import { PasswordResetService } from './password-reset.service';
 
 const ctxOf = (req: Request): ClientContext => ({
   ip: req.ip,
@@ -30,6 +33,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly otp: OtpService,
+    private readonly reset: PasswordResetService,
   ) {}
 
   @Post('login')
@@ -56,6 +60,28 @@ export class AuthController {
   @ApiOperation({ summary: 'Partner OTP verify; returns tokens (90-day refresh)' })
   otpVerify(@Body() dto: OtpVerifyDto, @Req() req: Request) {
     return this.otp.verify(dto, ctxOf(req));
+  }
+
+  @Post('password/forgot')
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { limit: () => throttleLimits.otpRequest, ttl: 600_000 } })
+  @ApiOperation({
+    summary: 'Staff password reset: send an OTP (always 200; no account enumeration)',
+  })
+  passwordForgot(@Body() dto: PasswordForgotDto, @Req() req: Request) {
+    return this.reset.forgot(dto, ctxOf(req));
+  }
+
+  @Post('password/reset')
+  @Public()
+  @HttpCode(204)
+  @Throttle({ default: { limit: () => throttleLimits.login, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Staff password reset: identifier + OTP + new password; ends all sessions',
+  })
+  async passwordReset(@Body() dto: PasswordResetDto, @Req() req: Request): Promise<void> {
+    await this.reset.reset(dto, ctxOf(req));
   }
 
   @Post('refresh')

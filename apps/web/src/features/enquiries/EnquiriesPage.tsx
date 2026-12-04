@@ -1,4 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons';
+import { CopyOutlined, PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { Button, Checkbox, Input, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,7 @@ import {
   useEnquiryList,
   type Enquiry,
 } from './api';
+import { useCopyAndEdit } from './copy';
 import { useRequirementLive } from './live';
 import { ClientSelect } from './pickers';
 import { EnquiryStatus, PriorityTag, routeSummary } from './shared';
@@ -27,6 +28,7 @@ export default function EnquiriesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const canCreate = usePermission('enquiries.create');
+  const copier = useCopyAndEdit();
   const lp = useListParams();
   const branches = useBranchLookup();
   const { connected } = useRequirementLive();
@@ -78,6 +80,28 @@ export default function EnquiriesPage() {
     },
     { key: 'branch', title: t('enq.field.branch'), priority: 3, render: (e) => e.branch.name },
     { key: 'owner', title: t('enq.field.owner'), priority: 3, render: (e) => e.owner.name },
+    ...(canCreate
+      ? [
+          {
+            key: 'actions',
+            title: t('enq.field.actions'),
+            render: (e: Enquiry) => (
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                disabled={copier.pending}
+                aria-label={t('enq.action.copy_named', { number: e.number })}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  void copier.copy(e.id);
+                }}
+              >
+                {t('enq.action.copy')}
+              </Button>
+            ),
+          } satisfies AdminColumn<Enquiry>,
+        ]
+      : []),
   ];
 
   const newButton = canCreate ? (

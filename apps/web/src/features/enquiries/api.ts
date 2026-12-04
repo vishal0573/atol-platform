@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
 import { api } from '@/api/axios';
+import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { absoluteLink } from '@/features/documents/api';
 import { fetchPage, type ListParams, type Page } from '@/features/masters/api';
 
 export const ENQUIRY_TYPES = ['SINGLE', 'MULTIPLE', 'RFQ', 'CONTRACT'] as const;
@@ -56,6 +58,13 @@ export interface EnquiryLine {
   remainingQty: number;
 }
 
+export interface EnquiryAttachment {
+  id: string;
+  fileName: string;
+  mime: string;
+  sizeBytes: number;
+}
+
 export interface PlacementRef {
   id: string;
   number: string;
@@ -101,6 +110,8 @@ export interface Enquiry {
   convertedQty: number;
   remainingQty: number;
   flags: { rateNotUpdated: boolean; rateSentLate: boolean };
+  /** The customer email / RFQ files (the detail endpoint only). */
+  attachments?: EnquiryAttachment[];
   /** State machine actions allowed now: the UI shows buttons from this list only. */
   actions: string[];
   createdAt: string;
@@ -302,6 +313,55 @@ export const useResolveRoute = () => {
     },
   });
 };
+
+/** Same rules as the API: PDF, Excel, Word, Outlook mail, JPG, PNG up to 25 MB (the API still sniffs the content). */
+export const ATTACHMENT_EXT = [
+  '.pdf',
+  '.xlsx',
+  '.xls',
+  '.docx',
+  '.msg',
+  '.eml',
+  '.jpg',
+  '.jpeg',
+  '.png',
+] as const;
+export const ATTACHMENT_MAX_MB = 25;
+
+export async function uploadEnquiryAttachment(
+  file: File,
+  onProgress?: (pct: number) => void,
+): Promise<EnquiryAttachment> {
+  const fd = new FormData();
+  fd.append('file', file);
+  return (
+    await api.post<EnquiryAttachment>('/enquiries/attachments', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120_000,
+      onUploadProgress: (e) => onProgress?.(e.total ? Math.round((e.loaded / e.total) * 100) : 0),
+    })
+  ).data;
+}
+
+export async function removeEnquiryAttachment(enquiryId: string, fileId: string): Promise<void> {
+  await api.delete(`/enquiries/${enquiryId}/attachments/${fileId}`);
+}
+
+/** Asks for a short-lived signed link (scope checked and audited on the server) and returns it as an absolute URL. */
+export async function attachmentUrl(enquiryId: string, fileId: string): Promise<string> {
+  const { data } = await api.get<{ url: string }>(
+    `/enquiries/${enquiryId}/attachments/${fileId}/link`,
+  );
+  return absoluteLink(data.url);
+}
+
+/** Copy previous (US-M03-09): a new DRAFT with everything except dates, status and quotes. */
+export const useCopyEnquiry = () =>
+  useIdempotentMutation<string, Enquiry>({
+    mutationFn: async (id, config) =>
+      (await api.post<Enquiry>(`/enquiries/${id}/copy`, {}, config)).data,
+    invalidate: [demandKeys.enquiries as unknown as string[]],
+  });
 
 export interface DuplicateHit {
   id: string;

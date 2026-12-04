@@ -48,6 +48,16 @@ export const PUBLIC_ROUTES: Record<string, PublicSpec> = {
       deviceId: 'idor-dev',
     },
   },
+  'POST /api/v1/auth/password/forgot': {
+    why: 'Staff password reset step 1: always 200 with a challenge for any identifier (no account enumeration); the OTP only goes to the registered mobile of an active staff user.',
+    expect: [200],
+    body: { identifier: `idor-nobody-${Math.floor(Math.random() * 1e9)}@atol.test` },
+  },
+  'POST /api/v1/auth/password/reset': {
+    why: 'Staff password reset step 2: an unknown identifier or code must not change any password (401); attempts are counted per challenge.',
+    expect: [401],
+    body: { identifier: 'idor-nobody@atol.test', code: '123456', newPassword: 'Idor-Pass-12345' },
+  },
   'POST /api/v1/auth/otp/verify': {
     why: 'Unknown challenge must not authenticate.',
     expect: [401, 400],

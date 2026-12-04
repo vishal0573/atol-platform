@@ -118,3 +118,30 @@ describe('isVersionAllowed', () => {
     expect(isVersionAllowed(undefined, '0.0.0')).toBe(true);
   });
 });
+
+describe('escalation ladder setting', () => {
+  const def = () => SETTING_DEFS.get('escalation.ladder')!;
+  const seed = () => structuredClone(def().default) as any;
+
+  it('exists with the seed as default and raises the version on every save', () => {
+    expect(def().schema.safeParse(def().default).success).toBe(true);
+    const norm = (n: unknown, p?: unknown) => def().normalize!(n, p) as { version: number };
+    expect(norm(seed(), undefined).version).toBe(1);
+    expect(norm({ ...seed(), version: 1 }, { ...seed(), version: 4 }).version).toBe(5);
+  });
+
+  it('rejects out-of-order offsets with a field error code', () => {
+    const v = seed();
+    v.profiles[0].steps[2].offsetMin = 10;
+    const r = def().schema.safeParse(v);
+    expect(r.success).toBe(false);
+    const errs = toFieldErrors('escalation.ladder', r.success ? [] : r.error.issues);
+    expect(errs).toEqual([
+      {
+        field: 'escalation.ladder.profiles.0.steps.2.offsetMin',
+        code: 'OFFSET_ORDER',
+        params: { after: 20 },
+      },
+    ]);
+  });
+});

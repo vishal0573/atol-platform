@@ -22,6 +22,7 @@ describe('RequirementMessagingAdapter', () => {
     rows: unknown[],
     enqueueMany: jest.Mock,
     env: Record<string, unknown> = { PUSH_ENABLED: true, MESSAGING_FIRST_WAVE: 20 },
+    delayMin = 5,
   ) => {
     const prisma = {
       requirementRecipient: { findMany: jest.fn().mockResolvedValue(rows) },
@@ -30,6 +31,7 @@ describe('RequirementMessagingAdapter', () => {
       prisma,
       { enqueueMany } as unknown as MessagingService,
       { get: (k: string) => env[k] } as never,
+      { get: jest.fn().mockResolvedValue(delayMin) } as never,
     );
   };
   const msg = {
@@ -124,6 +126,61 @@ describe('RequirementMessagingAdapter', () => {
       expect(p.slice(0, 5)).toEqual(Array(5).fill(FIRST_WAVE_PRIORITY));
       expect(p.slice(5)).toEqual(Array(25).fill(TAIL_PRIORITY));
       expect(FIRST_WAVE_PRIORITY).toBeLessThan(TAIL_PRIORITY);
+    });
+  });
+
+  describe('push first, WhatsApp follows (M08)', () => {
+    /** First call: the push; second call: the WhatsApp copies. */
+    const run = async (priority: string, delayMin = 5, reason = 'POST') => {
+      const enqueueMany = jest
+        .fn()
+        .mockResolvedValueOnce([{ messageId: 'push1', status: 'QUEUED', duplicate: false }])
+        .mockResolvedValue([]);
+      await build(
+        [withApp(1, [{ id: 'd1' }])],
+        enqueueMany,
+        undefined,
+        delayMin,
+      ).enqueueRequirement({ ...(msg as object), priority, reason } as never);
+      return enqueueMany;
+    };
+
+    it('normal: queues a delayed WhatsApp copy keyed by the push id, first-wave priority', async () => {
+      const enqueueMany = await run('NORMAL');
+      expect(enqueueMany).toHaveBeenCalledTimes(2);
+      expect(enqueueMany.mock.calls[1][0]).toEqual([
+        expect.objectContaining({
+          channel: 'WHATSAPP',
+          idempotencyKey: 'pushfb:push1',
+          delayMs: 5 * 60_000,
+          priority: FIRST_WAVE_PRIORITY,
+          templateCode: 'requirement_new',
+          payload: expect.objectContaining({ followUpOf: 'push1', requireOpen: true }),
+        }),
+      ]);
+    });
+
+    it('urgent and critical: both at once (no delay)', async () => {
+      for (const p of ['URGENT', 'CRITICAL']) {
+        const copy = (await run(p)).mock.calls[1][0][0];
+        expect(copy.delayMs).toBeUndefined();
+        expect(copy.idempotencyKey).toBe('pushfb:push1');
+      }
+    });
+
+    it('a delay of 0 sends both at once for normal requirements too', async () => {
+      expect((await run('NORMAL', 0)).mock.calls[1][0][0].delayMs).toBeUndefined();
+    });
+
+    it('a cancellation copy is not held back when the requirement is closed', async () => {
+      const copy = (await run('NORMAL', 5, 'CANCEL')).mock.calls[1][0][0];
+      expect(copy.payload.requireOpen).toBeUndefined();
+    });
+
+    it('WhatsApp-only vendors and staff get no follow-up copy', async () => {
+      const enqueueMany = jest.fn().mockResolvedValue([]);
+      await build([recipient(1)], enqueueMany).enqueueRequirement(msg);
+      expect(enqueueMany).toHaveBeenCalledTimes(1);
     });
   });
 });

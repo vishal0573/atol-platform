@@ -78,6 +78,8 @@ export const envSchema = z
     // Messaging (ATOL-321). Provider flags are off by default: the dev LogProvider records to `messages` instead.
     WORKERS_ENABLED: z.preprocess(emptyToUndefined, bool.optional()),
     PUSH_ENABLED: bool.default(false),
+    /** Firebase service-account JSON file; read lazily by the FCM provider, only when PUSH_ENABLED=true. Never committed. */
+    FIREBASE_SERVICE_ACCOUNT_PATH: optStr,
     WHATSAPP_ENABLED: bool.default(false),
     SMS_ENABLED: bool.default(false),
     // WhatsApp Cloud API (ATOL-421..425). Everything WhatsApp (send, webhooks, Flows) is off unless WHATSAPP_ENABLED.

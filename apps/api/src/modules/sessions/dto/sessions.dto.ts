@@ -24,3 +24,12 @@ export class RegisterDeviceDto {
   @MaxLength(80)
   name?: string;
 }
+
+export class SetUserActiveDto {
+  @ApiPropertyOptional({ description: 'Mandatory (5+ characters) when deactivating' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(300)
+  reason?: string;
+}

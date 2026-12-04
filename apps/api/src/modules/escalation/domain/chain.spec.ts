@@ -1,4 +1,4 @@
-import { ChainPerson, mergeChain, pickTarget } from './chain';
+import { ChainPerson, mergeChain, pickTarget, pickTargets } from './chain';
 
 const p = (employeeId: string, levelRank: number): ChainPerson => ({
   employeeId,
@@ -96,5 +96,67 @@ describe('escalation target selection', () => {
   it('a branch-head fallback fills a vacant Branch Manager rank for level 1', () => {
     const chain = mergeChain([p('rm', 7)], [p('branch-head', 8)]);
     expect(pickTarget(chain, 8, none).person?.employeeId).toBe('branch-head');
+  });
+});
+
+describe('ladder step with several recipient levels (Critical)', () => {
+  const chain = mergeChain(
+    [p('bm', 8), p('rm', 7), p('zh', 6), p('gm', 5), p('vp', 4), p('dir', 2), p('md', 1)],
+    [],
+  );
+  const critical = [
+    { rank: 5, channels: ['PUSH' as const] },
+    { rank: 4, channels: ['PUSH' as const] },
+    { rank: 2, channels: ['PUSH' as const, 'WHATSAPP' as const] },
+  ];
+
+  it('tells GM, VP and the added Director, the Director by push and WhatsApp', () => {
+    const r = pickTargets(chain, critical, new Set(['bm', 'rm', 'zh']));
+    expect(r.picked.map((x) => x.person.employeeId)).toEqual(['gm', 'vp', 'dir']);
+    expect(r.picked[2]!.channels).toEqual(['PUSH', 'WHATSAPP']);
+    expect(r.exhausted).toBe(false);
+  });
+
+  it('a level switched off for the vertical is skipped and the next higher one receives it', () => {
+    const noGm = mergeChain([p('bm', 8), p('zh', 6), p('vp', 4), p('dir', 2)], []);
+    const r = pickTargets(noGm, [{ rank: 5, channels: ['PUSH'] }], new Set(['bm', 'zh']));
+    expect(r.picked.map((x) => x.person.employeeId)).toEqual(['vp']);
+    expect(r.skipped).toEqual([{ rank: 5, reason: 'VACANT_OR_OFF' }]);
+  });
+
+  it('tells a person once when two ranks lead to them', () => {
+    const only = mergeChain([p('vp', 4)], []);
+    const r = pickTargets(
+      only,
+      [
+        { rank: 5, channels: ['PUSH'] },
+        { rank: 4, channels: ['PUSH'] },
+      ],
+      none,
+    );
+    expect(r.picked.map((x) => x.person.employeeId)).toEqual(['vp']);
+  });
+
+  it('merges channels when several wanted levels lead to the same person', () => {
+    const top = mergeChain([p('bm', 8), p('md', 1)], []);
+    const r = pickTargets(
+      top,
+      [
+        { rank: 5, channels: ['PUSH'] },
+        { rank: 2, channels: ['PUSH', 'WHATSAPP'] },
+      ],
+      new Set(['bm']),
+    );
+    expect(r.picked).toHaveLength(1);
+    expect(r.picked[0]!.channels).toEqual(['PUSH', 'WHATSAPP']);
+  });
+
+  it('re-notifies the highest person only when nobody new is left', () => {
+    const r = pickTargets(chain, critical, new Set(['bm', 'rm', 'zh', 'gm', 'vp', 'dir', 'md']));
+    expect(r.exhausted).toBe(true);
+    expect(r.picked).toHaveLength(1);
+    expect(r.picked[0]!.person.employeeId).toBe('md');
+    // every wanted level's channels are kept when the chain is exhausted (the Director's WhatsApp too)
+    expect(r.picked[0]!.channels).toEqual(['PUSH', 'WHATSAPP']);
   });
 });

@@ -6,8 +6,11 @@ import {
   FIRST_WAVE_PRIORITY,
   TAIL_PRIORITY,
   type EnqueueMessageInput,
+  type EnqueueResult,
 } from '../messaging/messaging.types';
 import type { Env } from '../../config/env.schema';
+import { SettingsService } from '../config/settings.service';
+import { followUpKey } from '../messaging/push-follow-up.service';
 import type { MessagingPort, RequirementMessage } from './ports';
 
 const TEMPLATE: Record<RequirementMessage['reason'], string> = {
@@ -22,7 +25,8 @@ const TEMPLATE: Record<RequirementMessage['reason'], string> = {
  * Binds the requirements MessagingPort to the messaging queue (M08). One message per stored recipient row and
  * version, so a repeat call never double-sends. Vendors go to their primary contact on the channel stored on the
  * recipient row: PUSH when it says PUSH, push is live and the contact has a signed-in app user with a device token,
- * otherwise WhatsApp (a push that later fails is re-sent by WhatsApp, `PushFallbackService`). Staff get push; branch
+ * otherwise WhatsApp. A vendor push is followed by a WhatsApp copy (now for urgent, after the configured delay for normal,
+ * unless the push is seen); a push that fails is re-sent by WhatsApp at once (`PushFallbackService`). Staff get push; branch
  * rows are reached through realtime rooms, not messages. Vendor payloads never carry rates or the client.
  *
  * Fairness (D-LT-9): the first `MESSAGING_FIRST_WAVE` recipients of a fan-out (best rank first) are queued at
@@ -37,6 +41,7 @@ export class RequirementMessagingAdapter implements MessagingPort {
     private readonly prisma: PrismaService,
     private readonly messaging: MessagingService,
     private readonly config: ConfigService<Env, true>,
+    private readonly settings: SettingsService,
   ) {}
 
   async enqueueRequirement(m: RequirementMessage): Promise<void> {
@@ -76,6 +81,8 @@ export class RequirementMessagingAdapter implements MessagingPort {
       requirementId: m.requirementId,
     };
     const inputs: EnqueueMessageInput[] = [];
+    /** Vendor pushes (index in `inputs`) whose WhatsApp copy is scheduled once the push message exists. */
+    const pushed: number[] = [];
     const pushLive = this.config.get('PUSH_ENABLED', { infer: true });
     const firstWave = this.config.get('MESSAGING_FIRST_WAVE', { infer: true });
     for (const r of rows) {
@@ -84,6 +91,7 @@ export class RequirementMessagingAdapter implements MessagingPort {
       if (r.kind === 'VENDOR' && r.vendor?.vendorContacts[0]) {
         const contact = r.vendor.vendorContacts[0];
         const push = r.channel === 'PUSH' && pushLive && !!contact.users?.devices.length;
+        if (push) pushed.push(inputs.length);
         inputs.push({
           channel: push ? 'PUSH' : 'WHATSAPP',
           priority,
@@ -111,9 +119,50 @@ export class RequirementMessagingAdapter implements MessagingPort {
     // One batch (ATOL-702, D-LT-1): a fan-out of ~50 recipients was ~5 queries per message. The batch is idempotent on
     // each key and an unresolvable recipient is skipped and logged, so a failure never blocks the others.
     try {
-      await this.messaging.enqueueMany(inputs);
+      const results = await this.messaging.enqueueMany(inputs);
+      if (pushed.length) await this.followUps(m, inputs, results, pushed);
     } catch (e) {
       this.logger.error(`enqueue failed for ${m.number}: ${String(e)}`);
     }
+  }
+
+  /**
+   * M08 "push first, WhatsApp follows if not seen": for every vendor push a WhatsApp copy is queued under the key
+   * `pushfb:<pushId>` (also the key of the failed-push fallback, so the vendor never gets two). Urgent and critical
+   * requirements, or a configured delay of 0, send it at once; normal ones wait `channel.push.whatsappDelayMin`
+   * minutes as a delayed job, which is held at send time if the push was seen or the requirement closed
+   * (`PushFollowUpService`). A cancellation is still sent when the requirement is closed (that is its news).
+   */
+  private async followUps(
+    m: RequirementMessage,
+    inputs: EnqueueMessageInput[],
+    results: (EnqueueResult | null)[],
+    pushed: number[],
+  ): Promise<void> {
+    const delayMin = await this.settings.get('channel.push.whatsappDelayMin');
+    const atOnce = m.priority !== 'NORMAL' || delayMin === 0;
+    const copies: EnqueueMessageInput[] = [];
+    for (const ix of pushed) {
+      const push = inputs[ix];
+      const res = results[ix];
+      if (!push || !res) continue;
+      copies.push({
+        channel: 'WHATSAPP',
+        priority: FIRST_WAVE_PRIORITY,
+        idempotencyKey: followUpKey(res.messageId),
+        recipient: push.recipient,
+        templateCode: push.templateCode,
+        language: push.language,
+        payload: {
+          ...push.payload,
+          followUpOf: res.messageId,
+          ...(m.reason === 'CANCEL' ? {} : { requireOpen: true }),
+        },
+        entityType: push.entityType,
+        entityId: push.entityId,
+        ...(atOnce ? {} : { delayMs: delayMin * 60_000 }),
+      });
+    }
+    if (copies.length) await this.messaging.enqueueMany(copies);
   }
 }

@@ -56,6 +56,9 @@ import {
   EnquiryAction,
   OPEN_STATUSES,
 } from './domain/enquiry.machine';
+import { EnquiryAttachmentsService } from './enquiry-attachments.service';
+import { copyFields } from './domain/enquiry.copy';
+import { DupLine, duplicateProbes, duplicateWindow } from './domain/enquiry.duplicates';
 import {
   contractMonthsOf,
   remainingQty,
@@ -66,8 +69,14 @@ import { ENQUIRY_INCLUDE, EnquiryRow, convertedByLine, presentEnquiry } from './
 
 registerScopeRule('Enquiry', { branch: 'branchId', owner: 'ownerId' });
 
+export interface DuplicateItem {
+  id: string;
+  number: string;
+  status: EnquiryStatus;
+  owner: { id: string; name: string };
+}
+
 const NIL = '00000000-0000-0000-0000-000000000000';
-const DAY = 86_400_000;
 const FLAGGED: Prisma.EnquiryWhereInput = {
   OR: [{ status: 'RATE_NOT_UPDATED' }, { rateSentLate: true }],
 };
@@ -97,6 +106,7 @@ export class EnquiriesService implements OnModuleInit {
     private readonly placements: PlacementsService,
     private readonly cls: ClsService,
     private readonly tasks: TasksService,
+    private readonly attachments: EnquiryAttachmentsService,
   ) {}
 
   onModuleInit(): void {
@@ -235,16 +245,6 @@ export class EnquiriesService implements OnModuleInit {
       return t.enquiry.findUniqueOrThrow({ where: { id: e.id } });
     };
     return tx ? body(tx) : this.prisma.$transaction(body);
-  }
-
-  private async attachFiles(tx: Prisma.TransactionClient, id: string, ids?: string[]) {
-    if (!ids?.length) return;
-    const found = await tx.fileObject.count({ where: { id: { in: ids }, deletedAt: null } });
-    if (found !== new Set(ids).size) throw fieldError('attachmentFileIds', 'REF_NOT_FOUND');
-    await tx.fileObject.updateMany({
-      where: { id: { in: ids } },
-      data: { entityType: 'Enquiry', entityId: id },
-    });
   }
 
   // ------------------------------------------------------------------ clocks (BullMQ delayed jobs)
@@ -457,7 +457,7 @@ export class EnquiriesService implements OnModuleInit {
           },
         },
       });
-      await this.attachFiles(tx, e.id, dto.attachmentFileIds);
+      await this.attachments.claim(tx, e.id, dto.attachmentFileIds, user);
       await this.audit.transition(tx, {
         entity: 'Enquiry',
         id: e.id,
@@ -632,7 +632,7 @@ export class EnquiriesService implements OnModuleInit {
           await tx.enquiryLine.delete({ where: { id: gone.id } });
         }
       }
-      if (dto.attachmentFileIds) await this.attachFiles(tx, id, dto.attachmentFileIds);
+      if (dto.attachmentFileIds) await this.attachments.claim(tx, id, dto.attachmentFileIds, user);
       await this.audit.transition(tx, {
         entity: 'Enquiry',
         id,
@@ -684,11 +684,8 @@ export class EnquiriesService implements OnModuleInit {
 
   async get(id: string, user: AuthUser) {
     const e = await this.loadVisible(user, id);
-    const files = await this.prisma.fileObject.findMany({
-      where: { entityType: 'Enquiry', entityId: id, deletedAt: null },
-      select: { id: true, fileName: true, mime: true, sizeBytes: true, kind: true },
-    });
-    return { ...presentEnquiry(e), attachments: plain(files) };
+    const files = await this.attachments.list(id);
+    return { ...presentEnquiry(e), attachments: files };
   }
 
   async getByNumber(number: string, user: AuthUser) {
@@ -792,80 +789,82 @@ export class EnquiriesService implements OnModuleInit {
   }
 
   async duplicateCheck(dto: DuplicateCheckDto, user: AuthUser) {
-    const day = new Date(dto.date);
-    return {
-      data: await this.findDuplicates(user, dto.clientId, dto.routeId, dto.vehicleTypeId, day),
-    };
+    const found = await this.findDuplicates(user, dto.clientId, [
+      { routeId: dto.routeId, vehicleTypeId: dto.vehicleTypeId, loadingAt: new Date(dto.date) },
+    ]);
+    return { data: found.items, hidden: found.hidden };
   }
 
+  /**
+   * Open enquiries of the same client with a line on the same route, vehicle type and date (M03 US-09). Detection is
+   * company wide, so a duplicate in another branch still triggers the warning; only the ones inside the caller's data
+   * scope are described, the rest are counted in `hidden`.
+   */
   private async findDuplicates(
-    user: AuthUser | null,
+    user: AuthUser,
     clientId: string,
-    routeId: string,
-    vehicleTypeId: string,
-    day: Date,
+    lines: DupLine[],
     excludeId?: string,
-  ) {
-    const base: Prisma.EnquiryWhereInput = {
-      deletedAt: null,
-      clientId,
-      status: { notIn: [...DUPLICATE_EXCLUDED] },
-      ...(excludeId ? { id: { not: excludeId } } : {}),
-      enquiryLines: {
-        some: {
-          routeId,
-          vehicleTypeId,
-          loadingAt: {
-            gte: new Date(day.getTime() - DAY / 2),
-            lte: new Date(day.getTime() + DAY / 2),
-          },
-        },
-      },
-    };
-    const where = user ? await this.access.visible(user, 'Enquiry', base) : base;
+  ): Promise<{ items: DuplicateItem[]; hidden: number }> {
+    const probes = duplicateProbes(lines);
+    if (!probes.length) return { items: [], hidden: 0 };
     const rows = await this.prisma.enquiry.findMany({
-      where: where as Prisma.EnquiryWhereInput,
+      where: {
+        deletedAt: null,
+        clientId,
+        status: { notIn: [...DUPLICATE_EXCLUDED] },
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+        OR: probes.map((p) => ({
+          enquiryLines: {
+            some: {
+              routeId: p.routeId,
+              vehicleTypeId: p.vehicleTypeId,
+              loadingAt: duplicateWindow(p.loadingAt),
+            },
+          },
+        })),
+      },
       select: { id: true, number: true, status: true, owner: { select: { id: true, name: true } } },
-      take: 10,
+      orderBy: { createdAt: 'desc' },
+      take: 20,
     });
-    return rows;
+    if (!rows.length) return { items: [], hidden: 0 };
+    const visible = await this.prisma.enquiry.findMany({
+      where: (await this.access.visible(user, 'Enquiry', {
+        id: { in: rows.map((r) => r.id) },
+      })) as Prisma.EnquiryWhereInput,
+      select: { id: true },
+    });
+    const seen = new Set(visible.map((v) => v.id));
+    const items = rows.filter((r) => seen.has(r.id)).slice(0, 10);
+    return { items, hidden: rows.length - seen.size };
   }
 
   async copy(id: string, user: AuthUser) {
     const e = await this.loadVisible(user, id);
     const ownerId = this.employeeOf(user);
-    const canSeeTarget = user.fieldGroups.has('client_rate');
+    // a user who only sees it as a recipient branch copies into their own home branch
+    let branchId = e.branchId;
+    if (!this.scope.canAccessBranch(user, branchId)) {
+      const emp = await this.prisma.employee.findUnique({
+        where: { id: ownerId },
+        select: { homeBranchId: true },
+      });
+      if (!emp?.homeBranchId) throw fieldError('branchId', 'REQUIRED');
+      this.scope.assertBranch(user, emp.homeBranchId);
+      branchId = emp.homeBranchId;
+    }
+    const f = copyFields(e, user.fieldGroups.has('client_rate'));
     const number = await this.numbering.next('ENQ');
     const created = await this.prisma.$transaction(async (tx) => {
       const copy = await tx.enquiry.create({
         data: {
+          ...f.header,
+          branchId,
           number,
-          type: e.type,
-          duration: e.duration,
-          priority: e.priority,
-          clientId: e.clientId,
-          clientContactId: e.clientContactId,
-          branchId: e.branchId,
           ownerId,
-          contractMonths: e.contractMonths,
-          contractMonthlyQty: e.contractMonthlyQty,
-          remarks: e.remarks,
-          internalRemarks: e.internalRemarks,
           createdBy: user.id,
-          enquiryLines: {
-            create: e.enquiryLines.map((l) => ({
-              lineNo: l.lineNo,
-              routeId: l.routeId,
-              vehicleTypeId: l.vehicleTypeId,
-              qty: l.qty,
-              material: l.material,
-              weightT: l.weightT,
-              specialNeeds: l.specialNeeds,
-              stops: (l.stops ?? undefined) as Prisma.InputJsonValue | undefined,
-              targetRatePaise: canSeeTarget ? l.targetRatePaise : null,
-              createdBy: user.id,
-            })),
-          },
+          enquiryLines: { create: f.lines.map((l) => ({ ...l, createdBy: user.id })) },
         },
       });
       await this.audit.transition(tx, {
@@ -875,7 +874,7 @@ export class EnquiriesService implements OnModuleInit {
         to: 'DRAFT',
         action: 'copy',
         kind: 'CREATE',
-        data: { number, copiedFrom: e.number },
+        data: { number, copiedFrom: e.number, copiedFromId: e.id },
       });
       return copy;
     });
@@ -919,17 +918,9 @@ export class EnquiriesService implements OnModuleInit {
 
     const confirmed = new Set(dto.confirm ?? []);
     const warnings: string[] = [];
-    const dupes = e.enquiryLines.length
-      ? await this.findDuplicates(
-          user,
-          e.clientId,
-          (e.enquiryLines[0] as EnquiryRow['enquiryLines'][number]).routeId,
-          (e.enquiryLines[0] as EnquiryRow['enquiryLines'][number]).vehicleTypeId,
-          (e.enquiryLines[0] as EnquiryRow['enquiryLines'][number]).loadingAt ?? now,
-          e.id,
-        )
-      : [];
-    if (dupes.length) warnings.push('DUPLICATE');
+    const dupes = await this.findDuplicates(user, e.clientId, e.enquiryLines, e.id);
+    const dupeCount = dupes.items.length + dupes.hidden;
+    if (dupeCount) warnings.push('DUPLICATE');
     if (
       preview.vendorsAllowed &&
       preview.warnings.includes('NO_VENDOR_MATCH') &&
@@ -940,13 +931,29 @@ export class EnquiriesService implements OnModuleInit {
     if (open.length) {
       throw new AppException('CONFIRMATION_REQUIRED', {
         warnings: open,
-        duplicates: dupes.map((d) => d.number),
+        duplicates: dupes.items.map((d) => d.number),
+        duplicateItems: dupes.items.map((d) => ({
+          id: d.id,
+          number: d.number,
+          status: d.status,
+          owner: d.owner.name,
+        })),
+        duplicatesHidden: dupes.hidden,
       });
     }
     if (warnings.includes('DUPLICATE') && !dto.duplicateReason)
       throw fieldError('duplicateReason', 'REQUIRED');
 
-    const next = await this.doPost(e, drafts, user.id, now, dto.duplicateReason, warnings);
+    const next = await this.doPost(
+      e,
+      drafts,
+      user.id,
+      now,
+      warnings.includes('DUPLICATE') ? dto.duplicateReason : undefined,
+      warnings,
+      false,
+      warnings.includes('DUPLICATE') ? dupes.items.map((d) => d.number) : undefined,
+    );
     return presentEnquiry(next);
   }
 
@@ -959,6 +966,7 @@ export class EnquiriesService implements OnModuleInit {
     reason?: string,
     warnings: string[] = [],
     system = false,
+    duplicateOf?: string[],
   ) {
     const kind = enquiryTimerKind(e.type, e.duration);
     const timer = await this.clock.timer(kind, e.priority, e.branchId);
@@ -978,6 +986,7 @@ export class EnquiriesService implements OnModuleInit {
           system,
           data: {
             warnings,
+            ...(duplicateOf ? { duplicateOf } : {}),
             quoteDeadlineAt,
             // one summary row lists who was sent to, instead of a row per recipient (ATOL-702, M14)
             recipientKeys: drafts.map((d) => d.key),

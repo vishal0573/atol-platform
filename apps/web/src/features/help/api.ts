@@ -82,30 +82,58 @@ export const useTour = (enabled: boolean, force = false) =>
       ).data.tour,
   });
 
-/** Help video of the web handbook (docs/design/07 s5.4) that belongs to the screen the user is on. */
-const SCREEN_KEYS: [prefix: string, key: string][] = [
-  ['/admin/imports', 'V-W-02'],
-  ['/admin/masters', 'V-W-02'],
-  ['/admin/user-access', 'V-W-03'],
-  ['/admin/roles', 'V-W-04'],
-  ['/admin/field-groups', 'V-W-04'],
-  ['/admin/settings', 'V-W-05'],
-  ['/whatsapp/templates', 'V-W-06'],
-  ['/reports', 'V-W-07'],
-  ['/rates', 'V-W-08'],
-  ['/quotes', 'V-W-09'],
-  ['/blacklist', 'V-W-10'],
-  ['/email', 'V-W-11'],
-  ['/admin/ai', 'V-W-12'],
-  ['/admin/audit', 'V-W-13'],
-  ['/reports/funnels', 'V-W-14'],
-  ['/dashboards', 'V-W-14'],
+/**
+ * Help video keys that exist in the catalogue (seed-s6.ts, scripted in docs/training/video-scripts.md). Every key
+ * `screenKeyFor` can return must be listed here; the help test checks this list against the seed file.
+ */
+export const HELP_VIDEO_KEYS = [
+  'V-P-01',
+  'V-P-02',
+  'V-P-03',
+  'V-P-04',
+  'V-P-05',
+  'V-P-06',
+  'V-P-07',
+  'V-P-09',
+  'V-T-01',
+  'V-T-02',
+  'V-T-03',
+  'V-T-06',
+  'V-T-07',
+  'V-M-01',
+  'V-M-02',
+  'V-M-03',
+  'V-W-03',
+] as const;
+
+/** Screen shown when no route prefix matches: the staff task video (every route resolves to an existing key). */
+export const DEFAULT_SCREEN_KEY = 'V-T-01';
+
+/** Help video that belongs to a web screen (docs/design/07 s5.4); the longest matching route prefix wins. */
+const SCREEN_KEYS: [prefix: string, key: (typeof HELP_VIDEO_KEYS)[number]][] = [
+  ['/enquiries', 'V-T-03'],
+  ['/placements', 'V-T-06'],
+  ['/work', 'V-T-01'],
+  ['/tasks', 'V-T-01'],
+  ['/follow-ups', 'V-T-01'],
+  ['/escalations', 'V-M-01'],
+  ['/brokers', 'V-T-02'],
+  ['/whatsapp', 'V-T-02'],
+  ['/email', 'V-T-02'],
+  ['/quotes', 'V-T-02'],
+  ['/rates', 'V-T-07'],
+  ['/dashboards', 'V-M-03'],
+  ['/reports', 'V-M-03'],
+  ['/briefing', 'V-M-02'],
+  ['/admin', 'V-W-03'],
 ];
 
 export function screenKeyFor(pathname: string): string {
+  if (pathname === '/') return 'V-M-03';
   let best: [string, string] | undefined;
   for (const entry of SCREEN_KEYS) {
-    if (pathname.startsWith(entry[0]) && (!best || entry[0].length > best[0].length)) best = entry;
+    const hit = pathname === entry[0] || pathname.startsWith(entry[0] + '/');
+    if (hit && (!best || entry[0].length > best[0].length)) best = entry;
   }
-  return best?.[1] ?? 'V-W-01';
+  return best?.[1] ?? DEFAULT_SCREEN_KEY;
 }

@@ -24,6 +24,14 @@ describe('signed download URL', () => {
       reason: 'BAD_SIGNATURE',
     });
   });
+  it('carries the enquiry marker, and refuses an unknown one', () => {
+    const ok = verifyToken(signClaims({ ...claims, k: 'ENQ' }, KEY), KEY);
+    expect(ok.ok && ok.claims.k).toBe('ENQ');
+    const bad = signClaims({ ...claims, k: 'OTHER' as never }, KEY);
+    expect(verifyToken(bad, KEY)).toEqual({ ok: false, reason: 'MALFORMED' });
+    const plain = verifyToken(signClaims(claims, KEY), KEY);
+    expect(plain.ok && plain.claims.k).toBeUndefined();
+  });
   it('rejects malformed input without throwing', () => {
     for (const t of ['', 'x', 'a.b.c', '.', `${'a'.repeat(2000)}.b`])
       expect(verifyToken(t, KEY).ok).toBe(false);
@@ -52,5 +60,20 @@ describe('content sniffing', () => {
   it('rejects scripts and executables', () => {
     expect(sniff(Buffer.from('<script>alert(1)</script>'), 'a.pdf')).toBeNull();
     expect(sniff(Buffer.from('MZ' + 'x'.repeat(40)), 'a.pdf')).toBeNull();
+  });
+  it('accepts docx, xls, msg and eml only with the matching name and content', () => {
+    const zip = (inner: string) =>
+      Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.from(inner), Buffer.alloc(8)]);
+    expect(sniff(zip('word/document.xml'), 'a.docx')).toBe('docx');
+    expect(sniff(zip('word/document.xml'), 'a.xlsx')).toBeNull();
+    const ole = pad([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    expect(sniff(ole, 'a.xls')).toBe('xls');
+    expect(sniff(ole, 'a.msg')).toBe('msg');
+    expect(sniff(ole, 'a.exe')).toBeNull();
+    const mail = Buffer.from('From: a@b.in\r\nSubject: RFQ\r\n\r\nPlease quote');
+    expect(sniff(mail, 'rfq.eml')).toBe('eml');
+    expect(sniff(mail, 'rfq.txt')).toBeNull();
+    expect(sniff(Buffer.from('hello world, not a mail header'), 'x.eml')).toBeNull();
+    expect(sniff(Buffer.concat([Buffer.from('From: a\n'), Buffer.alloc(40)]), 'x.eml')).toBeNull();
   });
 });

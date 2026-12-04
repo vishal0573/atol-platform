@@ -4,6 +4,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push (FCM): google-services.json is not in git (docs/runbooks/push-notifications.md). Without it the build skips
+// the plugin and the app runs with push switched off. Either one shared file in app/, or one per flavor in
+// app/src/<flavor>/ (all three needed, because the plugin processes every flavor).
+val flavorNames = listOf("partner", "team", "management")
+val hasSharedFirebaseConfig = file("google-services.json").exists()
+val hasFlavorFirebaseConfig = flavorNames.all { file("src/$it/google-services.json").exists() }
+if (hasSharedFirebaseConfig || hasFlavorFirebaseConfig) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.atol.atol_mobile"
     compileSdk = flutter.compileSdkVersion
@@ -12,6 +22,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications uses java.time on older Android versions
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -60,4 +72,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

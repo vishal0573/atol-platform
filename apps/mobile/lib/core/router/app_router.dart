@@ -25,6 +25,19 @@ abstract final class Routes {
   static const profile = '/profile';
   static const devices = '/devices';
 
+  /// Staff "Forgot password" (team and management): identifier, then OTP and
+  /// a new password.
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
+
+  /// Management: approvals queue and one approval (pass the item as `extra`).
+  static const approvals = '/approvals';
+  static const approvalDetail = '/approvals/detail';
+
+  /// Management, administrators only: users and one user (`extra`).
+  static const users = '/users';
+  static const userDetail = '/users/detail';
+
   /// Team: own-branch requirements, enquiries, quick post and own fleet.
   static const requirements = '/requirements';
   static const enquiries = '/enquiries';
@@ -104,7 +117,11 @@ String? authRedirect({
   required Uri location,
 }) {
   final path = location.path;
-  final atAuth = path == Routes.login || path == Routes.otp;
+  final atAuth =
+      path == Routes.login ||
+      path == Routes.otp ||
+      path == Routes.forgotPassword ||
+      path == Routes.resetPassword;
   switch (status) {
     case SessionStatus.unknown:
       return path == Routes.splash
@@ -134,7 +151,12 @@ Map<String, String>? _from(Uri location) {
   final existing = location.queryParameters['from'];
   if (existing != null) return {'from': existing};
   final p = location.path;
-  if (p == Routes.splash || p == Routes.login || p == Routes.otp || p == '/') {
+  if (p == Routes.splash ||
+      p == Routes.login ||
+      p == Routes.otp ||
+      p == Routes.forgotPassword ||
+      p == Routes.resetPassword ||
+      p == '/') {
     return null;
   }
   return {'from': location.toString()};

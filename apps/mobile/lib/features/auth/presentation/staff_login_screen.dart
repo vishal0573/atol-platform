@@ -1,11 +1,13 @@
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
+import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/auth/presentation/auth_scaffold.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Team and management: email or mobile plus password.
 class StaffLoginScreen extends ConsumerStatefulWidget {
@@ -122,6 +124,15 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
           icon: Icons.login,
           loading: _loading,
           onPressed: _submit,
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          key: const Key('forgotPasswordLink'),
+          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+          onPressed: _loading
+              ? null
+              : () => context.push(Routes.forgotPassword),
+          child: Text(l.fp_link),
         ),
       ],
     );

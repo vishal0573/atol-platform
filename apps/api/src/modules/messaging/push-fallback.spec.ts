@@ -15,13 +15,14 @@ const failedPush = {
 describe('PushFallbackService', () => {
   const build = (msg: unknown, duplicate = false) => {
     const enqueue = jest.fn().mockResolvedValue({ messageId: 'wa1', status: 'QUEUED', duplicate });
+    const sendNow = jest.fn();
     const audit = { record: jest.fn() };
     const svc = new PushFallbackService(
       { message: { findUnique: jest.fn().mockResolvedValue(msg) } } as never,
-      { enqueue, onFinalFailure: jest.fn() } as never,
+      { enqueue, onFinalFailure: jest.fn(), sendNow } as never,
       audit as never,
     );
-    return { svc, enqueue, audit };
+    return { svc, enqueue, audit, sendNow };
   };
 
   it('re-sends a failed vendor push once by WhatsApp with the same template and an audit entry', async () => {
@@ -48,5 +49,12 @@ describe('PushFallbackService', () => {
     expect(await wa.svc.fallback('m1')).toBeNull();
     expect(staff.enqueue).not.toHaveBeenCalled();
     expect(wa.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('a failed push whose timed follow-up is still waiting makes that copy due now instead of sending another', async () => {
+    const { svc, sendNow, audit } = build(failedPush, true);
+    expect(await svc.fallback('m1')).toBeNull();
+    expect(sendNow).toHaveBeenCalledWith('wa1');
+    expect(audit.record).not.toHaveBeenCalled();
   });
 });

@@ -9,15 +9,24 @@ class PushMessage {
   const PushMessage(this.data);
 
   final Map<String, Object?> data;
+
+  static final _idPattern = RegExp(r'^[A-Za-z0-9-]{1,64}$');
+
+  /// Id of the message in the server's delivery log; sent back to
+  /// `POST /messages/:id/seen` when the push is opened.
+  String? get messageId {
+    final id = data['messageId']?.toString();
+    return id != null && _idPattern.hasMatch(id) ? id : null;
+  }
 }
 
 /// Everything the app needs from push notifications, behind one interface.
 ///
 /// Nothing else in the app depends on Firebase: routing and the permission
 /// screen already work on this interface.
-// TODO(ATOL-324): add a Firebase implementation (firebase_core and
-// firebase_messaging, APNs key on iOS) once the Firebase project and its
-// config files exist, then override `pushServiceProvider` in `bootstrap`.
+// The Firebase implementation (`FirebasePushService`) is used only when the
+// Firebase config files are present in the build (docs/runbooks/push-
+// notifications.md); without them `createPushService` returns the no-op one.
 abstract class PushService {
   /// False for the no-op service: the permission prompt is never shown.
   bool get isSupported;
@@ -30,6 +39,10 @@ abstract class PushService {
   /// FCM token to register on the device row (`PUT /me/devices/current`).
   Future<String?> token();
 
+  /// A new FCM token (first one, or after the system rotated it). Register it
+  /// on the device row so the server can reach this phone.
+  Stream<String> get tokenRefreshed;
+
   /// A notification tapped while the app was in the background.
   Stream<PushMessage> get opened;
 
@@ -37,7 +50,7 @@ abstract class PushService {
   Future<PushMessage?> initialMessage();
 }
 
-/// Used until Firebase exists: never prompts, never delivers.
+/// Used when Firebase is not configured: never prompts, never delivers.
 class NoopPushService implements PushService {
   const NoopPushService();
 
@@ -52,6 +65,9 @@ class NoopPushService implements PushService {
 
   @override
   Future<String?> token() async => null;
+
+  @override
+  Stream<String> get tokenRefreshed => const Stream.empty();
 
   @override
   Stream<PushMessage> get opened => const Stream.empty();

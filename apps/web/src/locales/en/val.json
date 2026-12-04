@@ -83,6 +83,9 @@
     "vehicle_not_available": "This vehicle is not available now.",
     "level_off": "This level is switched off for this vertical.",
     "overlap": "This overlaps an existing entry.",
-    "duplicate_reason": "Give a reason to post a duplicate."
+    "duplicate_reason": "Give a reason to post a duplicate.",
+    "otp_code": "Enter the 6-digit OTP.",
+    "password_policy": "Use 10 or more characters with a capital letter, a small letter and a number.",
+    "password_mismatch": "The two passwords do not match."
   }
 }

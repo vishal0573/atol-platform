@@ -14,6 +14,8 @@ class MeProfile {
     this.email,
     this.mobile,
     this.roles = const [],
+    this.roleCodes = const [],
+    this.permissions = const {},
     this.employeeId,
     this.employeeCode,
     this.designation,
@@ -45,6 +47,14 @@ class MeProfile {
         for (final r in (j['roles'] as List?) ?? const [])
           if (r is Map && r['name'] is String) r['name'] as String,
       ],
+      roleCodes: [
+        for (final r in (j['roles'] as List?) ?? const [])
+          if (r is Map && r['code'] is String) r['code'] as String,
+      ],
+      permissions: {
+        for (final p in (j['permissions'] as List?) ?? const [])
+          if (p is String) p,
+      },
       employeeId: employee?['id'] as String?,
       employeeCode: employee?['code'] as String?,
       designation: employee?['designation'] as String?,
@@ -73,6 +83,12 @@ class MeProfile {
   final String? mobile;
   final String language;
   final List<String> roles;
+
+  /// Role codes (`ADMIN`, `BRANCH_MANAGER` ...) and effective permission
+  /// codes from `/me`; they only decide which menus show. The server checks
+  /// every call again.
+  final List<String> roleCodes;
+  final Set<String> permissions;
   final String? employeeId;
   final String? employeeCode;
   final String? designation;
@@ -91,6 +107,10 @@ class MeProfile {
   /// True when this came from the offline cache, not the network.
   final bool fromCache;
 
+  bool get isAdmin => type == 'STAFF' && roleCodes.contains('ADMIN');
+
+  bool can(String permission) => permissions.contains(permission);
+
   MeProfile asCached() => MeProfile(
     id: id,
     type: type,
@@ -99,6 +119,8 @@ class MeProfile {
     mobile: mobile,
     language: language,
     roles: roles,
+    roleCodes: roleCodes,
+    permissions: permissions,
     employeeId: employeeId,
     employeeCode: employeeCode,
     designation: designation,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/data/auth_repository_impl.dart';
+import 'package:atol_mobile/features/auth/data/password_reset_repository.dart';
 import 'package:atol_mobile/features/auth/domain/auth_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum SessionStatus { unknown, unauthenticated, authenticated }
 
 /// Why the user is back at login (shown as a banner there).
-enum SessionNotice { none, expired, deviceRevoked }
+enum SessionNotice {
+  none,
+  expired,
+  deviceRevoked,
+
+  /// Three failed biometric tries: the password is asked.
+  biometricFailed,
+
+  /// The phone's biometric set changed: the password is asked once.
+  biometricChanged,
+}
 
 @immutable
 class Session {
@@ -26,6 +37,10 @@ final authRepositoryProvider = Provider<AuthRepository>(
     tokenStore: ref.watch(tokenStoreProvider),
     flavor: ref.watch(flavorConfigProvider).flavor,
   ),
+);
+
+final passwordResetRepositoryProvider = Provider<PasswordResetRepository>(
+  (ref) => PasswordResetRepository(dio: ref.watch(dioProvider)),
 );
 
 /// Holds whether a user is signed in. The router listens to it.
@@ -60,6 +75,14 @@ class SessionController extends Notifier<Session> {
 
   void _signedOut(SessionNotice notice) {
     unawaited(ref.read(appConfigCacheProvider).clearUserData());
+    state = Session(SessionStatus.unauthenticated, notice: notice);
+  }
+
+  /// Biometric unlock gave up: end this session (server logout, tokens
+  /// cleared) so the password screen shows. Unsent items stay on the phone
+  /// and go out after the next sign-in.
+  Future<void> requirePassword(SessionNotice notice) async {
+    await ref.read(authRepositoryProvider).logout();
     state = Session(SessionStatus.unauthenticated, notice: notice);
   }
 

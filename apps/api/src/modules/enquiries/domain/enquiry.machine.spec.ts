@@ -108,6 +108,15 @@ describe('validatePostable', () => {
     expect(validatePostable({ ...base, attachments: 1 }, now)).toEqual([]);
     expect(validatePostable({ ...base, attachments: 0, hasEmailSource: true }, now)).toEqual([]);
   });
+  it('a CONTRACT needs an attachment too; SINGLE and MULTIPLE do not', () => {
+    const base = { lines: [], hasEmailSource: false, attachments: 0 };
+    expect(validatePostable({ ...base, type: 'CONTRACT' }, now).map((e) => e.code)).toEqual([
+      'ATTACHMENT_REQUIRED',
+    ]);
+    expect(validatePostable({ ...base, type: 'CONTRACT', attachments: 2 }, now)).toEqual([]);
+    expect(validatePostable({ ...base, type: 'SINGLE' }, now)).toEqual([]);
+    expect(validatePostable({ ...base, type: 'MULTIPLE' }, now)).toEqual([]);
+  });
   it('remainingQty never goes below zero', () => {
     expect(remainingQty(3, 1)).toBe(2);
     expect(remainingQty(3, 5)).toBe(0);

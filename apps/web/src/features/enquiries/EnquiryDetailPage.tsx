@@ -1,5 +1,6 @@
 import {
   CheckCircleOutlined,
+  CopyOutlined,
   EditOutlined,
   FieldTimeOutlined,
   FileDoneOutlined,
@@ -60,6 +61,8 @@ import {
   type SentRecipient,
   type TimelineRow,
 } from './api';
+import { AttachmentsTab } from './AttachmentsTab';
+import { useCopyAndEdit } from './copy';
 import { DateTimeInput } from './fields';
 import { useRequirementLive } from './live';
 import { ReasonSelect, reasonLabel } from './pickers';
@@ -110,6 +113,8 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const canPost = usePermission('enquiries.post');
+  const canCreate = usePermission('enquiries.create');
+  const copier = useCopyAndEdit();
   const canClose = usePermission('enquiries.close');
   const canRateSent = usePermission('enquiries.rate_sent');
   const canConvertA = usePermission('enquiries.convert');
@@ -157,7 +162,7 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
         type={opts.primary ? 'primary' : 'default'}
         danger={opts.danger}
         onClick={onClick}
-        disabled={act.isPending}
+        disabled={act.isPending || copier.pending}
       >
         {label}
       </Button>,
@@ -208,6 +213,7 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
     btn('close', t('enq.action.close'), <CheckCircleOutlined />, () => setDialog('close'));
   if (has('reopen'))
     btn('reopen', t('enq.action.reopen'), <UndoOutlined />, () => setDialog('reopen'));
+  if (canCreate) btn('copy', t('enq.action.copy'), <CopyOutlined />, () => void copier.copy(e.id));
   if (canClose && has('cancel'))
     btn(
       'cancel',
@@ -409,6 +415,11 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
             key: 'placements',
             label: t('enq.tab.placements', { count: e.placements.length }),
             children: <PlacementsTab e={e} />,
+          },
+          {
+            key: 'attachments',
+            label: t('enq.tab.attachments', { count: e.attachments?.length ?? 0 }),
+            children: <AttachmentsTab enquiryId={e.id} items={e.attachments ?? []} />,
           },
           { key: 'timeline', label: t('enq.tab.timeline'), children: <TimelineTab id={e.id} /> },
         ]}

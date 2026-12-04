@@ -53,6 +53,7 @@ import {
   toEnquiryBody,
   type EnquiryFormValues,
 } from './schemas';
+import { AttachmentUploader, isUploading, newFileIds, type AttachItem } from './AttachmentUploader';
 import { EnquiryStatus } from './shared';
 import { readPrefillState, resolvePrefill, type EmailPrefillState } from './prefill';
 import { formatMobile } from '@/lib/phone';
@@ -161,6 +162,16 @@ export function EnquiryForm({
   const clientId = useWatch({ control, name: 'clientId' });
   const firstLine = useWatch({ control, name: 'lines.0' });
   const [alertMessages, setAlertMessages] = useState<string[]>([]);
+  const [attachItems, setAttachItems] = useState<AttachItem[]>(() =>
+    (enquiry?.attachments ?? []).map((a) => ({
+      uid: a.id,
+      id: a.id,
+      name: a.fileName,
+      size: a.sizeBytes,
+      status: 'done' as const,
+      existing: true,
+    })),
+  );
   const [prefillNote, setPrefillNote] = useState<string[] | null>(null);
   const [prefillClient, setPrefillClient] = useState<{ id: string; name: string } | null>(null);
   const vehicleTypes = useVehicleTypes();
@@ -244,9 +255,16 @@ export function EnquiryForm({
 
   const onSubmit = form.handleSubmit(async (values) => {
     setAlertMessages([]);
+    if (isUploading(attachItems)) {
+      setAlertMessages([t('enq.attach.wait')]);
+      return;
+    }
     try {
       // PATCH cannot change the client; send it only on create
       const body = toEnquiryBody(values, canClientRate) as Record<string, unknown>;
+      const fileIds = newFileIds(attachItems);
+      if (fileIds.length && (values.type === 'RFQ' || values.type === 'CONTRACT'))
+        body['attachmentFileIds'] = fileIds;
       if (enquiry) delete body['clientId'];
       const saved = await save.mutateAsync(body);
       notify.success(t(enquiry ? 'enq.form.saved' : 'enq.form.created', { number: saved.number }));
@@ -570,12 +588,23 @@ export function EnquiryForm({
         )}
 
         {(type === 'RFQ' || type === 'CONTRACT') && (
-          <Alert
-            showIcon
-            type="info"
+          <Card
+            size="small"
+            title={t('enq.attach.title')}
             style={{ marginBottom: 16 }}
-            message={t('enq.form.attach_note')}
-          />
+            data-testid="attach-card"
+          >
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Alert showIcon type="info" message={t('enq.form.attach_note')} />
+              <AttachmentUploader
+                items={attachItems}
+                onChange={(u) => setAttachItems(u)}
+                required={!fromEmail}
+                enquiryId={enquiry?.id}
+                disabled={submitting}
+              />
+            </Space>
+          </Card>
         )}
 
         <Card size="small" title={t('enq.form.section_notes')} style={{ marginBottom: 16 }}>

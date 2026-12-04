@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -19,7 +21,7 @@ vi.mock('@/api/axios', () => ({
 }));
 
 import { GuidedTour } from './GuidedTour';
-import { screenKeyFor } from './api';
+import { DEFAULT_SCREEN_KEY, HELP_VIDEO_KEYS, screenKeyFor } from './api';
 
 const tour = (show: boolean) => ({
   data: {
@@ -109,9 +111,63 @@ describe('guided tour language', () => {
 });
 
 describe('screen help key', () => {
-  it('maps screens to the web handbook videos and defaults to the portal tour', () => {
-    expect(screenKeyFor('/rates')).toBe('V-W-08');
-    expect(screenKeyFor('/admin/audit')).toBe('V-W-13');
-    expect(screenKeyFor('/something/else')).toBe('V-W-01');
+  const seedKeys = () => {
+    const seed = readFileSync(resolve(process.cwd(), '../api/prisma/seed-s6.ts'), 'utf8');
+    return [...seed.matchAll(/screenKey: '(V-[A-Z]-[0-9]+)'/g)].map((m) => m[1]);
+  };
+  const MAIN_ROUTES = [
+    '/',
+    '/enquiries',
+    '/enquiries/new',
+    '/enquiries/abc',
+    '/placements',
+    '/placements/abc',
+    '/brokers',
+    '/brokers/vendors/abc',
+    '/whatsapp',
+    '/email',
+    '/rates',
+    '/work',
+    '/tasks',
+    '/tasks/abc',
+    '/follow-ups',
+    '/escalations',
+    '/quotes/import',
+    '/reports/registers/enquiries',
+    '/reports/funnels',
+    '/dashboards/md',
+    '/briefing',
+    '/blacklist',
+    '/documents',
+    '/announcements',
+    '/notifications',
+    '/help',
+    '/admin',
+    '/admin/user-access',
+    '/admin/roles',
+    '/admin/audit',
+    '/something/else',
+  ];
+
+  it('maps the new main routes to scripted videos', () => {
+    expect(screenKeyFor('/enquiries')).toBe('V-T-03');
+    expect(screenKeyFor('/placements')).toBe('V-T-06');
+    expect(screenKeyFor('/work')).toBe('V-T-01');
+    expect(screenKeyFor('/admin/user-access/42')).toBe('V-W-03');
+    expect(screenKeyFor('/')).toBe('V-M-03');
+    expect(screenKeyFor('/enquiriesX')).toBe(DEFAULT_SCREEN_KEY);
+  });
+
+  it('every main route resolves to a key that exists in the catalogue and the seed', () => {
+    const inSeed = new Set(seedKeys());
+    for (const route of MAIN_ROUTES) {
+      const key = screenKeyFor(route);
+      expect(HELP_VIDEO_KEYS as readonly string[], route).toContain(key);
+      expect(inSeed.has(key), `${route} -> ${key} missing from seed-s6`).toBe(true);
+    }
+  });
+
+  it('the seed and the key list agree', () => {
+    expect(new Set(seedKeys())).toEqual(new Set(HELP_VIDEO_KEYS));
   });
 });

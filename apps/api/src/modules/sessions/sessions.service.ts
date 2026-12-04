@@ -129,4 +129,66 @@ export class SessionsService {
     await this.realtime.revokeSessions(targetUserId, reason);
     return devices.length;
   }
+
+  /**
+   * Activate or deactivate a login (US-M21-09). Administrators only; never your own account, never the last active
+   * administrator (serialised by an advisory lock so two admins cannot deactivate each other at once). Deactivation
+   * signs the user out everywhere.
+   */
+  async setUserActive(actor: AuthUser, targetUserId: string, active: boolean, reason?: string) {
+    if (!actor.roles.includes('ADMIN')) throw new AppException('FORBIDDEN');
+    if (actor.id === targetUserId) throw new AppException('FORBIDDEN');
+    if (!active && (!reason || reason.trim().length < 5))
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'reason', code: 'REASON_REQUIRED' }],
+      });
+    const now = new Date();
+    const result = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('users.last-admin'))`;
+      const user = await tx.user.findUnique({
+        where: { id: targetUserId },
+        select: {
+          id: true,
+          status: true,
+          userRoles: { select: { role: { select: { code: true } } } },
+        },
+      });
+      if (!user) throw new AppException('NOT_FOUND');
+      const to = active ? 'ACTIVE' : 'DISABLED';
+      if (user.status === to) return { changed: false, status: user.status };
+      if (!active && user.userRoles.some((r) => r.role.code === 'ADMIN')) {
+        const others = await tx.user.count({
+          where: {
+            id: { not: targetUserId },
+            status: 'ACTIVE',
+            userRoles: { some: { role: { code: 'ADMIN' } } },
+          },
+        });
+        if (others === 0)
+          throw new AppException('INVALID_STATE_TRANSITION', {
+            entity: 'User',
+            action: 'deactivate',
+            reason: 'LAST_ADMIN',
+          });
+      }
+      await tx.user.update({ where: { id: targetUserId }, data: { status: to } });
+      await this.audit.record(
+        {
+          action: active ? 'UPDATE' : 'DEACTIVATE',
+          entity: 'User',
+          entityId: targetUserId,
+          actorId: actor.id,
+          before: { status: user.status },
+          after: { status: to, at: now },
+          reason: active ? 'REACTIVATED' : reason,
+        },
+        tx,
+      );
+      return { changed: true, status: to };
+    });
+    if (!active && result.changed)
+      await this.revokeAllSessions(actor, targetUserId, 'USER_DEACTIVATED');
+    else this.access.invalidate(targetUserId);
+    return { id: targetUserId, status: result.status };
+  }
 }

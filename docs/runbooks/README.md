@@ -10,6 +10,7 @@ Sources: [ADR-007 hosting](../adr/ADR-007-aapanel-pm2-hosting.md), [ADR-008 back
 | [Roll back a release](rollback.md) | Developer (ops can run the script) | A release is unhealthy |
 | [Backup and restore](backup-and-restore.md) | Ops, developer for restores | Daily checks, monthly restore test, real restores |
 | [Certificate renewal](certificate-renewal.md) | Ops | Expiry warning, or the renewal failed |
+| [Push notifications](push-notifications.md) | Developer | Setting up FCM, push not arriving |
 | [WhatsApp template update](whatsapp-template-update.md) | Ops (portal), developer for seed changes | New or changed message wording |
 | [Add a branch](add-a-branch.md) | ATOL admin (portal) | A new ATOL branch opens |
 | [Alerts: disk, RAM and queues](alerts.md) | Ops first, developer if it persists | An alert fires; alert drill |

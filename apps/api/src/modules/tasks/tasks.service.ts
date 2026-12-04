@@ -13,7 +13,8 @@ import { TaskNotifier } from '../escalation/task-notifier.service';
 import { TaskTimers } from '../escalation/task-timers.service';
 import { RequirementClock } from '../requirements/requirement-clock.service';
 import { TaskAssignment } from './assignment.service';
-import { ackDueOf, buildLadder, TaskPolicy } from './domain/ladder';
+import { selectProfile, type LadderConfig } from '@atol/shared';
+import { ackDueOf, buildConfiguredLadder, buildLadder, TaskPolicy } from './domain/ladder';
 import { ACTIVE_TASK, RUNNING_TASK, TASK_MACHINE } from './domain/task.machine';
 import { TaskListQueryDto } from './dto/tasks.dto';
 
@@ -36,7 +37,7 @@ export interface PostedRequirement {
 
 export const TASK_INCLUDE = {
   branch: { select: { id: true, name: true, zoneId: true } },
-  assignee: { select: { id: true, name: true } },
+  assignee: { select: { id: true, name: true, mobile: true } },
   backup: { select: { id: true, name: true } },
   acknowledgedBy: { select: { id: true, name: true } },
 } satisfies Prisma.TaskInclude;
@@ -161,24 +162,16 @@ export class TasksService {
 
     const now = new Date();
     const timer = await this.clock.timer(r.timerKind, r.priority, branchId);
-    const calendar = await this.clock.calendar(branchId, timer.respectWorkingHours);
-    const stepMin = await this.settings.get('timers.escalation.placementStepMin', { branchId });
-    const policy = buildLadder({
-      kind: r.kind === 'PLACEMENT' ? 'placement' : 'enquiry',
-      createdAt: now,
-      ackMin: timer.ackMin,
-      stepMin,
-      dueAt: r.dueAt,
-      calendar,
-    });
-    const ackDueAt = ackDueOf(policy);
-    const dueAt = r.dueAt.getTime() > ackDueAt.getTime() ? r.dueAt : ackDueAt;
 
     const pick = owner
       ? { assigneeId: owner.assigneeId, backupId: owner.backupId, warnings: [] as string[] }
       : await this.assignment.pick(branchId, now);
     if (pick.warnings.length) await this.warnAssignment(branchId, r, pick.warnings);
     if (!pick.assigneeId) return null;
+
+    const policy = await this.ladderFor(r, branchId, pick.assigneeId, timer, now);
+    const ackDueAt = ackDueOf(policy);
+    const dueAt = r.dueAt.getTime() > ackDueAt.getTime() ? r.dueAt : ackDueAt;
 
     const task = await this.prisma.$transaction(async (tx) => {
       const t = await tx.task.create({
@@ -231,6 +224,50 @@ export class TasksService {
     });
     await this.notifier.hint(people, branchId, 'task.created', payload);
     return task;
+  }
+
+  /**
+   * The ladder a new task starts with. Until an administrator saves a ladder (M16 US-M16-05) the built-in rule applies
+   * (acknowledgement time, then `timers.escalation.placementStepMin` steps; its default is the seed ladder). A saved
+   * ladder is copied into the task, with its version, and never re-read for that task (D-88).
+   */
+  private async ladderFor(
+    r: PostedRequirement,
+    branchId: string,
+    assigneeId: string,
+    timer: { ackMin: number; respectWorkingHours: boolean },
+    now: Date,
+  ): Promise<TaskPolicy> {
+    const kind = r.kind === 'PLACEMENT' ? 'placement' : 'enquiry';
+    const cfg = await this.settings.resolve('escalation.ladder');
+    if (cfg.source === 'DEFAULT') {
+      const calendar = await this.clock.calendar(branchId, timer.respectWorkingHours);
+      const stepMin = await this.settings.get('timers.escalation.placementStepMin', { branchId });
+      return buildLadder({
+        kind,
+        createdAt: now,
+        ackMin: timer.ackMin,
+        stepMin,
+        dueAt: r.dueAt,
+        calendar,
+      });
+    }
+    const config = cfg.value as LadderConfig;
+    const working =
+      config.timeBasis === 'AUTO' ? timer.respectWorkingHours : config.timeBasis === 'WORKING';
+    const vertical = await this.prisma.employee.findUnique({
+      where: { id: assigneeId },
+      select: { vertical: { select: { code: true } } },
+    });
+    return buildConfiguredLadder({
+      kind,
+      createdAt: now,
+      ackMin: timer.ackMin,
+      dueAt: r.dueAt,
+      calendar: await this.clock.calendar(branchId, working),
+      profile: selectProfile(config, vertical?.vertical.code, r.priority),
+      version: config.version,
+    });
   }
 
   /** Configuration warning for the administrator (US-M07-01 AC2): audited and logged. */

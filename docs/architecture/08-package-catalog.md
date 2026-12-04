@@ -165,13 +165,13 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Outbox / background | `workmanager` (Android WorkManager / iOS BGTask) + app-resume sync | ^0.5 | send queued actions when online | custom isolates |
 | Secure storage | `flutter_secure_storage` | ^9 | Keychain/Keystore refresh tokens | shared_preferences |
 | Preferences | `shared_preferences` | ^2 | language, flags | - |
-| Push | `firebase_core`, `firebase_messaging` | ^3 / ^15 | FCM/APNs | OneSignal |
-| Local notifications | `flutter_local_notifications` | ^17 | channels, foreground display, critical sound | - |
+| Push | `firebase_core`, `firebase_messaging` | ^5 / ^17 | FCM/APNs | OneSignal |
+| Local notifications | `flutter_local_notifications` | ^23 | channels, foreground display, critical sound | - |
 | Voice input | `speech_to_text` | ^7 | on-device STT for rates/remarks (en-IN, hi-IN) | cloud STT |
 | Voice output | `flutter_tts` | ^4 | read requirement details aloud | - |
 | Connectivity | `connectivity_plus`, `internet_connection_checker_plus` | ^6 / ^2 | online detection + reachability | polling |
 | OTP input | `pinput` (+ `sms_autofill` on Android) | ^5 / ^0.4 | accessible 6-box OTP, autofill | custom fields |
-| Biometrics | `local_auth` | ^2 | Management app unlock | - |
+| Biometrics | `local_auth` | ^3 | Management app unlock | - |
 | Image caching | `cached_network_image` | ^3 | cache vendor/help images | `Image.network` |
 | Charts | `fl_chart` | ^0.69 | KPI charts in Management app | Syncfusion (license) |
 | URL launching | `url_launcher` | ^6 | `tel:`, `https://wa.me/`, maps | intents by hand |

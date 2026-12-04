@@ -40,6 +40,13 @@ class NotificationsRepository {
     await dio.post<dynamic>('/me/notifications/$id/read');
   });
 
+  /// `POST /messages/:id/seen` (204, idempotent): this phone showed the push,
+  /// so the waiting WhatsApp copy is not needed. Fails like any call; the
+  /// caller keeps the id and tries again later.
+  Future<void> markPushSeen(String messageId) => guardApi(() async {
+    await dio.post<dynamic>('/messages/$messageId/seen');
+  });
+
   Future<void> markAllRead() => guardApi(() async {
     await dio.post<dynamic>('/me/notifications/read-all');
   });

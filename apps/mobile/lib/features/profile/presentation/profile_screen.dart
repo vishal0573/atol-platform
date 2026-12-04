@@ -1,3 +1,4 @@
+import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
@@ -13,6 +14,7 @@ import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/auth/domain/validators.dart';
+import 'package:atol_mobile/features/auth/presentation/biometric_gate.dart';
 import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/features/profile/domain/models.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
@@ -173,6 +175,15 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ),
+        if (ref.watch(flavorConfigProvider).flavor == Flavor.management) ...[
+          const SizedBox(height: 12),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: BiometricToggleTile(),
+            ),
+          ),
+        ],
         if (staff) ...[
           const SizedBox(height: 12),
           Card(

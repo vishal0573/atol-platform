@@ -1,6 +1,15 @@
 import { BranchCalendar, defaultWorkingCalendar } from '../../org/domain/working-hours';
 import { delayUntil } from '../../requirements/domain/timer-math';
-import { ackDueOf, buildLadder, jobNameOf, pendingLevels, shiftPolicy, taskJobIds } from './ladder';
+import { defaultLadderConfig } from '@atol/shared';
+import {
+  ackDueOf,
+  buildConfiguredLadder,
+  buildLadder,
+  jobNameOf,
+  pendingLevels,
+  shiftPolicy,
+  taskJobIds,
+} from './ladder';
 
 // 09:00-18:00 IST, Monday to Saturday, Sunday off (a branch override of the 09:30-18:30 default)
 const cal = (holidays: string[] = []): BranchCalendar => {
@@ -174,5 +183,92 @@ describe('job ids', () => {
     expect(taskJobIds.level('t1', 3, 2)).not.toContain(':');
     expect(jobNameOf(0)).toBe('task-ack-due');
     expect(jobNameOf(2)).toBe('escalate');
+  });
+});
+
+describe('configured ladder', () => {
+  const profile = () => defaultLadderConfig().profiles[0]!;
+  const input = (over: Partial<Parameters<typeof buildConfiguredLadder>[0]> = {}) => ({
+    kind: 'placement' as const,
+    createdAt: ist('2026-12-02T10:00:00'),
+    ackMin: 10,
+    dueAt: ist('2026-12-02T12:00:00'),
+    calendar: null,
+    profile: profile(),
+    version: 3,
+    ...over,
+  });
+
+  it('the seed gives the documented T+10 / 20 / 30 / 40 and Critical at the deadline', () => {
+    const p = buildConfiguredLadder(input());
+    const at = p.levels.map(
+      (l) => (new Date(l.fireAt).getTime() - ist('2026-12-02T10:00:00').getTime()) / 60000,
+    );
+    expect(at).toEqual([10, 20, 30, 40, 120]);
+    expect(p.ladderVersion).toBe(3);
+    expect(p.clock).toBe('WALL');
+    expect(ackDueOf(p).toISOString()).toBe(p.levels[0]!.fireAt);
+    expect(p.levels[4]!.recipients!.map((r) => r.rank)).toEqual([5, 4]);
+    expect(p.levels[0]!.recipients).toBeUndefined();
+  });
+
+  it('matches the built-in rule for the same numbers (seed = current default)', () => {
+    const a = buildConfiguredLadder(input());
+    const b = buildLadder({
+      kind: 'placement',
+      createdAt: ist('2026-12-02T10:00:00'),
+      ackMin: 10,
+      stepMin: 10,
+      dueAt: ist('2026-12-02T12:00:00'),
+      calendar: null,
+    });
+    expect(a.levels.map((l) => l.fireAt)).toEqual(b.levels.map((l) => l.fireAt));
+    const e = buildConfiguredLadder(input({ kind: 'enquiry', ackMin: 40 }));
+    const f = buildLadder({
+      kind: 'enquiry',
+      createdAt: ist('2026-12-02T10:00:00'),
+      ackMin: 40,
+      stepMin: 10,
+      dueAt: ist('2026-12-02T12:00:00'),
+      calendar: null,
+    });
+    expect(e.levels.map((l) => l.fireAt)).toEqual(f.levels.map((l) => l.fireAt));
+  });
+
+  it('counts offsets in working minutes when a calendar is given', () => {
+    // 17:50 on a Wednesday, 09:00-18:00: 10 minutes left today, so T+20 is 09:10 next morning
+    const p = buildConfiguredLadder(
+      input({
+        createdAt: ist('2026-12-02T17:50:00'),
+        dueAt: ist('2026-12-04T12:00:00'),
+        calendar: cal(),
+      }),
+    );
+    expect(p.clock).toBe('WORKING');
+    expect(p.levels[1]!.fireAt).toBe(ist('2026-12-03T09:10:00').toISOString());
+    expect(p.levels[4]!.fireAt).toBe(ist('2026-12-04T12:00:00').toISOString());
+  });
+
+  it('Critical never fires before Level 3 and an added Director is kept with channels', () => {
+    const pr = profile();
+    pr.steps[4]!.recipients.push({ rank: 2, channels: ['PUSH', 'WHATSAPP'] });
+    const p = buildConfiguredLadder(input({ profile: pr, dueAt: ist('2026-12-02T10:05:00') }));
+    expect(p.levels[4]!.fireAt).toBe(p.levels[3]!.fireAt);
+    expect(p.levels[4]!.recipients).toContainEqual({ rank: 2, channels: ['PUSH', 'WHATSAPP'] });
+  });
+
+  it('version rule: a pause shift keeps the snapshot (version, recipients) and only moves unfired levels', () => {
+    const p = buildConfiguredLadder(input());
+    const s = shiftPolicy(
+      p,
+      null,
+      ist('2026-12-02T10:12:00'),
+      ist('2026-12-02T10:32:00'),
+      new Set([0]),
+    );
+    expect(s.ladderVersion).toBe(3);
+    expect(s.levels[0]!.fireAt).toBe(p.levels[0]!.fireAt);
+    expect(s.levels[1]!.fireAt).not.toBe(p.levels[1]!.fireAt);
+    expect(s.levels[1]!.recipients).toEqual(p.levels[1]!.recipients);
   });
 });

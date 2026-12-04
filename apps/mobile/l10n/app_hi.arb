@@ -382,6 +382,56 @@
   "enq_posted_title": "पूछताछ भेज दी गई",
   "enq_done": "हो गया",
   "enq_post_another": "एक और भेजें",
+  "enq_type_vehicles": "गाड़ियाँ",
+  "enq_type_rfq": "बड़ी इन्क्वायरी (RFQ)",
+  "enq_copy_previous": "पिछली वाली कॉपी करें",
+  "enq_copy_title": "पिछली पूछताछ चुनें",
+  "enq_copy_empty": "कॉपी करने के लिए अभी कोई पिछली पूछताछ नहीं है।",
+  "enq_copy_empty_body": "पहली पूछताछ भेजें, फिर अगली बार उसे कॉपी कर सकेंगे।",
+  "enq_copy_done": "{number} से कॉपी हुई। लोडिंग की तारीख़ और समय चुनें।",
+  "@enq_copy_done": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "enq_copy_keep_note": "तारीख़ कॉपी नहीं होती। क्लाइंट की फ़ाइल भी कॉपी नहीं होती।",
+  "enq_attach_title": "क्लाइंट का ईमेल या RFQ",
+  "enq_attach_pick": "फ़ाइल जोड़ें",
+  "enq_attach_help": "PDF, Excel, Word, ईमेल या फ़ोटो। 25 MB तक।",
+  "enq_attach_required": "क्लाइंट का ईमेल या RFQ जोड़ें",
+  "enq_attach_type": "इस तरह की फ़ाइल की अनुमति नहीं है। PDF, Excel, Word, ईमेल या फ़ोटो चुनें।",
+  "enq_attach_size": "यह फ़ाइल 25 MB से बड़ी है।",
+  "enq_attach_empty": "यह फ़ाइल खाली है।",
+  "enq_attach_remove": "फ़ाइल हटाएँ",
+  "enq_attach_uploading": "फ़ाइल भेजी जा रही है...",
+  "enq_attach_gone": "एक फ़ाइल अब इस फ़ोन में नहीं है। उसे दोबारा जोड़ें।",
+  "enq_branches_only_title": "सिर्फ़ ATOL ब्रांच को जाएगी",
+  "enq_branches_only_body": "RFQ ब्रोकर या गाड़ी मालिक को कभी नहीं भेजी जाती।",
+  "enq_summary": "संक्षेप में बताएँ",
+  "enq_draft_restored": "आपका सेव किया ड्राफ़्ट वापस आ गया।",
+  "enq_draft_discard": "ड्राफ़्ट हटाएँ",
+  "enq_draft_kept": "इस फ़ोन में सेव है। इंटरनेट से जुड़कर पोस्ट दबाएँ।",
+  "enq_duplicate_list": "मिलती-जुलती पूछताछ",
+  "enq_duplicate_owner": "मालिक: {name}",
+  "@enq_duplicate_owner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enq_duplicate_hidden": "{count} और ऐसी ब्रांच में हैं जिन्हें आप नहीं खोल सकते।",
+  "@enq_duplicate_hidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enq_duplicate_reason": "दोबारा क्यों भेज रहे हैं?",
+  "enq_duplicate_reason_short": "कारण कम से कम 3 अक्षर में लिखें।",
   "picker_search": "खोजें",
   "picker_no_results": "कुछ नहीं मिला",
   "picker_no_results_body": "दूसरी स्पेलिंग से खोजें।",
@@ -409,6 +459,8 @@
   "push_point_quiet": "फालतू मैसेज नहीं। सिर्फ़ ज़रूरी बातें।",
   "push_allow": "नोटिफिकेशन चालू करें",
   "push_not_now": "अभी नहीं",
+  "push_channel_requirements": "ज़रूरतें",
+  "push_channel_critical": "ज़रूरी ज़रूरतें",
   "err_confirmation_required": "जारी रखने के लिए पुष्टि करें।",
   "err_pin_not_found": "यह पिन नहीं मिला।",
   "err_invalid_pin": "6 अंकों का पिन कोड डालें।",
@@ -1081,5 +1133,195 @@
   "nearby_vendor_type_owner": "मालिक",
   "nearby_vendor_type_broker": "ब्रोकर",
   "nearby_vendor_type_both": "ब्रोकर और मालिक",
-  "map_route": "{from} से {to}"
+  "map_route": "{from} से {to}",
+  "apr_title": "मंज़ूरी",
+  "apr_empty_title": "आपके पास कुछ बाकी नहीं है",
+  "apr_empty_body": "नई मंज़ूरियाँ यहाँ दिखेंगी।",
+  "apr_count": "{count} पर आपके फैसले का इंतज़ार है",
+  "@apr_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apr_waiting_badge": "{count} बाकी",
+  "@apr_waiting_badge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apr_type_vendor": "नया वेंडर",
+  "apr_type_blacklist": "ब्लैकलिस्ट",
+  "apr_type_suspension": "सस्पेंशन",
+  "apr_type_lift": "ब्लैकलिस्ट हटाना",
+  "apr_requested_by": "{name} ने माँगा",
+  "@apr_requested_by": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apr_age_today": "आज",
+  "apr_age_days": "{days, plural, =1{1 दिन पहले} other{{days} दिन पहले}}",
+  "@apr_age_days": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "apr_detail_title": "फैसला करें",
+  "apr_requested_by_label": "किसने माँगा",
+  "apr_requested_on": "कब माँगा",
+  "apr_note_label": "नोट",
+  "apr_approve": "मंज़ूरी दें",
+  "apr_reject": "मना करें",
+  "apr_confirm_title": "क्या मंज़ूरी देनी है?",
+  "apr_confirm_body": "{type}: {name}",
+  "@apr_confirm_body": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apr_confirm_yes": "हाँ, मंज़ूरी दें",
+  "apr_reject_title": "मना करने का कारण क्या है?",
+  "apr_reason_label": "कारण",
+  "apr_reason_required": "कारण लिखें (कम से कम 5 अक्षर)",
+  "apr_approved": "मंज़ूर हो गया",
+  "apr_rejected": "मना कर दिया गया",
+  "apr_needs_connection": "इंटरनेट नहीं है। कुछ भेजा नहीं गया। इंटरनेट आने पर फिर कोशिश करें।",
+  "usr_title": "यूज़र",
+  "usr_search_label": "नाम, मोबाइल या ईमेल खोजें",
+  "usr_empty_title": "कोई यूज़र नहीं मिला",
+  "usr_empty_body": "कोई दूसरा नाम या नंबर आज़माएँ।",
+  "usr_partner": "पार्टनर",
+  "usr_staff": "स्टाफ",
+  "usr_status_active": "चालू",
+  "usr_status_inactive": "बंद",
+  "usr_detail_title": "यूज़र",
+  "usr_kind_label": "भूमिका",
+  "usr_mobile_label": "मोबाइल नंबर",
+  "usr_email_label": "ईमेल",
+  "usr_deactivate": "बंद करें",
+  "usr_deactivate_title": "इस यूज़र को बंद करें?",
+  "usr_reason_label": "कारण",
+  "usr_reason_required": "कारण लिखें (कम से कम 5 अक्षर)",
+  "usr_deactivated": "यूज़र बंद हो गया और हर फोन से लॉग आउट हो गया",
+  "usr_activate": "चालू करें",
+  "usr_activate_title": "इस यूज़र को चालू करें?",
+  "usr_activate_body": "{name} फिर से लॉगिन कर सकेंगे।",
+  "@usr_activate_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_activated": "यूज़र चालू हो गया",
+  "usr_reset_access": "एक्सेस रीसेट करें",
+  "usr_reset_access_title": "एक्सेस रीसेट करें?",
+  "usr_reset_access_body": "{name} हर फोन से लॉग आउट हो जाएँगे और दोबारा लॉगिन करना होगा।",
+  "@usr_reset_access_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_access_reset_done": "हर फोन से लॉग आउट हो गया",
+  "usr_reset_device": "डिवाइस रीसेट करें",
+  "usr_reset_device_title": "इस पार्टनर का डिवाइस रीसेट करें?",
+  "usr_reset_device_body": "{name} लॉग आउट हो जाएँगे। अगला OTP लॉगिन नया फोन दर्ज करेगा।",
+  "@usr_reset_device_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_device_reset_done": "डिवाइस रीसेट हो गया। अगला OTP लॉगिन नया फोन दर्ज करेगा।",
+  "usr_devices_title": "लॉगिन वाले फोन",
+  "usr_no_devices": "कोई फोन लॉगिन नहीं है।",
+  "usr_last_seen": "आखिरी बार: {when}",
+  "@usr_last_seen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_logout_device": "इस फोन को लॉग आउट करें",
+  "usr_logout_device_title": "इस फोन को लॉग आउट करें?",
+  "usr_logout_device_body": "{device} अभी लॉग आउट हो जाएगा।",
+  "@usr_logout_device_body": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_device_logged_out": "फोन लॉग आउट हो गया",
+  "usr_last_admin": "यह आखिरी चालू एडमिन है। पहले दूसरा एडमिन बनाएँ।",
+  "usr_needs_connection": "इंटरनेट नहीं है। कुछ बदला नहीं गया।",
+  "bio_setting_title": "फिंगरप्रिंट या चेहरे से खोलें",
+  "bio_setting_body": "पासवर्ड डाले बिना ऐप खोलें।",
+  "bio_enable_failed": "चालू नहीं हो सका। देखें कि इस फोन में फिंगरप्रिंट या चेहरा सेट है।",
+  "bio_prompt_reason": "ATOL मैनेजमेंट ऐप खोलें",
+  "bio_lock_title": "ऐप लॉक है",
+  "bio_lock_body": "ऐप खोलने के लिए फिंगरप्रिंट या चेहरा लगाएँ।",
+  "bio_unlock": "खोलें",
+  "bio_use_password": "पासवर्ड से खोलें",
+  "bio_tries_left": "{count, plural, =1{पहचान नहीं हुई। 1 कोशिश बाकी है।} other{पहचान नहीं हुई। {count} कोशिशें बाकी हैं।}}",
+  "@bio_tries_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bio_failed_notice": "फिंगरप्रिंट या चेहरा 3 बार नहीं पहचाना गया। पासवर्ड से लॉगिन करें।",
+  "bio_changed_notice": "इस फोन के फिंगरप्रिंट या चेहरे बदल गए हैं। एक बार पासवर्ड से लॉगिन करें।",
+  "fp_link": "पासवर्ड भूल गए?",
+  "fp_title": "पासवर्ड भूल गए",
+  "fp_subtitle": "अपना ईमेल या मोबाइल नंबर डालें। आपके दर्ज मोबाइल नंबर पर OTP भेजा जाएगा।",
+  "fp_send_otp": "OTP भेजें",
+  "fp_reset_title": "नया पासवर्ड",
+  "fp_otp_sent": "अगर खाता मौजूद है तो दर्ज मोबाइल नंबर पर 6 अंकों का OTP भेजा गया है।",
+  "fp_new_password": "नया पासवर्ड",
+  "fp_confirm_password": "नया पासवर्ड फिर से डालें",
+  "fp_password_rule": "कम से कम 10 अक्षर, जिनमें एक बड़ा अक्षर, एक छोटा अक्षर और एक अंक हो",
+  "fp_password_short": "कम से कम 10 अक्षर रखें",
+  "fp_password_long": "ज़्यादा से ज़्यादा 128 अक्षर रखें",
+  "fp_password_kinds": "एक बड़ा अक्षर, एक छोटा अक्षर और एक अंक जोड़ें",
+  "fp_password_mismatch": "दोनों पासवर्ड एक जैसे नहीं हैं",
+  "fp_save": "पासवर्ड सेव करें",
+  "fp_done": "पासवर्ड बदल गया। नए पासवर्ड से लॉगिन करें।",
+  "task_reassign": "किसी और को दें",
+  "task_reassign_title": "यह काम किसे देना है",
+  "task_reassign_search": "नाम खोजें",
+  "task_reassign_none": "कोई व्यक्ति नहीं मिला",
+  "task_reassign_reason": "कारण",
+  "task_reassign_reason_required": "कारण लिखें (कम से कम 5 अक्षर)",
+  "task_reassign_pick_required": "किसी व्यक्ति को चुनें",
+  "task_reassign_confirm": "काम दें",
+  "task_reassigned": "काम {name} को दे दिया गया",
+  "@task_reassigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_reassign_needs_connection": "इंटरनेट नहीं है। कुछ भेजा नहीं गया।",
+  "task_call_owner": "ज़िम्मेदार व्यक्ति को कॉल करें",
+  "task_call_failed": "फोन डायलर नहीं खुल सका"
 }

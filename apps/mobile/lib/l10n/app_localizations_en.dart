@@ -828,6 +828,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enq_post_another => 'Post another';
 
   @override
+  String get enq_type_vehicles => 'Vehicles';
+
+  @override
+  String get enq_type_rfq => 'Large enquiry (RFQ)';
+
+  @override
+  String get enq_copy_previous => 'Copy previous';
+
+  @override
+  String get enq_copy_title => 'Choose a past enquiry';
+
+  @override
+  String get enq_copy_empty => 'No past enquiries to copy yet.';
+
+  @override
+  String get enq_copy_empty_body =>
+      'Post your first enquiry, then you can copy it next time.';
+
+  @override
+  String enq_copy_done(String number) {
+    return 'Copied from $number. Choose the loading date and time.';
+  }
+
+  @override
+  String get enq_copy_keep_note =>
+      'The date is not copied. The customer file is not copied.';
+
+  @override
+  String get enq_attach_title => 'Customer email or RFQ';
+
+  @override
+  String get enq_attach_pick => 'Attach file';
+
+  @override
+  String get enq_attach_help =>
+      'PDF, Excel, Word, email or photo. Up to 25 MB.';
+
+  @override
+  String get enq_attach_required => 'Attach the customer email or RFQ';
+
+  @override
+  String get enq_attach_type =>
+      'This file type is not allowed. Use PDF, Excel, Word, email or photo.';
+
+  @override
+  String get enq_attach_size => 'This file is larger than 25 MB.';
+
+  @override
+  String get enq_attach_empty => 'This file is empty.';
+
+  @override
+  String get enq_attach_remove => 'Remove file';
+
+  @override
+  String get enq_attach_uploading => 'Sending the file...';
+
+  @override
+  String get enq_attach_gone =>
+      'A file is no longer on this phone. Attach it again.';
+
+  @override
+  String get enq_branches_only_title => 'Goes to ATOL branches only';
+
+  @override
+  String get enq_branches_only_body =>
+      'An RFQ is never sent to brokers or lorry owners.';
+
+  @override
+  String get enq_summary => 'Short summary';
+
+  @override
+  String get enq_draft_restored => 'Your saved draft was brought back.';
+
+  @override
+  String get enq_draft_discard => 'Discard draft';
+
+  @override
+  String get enq_draft_kept =>
+      'Saved on this phone. Connect to the internet and tap Post.';
+
+  @override
+  String get enq_duplicate_list => 'Similar enquiries';
+
+  @override
+  String enq_duplicate_owner(String name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String enq_duplicate_hidden(int count) {
+    return '$count more in branches you cannot open.';
+  }
+
+  @override
+  String get enq_duplicate_reason => 'Why post it again?';
+
+  @override
+  String get enq_duplicate_reason_short =>
+      'Write the reason in at least 3 letters.';
+
+  @override
   String get picker_search => 'Search';
 
   @override
@@ -872,6 +973,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get push_not_now => 'Not now';
+
+  @override
+  String get push_channel_requirements => 'Requirements';
+
+  @override
+  String get push_channel_critical => 'Urgent requirements';
 
   @override
   String get err_confirmation_required => 'Please confirm to continue.';
@@ -2341,4 +2448,360 @@ class AppLocalizationsEn extends AppLocalizations {
   String map_route(String from, String to) {
     return '$from to $to';
   }
+
+  @override
+  String get apr_title => 'Approvals';
+
+  @override
+  String get apr_empty_title => 'Nothing is waiting for you';
+
+  @override
+  String get apr_empty_body => 'New approvals will show up here.';
+
+  @override
+  String apr_count(int count) {
+    return '$count waiting for your decision';
+  }
+
+  @override
+  String apr_waiting_badge(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get apr_type_vendor => 'New vendor';
+
+  @override
+  String get apr_type_blacklist => 'Blacklist';
+
+  @override
+  String get apr_type_suspension => 'Suspension';
+
+  @override
+  String get apr_type_lift => 'Lift blacklist';
+
+  @override
+  String apr_requested_by(String name) {
+    return 'Asked by $name';
+  }
+
+  @override
+  String get apr_age_today => 'Today';
+
+  @override
+  String apr_age_days(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apr_detail_title => 'Decide';
+
+  @override
+  String get apr_requested_by_label => 'Asked by';
+
+  @override
+  String get apr_requested_on => 'Asked on';
+
+  @override
+  String get apr_note_label => 'Note';
+
+  @override
+  String get apr_approve => 'Approve';
+
+  @override
+  String get apr_reject => 'Reject';
+
+  @override
+  String get apr_confirm_title => 'Approve this?';
+
+  @override
+  String apr_confirm_body(String type, String name) {
+    return '$type: $name';
+  }
+
+  @override
+  String get apr_confirm_yes => 'Yes, approve';
+
+  @override
+  String get apr_reject_title => 'Why are you rejecting?';
+
+  @override
+  String get apr_reason_label => 'Reason';
+
+  @override
+  String get apr_reason_required => 'Write the reason (at least 5 letters)';
+
+  @override
+  String get apr_approved => 'Approved';
+
+  @override
+  String get apr_rejected => 'Rejected';
+
+  @override
+  String get apr_needs_connection =>
+      'No internet. Nothing was sent. Try again when you are online.';
+
+  @override
+  String get usr_title => 'Users';
+
+  @override
+  String get usr_search_label => 'Search name, mobile or email';
+
+  @override
+  String get usr_empty_title => 'No users found';
+
+  @override
+  String get usr_empty_body => 'Try another name or number.';
+
+  @override
+  String get usr_partner => 'Partner';
+
+  @override
+  String get usr_staff => 'Staff';
+
+  @override
+  String get usr_status_active => 'Active';
+
+  @override
+  String get usr_status_inactive => 'Deactivated';
+
+  @override
+  String get usr_detail_title => 'User';
+
+  @override
+  String get usr_kind_label => 'Role';
+
+  @override
+  String get usr_mobile_label => 'Mobile number';
+
+  @override
+  String get usr_email_label => 'Email';
+
+  @override
+  String get usr_deactivate => 'Deactivate';
+
+  @override
+  String get usr_deactivate_title => 'Deactivate this user?';
+
+  @override
+  String get usr_reason_label => 'Reason';
+
+  @override
+  String get usr_reason_required => 'Write the reason (at least 5 letters)';
+
+  @override
+  String get usr_deactivated => 'User deactivated and logged out everywhere';
+
+  @override
+  String get usr_activate => 'Activate';
+
+  @override
+  String get usr_activate_title => 'Activate this user?';
+
+  @override
+  String usr_activate_body(String name) {
+    return '$name will be able to sign in again.';
+  }
+
+  @override
+  String get usr_activated => 'User activated';
+
+  @override
+  String get usr_reset_access => 'Reset access';
+
+  @override
+  String get usr_reset_access_title => 'Reset access?';
+
+  @override
+  String usr_reset_access_body(String name) {
+    return '$name will be logged out on every phone and must sign in again.';
+  }
+
+  @override
+  String get usr_access_reset_done => 'Logged out everywhere';
+
+  @override
+  String get usr_reset_device => 'Reset device';
+
+  @override
+  String get usr_reset_device_title => 'Reset this partner\'s device?';
+
+  @override
+  String usr_reset_device_body(String name) {
+    return '$name is logged out. The next OTP login registers the new phone.';
+  }
+
+  @override
+  String get usr_device_reset_done =>
+      'Device reset. The next OTP login registers the new phone.';
+
+  @override
+  String get usr_devices_title => 'Phones signed in';
+
+  @override
+  String get usr_no_devices => 'No phone is signed in.';
+
+  @override
+  String usr_last_seen(String when) {
+    return 'Last used: $when';
+  }
+
+  @override
+  String get usr_logout_device => 'Log out this phone';
+
+  @override
+  String get usr_logout_device_title => 'Log out this phone?';
+
+  @override
+  String usr_logout_device_body(String device) {
+    return '$device will be logged out at once.';
+  }
+
+  @override
+  String get usr_device_logged_out => 'Phone logged out';
+
+  @override
+  String get usr_last_admin =>
+      'This is the last active administrator. Make another administrator first.';
+
+  @override
+  String get usr_needs_connection => 'No internet. Nothing was changed.';
+
+  @override
+  String get bio_setting_title => 'Unlock with fingerprint or face';
+
+  @override
+  String get bio_setting_body => 'Open the app without typing your password.';
+
+  @override
+  String get bio_enable_failed =>
+      'Could not switch on. Check that a fingerprint or face is set up on this phone.';
+
+  @override
+  String get bio_prompt_reason => 'Unlock the ATOL Management app';
+
+  @override
+  String get bio_lock_title => 'App locked';
+
+  @override
+  String get bio_lock_body => 'Use your fingerprint or face to open the app.';
+
+  @override
+  String get bio_unlock => 'Unlock';
+
+  @override
+  String get bio_use_password => 'Use password instead';
+
+  @override
+  String bio_tries_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Not recognised. $count tries left.',
+      one: 'Not recognised. 1 try left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bio_failed_notice =>
+      'Fingerprint or face was not recognised 3 times. Sign in with your password.';
+
+  @override
+  String get bio_changed_notice =>
+      'The fingerprints or faces on this phone changed. Sign in with your password once.';
+
+  @override
+  String get fp_link => 'Forgot password?';
+
+  @override
+  String get fp_title => 'Forgot password';
+
+  @override
+  String get fp_subtitle =>
+      'Enter your email or mobile number. We will send an OTP to your registered mobile number.';
+
+  @override
+  String get fp_send_otp => 'Send OTP';
+
+  @override
+  String get fp_reset_title => 'New password';
+
+  @override
+  String get fp_otp_sent =>
+      'If the account exists, a 6-digit OTP was sent to the registered mobile number.';
+
+  @override
+  String get fp_new_password => 'New password';
+
+  @override
+  String get fp_confirm_password => 'Confirm new password';
+
+  @override
+  String get fp_password_rule =>
+      'At least 10 characters with a capital letter, a small letter and a digit';
+
+  @override
+  String get fp_password_short => 'Use at least 10 characters';
+
+  @override
+  String get fp_password_long => 'Use at most 128 characters';
+
+  @override
+  String get fp_password_kinds =>
+      'Add a capital letter, a small letter and a digit';
+
+  @override
+  String get fp_password_mismatch => 'Passwords do not match';
+
+  @override
+  String get fp_save => 'Save password';
+
+  @override
+  String get fp_done => 'Password changed. Sign in with the new password.';
+
+  @override
+  String get task_reassign => 'Give to someone else';
+
+  @override
+  String get task_reassign_title => 'Give this task to';
+
+  @override
+  String get task_reassign_search => 'Search a person';
+
+  @override
+  String get task_reassign_none => 'No person found';
+
+  @override
+  String get task_reassign_reason => 'Reason';
+
+  @override
+  String get task_reassign_reason_required =>
+      'Write the reason (at least 5 letters)';
+
+  @override
+  String get task_reassign_pick_required => 'Choose a person';
+
+  @override
+  String get task_reassign_confirm => 'Give task';
+
+  @override
+  String task_reassigned(String name) {
+    return 'Task given to $name';
+  }
+
+  @override
+  String get task_reassign_needs_connection => 'No internet. Nothing was sent.';
+
+  @override
+  String get task_call_owner => 'Call the person responsible';
+
+  @override
+  String get task_call_failed => 'Could not open the phone dialler';
 }

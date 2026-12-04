@@ -241,7 +241,9 @@ describe('EnquiryFormPage', () => {
       data: { data: [], meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 } },
     });
     renderRoute(<EnquiryFormPage />, '/enquiries/new', '/enquiries/new?type=RFQ');
-    expect(await screen.findByText(/must be attached before posting/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/must be attached before the enquiry can be posted/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/not sent to brokers/i)).toBeInTheDocument();
   });
 });
@@ -347,7 +349,8 @@ describe('EnquiryDetailPage actions follow actions[]', () => {
   const labels = () =>
     within(screen.getByTestId('enquiry-actions'))
       .getAllByRole('button')
-      .map((b) => b.textContent?.trim());
+      .map((b) => b.textContent?.trim())
+      .filter((t) => t !== 'Copy'); // Copy is always offered to users who can create; not a lifecycle action
 
   it('QUOTING: pause, extend, rate sent, convert and cancel only', async () => {
     mockEnquiry(

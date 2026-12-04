@@ -9,8 +9,11 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
 import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
@@ -36,12 +39,19 @@ import {
   VersionedDto,
 } from './dto/enquiries.dto';
 import { EnquiriesService } from './enquiries.service';
+import {
+  ENQUIRY_ATTACHMENT_MAX_BYTES,
+  EnquiryAttachmentsService,
+} from './enquiry-attachments.service';
 
 @ApiTags('enquiries')
 @ApiBearerAuth()
 @Controller('enquiries')
 export class EnquiriesController {
-  constructor(private readonly svc: EnquiriesService) {}
+  constructor(
+    private readonly svc: EnquiriesService,
+    private readonly attachments: EnquiryAttachmentsService,
+  ) {}
 
   @Get()
   @RequirePermissions('enquiries.view')
@@ -95,8 +105,51 @@ export class EnquiriesController {
     return this.svc.update(id, dto, user, parseIfMatch(ifMatch));
   }
 
+  @Post('attachments')
+  @RequirePermissions('enquiries.create')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      // one MB over the rule so the service answers FILE_TOO_LARGE (with the limit) instead of a bare 413
+      limits: { fileSize: ENQUIRY_ATTACHMENT_MAX_BYTES + 1_048_576, files: 1 },
+    }),
+  )
+  @ApiOperation({
+    summary:
+      'Upload the customer email / RFQ (PDF, Excel, Word, .msg/.eml, JPG, PNG up to 25 MB; content is sniffed). Pass the returned id in attachmentFileIds',
+  })
+  uploadAttachment(
+    @UploadedFile() file: { buffer: Buffer; originalname: string } | undefined,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.attachments.upload(file, user);
+  }
+
+  @Get(':id/attachments/:fileId/link')
+  @RequirePermissions('enquiries.view')
+  @ApiOperation({ summary: 'Signed, expiring download link for an attachment (audited)' })
+  attachmentLink(
+    @UuidParam() id: string,
+    @UuidParam('fileId') fileId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.attachments.link(id, fileId, user);
+  }
+
+  @Delete(':id/attachments/:fileId')
+  @RequirePermissions('enquiries.create')
+  @ApiOperation({ summary: 'Remove an attachment from an editable enquiry (audited)' })
+  removeAttachment(
+    @UuidParam() id: string,
+    @UuidParam('fileId') fileId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.attachments.remove(id, fileId, user);
+  }
+
   @Post(':id/copy')
   @RequirePermissions('enquiries.create')
+  @IdempotencyRequired()
   copy(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
     return this.svc.copy(id, user);
   }

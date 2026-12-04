@@ -9,6 +9,8 @@ export interface SignedClaims {
   /** principal the link was issued to (audit only; the link itself is the credential, it is short lived) */
   u: string;
   exp: number;
+  /** what `d` is: absent = a Document; 'ENQ' = an Enquiry whose attachment `f` is granted */
+  k?: 'ENQ';
 }
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
@@ -47,7 +49,8 @@ export function verifyToken(token: string, key: string, nowMs: number = Date.now
     typeof claims.d !== 'string' ||
     typeof claims.f !== 'string' ||
     typeof claims.u !== 'string' ||
-    typeof claims.exp !== 'number'
+    typeof claims.exp !== 'number' ||
+    (claims.k !== undefined && claims.k !== 'ENQ')
   )
     return { ok: false, reason: 'MALFORMED' };
   if (claims.exp * 1000 <= nowMs) return { ok: false, reason: 'EXPIRED' };

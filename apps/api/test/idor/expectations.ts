@@ -105,10 +105,21 @@ export const SPECS: Record<string, Spec> = {
   '/users/:userId/devices/:deviceId': sc({ userId: 'userId', deviceId: 'deviceRowId' }),
   '/users/:userId/roles': sc({ userId: 'userId' }, { body: () => ({ roles: [] }) }),
   '/users/:userId/sessions/revoke': sc({ userId: 'userId' }),
+  // ADMIN role is checked before the lookup (403, no existence leak); no positive control: it would deactivate a fixture user
+  '/users/:userId/deactivate': sc(
+    { userId: 'userId' },
+    { body: () => ({ reason: 'idor probe' }), alsoOk: [403], positive: false },
+  ),
+  '/users/:userId/activate': sc({ userId: 'userId' }, { alsoOk: [403], positive: false }),
   '/settings/:key': sh(ADMIN_CFG, { key: '=idor.unknown' }),
   '/me/devices/:id': sc({ id: 'deviceRowId' }),
   '/me/notifications/:id/ack': sc({ id: 'notificationId' }),
   '/me/notifications/:id/read': sc({ id: 'notificationId' }),
+  '/messages/:id/seen': sh(
+    'Own push messages only: the lookup is by recipient user, so any other id answers 404 and changes nothing (test/push-seen.e2e-spec.ts).',
+    { id: '=00000000-0000-4000-8000-000000000000' },
+    { positive: false },
+  ),
   '/help/tour/:code/finish': sh(
     'Own help-tour progress of the caller; the :code is a catalogue key, not a record.',
     { code: '=idor' },
@@ -156,6 +167,15 @@ export const SPECS: Record<string, Spec> = {
     { body: (_fx, s) => ({ lines: [{ enquiryLineId: s.enquiryLineId, qty: 1 }] }) },
   ),
   '/enquiries/:id/copy': sc({ id: 'enquiryId' }),
+  // the enquiry is resolved in scope first, so an out-of-scope caller gets 404 whatever the file id
+  '/enquiries/:id/attachments/:fileId': sc(
+    { id: 'enquiryId', fileId: '=00000000-0000-4000-8000-000000000000' },
+    { noCross: true, positive: false },
+  ),
+  '/enquiries/:id/attachments/:fileId/link': sc(
+    { id: 'enquiryId', fileId: '=00000000-0000-4000-8000-000000000000' },
+    { noCross: true, positive: false },
+  ),
   '/enquiries/:id/extend-deadline': sc(
     { id: 'enquiryId' },
     { body: () => ({ quoteDeadlineAt: new Date(Date.now() + 9 * 3_600_000).toISOString() }) },

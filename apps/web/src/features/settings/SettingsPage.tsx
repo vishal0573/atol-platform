@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { QueryState } from '@/components/QueryState';
 import { useSettingsView, useSettingWrites } from './api';
 import { EmailPanel } from './emailPanels';
+import { LadderPanel } from './LadderPanel';
 import {
   AppVersionsPanel,
   MatchingPanel,
@@ -25,6 +26,7 @@ const TABS = [
   { key: 'hours', Panel: WorkingHoursPanel },
   { key: 'app-versions', Panel: AppVersionsPanel },
   { key: 'email', Panel: EmailPanel },
+  { key: 'ladder', Panel: null },
 ] as const;
 
 interface BranchOption {
@@ -55,7 +57,7 @@ export default function SettingsPage() {
   const writes = useSettingWrites(scope, branchId);
 
   if (!active) return <Navigate to={`/admin/settings/${TABS[0].key}`} replace />;
-  const { Panel } = active;
+  const Panel = active.Panel;
   const setParams = (patch: Record<string, string | undefined>) =>
     setSp(
       (prev) => {
@@ -81,58 +83,64 @@ export default function SettingsPage() {
       tabActiveKey={active.key}
       onTabChange={(k) => navigate({ pathname: `/admin/settings/${k}`, search: sp.toString() })}
     >
-      <Space wrap style={{ marginBottom: 16 }}>
-        <Segmented
-          value={scope}
-          aria-label={t('settings.scope.label')}
-          onChange={(v) =>
-            setParams({ scope: v === 'BRANCH' ? 'BRANCH' : undefined, branch: undefined })
-          }
-          options={[
-            { value: 'GLOBAL', label: t('settings.scope.global') },
-            { value: 'BRANCH', label: t('settings.scope.branch') },
-          ]}
-        />
-        {scope === 'BRANCH' && (
-          <Select
-            showSearch
-            optionFilterProp="label"
-            value={branchId}
-            onChange={(v) => setParams({ branch: v })}
-            loading={branches.isPending}
-            placeholder={t('settings.scope.choose_branch')}
-            aria-label={t('settings.scope.choose_branch')}
-            status={branches.isError ? 'error' : undefined}
-            options={(branches.data ?? []).map((b) => ({
-              value: b.id,
-              label: b.code ? `${b.name} (${b.code})` : b.name,
-            }))}
-            style={{ minWidth: 240 }}
-          />
-        )}
-      </Space>
-      {scope === 'GLOBAL' && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message={t('settings.scope.global_note')}
-        />
-      )}
-      {scope === 'BRANCH' && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message={t('settings.scope.branch_note')}
-        />
-      )}
-      {needBranch ? (
-        <EmptyState title={t('settings.scope.choose_branch_first')} />
+      {Panel === null ? (
+        <LadderPanel />
       ) : (
-        <QueryState query={view} skeleton={{ variant: 'detail' }}>
-          {() => (ctx ? <Panel ctx={ctx} /> : null)}
-        </QueryState>
+        <>
+          <Space wrap style={{ marginBottom: 16 }}>
+            <Segmented
+              value={scope}
+              aria-label={t('settings.scope.label')}
+              onChange={(v) =>
+                setParams({ scope: v === 'BRANCH' ? 'BRANCH' : undefined, branch: undefined })
+              }
+              options={[
+                { value: 'GLOBAL', label: t('settings.scope.global') },
+                { value: 'BRANCH', label: t('settings.scope.branch') },
+              ]}
+            />
+            {scope === 'BRANCH' && (
+              <Select
+                showSearch
+                optionFilterProp="label"
+                value={branchId}
+                onChange={(v) => setParams({ branch: v })}
+                loading={branches.isPending}
+                placeholder={t('settings.scope.choose_branch')}
+                aria-label={t('settings.scope.choose_branch')}
+                status={branches.isError ? 'error' : undefined}
+                options={(branches.data ?? []).map((b) => ({
+                  value: b.id,
+                  label: b.code ? `${b.name} (${b.code})` : b.name,
+                }))}
+                style={{ minWidth: 240 }}
+              />
+            )}
+          </Space>
+          {scope === 'GLOBAL' && (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message={t('settings.scope.global_note')}
+            />
+          )}
+          {scope === 'BRANCH' && (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message={t('settings.scope.branch_note')}
+            />
+          )}
+          {needBranch ? (
+            <EmptyState title={t('settings.scope.choose_branch_first')} />
+          ) : (
+            <QueryState query={view} skeleton={{ variant: 'detail' }}>
+              {() => (ctx ? <Panel ctx={ctx} /> : null)}
+            </QueryState>
+          )}
+        </>
       )}
     </PageContainer>
   );

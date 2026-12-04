@@ -71,6 +71,10 @@ export const routes: RouteObject[] = [
   ...publicRoutes,
   { path: '/login', lazy: lazyDefault(() => import('@/features/auth/LoginPage')) },
   {
+    path: '/forgot-password',
+    lazy: lazyDefault(() => import('@/features/auth/ForgotPasswordPage')),
+  },
+  {
     path: '/',
     element: (
       <RequireAuth>

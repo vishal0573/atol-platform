@@ -29,7 +29,7 @@ export class OtpService {
     private readonly audit: AuditService,
   ) {}
 
-  private hmac(challengeId: string, code: string): string {
+  hmac(challengeId: string, code: string): string {
     const key = this.config.get('TOKEN_HMAC_KEY', { infer: true });
     return createHmac('sha256', key).update(`${challengeId}:${code}`).digest('hex');
   }

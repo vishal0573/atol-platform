@@ -1,5 +1,7 @@
 import 'package:atol_mobile/core/data/api_support.dart';
+import 'package:atol_mobile/core/data/json_cache.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
+import 'package:atol_mobile/features/enquiries/domain/enquiry_template.dart';
 import 'package:atol_mobile/features/enquiries/domain/pick_option.dart';
 import 'package:dio/dio.dart';
 
@@ -17,6 +19,71 @@ class EnquiryRepository {
   EnquiryRepository(this.dio);
 
   final Dio dio;
+
+  /// The caller's recent enquiries to copy from, newest first. The server
+  /// scopes the list; offline the last saved answer is shown.
+  Future<Cached<List<EnquiryTemplate>>> recent({JsonCacheStore? cache}) {
+    Future<Object?> load() => guardApi(
+      () async => (await dio.get<dynamic>(
+        '/enquiries',
+        queryParameters: {'pageSize': 30, 'sort': '-createdAt'},
+      )).data,
+    );
+    List<EnquiryTemplate> parse(Object? j) =>
+        asJsonList(
+              j,
+            )
+            .map(EnquiryTemplate.fromJson)
+            .where((t) => t.client.id.isNotEmpty)
+            .toList();
+    if (cache == null) return load().then((j) => Cached(parse(j)));
+    return cache.fetch(key: 'team:copy-previous', load: load, parse: parse);
+  }
+
+  /// `POST /enquiries/attachments`: stores the customer's email / RFQ file
+  /// and returns its id for `attachmentFileIds`.
+  Future<String> uploadAttachment({
+    required String path,
+    required String name,
+  }) => guardApi(() async {
+    final res = await dio.post<dynamic>(
+      '/enquiries/attachments',
+      data: FormData.fromMap({
+        'file': await MultipartFile.fromFile(path, filename: name),
+      }),
+      options: Options(sendTimeout: const Duration(minutes: 2)),
+    );
+    return asJsonMap(res.data)['id'] as String;
+  });
+
+  /// An RFQ: client, short summary and the attached customer file. Goes to
+  /// the branches only (the server never adds brokers to it).
+  Future<CreatedEnquiry> createRfq({
+    required String idempotencyKey,
+    required String clientId,
+    required List<String> attachmentFileIds,
+    String? summary,
+  }) => guardApi(() async {
+    final res = await dio.post<dynamic>(
+      '/enquiries',
+      options: Options(headers: {'Idempotency-Key': idempotencyKey}),
+      data: {
+        'type': 'RFQ',
+        'duration': 'IMMEDIATE',
+        'clientId': clientId,
+        'lines': const <Object>[],
+        'attachmentFileIds': attachmentFileIds,
+        if (summary != null && summary.trim().isNotEmpty)
+          'remarks': summary.trim(),
+      },
+    );
+    final j = asJsonMap(res.data);
+    return CreatedEnquiry(
+      id: j['id'] as String,
+      number: asString(j['number']) ?? '',
+      version: (j['version'] as num?)?.toInt(),
+    );
+  });
 
   Future<List<PickOption>> searchClients(String q) => guardApi(() async {
     final res = await dio.get<dynamic>(
@@ -121,22 +188,61 @@ class EnquiryRepository {
 
   /// `POST /enquiries/:id/post`. [confirm] lists the warnings (the `warnings`
   /// of the CONFIRMATION_REQUIRED problem) the user agreed to.
+  ///
+  /// [duplicateReason] is the user's own reason for posting despite a similar
+  /// open enquiry; the server refuses a DUPLICATE confirmation without it.
   Future<void> post(
     String id, {
     int? version,
     List<String> confirm = const [],
+    String? duplicateReason,
   }) => guardApi(() async {
     await dio.post<dynamic>(
       '/enquiries/$id/post',
       data: {
         'version': ?version,
-        if (confirm.isNotEmpty) ...{
-          'confirm': confirm,
-          'duplicateReason': 'Confirmed on the phone',
-        },
+        if (confirm.isNotEmpty) 'confirm': confirm,
+        if (duplicateReason != null && duplicateReason.trim().isNotEmpty)
+          'duplicateReason': duplicateReason.trim(),
       },
     );
   });
+}
+
+/// One similar open enquiry named in a CONFIRMATION_REQUIRED answer.
+class DuplicateInfo {
+  const DuplicateInfo({
+    required this.number,
+    required this.status,
+    required this.owner,
+  });
+
+  final String number;
+  final String status;
+  final String owner;
+}
+
+/// The similar enquiries of a duplicate warning, with the number of ones the
+/// user may not open (other branches).
+({List<DuplicateInfo> items, int hidden}) duplicatesOf(Failure f) {
+  final raw = f.params['duplicateItems'];
+  final items = <DuplicateInfo>[
+    if (raw is List)
+      for (final d in raw)
+        if (d is Map)
+          DuplicateInfo(
+            number: d['number']?.toString() ?? '',
+            status: (d['status']?.toString() ?? '').toLowerCase(),
+            owner: d['owner']?.toString() ?? '',
+          ),
+  ];
+  if (items.isEmpty) {
+    for (final n in f.paramList('duplicates')) {
+      items.add(DuplicateInfo(number: n, status: '', owner: ''));
+    }
+  }
+  final hidden = f.params['duplicatesHidden'];
+  return (items: items, hidden: hidden is num ? hidden.toInt() : 0);
 }
 
 /// True when posting stopped to ask the user to confirm (similar enquiry).

@@ -34,8 +34,9 @@ function make(opts: { msg?: object | null; contact?: object | null; send?: jest.
                 ...(opts.contact ?? {}),
               }),
         };
+  const updateMany = jest.fn().mockResolvedValue({ count: 1 });
   const prisma = {
-    message: { update },
+    message: { update, updateMany },
     $queryRaw: jest.fn().mockResolvedValue(row ? [row] : []),
     $executeRaw: executeRaw,
   };
@@ -46,7 +47,7 @@ function make(opts: { msg?: object | null; contact?: object | null; send?: jest.
     { for: () => ({ name: 'x', send }) } as never,
     { on: jest.fn() } as never,
   );
-  return { svc, update, send, executeRaw };
+  return { svc, update, updateMany, send, executeRaw };
 }
 
 describe('MessagingService.deliver', () => {
@@ -58,6 +59,17 @@ describe('MessagingService.deliver', () => {
     // template strings: [sql parts], ids, sentAt, providerMsgId, ...
     expect(executeRaw.mock.calls[0][1]).toEqual(['m1']);
     expect(executeRaw.mock.calls[0][3]).toEqual(['p1']);
+  });
+
+  it('a send guard can hold a queued message: it is recorded SUPPRESSED with the guard code and never sent', async () => {
+    const { svc, send, updateMany } = make({});
+    svc.onBeforeSend(() => Promise.resolve('PUSH_SEEN'));
+    await expect(svc.deliver('m1')).resolves.toBe('SUPPRESSED');
+    expect(send).not.toHaveBeenCalled();
+    expect(updateMany.mock.calls[0][0].data).toMatchObject({
+      status: 'SUPPRESSED',
+      errorCode: 'PUSH_SEEN',
+    });
   });
 
   it('is idempotent: a message that is not QUEUED is skipped', async () => {

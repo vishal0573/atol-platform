@@ -19,6 +19,7 @@ class TasksRepository {
 
   static String ackPath(String id) => '/tasks/$id/acknowledge';
   static String escalatePath(String id) => '/tasks/$id/escalate';
+  static String reassignPath(String id) => '/tasks/$id/reassign';
   static String escalationAckPath(String id, int level) =>
       '/tasks/$id/escalations/$level/acknowledge';
 
@@ -73,4 +74,29 @@ class TasksRepository {
     path: escalatePath(id),
     body: {'reason': reason.trim()},
   );
+
+  /// Active colleagues for the reassign picker (`GET /employees`, scoped by
+  /// the server to what the caller may see).
+  Future<List<TaskPerson>> searchPeople(String query) => guardApi(() async {
+    final res = await dio.get<dynamic>(
+      '/employees',
+      queryParameters: {
+        'status': 'ACTIVE',
+        'page': 1,
+        'pageSize': 20,
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+      },
+    );
+    return asJsonList(res.data).map(TaskPerson.fromJson).toList();
+  });
+
+  /// Online only: handing a task over must not wait in a queue while the
+  /// escalation clock runs. The reason is mandatory.
+  Future<void> reassign(String id, String assigneeId, String reason) =>
+      guardApi(
+        () => dio.post<dynamic>(
+          reassignPath(id),
+          data: {'assigneeId': assigneeId, 'reason': reason.trim()},
+        ),
+      );
 }

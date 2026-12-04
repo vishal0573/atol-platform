@@ -4,7 +4,8 @@ import type { Env } from '../../../config/env.schema';
 import type { MessageChannel, MessageProvider } from '../messaging.types';
 import { LogProvider } from './log.provider';
 import { WhatsAppProvider } from '../../whatsapp/core/whatsapp.provider';
-import { FcmProvider, SmsProvider } from './stub.providers';
+import { FcmProvider } from './fcm.provider';
+import { SmsProvider } from './sms.provider';
 
 /** Picks the provider per channel from env flags; every flag defaults to off, which means the LogProvider. */
 @Injectable()

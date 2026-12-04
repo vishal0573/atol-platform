@@ -1,0 +1,10 @@
+{
+  "generic": { "title": "ATOL", "body": "आपके लिए नई जानकारी है।" },
+  "requirement_new": { "title": "नई गाड़ी की ज़रूरत", "body": "{{number}}: अपना रेट भेजने के लिए खोलें।" },
+  "requirement_updated": { "title": "ज़रूरत में बदलाव", "body": "{{number}} में बदलाव हुआ है। कृपया देखें।" },
+  "requirement_cancelled": { "title": "ज़रूरत रद्द", "body": "{{number}} रद्द कर दी गई है।" },
+  "requirement_extended": {
+    "title": "रेट भेजने का समय बढ़ा",
+    "body": "{{number}}: बंद होने का समय बढ़ा दिया गया है।"
+  }
+}

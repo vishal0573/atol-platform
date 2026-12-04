@@ -9,6 +9,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy, jwtKeyMaterial } from './jwt.strategy';
 import { MeService } from './me.service';
 import { OtpService } from './otp.service';
+import { PasswordResetService } from './password-reset.service';
 import { PasswordService } from './password.service';
 import { SmsSender, StubSmsSender } from './sms-sender';
 import { TokenService } from './token.service';
@@ -36,6 +37,7 @@ import { TokenService } from './token.service';
   providers: [
     AuthService,
     OtpService,
+    PasswordResetService,
     TokenService,
     AccessService,
     PasswordService,

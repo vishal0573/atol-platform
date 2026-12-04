@@ -284,6 +284,7 @@ export class DocumentsService implements OnModuleInit, OnApplicationBootstrap {
   async download(token: string) {
     const v = verifyToken(token, this.config.get('TOKEN_HMAC_KEY', { infer: true }));
     if (!v.ok) throw new AppException('SIGNED_URL_INVALID');
+    if (v.claims.k === 'ENQ') return this.downloadEnquiryFile(v.claims);
     const doc = await this.prisma.document.findFirst({
       where: { id: v.claims.d, fileId: v.claims.f, archivedAt: null },
       select: { id: true, branchId: true, fileId: true },
@@ -297,6 +298,31 @@ export class DocumentsService implements OnModuleInit, OnApplicationBootstrap {
       actorId: v.claims.u,
       branchId: doc.branchId,
       after: { download: true },
+    });
+    return file;
+  }
+
+  /** An enquiry attachment (link issued by the enquiries module after its own scope check); the file must still belong to that enquiry. */
+  private async downloadEnquiryFile(c: { d: string; f: string; u: string }) {
+    const f = await this.prisma.fileObject.findFirst({
+      where: { id: c.f, entityType: 'Enquiry', entityId: c.d, deletedAt: null },
+      select: { id: true },
+    });
+    const enquiry = f
+      ? await this.prisma.enquiry.findFirst({
+          where: { id: c.d, deletedAt: null },
+          select: { id: true, branchId: true },
+        })
+      : null;
+    if (!f || !enquiry) throw new AppException('SIGNED_URL_INVALID');
+    const file = await this.files.read(f.id);
+    await this.audit.record({
+      action: 'READ_CONFIDENTIAL',
+      entity: 'Enquiry',
+      entityId: enquiry.id,
+      actorId: c.u,
+      branchId: enquiry.branchId,
+      after: { attachmentDownload: f.id },
     });
     return file;
   }

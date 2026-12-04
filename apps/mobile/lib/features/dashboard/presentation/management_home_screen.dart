@@ -15,6 +15,7 @@ import 'package:atol_mobile/core/widgets/shortcut_tile.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/features/announcements/data/announcements_providers.dart';
+import 'package:atol_mobile/features/approvals/data/approvals_providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/briefing/data/briefing_providers.dart';
 import 'package:atol_mobile/features/briefing/presentation/briefing_card.dart';
@@ -26,6 +27,7 @@ import 'package:atol_mobile/features/email/data/email_providers.dart';
 import 'package:atol_mobile/features/email/presentation/email_card.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
+import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,6 +48,15 @@ class ManagementHomeScreen extends ConsumerWidget {
     final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
     final dash = ref.watch(managementDashboardProvider);
     final unread = ref.watch(unreadAnnouncementsProvider);
+    // Menus follow what the server says I may do (permissions of `/me`); the
+    // Users menu is for administrators only.
+    final me = ref.watch(meProvider).value;
+    final canApprove =
+        me != null && (me.can('vendors.approve') || me.can('blacklist.approve'));
+    final isAdmin = me?.isAdmin ?? false;
+    final waiting = canApprove
+        ? ref.watch(pendingApprovalsProvider).value?.value.length ?? 0
+        : 0;
     final t = Theme.of(context).textTheme;
     return PushPromptTrigger(
       child: Scaffold(
@@ -110,6 +121,19 @@ class ManagementHomeScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     ShortcutGrid(
                       children: [
+                        if (canApprove)
+                          ShortcutTile(
+                            label: l.apr_title,
+                            icon: Icons.fact_check_outlined,
+                            badge: waiting > 0 ? l.apr_waiting_badge(waiting) : null,
+                            onTap: () => context.push(Routes.approvals),
+                          ),
+                        if (isAdmin)
+                          ShortcutTile(
+                            label: l.usr_title,
+                            icon: Icons.manage_accounts_outlined,
+                            onTap: () => context.push(Routes.users),
+                          ),
                         ShortcutTile(
                           label: l.ann_title,
                           icon: Icons.campaign_outlined,

@@ -1520,6 +1520,180 @@ abstract class AppLocalizations {
   /// **'Post another'**
   String get enq_post_another;
 
+  /// No description provided for @enq_type_vehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get enq_type_vehicles;
+
+  /// No description provided for @enq_type_rfq.
+  ///
+  /// In en, this message translates to:
+  /// **'Large enquiry (RFQ)'**
+  String get enq_type_rfq;
+
+  /// No description provided for @enq_copy_previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy previous'**
+  String get enq_copy_previous;
+
+  /// No description provided for @enq_copy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a past enquiry'**
+  String get enq_copy_title;
+
+  /// No description provided for @enq_copy_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No past enquiries to copy yet.'**
+  String get enq_copy_empty;
+
+  /// No description provided for @enq_copy_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Post your first enquiry, then you can copy it next time.'**
+  String get enq_copy_empty_body;
+
+  /// No description provided for @enq_copy_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied from {number}. Choose the loading date and time.'**
+  String enq_copy_done(String number);
+
+  /// No description provided for @enq_copy_keep_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The date is not copied. The customer file is not copied.'**
+  String get enq_copy_keep_note;
+
+  /// No description provided for @enq_attach_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer email or RFQ'**
+  String get enq_attach_title;
+
+  /// No description provided for @enq_attach_pick.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get enq_attach_pick;
+
+  /// No description provided for @enq_attach_help.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, Excel, Word, email or photo. Up to 25 MB.'**
+  String get enq_attach_help;
+
+  /// No description provided for @enq_attach_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the customer email or RFQ'**
+  String get enq_attach_required;
+
+  /// No description provided for @enq_attach_type.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type is not allowed. Use PDF, Excel, Word, email or photo.'**
+  String get enq_attach_type;
+
+  /// No description provided for @enq_attach_size.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 25 MB.'**
+  String get enq_attach_size;
+
+  /// No description provided for @enq_attach_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is empty.'**
+  String get enq_attach_empty;
+
+  /// No description provided for @enq_attach_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get enq_attach_remove;
+
+  /// No description provided for @enq_attach_uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the file...'**
+  String get enq_attach_uploading;
+
+  /// No description provided for @enq_attach_gone.
+  ///
+  /// In en, this message translates to:
+  /// **'A file is no longer on this phone. Attach it again.'**
+  String get enq_attach_gone;
+
+  /// No description provided for @enq_branches_only_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to ATOL branches only'**
+  String get enq_branches_only_title;
+
+  /// No description provided for @enq_branches_only_body.
+  ///
+  /// In en, this message translates to:
+  /// **'An RFQ is never sent to brokers or lorry owners.'**
+  String get enq_branches_only_body;
+
+  /// No description provided for @enq_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Short summary'**
+  String get enq_summary;
+
+  /// No description provided for @enq_draft_restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved draft was brought back.'**
+  String get enq_draft_restored;
+
+  /// No description provided for @enq_draft_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get enq_draft_discard;
+
+  /// No description provided for @enq_draft_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. Connect to the internet and tap Post.'**
+  String get enq_draft_kept;
+
+  /// No description provided for @enq_duplicate_list.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar enquiries'**
+  String get enq_duplicate_list;
+
+  /// No description provided for @enq_duplicate_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String enq_duplicate_owner(String name);
+
+  /// No description provided for @enq_duplicate_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more in branches you cannot open.'**
+  String enq_duplicate_hidden(int count);
+
+  /// No description provided for @enq_duplicate_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why post it again?'**
+  String get enq_duplicate_reason;
+
+  /// No description provided for @enq_duplicate_reason_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the reason in at least 3 letters.'**
+  String get enq_duplicate_reason_short;
+
   /// No description provided for @picker_search.
   ///
   /// In en, this message translates to:
@@ -1603,6 +1777,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get push_not_now;
+
+  /// No description provided for @push_channel_requirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Requirements'**
+  String get push_channel_requirements;
+
+  /// No description provided for @push_channel_critical.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent requirements'**
+  String get push_channel_critical;
 
   /// No description provided for @err_confirmation_required.
   ///
@@ -4140,6 +4326,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} to {to}'**
   String map_route(String from, String to);
+
+  /// No description provided for @apr_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get apr_title;
+
+  /// No description provided for @apr_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for you'**
+  String get apr_empty_title;
+
+  /// No description provided for @apr_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'New approvals will show up here.'**
+  String get apr_empty_body;
+
+  /// No description provided for @apr_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for your decision'**
+  String apr_count(int count);
+
+  /// No description provided for @apr_waiting_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String apr_waiting_badge(int count);
+
+  /// No description provided for @apr_type_vendor.
+  ///
+  /// In en, this message translates to:
+  /// **'New vendor'**
+  String get apr_type_vendor;
+
+  /// No description provided for @apr_type_blacklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Blacklist'**
+  String get apr_type_blacklist;
+
+  /// No description provided for @apr_type_suspension.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension'**
+  String get apr_type_suspension;
+
+  /// No description provided for @apr_type_lift.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift blacklist'**
+  String get apr_type_lift;
+
+  /// No description provided for @apr_requested_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked by {name}'**
+  String apr_requested_by(String name);
+
+  /// No description provided for @apr_age_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get apr_age_today;
+
+  /// No description provided for @apr_age_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
+  String apr_age_days(int days);
+
+  /// No description provided for @apr_detail_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide'**
+  String get apr_detail_title;
+
+  /// No description provided for @apr_requested_by_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked by'**
+  String get apr_requested_by_label;
+
+  /// No description provided for @apr_requested_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked on'**
+  String get apr_requested_on;
+
+  /// No description provided for @apr_note_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get apr_note_label;
+
+  /// No description provided for @apr_approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get apr_approve;
+
+  /// No description provided for @apr_reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get apr_reject;
+
+  /// No description provided for @apr_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this?'**
+  String get apr_confirm_title;
+
+  /// No description provided for @apr_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {name}'**
+  String apr_confirm_body(String type, String name);
+
+  /// No description provided for @apr_confirm_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, approve'**
+  String get apr_confirm_yes;
+
+  /// No description provided for @apr_reject_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you rejecting?'**
+  String get apr_reject_title;
+
+  /// No description provided for @apr_reason_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get apr_reason_label;
+
+  /// No description provided for @apr_reason_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the reason (at least 5 letters)'**
+  String get apr_reason_required;
+
+  /// No description provided for @apr_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get apr_approved;
+
+  /// No description provided for @apr_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get apr_rejected;
+
+  /// No description provided for @apr_needs_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Nothing was sent. Try again when you are online.'**
+  String get apr_needs_connection;
+
+  /// No description provided for @usr_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get usr_title;
+
+  /// No description provided for @usr_search_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, mobile or email'**
+  String get usr_search_label;
+
+  /// No description provided for @usr_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found'**
+  String get usr_empty_title;
+
+  /// No description provided for @usr_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or number.'**
+  String get usr_empty_body;
+
+  /// No description provided for @usr_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get usr_partner;
+
+  /// No description provided for @usr_staff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get usr_staff;
+
+  /// No description provided for @usr_status_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get usr_status_active;
+
+  /// No description provided for @usr_status_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get usr_status_inactive;
+
+  /// No description provided for @usr_detail_title.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get usr_detail_title;
+
+  /// No description provided for @usr_kind_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get usr_kind_label;
+
+  /// No description provided for @usr_mobile_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get usr_mobile_label;
+
+  /// No description provided for @usr_email_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get usr_email_label;
+
+  /// No description provided for @usr_deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get usr_deactivate;
+
+  /// No description provided for @usr_deactivate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate this user?'**
+  String get usr_deactivate_title;
+
+  /// No description provided for @usr_reason_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get usr_reason_label;
+
+  /// No description provided for @usr_reason_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the reason (at least 5 letters)'**
+  String get usr_reason_required;
+
+  /// No description provided for @usr_deactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'User deactivated and logged out everywhere'**
+  String get usr_deactivated;
+
+  /// No description provided for @usr_activate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get usr_activate;
+
+  /// No description provided for @usr_activate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate this user?'**
+  String get usr_activate_title;
+
+  /// No description provided for @usr_activate_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be able to sign in again.'**
+  String usr_activate_body(String name);
+
+  /// No description provided for @usr_activated.
+  ///
+  /// In en, this message translates to:
+  /// **'User activated'**
+  String get usr_activated;
+
+  /// No description provided for @usr_reset_access.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset access'**
+  String get usr_reset_access;
+
+  /// No description provided for @usr_reset_access_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset access?'**
+  String get usr_reset_access_title;
+
+  /// No description provided for @usr_reset_access_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be logged out on every phone and must sign in again.'**
+  String usr_reset_access_body(String name);
+
+  /// No description provided for @usr_access_reset_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out everywhere'**
+  String get usr_access_reset_done;
+
+  /// No description provided for @usr_reset_device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset device'**
+  String get usr_reset_device;
+
+  /// No description provided for @usr_reset_device_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset this partner\'s device?'**
+  String get usr_reset_device_title;
+
+  /// No description provided for @usr_reset_device_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is logged out. The next OTP login registers the new phone.'**
+  String usr_reset_device_body(String name);
+
+  /// No description provided for @usr_device_reset_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Device reset. The next OTP login registers the new phone.'**
+  String get usr_device_reset_done;
+
+  /// No description provided for @usr_devices_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones signed in'**
+  String get usr_devices_title;
+
+  /// No description provided for @usr_no_devices.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone is signed in.'**
+  String get usr_no_devices;
+
+  /// No description provided for @usr_last_seen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used: {when}'**
+  String usr_last_seen(String when);
+
+  /// No description provided for @usr_logout_device.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out this phone'**
+  String get usr_logout_device;
+
+  /// No description provided for @usr_logout_device_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out this phone?'**
+  String get usr_logout_device_title;
+
+  /// No description provided for @usr_logout_device_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} will be logged out at once.'**
+  String usr_logout_device_body(String device);
+
+  /// No description provided for @usr_device_logged_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone logged out'**
+  String get usr_device_logged_out;
+
+  /// No description provided for @usr_last_admin.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the last active administrator. Make another administrator first.'**
+  String get usr_last_admin;
+
+  /// No description provided for @usr_needs_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Nothing was changed.'**
+  String get usr_needs_connection;
+
+  /// No description provided for @bio_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint or face'**
+  String get bio_setting_title;
+
+  /// No description provided for @bio_setting_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app without typing your password.'**
+  String get bio_setting_body;
+
+  /// No description provided for @bio_enable_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch on. Check that a fingerprint or face is set up on this phone.'**
+  String get bio_enable_failed;
+
+  /// No description provided for @bio_prompt_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the ATOL Management app'**
+  String get bio_prompt_reason;
+
+  /// No description provided for @bio_lock_title.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get bio_lock_title;
+
+  /// No description provided for @bio_lock_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your fingerprint or face to open the app.'**
+  String get bio_lock_body;
+
+  /// No description provided for @bio_unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get bio_unlock;
+
+  /// No description provided for @bio_use_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Use password instead'**
+  String get bio_use_password;
+
+  /// No description provided for @bio_tries_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Not recognised. 1 try left.} other{Not recognised. {count} tries left.}}'**
+  String bio_tries_left(int count);
+
+  /// No description provided for @bio_failed_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint or face was not recognised 3 times. Sign in with your password.'**
+  String get bio_failed_notice;
+
+  /// No description provided for @bio_changed_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'The fingerprints or faces on this phone changed. Sign in with your password once.'**
+  String get bio_changed_notice;
+
+  /// No description provided for @fp_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get fp_link;
+
+  /// No description provided for @fp_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get fp_title;
+
+  /// No description provided for @fp_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or mobile number. We will send an OTP to your registered mobile number.'**
+  String get fp_subtitle;
+
+  /// No description provided for @fp_send_otp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP'**
+  String get fp_send_otp;
+
+  /// No description provided for @fp_reset_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get fp_reset_title;
+
+  /// No description provided for @fp_otp_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'If the account exists, a 6-digit OTP was sent to the registered mobile number.'**
+  String get fp_otp_sent;
+
+  /// No description provided for @fp_new_password.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get fp_new_password;
+
+  /// No description provided for @fp_confirm_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get fp_confirm_password;
+
+  /// No description provided for @fp_password_rule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 10 characters with a capital letter, a small letter and a digit'**
+  String get fp_password_rule;
+
+  /// No description provided for @fp_password_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 10 characters'**
+  String get fp_password_short;
+
+  /// No description provided for @fp_password_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 128 characters'**
+  String get fp_password_long;
+
+  /// No description provided for @fp_password_kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a capital letter, a small letter and a digit'**
+  String get fp_password_kinds;
+
+  /// No description provided for @fp_password_mismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get fp_password_mismatch;
+
+  /// No description provided for @fp_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get fp_save;
+
+  /// No description provided for @fp_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with the new password.'**
+  String get fp_done;
+
+  /// No description provided for @task_reassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to someone else'**
+  String get task_reassign;
+
+  /// No description provided for @task_reassign_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this task to'**
+  String get task_reassign_title;
+
+  /// No description provided for @task_reassign_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a person'**
+  String get task_reassign_search;
+
+  /// No description provided for @task_reassign_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No person found'**
+  String get task_reassign_none;
+
+  /// No description provided for @task_reassign_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get task_reassign_reason;
+
+  /// No description provided for @task_reassign_reason_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the reason (at least 5 letters)'**
+  String get task_reassign_reason_required;
+
+  /// No description provided for @task_reassign_pick_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get task_reassign_pick_required;
+
+  /// No description provided for @task_reassign_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Give task'**
+  String get task_reassign_confirm;
+
+  /// No description provided for @task_reassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Task given to {name}'**
+  String task_reassigned(String name);
+
+  /// No description provided for @task_reassign_needs_connection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Nothing was sent.'**
+  String get task_reassign_needs_connection;
+
+  /// No description provided for @task_call_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the person responsible'**
+  String get task_call_owner;
+
+  /// No description provided for @task_call_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone dialler'**
+  String get task_call_failed;
 }
 
 class _AppLocalizationsDelegate

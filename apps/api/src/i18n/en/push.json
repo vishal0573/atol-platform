@@ -1,0 +1,16 @@
+{
+  "generic": { "title": "ATOL", "body": "You have a new update." },
+  "requirement_new": {
+    "title": "New vehicle requirement",
+    "body": "{{number}}: tap to send your quote."
+  },
+  "requirement_updated": {
+    "title": "Requirement changed",
+    "body": "{{number}} has changed. Please check the details."
+  },
+  "requirement_cancelled": { "title": "Requirement cancelled", "body": "{{number}} is cancelled." },
+  "requirement_extended": {
+    "title": "More time to quote",
+    "body": "{{number}}: the closing time is extended."
+  }
+}

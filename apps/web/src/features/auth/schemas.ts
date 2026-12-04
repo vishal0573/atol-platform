@@ -32,3 +32,37 @@ export const loginSchema = z.object({
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
+
+/** Same policy as the API: 10-128 characters with a lower-case letter, an upper-case letter and a digit. */
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 128;
+export const isPolicyPassword = (v: string): boolean =>
+  v.length >= PASSWORD_MIN &&
+  v.length <= PASSWORD_MAX &&
+  /[a-z]/.test(v) &&
+  /[A-Z]/.test(v) &&
+  /[0-9]/.test(v);
+
+export const forgotSchema = z.object({
+  identifier: loginSchema.shape.identifier,
+});
+export type ForgotValues = z.infer<typeof forgotSchema>;
+
+export const resetSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .min(1, 'val.required')
+      .regex(/^[0-9]{6}$/, 'val.otp_code'),
+    newPassword: z
+      .string()
+      .min(1, 'val.required')
+      .refine((v) => v.length === 0 || isPolicyPassword(v), 'val.password_policy'),
+    confirmPassword: z.string().min(1, 'val.required'),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'val.password_mismatch',
+  });
+export type ResetValues = z.infer<typeof resetSchema>;

@@ -834,6 +834,105 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enq_post_another => 'एक और भेजें';
 
   @override
+  String get enq_type_vehicles => 'गाड़ियाँ';
+
+  @override
+  String get enq_type_rfq => 'बड़ी इन्क्वायरी (RFQ)';
+
+  @override
+  String get enq_copy_previous => 'पिछली वाली कॉपी करें';
+
+  @override
+  String get enq_copy_title => 'पिछली पूछताछ चुनें';
+
+  @override
+  String get enq_copy_empty => 'कॉपी करने के लिए अभी कोई पिछली पूछताछ नहीं है।';
+
+  @override
+  String get enq_copy_empty_body =>
+      'पहली पूछताछ भेजें, फिर अगली बार उसे कॉपी कर सकेंगे।';
+
+  @override
+  String enq_copy_done(String number) {
+    return '$number से कॉपी हुई। लोडिंग की तारीख़ और समय चुनें।';
+  }
+
+  @override
+  String get enq_copy_keep_note =>
+      'तारीख़ कॉपी नहीं होती। क्लाइंट की फ़ाइल भी कॉपी नहीं होती।';
+
+  @override
+  String get enq_attach_title => 'क्लाइंट का ईमेल या RFQ';
+
+  @override
+  String get enq_attach_pick => 'फ़ाइल जोड़ें';
+
+  @override
+  String get enq_attach_help => 'PDF, Excel, Word, ईमेल या फ़ोटो। 25 MB तक।';
+
+  @override
+  String get enq_attach_required => 'क्लाइंट का ईमेल या RFQ जोड़ें';
+
+  @override
+  String get enq_attach_type =>
+      'इस तरह की फ़ाइल की अनुमति नहीं है। PDF, Excel, Word, ईमेल या फ़ोटो चुनें।';
+
+  @override
+  String get enq_attach_size => 'यह फ़ाइल 25 MB से बड़ी है।';
+
+  @override
+  String get enq_attach_empty => 'यह फ़ाइल खाली है।';
+
+  @override
+  String get enq_attach_remove => 'फ़ाइल हटाएँ';
+
+  @override
+  String get enq_attach_uploading => 'फ़ाइल भेजी जा रही है...';
+
+  @override
+  String get enq_attach_gone =>
+      'एक फ़ाइल अब इस फ़ोन में नहीं है। उसे दोबारा जोड़ें।';
+
+  @override
+  String get enq_branches_only_title => 'सिर्फ़ ATOL ब्रांच को जाएगी';
+
+  @override
+  String get enq_branches_only_body =>
+      'RFQ ब्रोकर या गाड़ी मालिक को कभी नहीं भेजी जाती।';
+
+  @override
+  String get enq_summary => 'संक्षेप में बताएँ';
+
+  @override
+  String get enq_draft_restored => 'आपका सेव किया ड्राफ़्ट वापस आ गया।';
+
+  @override
+  String get enq_draft_discard => 'ड्राफ़्ट हटाएँ';
+
+  @override
+  String get enq_draft_kept =>
+      'इस फ़ोन में सेव है। इंटरनेट से जुड़कर पोस्ट दबाएँ।';
+
+  @override
+  String get enq_duplicate_list => 'मिलती-जुलती पूछताछ';
+
+  @override
+  String enq_duplicate_owner(String name) {
+    return 'मालिक: $name';
+  }
+
+  @override
+  String enq_duplicate_hidden(int count) {
+    return '$count और ऐसी ब्रांच में हैं जिन्हें आप नहीं खोल सकते।';
+  }
+
+  @override
+  String get enq_duplicate_reason => 'दोबारा क्यों भेज रहे हैं?';
+
+  @override
+  String get enq_duplicate_reason_short => 'कारण कम से कम 3 अक्षर में लिखें।';
+
+  @override
   String get picker_search => 'खोजें';
 
   @override
@@ -878,6 +977,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get push_not_now => 'अभी नहीं';
+
+  @override
+  String get push_channel_requirements => 'ज़रूरतें';
+
+  @override
+  String get push_channel_critical => 'ज़रूरी ज़रूरतें';
 
   @override
   String get err_confirmation_required => 'जारी रखने के लिए पुष्टि करें।';
@@ -2345,4 +2450,360 @@ class AppLocalizationsHi extends AppLocalizations {
   String map_route(String from, String to) {
     return '$from से $to';
   }
+
+  @override
+  String get apr_title => 'मंज़ूरी';
+
+  @override
+  String get apr_empty_title => 'आपके पास कुछ बाकी नहीं है';
+
+  @override
+  String get apr_empty_body => 'नई मंज़ूरियाँ यहाँ दिखेंगी।';
+
+  @override
+  String apr_count(int count) {
+    return '$count पर आपके फैसले का इंतज़ार है';
+  }
+
+  @override
+  String apr_waiting_badge(int count) {
+    return '$count बाकी';
+  }
+
+  @override
+  String get apr_type_vendor => 'नया वेंडर';
+
+  @override
+  String get apr_type_blacklist => 'ब्लैकलिस्ट';
+
+  @override
+  String get apr_type_suspension => 'सस्पेंशन';
+
+  @override
+  String get apr_type_lift => 'ब्लैकलिस्ट हटाना';
+
+  @override
+  String apr_requested_by(String name) {
+    return '$name ने माँगा';
+  }
+
+  @override
+  String get apr_age_today => 'आज';
+
+  @override
+  String apr_age_days(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन पहले',
+      one: '1 दिन पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apr_detail_title => 'फैसला करें';
+
+  @override
+  String get apr_requested_by_label => 'किसने माँगा';
+
+  @override
+  String get apr_requested_on => 'कब माँगा';
+
+  @override
+  String get apr_note_label => 'नोट';
+
+  @override
+  String get apr_approve => 'मंज़ूरी दें';
+
+  @override
+  String get apr_reject => 'मना करें';
+
+  @override
+  String get apr_confirm_title => 'क्या मंज़ूरी देनी है?';
+
+  @override
+  String apr_confirm_body(String type, String name) {
+    return '$type: $name';
+  }
+
+  @override
+  String get apr_confirm_yes => 'हाँ, मंज़ूरी दें';
+
+  @override
+  String get apr_reject_title => 'मना करने का कारण क्या है?';
+
+  @override
+  String get apr_reason_label => 'कारण';
+
+  @override
+  String get apr_reason_required => 'कारण लिखें (कम से कम 5 अक्षर)';
+
+  @override
+  String get apr_approved => 'मंज़ूर हो गया';
+
+  @override
+  String get apr_rejected => 'मना कर दिया गया';
+
+  @override
+  String get apr_needs_connection =>
+      'इंटरनेट नहीं है। कुछ भेजा नहीं गया। इंटरनेट आने पर फिर कोशिश करें।';
+
+  @override
+  String get usr_title => 'यूज़र';
+
+  @override
+  String get usr_search_label => 'नाम, मोबाइल या ईमेल खोजें';
+
+  @override
+  String get usr_empty_title => 'कोई यूज़र नहीं मिला';
+
+  @override
+  String get usr_empty_body => 'कोई दूसरा नाम या नंबर आज़माएँ।';
+
+  @override
+  String get usr_partner => 'पार्टनर';
+
+  @override
+  String get usr_staff => 'स्टाफ';
+
+  @override
+  String get usr_status_active => 'चालू';
+
+  @override
+  String get usr_status_inactive => 'बंद';
+
+  @override
+  String get usr_detail_title => 'यूज़र';
+
+  @override
+  String get usr_kind_label => 'भूमिका';
+
+  @override
+  String get usr_mobile_label => 'मोबाइल नंबर';
+
+  @override
+  String get usr_email_label => 'ईमेल';
+
+  @override
+  String get usr_deactivate => 'बंद करें';
+
+  @override
+  String get usr_deactivate_title => 'इस यूज़र को बंद करें?';
+
+  @override
+  String get usr_reason_label => 'कारण';
+
+  @override
+  String get usr_reason_required => 'कारण लिखें (कम से कम 5 अक्षर)';
+
+  @override
+  String get usr_deactivated => 'यूज़र बंद हो गया और हर फोन से लॉग आउट हो गया';
+
+  @override
+  String get usr_activate => 'चालू करें';
+
+  @override
+  String get usr_activate_title => 'इस यूज़र को चालू करें?';
+
+  @override
+  String usr_activate_body(String name) {
+    return '$name फिर से लॉगिन कर सकेंगे।';
+  }
+
+  @override
+  String get usr_activated => 'यूज़र चालू हो गया';
+
+  @override
+  String get usr_reset_access => 'एक्सेस रीसेट करें';
+
+  @override
+  String get usr_reset_access_title => 'एक्सेस रीसेट करें?';
+
+  @override
+  String usr_reset_access_body(String name) {
+    return '$name हर फोन से लॉग आउट हो जाएँगे और दोबारा लॉगिन करना होगा।';
+  }
+
+  @override
+  String get usr_access_reset_done => 'हर फोन से लॉग आउट हो गया';
+
+  @override
+  String get usr_reset_device => 'डिवाइस रीसेट करें';
+
+  @override
+  String get usr_reset_device_title => 'इस पार्टनर का डिवाइस रीसेट करें?';
+
+  @override
+  String usr_reset_device_body(String name) {
+    return '$name लॉग आउट हो जाएँगे। अगला OTP लॉगिन नया फोन दर्ज करेगा।';
+  }
+
+  @override
+  String get usr_device_reset_done =>
+      'डिवाइस रीसेट हो गया। अगला OTP लॉगिन नया फोन दर्ज करेगा।';
+
+  @override
+  String get usr_devices_title => 'लॉगिन वाले फोन';
+
+  @override
+  String get usr_no_devices => 'कोई फोन लॉगिन नहीं है।';
+
+  @override
+  String usr_last_seen(String when) {
+    return 'आखिरी बार: $when';
+  }
+
+  @override
+  String get usr_logout_device => 'इस फोन को लॉग आउट करें';
+
+  @override
+  String get usr_logout_device_title => 'इस फोन को लॉग आउट करें?';
+
+  @override
+  String usr_logout_device_body(String device) {
+    return '$device अभी लॉग आउट हो जाएगा।';
+  }
+
+  @override
+  String get usr_device_logged_out => 'फोन लॉग आउट हो गया';
+
+  @override
+  String get usr_last_admin =>
+      'यह आखिरी चालू एडमिन है। पहले दूसरा एडमिन बनाएँ।';
+
+  @override
+  String get usr_needs_connection => 'इंटरनेट नहीं है। कुछ बदला नहीं गया।';
+
+  @override
+  String get bio_setting_title => 'फिंगरप्रिंट या चेहरे से खोलें';
+
+  @override
+  String get bio_setting_body => 'पासवर्ड डाले बिना ऐप खोलें।';
+
+  @override
+  String get bio_enable_failed =>
+      'चालू नहीं हो सका। देखें कि इस फोन में फिंगरप्रिंट या चेहरा सेट है।';
+
+  @override
+  String get bio_prompt_reason => 'ATOL मैनेजमेंट ऐप खोलें';
+
+  @override
+  String get bio_lock_title => 'ऐप लॉक है';
+
+  @override
+  String get bio_lock_body => 'ऐप खोलने के लिए फिंगरप्रिंट या चेहरा लगाएँ।';
+
+  @override
+  String get bio_unlock => 'खोलें';
+
+  @override
+  String get bio_use_password => 'पासवर्ड से खोलें';
+
+  @override
+  String bio_tries_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पहचान नहीं हुई। $count कोशिशें बाकी हैं।',
+      one: 'पहचान नहीं हुई। 1 कोशिश बाकी है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bio_failed_notice =>
+      'फिंगरप्रिंट या चेहरा 3 बार नहीं पहचाना गया। पासवर्ड से लॉगिन करें।';
+
+  @override
+  String get bio_changed_notice =>
+      'इस फोन के फिंगरप्रिंट या चेहरे बदल गए हैं। एक बार पासवर्ड से लॉगिन करें।';
+
+  @override
+  String get fp_link => 'पासवर्ड भूल गए?';
+
+  @override
+  String get fp_title => 'पासवर्ड भूल गए';
+
+  @override
+  String get fp_subtitle =>
+      'अपना ईमेल या मोबाइल नंबर डालें। आपके दर्ज मोबाइल नंबर पर OTP भेजा जाएगा।';
+
+  @override
+  String get fp_send_otp => 'OTP भेजें';
+
+  @override
+  String get fp_reset_title => 'नया पासवर्ड';
+
+  @override
+  String get fp_otp_sent =>
+      'अगर खाता मौजूद है तो दर्ज मोबाइल नंबर पर 6 अंकों का OTP भेजा गया है।';
+
+  @override
+  String get fp_new_password => 'नया पासवर्ड';
+
+  @override
+  String get fp_confirm_password => 'नया पासवर्ड फिर से डालें';
+
+  @override
+  String get fp_password_rule =>
+      'कम से कम 10 अक्षर, जिनमें एक बड़ा अक्षर, एक छोटा अक्षर और एक अंक हो';
+
+  @override
+  String get fp_password_short => 'कम से कम 10 अक्षर रखें';
+
+  @override
+  String get fp_password_long => 'ज़्यादा से ज़्यादा 128 अक्षर रखें';
+
+  @override
+  String get fp_password_kinds =>
+      'एक बड़ा अक्षर, एक छोटा अक्षर और एक अंक जोड़ें';
+
+  @override
+  String get fp_password_mismatch => 'दोनों पासवर्ड एक जैसे नहीं हैं';
+
+  @override
+  String get fp_save => 'पासवर्ड सेव करें';
+
+  @override
+  String get fp_done => 'पासवर्ड बदल गया। नए पासवर्ड से लॉगिन करें।';
+
+  @override
+  String get task_reassign => 'किसी और को दें';
+
+  @override
+  String get task_reassign_title => 'यह काम किसे देना है';
+
+  @override
+  String get task_reassign_search => 'नाम खोजें';
+
+  @override
+  String get task_reassign_none => 'कोई व्यक्ति नहीं मिला';
+
+  @override
+  String get task_reassign_reason => 'कारण';
+
+  @override
+  String get task_reassign_reason_required => 'कारण लिखें (कम से कम 5 अक्षर)';
+
+  @override
+  String get task_reassign_pick_required => 'किसी व्यक्ति को चुनें';
+
+  @override
+  String get task_reassign_confirm => 'काम दें';
+
+  @override
+  String task_reassigned(String name) {
+    return 'काम $name को दे दिया गया';
+  }
+
+  @override
+  String get task_reassign_needs_connection =>
+      'इंटरनेट नहीं है। कुछ भेजा नहीं गया।';
+
+  @override
+  String get task_call_owner => 'ज़िम्मेदार व्यक्ति को कॉल करें';
+
+  @override
+  String get task_call_failed => 'फोन डायलर नहीं खुल सका';
 }

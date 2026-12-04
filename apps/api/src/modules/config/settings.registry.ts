@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { AI_EMAIL_DEFS, AiEmailSettingValues } from './ai-email-settings';
 import { S6_DEFS, S6SettingValues } from './s6-settings';
 import { ANALYTICS_DEFS, AnalyticsSettingValues } from './analytics-settings';
+import { PUSH_DEFS, PushSettingValues } from './push-settings';
+import { LADDER_DEFS, LadderSettingValues } from './ladder-settings';
 import { LEGACY_DEFS } from '../legacy/legacy-settings';
 
 export type SettingScopeName = 'GLOBAL' | 'BRANCH';
@@ -14,6 +16,8 @@ export interface SettingDef<T = unknown> {
   default: T;
   /** Scopes an override may be stored at; GLOBAL is always allowed. Precedence: BRANCH, then GLOBAL, then default. */
   scopes: readonly SettingScopeName[];
+  /** Server-side adjustment of a validated value before it is stored (for example a version counter). */
+  normalize?(next: T, previous: T | undefined): T;
 }
 
 const PRIORITIES = ['NORMAL', 'URGENT', 'CRITICAL'] as const;
@@ -344,6 +348,8 @@ const DEFS: SettingDef[] = [
   ),
   ...AI_EMAIL_DEFS,
   ...S6_DEFS,
+  ...PUSH_DEFS,
+  ...LADDER_DEFS,
   ...ANALYTICS_DEFS,
   ...LEGACY_DEFS,
   ...APP_MIN_VERSION_FLAVORS.map((flavor): SettingDef => ({
@@ -405,5 +411,7 @@ export type SettingValues = {
   Record<AppMinVersionKey, string> &
   AiEmailSettingValues &
   S6SettingValues &
-  AnalyticsSettingValues;
+  PushSettingValues &
+  AnalyticsSettingValues &
+  LadderSettingValues;
 export type SettingKey = keyof SettingValues;

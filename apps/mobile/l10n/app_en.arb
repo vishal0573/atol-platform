@@ -434,6 +434,56 @@
   "enq_posted_title": "Enquiry posted",
   "enq_done": "Done",
   "enq_post_another": "Post another",
+  "enq_type_vehicles": "Vehicles",
+  "enq_type_rfq": "Large enquiry (RFQ)",
+  "enq_copy_previous": "Copy previous",
+  "enq_copy_title": "Choose a past enquiry",
+  "enq_copy_empty": "No past enquiries to copy yet.",
+  "enq_copy_empty_body": "Post your first enquiry, then you can copy it next time.",
+  "enq_copy_done": "Copied from {number}. Choose the loading date and time.",
+  "@enq_copy_done": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "enq_copy_keep_note": "The date is not copied. The customer file is not copied.",
+  "enq_attach_title": "Customer email or RFQ",
+  "enq_attach_pick": "Attach file",
+  "enq_attach_help": "PDF, Excel, Word, email or photo. Up to 25 MB.",
+  "enq_attach_required": "Attach the customer email or RFQ",
+  "enq_attach_type": "This file type is not allowed. Use PDF, Excel, Word, email or photo.",
+  "enq_attach_size": "This file is larger than 25 MB.",
+  "enq_attach_empty": "This file is empty.",
+  "enq_attach_remove": "Remove file",
+  "enq_attach_uploading": "Sending the file...",
+  "enq_attach_gone": "A file is no longer on this phone. Attach it again.",
+  "enq_branches_only_title": "Goes to ATOL branches only",
+  "enq_branches_only_body": "An RFQ is never sent to brokers or lorry owners.",
+  "enq_summary": "Short summary",
+  "enq_draft_restored": "Your saved draft was brought back.",
+  "enq_draft_discard": "Discard draft",
+  "enq_draft_kept": "Saved on this phone. Connect to the internet and tap Post.",
+  "enq_duplicate_list": "Similar enquiries",
+  "enq_duplicate_owner": "Owner: {name}",
+  "@enq_duplicate_owner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enq_duplicate_hidden": "{count} more in branches you cannot open.",
+  "@enq_duplicate_hidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enq_duplicate_reason": "Why post it again?",
+  "enq_duplicate_reason_short": "Write the reason in at least 3 letters.",
   "picker_search": "Search",
   "picker_no_results": "Nothing found",
   "picker_no_results_body": "Try another spelling.",
@@ -461,6 +511,8 @@
   "push_point_quiet": "No spam. Only what needs your action.",
   "push_allow": "Allow notifications",
   "push_not_now": "Not now",
+  "push_channel_requirements": "Requirements",
+  "push_channel_critical": "Urgent requirements",
   "err_confirmation_required": "Please confirm to continue.",
   "err_pin_not_found": "This PIN was not found.",
   "err_invalid_pin": "Enter a 6-digit PIN code.",
@@ -1386,5 +1438,195 @@
         "type": "String"
       }
     }
-  }
+  },
+  "apr_title": "Approvals",
+  "apr_empty_title": "Nothing is waiting for you",
+  "apr_empty_body": "New approvals will show up here.",
+  "apr_count": "{count} waiting for your decision",
+  "@apr_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apr_waiting_badge": "{count} waiting",
+  "@apr_waiting_badge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apr_type_vendor": "New vendor",
+  "apr_type_blacklist": "Blacklist",
+  "apr_type_suspension": "Suspension",
+  "apr_type_lift": "Lift blacklist",
+  "apr_requested_by": "Asked by {name}",
+  "@apr_requested_by": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apr_age_today": "Today",
+  "apr_age_days": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@apr_age_days": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "apr_detail_title": "Decide",
+  "apr_requested_by_label": "Asked by",
+  "apr_requested_on": "Asked on",
+  "apr_note_label": "Note",
+  "apr_approve": "Approve",
+  "apr_reject": "Reject",
+  "apr_confirm_title": "Approve this?",
+  "apr_confirm_body": "{type}: {name}",
+  "@apr_confirm_body": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apr_confirm_yes": "Yes, approve",
+  "apr_reject_title": "Why are you rejecting?",
+  "apr_reason_label": "Reason",
+  "apr_reason_required": "Write the reason (at least 5 letters)",
+  "apr_approved": "Approved",
+  "apr_rejected": "Rejected",
+  "apr_needs_connection": "No internet. Nothing was sent. Try again when you are online.",
+  "usr_title": "Users",
+  "usr_search_label": "Search name, mobile or email",
+  "usr_empty_title": "No users found",
+  "usr_empty_body": "Try another name or number.",
+  "usr_partner": "Partner",
+  "usr_staff": "Staff",
+  "usr_status_active": "Active",
+  "usr_status_inactive": "Deactivated",
+  "usr_detail_title": "User",
+  "usr_kind_label": "Role",
+  "usr_mobile_label": "Mobile number",
+  "usr_email_label": "Email",
+  "usr_deactivate": "Deactivate",
+  "usr_deactivate_title": "Deactivate this user?",
+  "usr_reason_label": "Reason",
+  "usr_reason_required": "Write the reason (at least 5 letters)",
+  "usr_deactivated": "User deactivated and logged out everywhere",
+  "usr_activate": "Activate",
+  "usr_activate_title": "Activate this user?",
+  "usr_activate_body": "{name} will be able to sign in again.",
+  "@usr_activate_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_activated": "User activated",
+  "usr_reset_access": "Reset access",
+  "usr_reset_access_title": "Reset access?",
+  "usr_reset_access_body": "{name} will be logged out on every phone and must sign in again.",
+  "@usr_reset_access_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_access_reset_done": "Logged out everywhere",
+  "usr_reset_device": "Reset device",
+  "usr_reset_device_title": "Reset this partner's device?",
+  "usr_reset_device_body": "{name} is logged out. The next OTP login registers the new phone.",
+  "@usr_reset_device_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_device_reset_done": "Device reset. The next OTP login registers the new phone.",
+  "usr_devices_title": "Phones signed in",
+  "usr_no_devices": "No phone is signed in.",
+  "usr_last_seen": "Last used: {when}",
+  "@usr_last_seen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_logout_device": "Log out this phone",
+  "usr_logout_device_title": "Log out this phone?",
+  "usr_logout_device_body": "{device} will be logged out at once.",
+  "@usr_logout_device_body": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_device_logged_out": "Phone logged out",
+  "usr_last_admin": "This is the last active administrator. Make another administrator first.",
+  "usr_needs_connection": "No internet. Nothing was changed.",
+  "bio_setting_title": "Unlock with fingerprint or face",
+  "bio_setting_body": "Open the app without typing your password.",
+  "bio_enable_failed": "Could not switch on. Check that a fingerprint or face is set up on this phone.",
+  "bio_prompt_reason": "Unlock the ATOL Management app",
+  "bio_lock_title": "App locked",
+  "bio_lock_body": "Use your fingerprint or face to open the app.",
+  "bio_unlock": "Unlock",
+  "bio_use_password": "Use password instead",
+  "bio_tries_left": "{count, plural, =1{Not recognised. 1 try left.} other{Not recognised. {count} tries left.}}",
+  "@bio_tries_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bio_failed_notice": "Fingerprint or face was not recognised 3 times. Sign in with your password.",
+  "bio_changed_notice": "The fingerprints or faces on this phone changed. Sign in with your password once.",
+  "fp_link": "Forgot password?",
+  "fp_title": "Forgot password",
+  "fp_subtitle": "Enter your email or mobile number. We will send an OTP to your registered mobile number.",
+  "fp_send_otp": "Send OTP",
+  "fp_reset_title": "New password",
+  "fp_otp_sent": "If the account exists, a 6-digit OTP was sent to the registered mobile number.",
+  "fp_new_password": "New password",
+  "fp_confirm_password": "Confirm new password",
+  "fp_password_rule": "At least 10 characters with a capital letter, a small letter and a digit",
+  "fp_password_short": "Use at least 10 characters",
+  "fp_password_long": "Use at most 128 characters",
+  "fp_password_kinds": "Add a capital letter, a small letter and a digit",
+  "fp_password_mismatch": "Passwords do not match",
+  "fp_save": "Save password",
+  "fp_done": "Password changed. Sign in with the new password.",
+  "task_reassign": "Give to someone else",
+  "task_reassign_title": "Give this task to",
+  "task_reassign_search": "Search a person",
+  "task_reassign_none": "No person found",
+  "task_reassign_reason": "Reason",
+  "task_reassign_reason_required": "Write the reason (at least 5 letters)",
+  "task_reassign_pick_required": "Choose a person",
+  "task_reassign_confirm": "Give task",
+  "task_reassigned": "Task given to {name}",
+  "@task_reassigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_reassign_needs_connection": "No internet. Nothing was sent.",
+  "task_call_owner": "Call the person responsible",
+  "task_call_failed": "Could not open the phone dialler"
 }

@@ -14,7 +14,8 @@
       "quotes": "Quotes",
       "hours": "Working hours",
       "app-versions": "App versions",
-      "email": "Email"
+      "email": "Email",
+      "ladder": "Escalation ladder"
     },
     "scope": {
       "label": "Applies to",
@@ -164,6 +165,87 @@
         "sendWhenEmpty": "Send even when nothing is pending",
         "maxStoreMb": "Largest file stored (MB)",
         "maxSendMb": "Largest file sent (MB)"
+      }
+    },
+    "ladder": {
+      "title": "Escalation ladder",
+      "rank": "Level {{rank}}",
+      "version_rule": "Changes apply to new tasks only. {{count}} task(s) in progress keep the ladder they started with.",
+      "version_rule_hint": "Every save creates a new ladder version, recorded in the audit log. A task that has started is never re-timed or re-routed by a later edit.",
+      "is_default": "This is the standard ladder. Nothing has been changed yet.",
+      "conflict": "Someone else changed the ladder. Reload to see the latest version before saving.",
+      "reload": "Reload",
+      "profile": "Ladder for",
+      "time_basis": "How offsets are counted",
+      "basis": {
+        "AUTO": "Follow the timer setting of each requirement",
+        "WORKING": "Working minutes (branch working hours)",
+        "WALL": "Clock minutes (24 x 7)"
+      },
+      "offsets_auto": "Offsets are minutes after the task is created. They are counted in working minutes where the requirement's timer honours working hours.",
+      "offsets_working": "Offsets are working minutes after the task is created: time outside branch working hours and holidays is not counted.",
+      "offsets_wall": "Offsets are clock minutes after the task is created, day and night.",
+      "all_verticals": "All verticals",
+      "all_priorities": "All priorities",
+      "vertical": "Vertical",
+      "priority_label": "Priority",
+      "priority": {
+        "NORMAL": "Normal",
+        "URGENT": "Urgent",
+        "CRITICAL": "Critical"
+      },
+      "add_profile": "Add ladder",
+      "remove_profile": "Remove this ladder",
+      "col": {
+        "step": "Step",
+        "offset": "Offset",
+        "recipients": "Who is told, and how"
+      },
+      "level": {
+        "0": "Reminder",
+        "1": "Level 1",
+        "2": "Level 2",
+        "3": "Level 3",
+        "4": "Critical"
+      },
+      "level_hint": {
+        "0": "Executive and backup",
+        "1": "Branch Manager",
+        "2": "Regional Manager, branch turns red",
+        "3": "Zonal Head",
+        "4": "At the deadline, never auto-closed"
+      },
+      "at_deadline": "At the deadline",
+      "min": "min",
+      "offset_for": "Offset in minutes for {{level}}",
+      "assignee_backup": "Executive and backup (push)",
+      "add_recipient": "Add a level",
+      "remove_recipient": "Remove {{level}}",
+      "channels_for": "How {{level}} is told",
+      "channel": {
+        "PUSH": "Push",
+        "WHATSAPP": "WhatsApp"
+      },
+      "reason": "Reason for the change (optional)",
+      "save": "Save ladder",
+      "discard": "Discard changes",
+      "restore_seed": "Restore standard ladder",
+      "saved": "Escalation ladder saved.",
+      "blocked": "Cannot save: {{count}} problem(s) to fix.",
+      "chain_title": "Who this reaches in a branch",
+      "chain_hint": "Names come from the reporting lines of the branch. A level that is switched off for a vertical, or has no one, is skipped and the next higher level is told.",
+      "chain_empty": "No escalation chain is set up for this branch.",
+      "err": {
+        "offset_order": "This must be later than the step before it ({{after}} min).",
+        "levels_invalid": "The ladder must have the five steps in order.",
+        "recipients_required": "Choose at least one level to tell.",
+        "duplicate_recipient": "This level is already listed.",
+        "duplicate_profile": "A ladder for this vertical and priority already exists.",
+        "default_profile_required": "Keep one ladder that applies to all verticals and priorities.",
+        "offset_required": "Enter the offset in minutes.",
+        "min": "Offset must be at least {{min}} minutes.",
+        "max": "Offset must be at most {{max}} minutes.",
+        "channel_required": "Choose Push, WhatsApp or both."
       }
     }
   }

@@ -329,11 +329,15 @@ describe('Enquiries and placements (e2e)', () => {
     });
 
     it('RFQ and contract enquiries are internal-only: no vendor recipient ever, even when added by hand', async () => {
+      const up = await M.post('/enquiries/attachments', false)
+        .attach('file', Buffer.from('%PDF-1.4\n%e2e customer rfq\n'), 'rfq.pdf')
+        .expect(201);
       const e = await newEnquiry({
         type: 'CONTRACT',
         duration: 'M6',
         contract: { monthlyQty: 10, startOn: '2027-02-01' },
         lines: [{ routeId, vehicleTypeId: typeId, qty: 10, loadingAt: hours(24 * 30) }],
+        attachmentFileIds: [up.body.id],
       });
       const posted = await M.post(`/enquiries/${e.id}/post`, false).send({
         confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'],

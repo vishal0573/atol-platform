@@ -32,6 +32,12 @@ export function toFieldErrors(key: string, issues: ZodIssue[]): RawFieldError[] 
         return { field, code: 'MIN', params: { min: Number(i.minimum) } };
       case 'too_big':
         return { field, code: 'MAX', params: { max: Number(i.maximum) } };
+      case 'custom': {
+        const p = (i as { params?: { code?: string } & Record<string, unknown> }).params;
+        if (!p?.code) return { field, code: 'INVALID_FORMAT' };
+        const { code, ...rest } = p;
+        return { field, code, params: rest as Record<string, string | number> };
+      }
       case 'invalid_enum_value':
         return { field, code: 'ENUM', params: { values: i.options.join(', ') } };
       default:
@@ -102,6 +108,11 @@ export class SettingsService {
       );
     }
     return { value: def.default as unknown, source: 'DEFAULT' as const };
+  }
+
+  /** Registry default of a key (for editors that offer "restore the seed"). */
+  defaultOf(key: string): unknown {
+    return this.def(key).default;
   }
 
   async list() {
@@ -178,7 +189,7 @@ export class SettingsService {
   async set(actor: AuthUser, key: string, value: unknown, target: SettingTarget, reason?: string) {
     const def = this.def(key);
     this.assertTarget(def, target);
-    const clean = this.validate(key, value);
+    let clean = this.validate(key, value);
     if (target.scope === 'BRANCH') {
       const branch = await this.prisma.branch.findUnique({
         where: { id: target.scopeId },
@@ -189,6 +200,7 @@ export class SettingsService {
     const scopeId = target.scope === 'GLOBAL' ? null : (target.scopeId as string);
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.setting.findFirst({ where: { key, scope: target.scope, scopeId } });
+      if (def.normalize) clean = def.normalize(clean, existing?.value ?? def.default);
       const jsonValue = clean === null ? Prisma.JsonNull : (clean as Prisma.InputJsonValue);
       const row = existing
         ? await tx.setting.update({

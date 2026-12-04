@@ -75,3 +75,57 @@ export function pickTarget(
   const highest = [...people].sort((a, b) => a.levelRank - b.levelRank)[0] ?? null;
   return { person: highest, skipped: [], exhausted: true };
 }
+
+export type Channel = 'PUSH' | 'WHATSAPP';
+
+export interface WantedRecipient {
+  rank: number;
+  channels: readonly Channel[];
+}
+
+export interface PickedRecipient {
+  person: ChainPerson;
+  channels: Channel[];
+}
+
+export interface PickManyResult {
+  picked: PickedRecipient[];
+  skipped: SkippedRank[];
+  /** True when nobody new was left for any wanted rank and the highest person was re-notified. */
+  exhausted: boolean;
+}
+
+/**
+ * A ladder step can name several levels (for example GM, VP and Director at Critical). Each wanted rank is resolved
+ * like a single one: a rank nobody holds (vacant, or switched off for the vertical) falls to the next higher person,
+ * and a person is told once per task however many ranks lead to them (channels are merged). Only when no rank finds a
+ * new person is the highest one re-notified (exhausted chain).
+ */
+export function pickTargets(
+  people: readonly ChainPerson[],
+  wanted: readonly WantedRecipient[],
+  notified: ReadonlySet<string>,
+): PickManyResult {
+  const byPerson = new Map<string, PickedRecipient>();
+  const skipped: SkippedRank[] = [];
+  let fallback: PickedRecipient | null = null;
+  for (const w of wanted) {
+    const r = pickTarget(people, w.rank, notified);
+    if (!r.person) continue;
+    if (r.exhausted) {
+      fallback ??= { person: r.person, channels: [] };
+      for (const c of w.channels) if (!fallback.channels.includes(c)) fallback.channels.push(c);
+      continue;
+    }
+    for (const sk of r.skipped) if (!skipped.some((x) => x.rank === sk.rank)) skipped.push(sk);
+    const have = byPerson.get(r.person.employeeId);
+    if (have) {
+      for (const c of w.channels) if (!have.channels.includes(c)) have.channels.push(c);
+    } else {
+      byPerson.set(r.person.employeeId, { person: r.person, channels: [...w.channels] });
+    }
+  }
+  const picked = [...byPerson.values()];
+  if (picked.length) return { picked, skipped, exhausted: false };
+  return { picked: fallback ? [fallback] : [], skipped, exhausted: !!fallback };
+}

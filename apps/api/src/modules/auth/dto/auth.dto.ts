@@ -10,6 +10,7 @@ import {
   Length,
   MaxLength,
   Matches,
+  MinLength,
 } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -150,4 +151,37 @@ export class UpdateMeDto {
   @ApiProperty({ enum: ['en', 'hi'] })
   @IsIn(['en', 'hi'])
   language: 'en' | 'hi';
+}
+
+export class PasswordForgotDto {
+  @ApiProperty({ description: 'Staff mobile number or email', example: 'exec@atol.local' })
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  identifier: string;
+}
+
+/** Policy: 10-128 characters with a lower-case letter, an upper-case letter and a digit (doc M12 US-M12-07). */
+export class PasswordResetDto {
+  @ApiProperty()
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  identifier: string;
+
+  @ApiProperty({ example: '123456' })
+  @Transform(trim)
+  @IsString()
+  @Length(6, 6)
+  @Matches(/^[0-9]{6}$/)
+  code: string;
+
+  @ApiProperty({ minLength: 10 })
+  @IsString()
+  @MinLength(10)
+  @MaxLength(128)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/)
+  newPassword: string;
 }

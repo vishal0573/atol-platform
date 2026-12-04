@@ -3,6 +3,7 @@ import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/data/outbox_submitter.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
+import 'package:atol_mobile/core/launch/contact_launcher.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
 import 'package:atol_mobile/core/widgets/big_button.dart';
@@ -17,6 +18,7 @@ import 'package:atol_mobile/features/requirements/presentation/requirement_detai
 import 'package:atol_mobile/features/requirements/presentation/requirement_widgets.dart';
 import 'package:atol_mobile/features/tasks/data/tasks_providers.dart';
 import 'package:atol_mobile/features/tasks/domain/task_models.dart';
+import 'package:atol_mobile/features/tasks/presentation/reassign_dialog.dart';
 import 'package:atol_mobile/features/tasks/presentation/task_widgets.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -107,6 +109,45 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     );
   }
 
+  Future<void> _reassign() async {
+    final l = AppLocalizations.of(context);
+    final choice = await showDialog<ReassignChoice>(
+      context: context,
+      builder: (_) => const ReassignDialog(),
+    );
+    if (choice == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(tasksRepositoryProvider)
+          .reassign(widget.id, choice.person.id, choice.reason);
+      if (!mounted) return;
+      _toast(l.task_reassigned(choice.person.name));
+      ref
+        ..invalidate(taskDetailProvider(widget.id))
+        ..invalidate(tasksListProvider(false))
+        ..invalidate(tasksListProvider(true));
+    } on Failure catch (f) {
+      if (mounted) {
+        _toast(
+          f is NetworkFailure
+              ? l.task_reassign_needs_connection
+              : failureMessage(l, f),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _call(String? mobile) async {
+    final l = AppLocalizations.of(context);
+    final uri = telUri(mobile);
+    final ok =
+        uri != null && await ref.read(externalLauncherProvider).open(uri);
+    if (!ok && mounted) _toast(l.task_call_failed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -162,6 +203,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         l.task_acknowledged,
                       ),
                       onNeedHelp: _needHelp,
+                      onReassign: _reassign,
+                      onCall: () => _call(cached.value.assigneeMobile),
                       onAckEscalation: (level) => _run(
                         () => ref
                             .read(tasksRepositoryProvider)
@@ -188,6 +231,8 @@ class TaskDetailBody extends StatelessWidget {
     required this.onAcknowledge,
     required this.onNeedHelp,
     required this.onAckEscalation,
+    this.onReassign,
+    this.onCall,
     this.busy = false,
     this.management = false,
     super.key,
@@ -200,6 +245,10 @@ class TaskDetailBody extends StatelessWidget {
   final VoidCallback onAcknowledge;
   final VoidCallback onNeedHelp;
   final void Function(int level) onAckEscalation;
+
+  /// Management: hand the task to someone else, or call who has it.
+  final VoidCallback? onReassign;
+  final VoidCallback? onCall;
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +313,24 @@ class TaskDetailBody extends StatelessWidget {
             loading: busy,
             onPressed: onAcknowledge,
           ),
+        if (management && task.assigneeMobile != null && onCall != null) ...[
+          const SizedBox(height: 12),
+          BigButton(
+            label: l.task_call_owner,
+            icon: Icons.call,
+            outlined: true,
+            onPressed: busy ? null : onCall,
+          ),
+        ],
+        if (management && task.canReassign && onReassign != null) ...[
+          const SizedBox(height: 12),
+          BigButton(
+            label: l.task_reassign,
+            icon: Icons.swap_horiz,
+            outlined: true,
+            onPressed: busy ? null : onReassign,
+          ),
+        ],
         if (task.canEscalate) ...[
           const SizedBox(height: 12),
           BigButton(

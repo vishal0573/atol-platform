@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
-import 'package:atol_mobile/features/notifications/domain/notification_router.dart';
+import 'package:atol_mobile/features/auth/application/session_controller.dart';
+import 'package:atol_mobile/features/notifications/application/push_coordinator.dart';
+import 'package:atol_mobile/features/notifications/data/notifications_providers.dart';
 import 'package:atol_mobile/features/notifications/domain/push_service.dart';
+import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Replace with the Firebase implementation in `bootstrap` (TODO(ATOL-324)).
+/// The no-op service unless `bootstrap` overrides it with the Firebase one
+/// (only when the Firebase config files are in the build).
 final pushServiceProvider = Provider<PushService>(
   (ref) => const NoopPushService(),
 );
@@ -29,19 +33,35 @@ final FutureProvider<bool> pushPromptNeededProvider =
 Future<void> markPushPromptSeen(WidgetRef ref) =>
     ref.read(sharedPreferencesProvider).setBool(pushPromptSeenKey, true);
 
-/// Opens the screen a tapped notification points to. Watched once by the app.
-/// A user who is signed out is sent to login first and then on to the screen
-/// (the router keeps the target in `from`).
-final pushRoutingProvider = Provider<void>((ref) {
-  final push = ref.watch(pushServiceProvider);
-  final flavor = ref.watch(flavorConfigProvider).flavor;
-  void open(PushMessage? m) {
-    if (m == null) return;
-    final path = NotificationRouter.pathFor(m.data, flavor);
-    if (path != null) ref.read(routerProvider).go(path);
-  }
-
-  final sub = push.opened.listen(open);
-  ref.onDispose(sub.cancel);
-  unawaited(push.initialMessage().then(open).catchError((_) {}));
+/// Opens the screen a tapped notification points to, reports it as seen, and
+/// registers refreshed FCM tokens. Watched once by the app. A user who is
+/// signed out is sent to login first and then on to the screen (the router
+/// keeps the target in `from`); the "seen" report waits for the sign-in.
+final pushRoutingProvider = Provider<PushCoordinator>((ref) {
+  final coordinator = PushCoordinator(
+    push: ref.watch(pushServiceProvider),
+    flavor: ref.watch(flavorConfigProvider).flavor,
+    open: (path) => ref.read(routerProvider).go(path),
+    reportSeen: (id) =>
+        ref.read(notificationsRepositoryProvider).markPushSeen(id),
+    registerToken: (token) => ref
+        .read(meRepositoryProvider)
+        .registerCurrentDevice(
+          appVersion: ref.read(appVersionProvider),
+          fcmToken: token,
+        ),
+    isSignedIn: () =>
+        ref.read(sessionControllerProvider).status ==
+        SessionStatus.authenticated,
+  );
+  ref
+    ..onDispose(() => unawaited(coordinator.dispose()))
+    ..listen<Session>(sessionControllerProvider, (prev, s) {
+      if (s.status == SessionStatus.authenticated &&
+          prev?.status != SessionStatus.authenticated) {
+        unawaited(coordinator.flushSeen());
+      }
+    });
+  coordinator.start();
+  return coordinator;
 });

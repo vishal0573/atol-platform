@@ -14,9 +14,12 @@ class SessionNoticeBanner extends ConsumerWidget {
     final notice = ref.watch(sessionControllerProvider.select((s) => s.notice));
     if (notice == SessionNotice.none) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final text = notice == SessionNotice.deviceRevoked
-        ? l.err_device_revoked
-        : l.err_token_expired;
+    final text = switch (notice) {
+      SessionNotice.deviceRevoked => l.err_device_revoked,
+      SessionNotice.biometricFailed => l.bio_failed_notice,
+      SessionNotice.biometricChanged => l.bio_changed_notice,
+      SessionNotice.none || SessionNotice.expired => l.err_token_expired,
+    };
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Semantics(

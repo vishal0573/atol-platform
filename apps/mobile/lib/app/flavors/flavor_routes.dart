@@ -1,8 +1,12 @@
-import 'package:atol_mobile/app/flavors/placeholder_screen.dart';
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
+import 'package:atol_mobile/features/approvals/domain/approval_models.dart';
+import 'package:atol_mobile/features/approvals/presentation/approval_detail_screen.dart';
+import 'package:atol_mobile/features/approvals/presentation/approvals_screen.dart';
+import 'package:atol_mobile/features/auth/presentation/forgot_password_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/otp_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/phone_entry_screen.dart';
+import 'package:atol_mobile/features/auth/presentation/reset_password_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
 import 'package:atol_mobile/features/email/presentation/email_list_screen.dart';
 import 'package:atol_mobile/features/email/presentation/email_thread_screen.dart';
@@ -23,6 +27,9 @@ import 'package:atol_mobile/features/tasks/presentation/task_detail_screen.dart'
 import 'package:atol_mobile/features/tasks/presentation/tasks_screen.dart';
 import 'package:atol_mobile/features/team_requirements/domain/team_requirement.dart';
 import 'package:atol_mobile/features/team_requirements/presentation/team_requirements_screen.dart';
+import 'package:atol_mobile/features/users/domain/user_models.dart';
+import 'package:atol_mobile/features/users/presentation/user_detail_screen.dart';
+import 'package:atol_mobile/features/users/presentation/users_screen.dart';
 import 'package:atol_mobile/features/vendor_finder/presentation/vendor_finder_screen.dart';
 import 'package:atol_mobile/features/whatsapp/presentation/wa_conversations_screen.dart';
 import 'package:atol_mobile/features/whatsapp/presentation/wa_thread_screen.dart';
@@ -89,6 +96,16 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
   ],
   Flavor.team => [
     GoRoute(path: Routes.login, builder: (_, _) => const StaffLoginScreen()),
+    GoRoute(
+      path: Routes.forgotPassword,
+      builder: (_, _) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: Routes.resetPassword,
+      builder: (_, s) => ResetPasswordScreen(args: s.extra! as ResetArgs),
+      redirect: (_, s) =>
+          s.extra is ResetArgs ? null : Routes.forgotPassword,
+    ),
     GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     GoRoute(
       path: Routes.requirements,
@@ -140,6 +157,16 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
   ],
   Flavor.management => [
     GoRoute(path: Routes.login, builder: (_, _) => const StaffLoginScreen()),
+    GoRoute(
+      path: Routes.forgotPassword,
+      builder: (_, _) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: Routes.resetPassword,
+      builder: (_, s) => ResetPasswordScreen(args: s.extra! as ResetArgs),
+      redirect: (_, s) =>
+          s.extra is ResetArgs ? null : Routes.forgotPassword,
+    ),
     GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     GoRoute(path: Routes.tasks, builder: (_, _) => const TasksScreen()),
     GoRoute(
@@ -155,12 +182,28 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     GoRoute(path: '/email', redirect: (_, s) => Routes.emails),
     GoRoute(path: '/briefing', redirect: (_, _) => Routes.home),
     GoRoute(
-      path: '/approval/:id',
-      builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),
+      path: Routes.approvals,
+      builder: (_, _) => const ApprovalsScreen(),
     ),
     GoRoute(
+      path: Routes.approvalDetail,
+      builder: (_, s) =>
+          ApprovalDetailScreen(approval: s.extra! as PendingApproval),
+      redirect: (_, s) => s.extra is PendingApproval ? null : Routes.approvals,
+    ),
+    // Notification deep links: the queue shows the item.
+    GoRoute(path: '/approval/:id', redirect: (_, _) => Routes.approvals),
+    // An escalation push carries the task id: the task detail has the ladder
+    // with acknowledge, reassign and call.
+    GoRoute(
       path: '/escalation/:id',
-      builder: (_, s) => PlaceholderScreen(id: s.pathParameters['id']!),
+      redirect: (_, s) => Routes.task(s.pathParameters['id']!),
+    ),
+    GoRoute(path: Routes.users, builder: (_, _) => const UsersScreen()),
+    GoRoute(
+      path: Routes.userDetail,
+      builder: (_, s) => UserDetailScreen(user: s.extra! as ManagedUser),
+      redirect: (_, s) => s.extra is ManagedUser ? null : Routes.users,
     ),
   ],
 };

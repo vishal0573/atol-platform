@@ -8,7 +8,7 @@ import { PrismaClient } from '@prisma/client';
 
 /** Grants per role code (no new permission codes; D-72). `docs.manage` for the partner is by ownership, not a code. */
 export const S6_GRANTS: Record<string, string[]> = {
-  ADMIN: [],
+  ADMIN: ['announce.send'],
   MD: ['announce.send', 'docs.manage'],
   DIRECTOR: ['announce.send', 'docs.manage'],
   CMO: ['announce.send', 'docs.manage'],
@@ -295,7 +295,11 @@ const TOURS: TourSeed[] = [
   },
 ];
 
-/** Top-10 help videos (docs/design/07 section 5): rows exist inactive until a recording is linked. */
+/**
+ * Help videos: the top-10 of docs/design/07 section 5 plus the 15 scripted in docs/training/video-scripts.md (keys V-P, V-T,
+ * V-M, V-W). PLACEHOLDER rows: inactive with no url or file until the recording is made; an admin then links it in
+ * Help > Videos and activates it. The seed never touches a row that has a recording (active, url or file).
+ */
 const VIDEOS: { screenKey: string; EN: string; HI: string }[] = [
   { screenKey: 'V-P-01', EN: 'How to sign in', HI: 'ऐप में लॉगिन कैसे करें' },
   { screenKey: 'V-P-02', EN: 'Send a quote in one minute', HI: '1 मिनट में कोटेशन भेजें' },
@@ -317,11 +321,26 @@ const VIDEOS: { screenKey: string; EN: string; HI: string }[] = [
     HI: 'ब्रोकर के कॉल पर उसका रेट लिखें',
   },
   { screenKey: 'V-T-03', EN: 'Post a new enquiry or placement', HI: 'नया एन्क्वायरी या प्लेसमेंट डालें' },
-  { screenKey: 'V-M-01', EN: 'Approvals and escalations in one tap', HI: 'मंज़ूरी और एस्केलेशन एक टैप में' },
+  { screenKey: 'V-M-01', EN: 'Tasks and escalations', HI: 'काम और एस्केलेशन' },
   {
     screenKey: 'V-M-02',
     EN: 'Morning briefing and asking questions',
     HI: 'सुबह की ब्रीफिंग और सवाल पूछना',
+  },
+  { screenKey: 'V-P-06', EN: 'Change or withdraw a quote', HI: 'कोटेशन बदलें या वापस लें' },
+  { screenKey: 'V-P-07', EN: 'Enter a rate by voice', HI: 'बोलकर रेट डालें' },
+  { screenKey: 'V-P-09', EN: 'My score and ranking', HI: 'मेरा स्कोर और रैंकिंग' },
+  { screenKey: 'V-T-06', EN: 'Confirm the vehicle (web)', HI: 'गाड़ी पक्की करें (वेब)' },
+  {
+    screenKey: 'V-T-07',
+    EN: 'Mark the rate as sent to the client (web)',
+    HI: 'रेट क्लाइंट को भेजा, यह दर्ज करें (वेब)',
+  },
+  { screenKey: 'V-M-03', EN: 'Your dashboard and funnels', HI: 'आपका डैशबोर्ड और फ़नल' },
+  {
+    screenKey: 'V-W-03',
+    EN: 'Create users, give roles, sign out a device (web)',
+    HI: 'यूज़र बनाएँ, रोल दें, फ़ोन लॉगआउट करें',
   },
 ];
 
@@ -370,6 +389,11 @@ export async function seedS6(prisma: PrismaClient): Promise<void> {
         where: { screenKey_language: { screenKey: v.screenKey, language } },
         create: { screenKey: v.screenKey, language, title: v[language], isActive: false },
         update: {},
+      });
+      // keep placeholder titles in step with the scripts, but never touch a row that already has a recording
+      await prisma.helpVideo.updateMany({
+        where: { screenKey: v.screenKey, language, isActive: false, url: null, fileId: null },
+        data: { title: v[language] },
       });
     }
   }

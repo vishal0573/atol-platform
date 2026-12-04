@@ -23,8 +23,10 @@ class AtolTask {
     this.requirementNumber,
     this.branchName,
     this.assigneeName,
+    this.assigneeMobile,
     this.canAcknowledge = false,
     this.canEscalate = false,
+    this.canReassign = false,
     this.escalations = const [],
     this.events = const [],
   });
@@ -49,8 +51,10 @@ class AtolTask {
       requirementNumber: asString(req?['number']),
       branchName: asString((j['branch'] as Map?)?['name']),
       assigneeName: asString((j['assignee'] as Map?)?['name']),
+      assigneeMobile: asString((j['assignee'] as Map?)?['mobile']),
       canAcknowledge: actions['acknowledge'] == true,
       canEscalate: actions['escalate'] == true,
+      canReassign: actions['reassign'] == true,
       escalations: [
         for (final e in (j['escalations'] as List? ?? const []))
           if (e is Map) TaskEscalationStep.fromJson(e.cast<String, dynamic>()),
@@ -82,8 +86,14 @@ class AtolTask {
   final String? requirementNumber;
   final String? branchName;
   final String? assigneeName;
+
+  /// Phone of the person responsible, for the "Call" button (managers).
+  final String? assigneeMobile;
   final bool canAcknowledge;
   final bool canEscalate;
+
+  /// Managers (branch manager and above) may give the task to someone else.
+  final bool canReassign;
   final List<TaskEscalationStep> escalations;
   final List<TaskEvent> events;
 
@@ -123,7 +133,9 @@ class AtolTask {
     requirementNumber: requirementNumber,
     branchName: branchName,
     assigneeName: assigneeName,
+    assigneeMobile: assigneeMobile,
     canEscalate: canEscalate,
+    canReassign: canReassign,
     escalations: escalations,
     events: events,
   );
@@ -174,4 +186,21 @@ class TaskEvent {
   final String event;
   final String? actorName;
   final DateTime? at;
+}
+
+/// A colleague who can take over a task.
+@immutable
+class TaskPerson {
+  const TaskPerson({required this.id, required this.name, this.designation});
+
+  factory TaskPerson.fromJson(Map<String, dynamic> j) => TaskPerson(
+    id: j['id'] as String,
+    name: asString(j['name']) ?? '-',
+    designation: asString((j['designation'] as Map?)?['name']),
+  );
+
+  /// Employee id (what `assigneeId` expects).
+  final String id;
+  final String name;
+  final String? designation;
 }

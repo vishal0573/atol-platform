@@ -31,6 +31,12 @@ const isSessionText = (payload: unknown): boolean =>
 /** Longest a finished send waits for others to share its status UPDATE. */
 const SENT_FLUSH_MS = 10;
 
+export type SendGuard = (m: {
+  id: string;
+  channel: MessageChannel;
+  payload: Record<string, unknown>;
+}) => Promise<string | null>;
+
 export type DeliverOutcome = 'SENT' | 'SKIPPED' | 'SUPPRESSED' | 'FAILED';
 
 const NEEDS_CONSENT: ReadonlySet<MessageChannel> = new Set(['WHATSAPP', 'SMS']);
@@ -59,6 +65,41 @@ export class MessagingService {
   /** Called once when a message ends FAILED after its last attempt (the SMS and push fallbacks register here). */
   onFinalFailure(fn: (messageId: string) => Promise<void>): void {
     this.failureHooks.push(fn);
+  }
+
+  private readonly sendGuards: SendGuard[] = [];
+
+  /**
+   * Called just before a QUEUED message is handed to its provider. A guard returns an error code to hold the message
+   * (it is recorded SUPPRESSED with that code and never sent), or null to let it go. The push follow-up uses this to
+   * drop a delayed WhatsApp copy whose push was seen or whose requirement closed.
+   */
+  onBeforeSend(fn: SendGuard): void {
+    this.sendGuards.push(fn);
+  }
+
+  /** Records a still-QUEUED message as SUPPRESSED (with `code`) and drops its job. Returns false when it already left. */
+  async cancelQueued(messageId: string, code: string): Promise<boolean> {
+    const r = await this.prisma.message.updateMany({
+      where: { id: messageId, status: 'QUEUED' },
+      data: { status: 'SUPPRESSED', errorCode: code.slice(0, 40) },
+    });
+    if (r.count)
+      await this.queue
+        .getJob(`msg_${messageId}`)
+        .then((j) => j?.remove())
+        .catch(() => undefined); // an active job simply finds the row no longer QUEUED
+    return r.count > 0;
+  }
+
+  /** Makes a delayed message due now (its delay was only a courtesy wait). No-op when it is not delayed. */
+  async sendNow(messageId: string): Promise<void> {
+    await this.queue
+      .getJob(`msg_${messageId}`)
+      .then(async (j) => {
+        if (j && (await j.isDelayed())) await j.promote();
+      })
+      .catch((e: unknown) => this.logger.warn(`could not promote ${messageId}: ${String(e)}`));
   }
 
   get maxAttempts(): number {
@@ -569,6 +610,16 @@ export class MessagingService {
     }
 
     const payload = (msg.payload ?? {}) as Record<string, unknown>;
+    for (const guard of this.sendGuards) {
+      const hold = await guard({ id: msg.id, channel, payload });
+      if (hold) {
+        await this.prisma.message.updateMany({
+          where: { id: msg.id, status: 'QUEUED' },
+          data: { status: 'SUPPRESSED', errorCode: hold.slice(0, 40) },
+        });
+        return 'SUPPRESSED';
+      }
+    }
     try {
       const res = await this.providers.for(channel).send({
         id: msg.id,

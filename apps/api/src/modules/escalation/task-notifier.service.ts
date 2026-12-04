@@ -26,12 +26,13 @@ export class TaskNotifier {
     keyBase: string,
     payload: Record<string, unknown>,
     entity: { type: string; id: string },
+    channel: 'PUSH' | 'WHATSAPP' = 'PUSH',
   ): Promise<void> {
     for (const employeeId of new Set(employeeIds)) {
       try {
         await this.messaging.enqueue({
-          channel: 'PUSH',
-          idempotencyKey: `${keyBase}:${employeeId}`,
+          channel,
+          idempotencyKey: `${keyBase}:${employeeId}${channel === 'PUSH' ? '' : `:${channel}`}`,
           recipient: { employeeId },
           templateCode,
           payload,

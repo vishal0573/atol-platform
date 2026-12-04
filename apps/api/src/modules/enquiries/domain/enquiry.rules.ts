@@ -84,6 +84,10 @@ export function contractMonthsOf(duration: EnquiryDuration, months?: number): nu
   return months ?? MONTHS_BY_DURATION[duration] ?? null;
 }
 
+/** RFQ and CONTRACT go out with the customer's email or RFQ attached (US-M03-03.3, US-M03-04.1). */
+export const needsAttachment = (type: EnquiryType): boolean =>
+  type === 'RFQ' || type === 'CONTRACT';
+
 /** What blocks posting (M03 US-01.4, US-03.3): returns field errors. */
 export function validatePostable(
   e: {
@@ -102,7 +106,7 @@ export function validatePostable(
       errs.push({ field: `lines.${i}.loadingAt`, code: 'LOADING_TIME_PASSED' });
     }
   });
-  if (e.type === 'RFQ' && e.attachments === 0 && !e.hasEmailSource) {
+  if (needsAttachment(e.type) && e.attachments === 0 && !e.hasEmailSource) {
     errs.push({ field: 'attachmentFileIds', code: 'ATTACHMENT_REQUIRED' });
   }
   return errs;

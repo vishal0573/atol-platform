@@ -8,7 +8,7 @@ import { OrgTreeService } from '../org/org-tree.service';
 import { TimersService } from '../requirements/timers.service';
 import { ACTIVE_TASK, RUNNING_TASK } from '../tasks/domain/task.machine';
 import { LEVEL_TARGET_RANK, MAX_LEVEL, TaskPolicy, taskJobIds } from '../tasks/domain/ladder';
-import { ChainPerson, mergeChain, pickTarget } from './domain/chain';
+import { Channel, ChainPerson, mergeChain, pickTargets } from './domain/chain';
 import { loadRequirementInfo } from './requirement-info';
 import { TaskLog } from './task-log.service';
 import { TaskNotifier } from './task-notifier.service';
@@ -180,6 +180,8 @@ export class EscalationService implements OnModuleInit, OnApplicationBootstrap {
     // who is told
     let targetId: string;
     let notified: string[];
+    // staff who also get the WhatsApp alert (ladder recipients with that channel)
+    let whatsappTo: string[] = [];
     let skipped: { rank: number; reason: string }[] = [];
     let exhausted = false;
     if (level === 0) {
@@ -202,12 +204,16 @@ export class EscalationService implements OnModuleInit, OnApplicationBootstrap {
       const already = new Set<string>([task.assigneeId]);
       if (task.backupId) already.add(task.backupId);
       for (const e of task.taskEscalations) for (const n of e.notifiedIds) already.add(n);
-      const pick = pickTarget(
-        people,
-        LEVEL_TARGET_RANK[Math.min(level, MAX_LEVEL)] as number,
-        already,
-      );
-      if (!pick.person) {
+      const wanted = def?.recipients?.length
+        ? def.recipients
+        : [
+            {
+              rank: def?.targetRank ?? (LEVEL_TARGET_RANK[Math.min(level, MAX_LEVEL)] as number),
+              channels: ['PUSH' as Channel],
+            },
+          ];
+      const pick = pickTargets(people, wanted, already);
+      if (!pick.picked.length) {
         this.logger.warn(`task ${task.id} level ${level}: no one to escalate to (chain empty)`);
         await this.prisma.$transaction(async (tx) => {
           await this.log.event(tx, task.id, 'ESCALATION_NO_TARGET', null, { level });
@@ -221,8 +227,11 @@ export class EscalationService implements OnModuleInit, OnApplicationBootstrap {
         });
         return { status: 'NO_TARGET', level };
       }
-      targetId = pick.person.employeeId;
-      notified = [targetId];
+      targetId = (pick.picked[0] as (typeof pick.picked)[number]).person.employeeId;
+      notified = pick.picked.map((p) => p.person.employeeId);
+      whatsappTo = pick.picked
+        .filter((p) => p.channels.includes('WHATSAPP'))
+        .map((p) => p.person.employeeId);
       skipped = pick.skipped;
       exhausted = pick.exhausted;
     }
@@ -306,6 +315,15 @@ export class EscalationService implements OnModuleInit, OnApplicationBootstrap {
       payload,
       { type: 'Task', id: task.id },
     );
+    if (whatsappTo.length)
+      await this.notifier.push(
+        whatsappTo,
+        'escalation_alert',
+        `esc:${task.id}:${level}`,
+        payload,
+        { type: 'Task', id: task.id },
+        'WHATSAPP',
+      );
     // email reply tasks use the email texts (EV-37); every other task keeps the requirement texts
     const email = info.kind === 'EMAIL';
     await this.notifier.inApp(notified, {
