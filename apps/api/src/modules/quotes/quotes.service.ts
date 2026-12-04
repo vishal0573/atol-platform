@@ -296,7 +296,7 @@ export class QuotesService {
 
     const { qty, capped } = capQty(input.qtyAvailable ?? target.qtyRequired, target.qtyRequired);
     const values = this.asValues(input, qty);
-    // The reads below do not depend on each other: start them together (ATOL-702, D-LT-3: about 9 sequential round
+    // The reads below do not depend on each other and are all part of the access check: start them together (ATOL-702, D-LT-3: about 9 sequential round
     // trips before the transaction), then check them in the original order so the first failing rule is unchanged.
     const dupP = a.clientRequestId
       ? this.prisma.quote.findUnique({ where: { clientRequestId: a.clientRequestId } })
@@ -304,8 +304,7 @@ export class QuotesService {
     const maxP = this.settings.get('quote.maxRatePaise');
     const policyP = this.settings.get('quote.lateQuotePolicy');
     const mayP = this.assertVendorMayQuote(vendorId, target, actor.isStaff);
-    const snapP = this.snapshot(target, values);
-    for (const p of [dupP, maxP, policyP, mayP, snapP]) p.catch(() => undefined); // surfaced below, in order
+    for (const p of [dupP, maxP, policyP, mayP]) p.catch(() => undefined); // surfaced below, in order
 
     const dup = await dupP;
     if (dup) {
@@ -317,7 +316,9 @@ export class QuotesService {
     const { recipientId } = await mayP;
     const dl = this.deadlineCheck(target, actor, await policyP);
     if (dl.late) warnings.push('LATE');
-    const snap = await snapP;
+    // The benchmark is computed only once every access and validity check has passed (it was started alongside them,
+    // so a vendor who may not quote on this requirement still triggered a rate-history read). Its read is cached.
+    const snap = await this.snapshot(target, values);
     const now = new Date();
 
     const out = await this.prisma

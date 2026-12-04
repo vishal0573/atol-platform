@@ -17,6 +17,9 @@ import { ackDueOf, buildLadder, TaskPolicy } from './domain/ladder';
 import { ACTIVE_TASK, RUNNING_TASK, TASK_MACHINE } from './domain/task.machine';
 import { TaskListQueryDto } from './dto/tasks.dto';
 
+/** Branch tasks created concurrently per batch when a requirement is posted. */
+const BRANCH_BATCH = 5;
+
 /** Everything the posting flow tells us about a requirement that was just posted. */
 export interface PostedRequirement {
   kind: 'PLACEMENT' | 'ENQUIRY';
@@ -105,10 +108,33 @@ export class TasksService {
       const branchIds = [
         ...new Set([...(rows.map((x) => x.branchId).filter(Boolean) as string[]), r.branchId]),
       ];
+      // one query for the branches that already have a live task (idempotent re-post), then the rest in small
+      // concurrent batches: each branch still gets its own transaction (task, history and audit rows), timer jobs
+      // (deterministic job ids) and notifications, but the per-branch round trips overlap instead of queueing
+      const link = r.kind === 'PLACEMENT' ? { placementId: r.id } : { enquiryId: r.id };
+      const live = await this.prisma.task.findMany({
+        where: {
+          ...link,
+          branchId: { in: branchIds },
+          type: 'BRANCH_ACK',
+          status: { in: [...ACTIVE_TASK] },
+        },
+        select: { branchId: true },
+      });
+      const have = new Set(live.map((t) => t.branchId));
+      const todo = branchIds.filter((b) => !have.has(b));
       const created: Task[] = [];
-      for (const branchId of branchIds) {
-        const t = await this.createBranchTask(r, branchId);
-        if (t) created.push(t);
+      for (let i = 0; i < todo.length; i += BRANCH_BATCH) {
+        const settled = await Promise.allSettled(
+          todo.slice(i, i + BRANCH_BATCH).map((b) => this.createBranchTask(r, b)),
+        );
+        for (const s of settled) {
+          if (s.status === 'fulfilled') {
+            if (s.value) created.push(s.value);
+          } else {
+            this.logger.error(`branch task failed for ${r.kind} ${r.id}: ${String(s.reason)}`);
+          }
+        }
       }
       return created;
     } catch (e) {

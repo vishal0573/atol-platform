@@ -7,6 +7,13 @@ import { Benchmark, RateSample, computeBenchmark, historyFloor } from './domain/
 import type { BenchmarkQueryDto, RateHistoryQueryDto } from './dto/rates.dto';
 
 const SAMPLE_CAP = 20_000;
+/**
+ * Benchmarks change only when a placement completes, yet every quote grid read (100 open grids re-read on each new
+ * quote in the load test) and every quote write recomputed one from up to 13 months of rate history. A short
+ * per-process cache with in-flight sharing removes that; a completion in this process clears it at once.
+ */
+const BENCHMARK_TTL_MS = 30_000;
+const BENCHMARK_CACHE_MAX = 2_000;
 
 export interface CompletedLine {
   id: string;
@@ -23,6 +30,8 @@ export interface CompletedLine {
  */
 @Injectable()
 export class RatesService {
+  private readonly benchmarkCache = new Map<string, { at: number; value: Promise<Benchmark> }>();
+
   constructor(private readonly prisma: PrismaService) {}
 
   /**
@@ -45,6 +54,7 @@ export class RatesService {
     const done = new Set(existing.map((e) => e.allocationId));
     const fresh = rows.filter((l) => !done.has(l.id));
     if (!fresh.length) return 0;
+    this.benchmarkCache.clear();
     await tx.rateHistory.createMany({
       data: fresh.map((l) => ({
         placedAt: l.confirmedAt ?? at,
@@ -69,6 +79,23 @@ export class RatesService {
     routeId: string,
     vehicleTypeId: string,
     opts: { includeInternal?: boolean; now?: Date } = {},
+  ): Promise<Benchmark> {
+    // an explicit `now` (tests, back-dated reads) is never cached
+    if (opts.now) return this.computeBenchmarkFor(routeId, vehicleTypeId, opts);
+    const key = `${benchmarkKey(routeId, vehicleTypeId)}:${opts.includeInternal ? 1 : 0}`;
+    const hit = this.benchmarkCache.get(key);
+    if (hit && Date.now() - hit.at < BENCHMARK_TTL_MS) return hit.value;
+    const value = this.computeBenchmarkFor(routeId, vehicleTypeId, opts);
+    if (this.benchmarkCache.size >= BENCHMARK_CACHE_MAX) this.benchmarkCache.clear();
+    this.benchmarkCache.set(key, { at: Date.now(), value });
+    value.catch(() => this.benchmarkCache.delete(key));
+    return value;
+  }
+
+  private async computeBenchmarkFor(
+    routeId: string,
+    vehicleTypeId: string,
+    opts: { includeInternal?: boolean; now?: Date },
   ): Promise<Benchmark> {
     const now = opts.now ?? new Date();
     const includeInternal = !!opts.includeInternal;
@@ -105,14 +132,18 @@ export class RatesService {
   /** Benchmarks for several pairs in one pass (grid): each distinct pair is computed once. */
   async benchmarkMany(
     pairs: readonly { routeId: string; vehicleTypeId: string }[],
-    now: Date = new Date(),
+    now?: Date,
   ): Promise<Map<string, Benchmark>> {
-    const out = new Map<string, Benchmark>();
-    for (const p of pairs) {
-      const key = benchmarkKey(p.routeId, p.vehicleTypeId);
-      if (!out.has(key)) out.set(key, await this.benchmark(p.routeId, p.vehicleTypeId, { now }));
-    }
-    return out;
+    const distinct = new Map<string, { routeId: string; vehicleTypeId: string }>();
+    for (const p of pairs) distinct.set(benchmarkKey(p.routeId, p.vehicleTypeId), p);
+    // distinct pairs are independent: read them together (this was one pair at a time)
+    const entries = await Promise.all(
+      [...distinct].map(
+        async ([key, p]) =>
+          [key, await this.benchmark(p.routeId, p.vehicleTypeId, now ? { now } : {})] as const,
+      ),
+    );
+    return new Map(entries);
   }
 
   async benchmarkFor(q: BenchmarkQueryDto): Promise<Benchmark> {

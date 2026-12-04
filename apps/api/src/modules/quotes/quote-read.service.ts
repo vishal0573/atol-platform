@@ -187,52 +187,61 @@ export class QuoteReadService {
     const req = await this.requirement(kind, id, user);
     const vendorRate = canSeeVendorRate(user);
     const where = kind === 'enquiry' ? { enquiryId: id } : { placementId: id };
-    const quotes = await this.prisma.quote.findMany({
-      where: {
-        ...where,
-        ...(q.includeInactive ? {} : { status: { notIn: ['WITHDRAWN', 'DECLINED'] as never[] } }),
-      },
-      include: {
-        vendor: { select: { id: true, firm: true, type: true, code: true, appStatus: true } },
-        enteredBy: { select: { id: true, employee: { select: { name: true } } } },
-      },
-    });
-    const recipients = await this.prisma.requirementRecipient.findMany({
-      where: { ...where, kind: 'VENDOR', deliveryStatus: { not: 'SUPPRESSED' } },
-      include: {
-        vendor: { select: { id: true, firm: true, type: true, code: true, appStatus: true } },
-      },
-    });
+    // Access was checked above (`requirement`); nothing below runs for a caller who may not see this requirement.
+    // The reads are independent, so they run together: quotes, recipients and the benchmarks of the requirement's
+    // own lines, then the approved-route lookup and the benchmarks of any quote-specific vehicle type.
+    const vendorSel = { id: true, firm: true, type: true, code: true, appStatus: true } as const;
+    const lineKeys = req.lines.map((l) => ({ routeId: l.routeId, vehicleTypeId: l.vehicleTypeId }));
+    const [quotes, recipients, lineBenchmarks] = await Promise.all([
+      this.prisma.quote.findMany({
+        where: {
+          ...where,
+          ...(q.includeInactive ? {} : { status: { notIn: ['WITHDRAWN', 'DECLINED'] as never[] } }),
+        },
+        include: {
+          vendor: { select: vendorSel },
+          enteredBy: { select: { id: true, employee: { select: { name: true } } } },
+        },
+      }),
+      this.prisma.requirementRecipient.findMany({
+        where: { ...where, kind: 'VENDOR', deliveryStatus: { not: 'SUPPRESSED' } },
+        include: { vendor: { select: vendorSel } },
+      }),
+      vendorRate
+        ? this.rates.benchmarkMany(lineKeys)
+        : Promise.resolve(new Map<string, Benchmark>()),
+    ]);
     const vendorIds = [
       ...new Set([
         ...quotes.map((x) => x.vendorId),
         ...recipients.map((r) => r.vendorId as string),
       ]),
     ];
-    const approvedRoutes = await this.prisma.vendorRoute.findMany({
-      where: {
-        vendorId: { in: vendorIds },
-        routeId: { in: req.lines.map((l) => l.routeId) },
-        isActive: true,
-        isPreferred: true,
-      },
-      select: { vendorId: true, routeId: true },
-    });
-    const approved = new Set(approvedRoutes.map((r) => r.vendorId));
-    const contact = new Map(recipients.map((r) => [r.vendorId, r.contactStatus]));
     const lineOf = (qt: (typeof quotes)[number]) =>
       req.lines.find((l) => l.lineId === qt.enquiryLineId) ?? (req.lines[0] as GridLine);
-
     const pairs = quotes.map((x) => ({
       routeId: lineOf(x).routeId,
       vehicleTypeId: x.vehicleTypeId ?? lineOf(x).vehicleTypeId,
     }));
-    const benchmarks: Map<string, Benchmark> = vendorRate
-      ? await this.rates.benchmarkMany([
-          ...req.lines.map((l) => ({ routeId: l.routeId, vehicleTypeId: l.vehicleTypeId })),
-          ...pairs,
-        ])
-      : new Map();
+    const [approvedRoutes, extraBenchmarks] = await Promise.all([
+      this.prisma.vendorRoute.findMany({
+        where: {
+          vendorId: { in: vendorIds },
+          routeId: { in: req.lines.map((l) => l.routeId) },
+          isActive: true,
+          isPreferred: true,
+        },
+        select: { vendorId: true, routeId: true },
+      }),
+      vendorRate
+        ? this.rates.benchmarkMany(
+            pairs.filter((p) => !lineBenchmarks.has(benchmarkKey(p.routeId, p.vehicleTypeId))),
+          )
+        : Promise.resolve(new Map<string, Benchmark>()),
+    ]);
+    const benchmarks = new Map<string, Benchmark>([...lineBenchmarks, ...extraBenchmarks]);
+    const approved = new Set(approvedRoutes.map((r) => r.vendorId));
+    const contact = new Map(recipients.map((r) => [r.vendorId, r.contactStatus]));
 
     const rows = quotes.map((x) => {
       const line = lineOf(x);

@@ -10,6 +10,16 @@ import exec from 'k6/execution';
 import { BASE, authHeaders, staffPool, ok, rnd, pick } from './lib/common.js';
 
 const VUS = Number(__ENV.VUS || 300);
+// Marketing users (20 % of the seeded staff, indexes after the 70 % operations executives) hold no vendor permission, so
+// `GET /vendors` is a correct 403 for them (D-LT-8: a script bug, not a server defect); they read the clients list instead.
+// Same split as `seed-load.ts`: set STAFF if the data was seeded with `--staff`.
+const STAFF = Number(__ENV.STAFF || 300);
+const OPS_END = Math.round(STAFF * 0.7);
+const MKT_END = OPS_END + Math.round(STAFF * 0.2);
+const canListVendors = (me) => {
+  const idx = me.n - 1000; // staffPool numbers its users 1000 + ld.staff index
+  return !(idx > OPS_END && idx <= MKT_END);
+};
 const listMs = new Trend('list_ms', true);
 const detailMs = new Trend('detail_ms', true);
 const notifMs = new Trend('notifications_ms', true);
@@ -108,7 +118,7 @@ export default function (d) {
       notifMs.add(n.timings.duration);
       ok(n, 'notifications list');
     }
-  } else if (r < 0.87) {
+  } else if (r < 0.87 && canListVendors(me)) {
     const res = http.get(`${BASE}/vendors?pageSize=25&page=${1 + rnd(40)}`, {
       ...h,
       tags: { name: 'GET /vendors' },

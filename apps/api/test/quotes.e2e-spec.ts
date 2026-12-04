@@ -4,6 +4,7 @@ import { INestApplication } from '@nestjs/common';
 import { Socket, io } from 'socket.io-client';
 import request from 'supertest';
 import { PrismaService } from '../src/common/prisma/prisma.service';
+import { RatesService } from '../src/modules/rates/rates.service';
 import { PasswordService } from '../src/modules/auth/password.service';
 import { ADMIN, BM, EXEC, Session, TEST_PASSWORD, bearer, createApp, login } from './helpers';
 
@@ -850,6 +851,62 @@ describe('Quotes and rates (e2e)', () => {
         await new Promise((r) => setTimeout(r, 50));
       expect(vendorGot).toHaveLength(1);
       expect(got).toHaveLength(2);
+    });
+  });
+  describe('access is checked before any benchmark is computed (ATOL-702)', () => {
+    const spyBenchmarks = () => {
+      const rates = app.get(RatesService);
+      return [jest.spyOn(rates, 'benchmark'), jest.spyOn(rates, 'benchmarkMany')];
+    };
+    afterEach(() => jest.restoreAllMocks());
+
+    it('a staff user outside the data scope gets 403/404, no benchmark is read and nothing leaks', async () => {
+      const p = await newPlacement();
+      await V.post('/vendor/quotes')
+        .send({ placementId: p.id, ratePaise: rup(17000) })
+        .expect(201);
+      const other = await prisma.branch.findFirstOrThrow({
+        where: {
+          id: { not: (await prisma.placement.findUniqueOrThrow({ where: { id: p.id } })).branchId },
+        },
+      });
+      await prisma.placement.update({ where: { id: p.id }, data: { branchId: other.id } });
+      const spies = spyBenchmarks();
+      const res = await B.get(`/placements/${p.id}/quotes`);
+      expect([403, 404]).toContain(res.status);
+      const text = JSON.stringify(res.body);
+      expect(text).not.toMatch(/benchmark|variance|ratePaise|m3|sampleSize/);
+      for (const s of spies) expect(s).not.toHaveBeenCalled();
+    });
+
+    it('a user without quote permission gets 403 and no benchmark is read', async () => {
+      const p = await newPlacement();
+      const spies = spyBenchmarks();
+      await api(await login(app, MKT))
+        .get(`/placements/${p.id}/quotes`)
+        .expect((r) => expect([403, 404]).toContain(r.status));
+      await V.get(`/placements/${p.id}/quotes`).expect((r) =>
+        expect([403, 404]).toContain(r.status),
+      );
+      for (const s of spies) expect(s).not.toHaveBeenCalled();
+    });
+
+    it('a vendor that was not sent the requirement gets 404 and no benchmark is read on submit', async () => {
+      const p = await newPlacement({ recipients: [brokerId] });
+      const spies = spyBenchmarks();
+      const res = await V.post('/vendor/quotes').send({ placementId: p.id, ratePaise: rup(17000) });
+      expect(res.status).toBe(404);
+      for (const s of spies) expect(s).not.toHaveBeenCalled();
+      expect(await prisma.quote.count({ where: { placementId: p.id } })).toBe(0);
+    });
+
+    it('an authorised grid read still returns benchmarks', async () => {
+      const p = await newPlacement();
+      await V.post('/vendor/quotes')
+        .send({ placementId: p.id, ratePaise: rup(17000) })
+        .expect(201);
+      const g = await X.get(`/placements/${p.id}/quotes`).expect(200);
+      expect(g.body.lines[0].benchmark).toBeDefined();
     });
   });
 });
