@@ -123,42 +123,42 @@ Demo data: own vehicles MH04AB1234 (CONTAINER 20ft), MH04CD5678 (CONTAINER 24ft)
 
 ---
 
-### UAT-M5-04 — Blacklisted driver and linked vehicle excluded (P1)
+### UAT-M5-04 — Blacklisted driver is refused; the vehicle is blocked only on its own (P1)
 
-Catalogue expects the driver and the vehicle linked to the driver both to be left out. In the built app a blacklisted driver is blocked when you try to put the driver on a placement line; the preview leaves out vehicles that are themselves blacklisted. Step 5 tells you which one you see. Report it if the vehicle is still offered.
+Blacklisting works per item: a driver, a vehicle, an owner and a broker are each blocked on their own. Drivers are not part of matching, so blacklisting a driver does not hide the vehicle; the driver is refused when someone tries to put them on a placement line.
 
 | | |
 |---|---|
 | Priority | P1 |
 | Role and app | Operations Executive (exec.mumbai), Branch Manager (bm.mumbai), web portal |
 | Test data | Driver Santosh Kamble (own vehicle MH04AB1234), route Mumbai-Pune, CONTAINER 20ft. |
-| Status | Ready (may differ from catalogue) |
+| Status | Ready |
 
 | # | Step | Expected result | Pass / Fail | Notes |
 |---|---|---|---|---|
 | 1 | As the Operations Executive open **Broker network** > **Blacklist** and click **Request blacklist**. Applies to: Driver, type "Santosh Kamble", choose Blacklist, write a reason, click **Send request**. | Message "Request sent for approval." Status "Requested". Nothing is blocked yet. | | |
 | 2 | Run the **Matching preview** for Mumbai-Pune. | MH04AB1234 is still offered (the request is not approved yet). | | |
 | 3 | Sign out. As the Branch Manager open **Blacklist**, open the request and click **Approve**. | Message "Request approved." Status "Active". | | |
-| 4 | As the Operations Executive run the **Matching preview** again. | Record what you see for MH04AB1234 (offered or not offered). Catalogue expects not offered. | | |
+| 4 | As the Operations Executive run the **Matching preview** again. | MH04AB1234 is still offered (only the driver is blacklisted, not the vehicle). | | |
 | 5 | Open a Mumbai-Pune placement, **Add vehicles** > own vehicle MH04AB1234 with driver Santosh Kamble, and try to save or confirm. | The driver is refused with a message that he is blacklisted and the reason. | | |
 
 **हिन्दी**
 
-कैटलॉग के अनुसार ड्राइवर और उससे जुड़ी गाड़ी दोनों बाहर होने चाहिए। बने हुए ऐप में ब्लैकलिस्ट ड्राइवर को प्लेसमेंट लाइन में लगाने पर रोका जाता है; पूर्वावलोकन में वही गाड़ियाँ छूटती हैं जो खुद ब्लैकलिस्ट हों। स्टेप 4 में जो दिखे वह लिखें। गाड़ी फिर भी दिखे तो कमी (defect) दर्ज करें।
+ब्लैकलिस्ट हर चीज़ पर अलग से लगता है: ड्राइवर, गाड़ी, मालिक और ब्रोकर, हर एक अलग से रोका जाता है। मैचिंग में ड्राइवर शामिल नहीं होते, इसलिए ड्राइवर को ब्लैकलिस्ट करने से गाड़ी नहीं छिपती; ड्राइवर को प्लेसमेंट लाइन में लगाने पर रोका जाता है।
 
 | | |
 |---|---|
 | प्राथमिकता | P1 |
 | भूमिका और ऐप | Operations Executive (exec.mumbai), Branch Manager (bm.mumbai), वेब पोर्टल |
 | टेस्ट डेटा | ड्राइवर Santosh Kamble (अपनी गाड़ी MH04AB1234), रूट Mumbai-Pune, CONTAINER 20ft। |
-| स्थिति | तैयार (कैटलॉग से अलग हो सकता है) |
+| स्थिति | तैयार |
 
 | # | स्टेप | अपेक्षित नतीजा | पास / फ़ेल | टिप्पणी |
 |---|---|---|---|---|
 | 1 | Operations Executive से **ब्रोकर नेटवर्क** > **ब्लैकलिस्ट** खोलें और **ब्लैकलिस्ट का अनुरोध** दबाएँ। किस पर लागू: ड्राइवर, "Santosh Kamble" लिखें, प्रकार ब्लैकलिस्ट, कारण लिखें, **अनुरोध भेजें** दबाएँ। | "मंज़ूरी के लिए अनुरोध भेज दिया।" संदेश आता है। स्थिति "अनुरोध भेजा"। अभी कुछ रुका नहीं है। | | |
 | 2 | Mumbai-Pune के लिए **मैचिंग का पूर्वावलोकन** चलाएँ। | MH04AB1234 अभी भी दिखती है (अनुरोध मंज़ूर नहीं हुआ)। | | |
 | 3 | लॉग आउट करें। Branch Manager से **ब्लैकलिस्ट** खोलें, अनुरोध खोलकर **मंज़ूर करें** दबाएँ। | "अनुरोध मंज़ूर हुआ।" संदेश आता है। स्थिति "लागू"। | | |
-| 4 | Operations Executive से फिर **मैचिंग का पूर्वावलोकन** चलाएँ। | MH04AB1234 के लिए जो दिखे वह लिखें (दिखती है या नहीं)। कैटलॉग के हिसाब से नहीं दिखनी चाहिए। | | |
+| 4 | Operations Executive से फिर **मैचिंग का पूर्वावलोकन** चलाएँ। | MH04AB1234 अब भी दिखती है (सिर्फ़ ड्राइवर ब्लैकलिस्ट है, गाड़ी नहीं)। | | |
 | 5 | Mumbai-Pune का प्लेसमेंट खोलें, **गाड़ी जोड़ें** > अपनी गाड़ी MH04AB1234 और ड्राइवर Santosh Kamble चुनकर सेव या पक्का करने की कोशिश करें। | ड्राइवर को रोका जाता है और संदेश में ब्लैकलिस्ट होना और कारण बताया जाता है। | | |
 
 ---

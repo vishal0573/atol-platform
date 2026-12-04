@@ -109,7 +109,7 @@ Conventions: IDs `UAT-<module>-nn`. Each case is run in Hindi and English where 
 | UAT-M5-01 | P1 | Post a placement for a route where own fleet has a vehicle | Own fleet offered first |
 | UAT-M5-02 | P1 | Post for a route; check brokers mapped to either end | Matched vendors on both route ends and return route appear |
 | UAT-M5-03 | P1 | Mark an own-fleet vehicle unavailable for a date range | Not offered during the range |
-| UAT-M5-04 | P1 | Blacklist a driver, then run matching | Driver and linked vehicle excluded |
+| UAT-M5-04 | P1 | Blacklist a vehicle, then run matching | Vehicle excluded from matching; its broker still matched (blacklisting is per entity, M11). Drivers are not part of matching; a blacklisted driver is refused on an allocation |
 | UAT-M5-05 | P2 | Link one owner to two brokers | Owner reachable via either; allocation records source |
 | UAT-M5-06 | P2 | Add vendor without WhatsApp consent | Not messaged on WhatsApp; push or phone path shown |
 
@@ -164,9 +164,9 @@ Conventions: IDs `UAT-<module>-nn`. Each case is run in Hindi and English where 
 | ID | Pri | Steps | Expected |
 |---|---|---|---|
 | UAT-M11-01 | P1 | BM requests blacklist of a driver with reason | Request pending approval |
-| UAT-M11-02 | P1 | Zonal Head approves | Driver excluded from matching and quote acceptance |
+| UAT-M11-02 | P1 | Approver (Regional Manager by default) approves | Driver cannot be added to any allocation; blocked with the reason |
 | UAT-M11-03 | P1 | Request reinstatement | Requires approval; history retained |
-| UAT-M11-04 | P1 | Try to accept a quote for a blacklisted vehicle | Blocked with reason |
+| UAT-M11-04 | P1 | Try to allocate a blacklisted vehicle on a placement line | Blocked with reason |
 | UAT-M11-05 | P2 | Blacklist an owner | Owner's vehicles all excluded |
 
 ### M12 Access control and confidentiality

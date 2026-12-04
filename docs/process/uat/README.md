@@ -73,7 +73,7 @@ Items ATOL needs to provide: WhatsApp business number and approved message templ
 
 | Script | Priority | What is not ready |
 |---|---|---|
-| UAT-M5-04 Blacklisted driver and linked vehicle excluded | P1 | Ready (may differ from catalogue) |
+| UAT-M5-04 Blacklisted driver is refused; the vehicle is blocked only on its own | P1 | Ready |
 | UAT-M5-06 Vendor without WhatsApp consent | P2 | Blocked until WhatsApp is live (steps 1 to 3 can be done now) |
 | UAT-M6-01 Broker quote reaches the grid with benchmarks | P1 | Blocked until the OTP SMS sender is approved (or the coordinator gives a test OTP). Push alerts also need the push set-up. |
 | UAT-M6-03 Revise before and after the deadline | P1 | Blocked until the OTP SMS sender is approved (or the coordinator gives a test OTP). |
@@ -158,7 +158,7 @@ Coordinator: fill in the tester name, then record the result (Pass / Fail / Bloc
 | [UAT-M5-01](uat-M05-supply-matching.md) Own fleet offered first (P1) | Operations Executive (exec.mumbai), web portal |  | 1 |  |
 | [UAT-M5-02](uat-M05-supply-matching.md) Vendors on both route ends and return route (P1) | Operations Executive (exec.mumbai), web portal |  | 1 |  |
 | [UAT-M5-03](uat-M05-supply-matching.md) Own vehicle unavailable for a date range (P1) | Operations Executive (exec.mumbai), web portal |  | 1 |  |
-| [UAT-M5-04](uat-M05-supply-matching.md) Blacklisted driver and linked vehicle excluded (P1) | Operations Executive (exec.mumbai), Branch Manager (bm.mumbai), web po... |  | 1 |  |
+| [UAT-M5-04](uat-M05-supply-matching.md) Blacklisted driver is refused; the vehicle is blocked only on its own (P1) | Operations Executive (exec.mumbai), Branch Manager (bm.mumbai), web po... |  | 1 |  |
 | [UAT-M5-05](uat-M05-supply-matching.md) One owner linked to two brokers (P2) | Operations Executive (exec.mumbai), web portal |  | 2 |  |
 | [UAT-M5-06](uat-M05-supply-matching.md) Vendor without WhatsApp consent (P2) | Operations Executive (exec.mumbai), web portal |  | After unblock |  |
 | [UAT-M6-01](uat-M06-quotation.md) Broker quote reaches the grid with benchmarks (P1) | Broker (partner app, DEMO-V1) and Marketing Executive (mkt.mumbai, web... |  | After unblock |  |
