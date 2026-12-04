@@ -28,6 +28,21 @@
       "ENQUIRY": "एन्क्वायरी",
       "PLACEMENT": "प्लेसमेंट"
     },
+    "legend": {
+      "vendor_short": "वे",
+      "origin_short": "O",
+      "dest_short": "D",
+      "req_short": "ज़",
+      "vendor_item": "वे = वेंडर (चौकोर पिन)",
+      "req_item": "ज़ = ज़रूरतें, O = शुरुआत, D = मंज़िल (गोल पिन)",
+      "hint": "संख्या बताती है कि कितने पिन साथ हैं। ज़ूम करने के लिए उस पर क्लिक करें।"
+    },
+    "cluster": {
+      "vendor_one": "{{count}} वेंडर, ज़ूम करने के लिए क्लिक करें",
+      "vendor_other": "{{count}} वेंडर, ज़ूम करने के लिए क्लिक करें",
+      "req_one": "{{count}} ज़रूरत का पिन, ज़ूम करने के लिए क्लिक करें",
+      "req_other": "{{count}} ज़रूरत के पिन, ज़ूम करने के लिए क्लिक करें"
+    },
     "vendors_list_one": "वेंडर ({{count}})",
     "vendors_list_other": "वेंडर ({{count}})",
     "reqs_list_one": "खुली ज़रूरतें ({{count}})",

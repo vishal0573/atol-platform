@@ -111,6 +111,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Tables | AntD `Table` / ProTable; `@tanstack/react-virtual` for 1k+ row grids | ^3 | server-side pagination, column chooser; virtualisation for quote grid | ag-Grid (license), custom |
 | Charts | `echarts`, `echarts-for-react` | ^5.5 / ^3 | funnels, heatmaps, maps, big data | Recharts (no heatmap/funnel depth), Chart.js |
 | Maps | `@vis.gl/react-google-maps` | ^1 | official-ish Google Maps React wrapper | `google-map-react`, Leaflet (Google chosen) |
+| Map marker clustering | `@googlemaps/markerclusterer`, `@types/google.maps` (types only) | ^2 / ^3 | Google's official clusterer, the pattern documented for `@vis.gl/react-google-maps`; groups ~1,000 pins into counted clusters that zoom in on click | hand-rolled grouping, `supercluster` directly |
 | i18n | `i18next`, `react-i18next`, `i18next-http-backend`, `i18next-browser-languagedetector`, `i18next-parser` (CI key check) | ^23 / ^14 | EN/HI namespaces lazy loaded | `react-intl` |
 | Dates | `dayjs` (+ `utc`, `timezone`, `relativeTime`) | ^1.11 | AntD native | moment |
 | Phone input | `libphonenumber-js` | ^1.11 | same as API | - |

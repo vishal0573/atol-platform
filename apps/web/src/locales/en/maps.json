@@ -28,6 +28,21 @@
       "ENQUIRY": "Enquiry",
       "PLACEMENT": "Placement"
     },
+    "legend": {
+      "vendor_short": "V",
+      "origin_short": "O",
+      "dest_short": "D",
+      "req_short": "R",
+      "vendor_item": "V = vendors (square pins)",
+      "req_item": "R = requirements, O = origin, D = destination (round pins)",
+      "hint": "A number shows how many pins are grouped. Click it to zoom in."
+    },
+    "cluster": {
+      "vendor_one": "{{count}} vendor, click to zoom in",
+      "vendor_other": "{{count}} vendors, click to zoom in",
+      "req_one": "{{count}} requirement pin, click to zoom in",
+      "req_other": "{{count}} requirement pins, click to zoom in"
+    },
     "vendors_list_one": "Vendors ({{count}})",
     "vendors_list_other": "Vendors ({{count}})",
     "reqs_list_one": "Open requirements ({{count}})",
