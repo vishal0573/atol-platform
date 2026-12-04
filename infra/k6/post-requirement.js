@@ -1,18 +1,22 @@
-// k6 load test: "post a requirement" (docs/process/04-test-strategy.md section 8).
-// Target: p95 under 2 s for create + post of a placement, 50 concurrent posters, ramp 5 min, hold 10 min.
-// DRAFT: not run in CI. Run against STAGING only (never production):
-//   k6 run -e BASE_URL=https://staging.example/api/v1 -e LOGIN=exec@example -e PASSWORD=*** \
-//     -e CLIENT_ID=<uuid> -e ROUTE_ID=<uuid> -e VEHICLE_TYPE_ID=<uuid> infra/k6/post-requirement.js
-// Use a dedicated test account with the placements.create permission. Each iteration creates and posts one placement;
-// clean the test data afterwards (placements created with remarks "k6").
+// k6 load test: "post a requirement" (docs/process/04-test-strategy.md section 8, NFR doc 12 section 1).
+// Target: p95 under 2 s for create + post of a placement; 50 concurrent posters, ramp 5 min, hold 10 min; error rate < 1 %.
+// Staff: 50 seeded operations executives (ld.staff1..50, `pnpm db:seed-load`). Each iteration creates and posts one placement
+// (create, then post: matching + recipient fan-out + message enqueue happen inside the post call; `post_requirement_ms` is both) and then thinks for 1-3 s.
+//   k6 run -e DATA_FILE=C:/path/load-data.json infra/k6/post-requirement.js
 import http from 'k6/http';
-import { check, sleep } from 'k6';
+import { sleep } from 'k6';
 import { Trend, Rate } from 'k6/metrics';
-import { uuidv4 } from 'https://jslib.k6.io/k6-utils/1.4.0/index.js';
+import exec from 'k6/execution';
+import { BASE, authHeaders, staffPool, ok, rnd, pick, uuidv4 } from './lib/common.js';
 
-const BASE = __ENV.BASE_URL || 'http://localhost:3000/api/v1';
-const postDuration = new Trend('post_requirement_ms', true);
-const postFailed = new Rate('post_requirement_failed');
+const data = JSON.parse(open(__ENV.DATA_FILE));
+const postMs = new Trend('post_requirement_ms', true);
+const postPostMs = new Trend('post_step_ms', true);
+const failed = new Rate('post_requirement_failed');
+const RAMP = __ENV.RAMP || '5m';
+const HOLD = __ENV.HOLD || '10m';
+const VUS = Number(__ENV.VUS || 50);
+const THINK = Number(__ENV.THINK || 2); // seconds, mean
 
 export const options = {
   scenarios: {
@@ -20,9 +24,9 @@ export const options = {
       executor: 'ramping-vus',
       startVUs: 0,
       stages: [
-        { duration: '5m', target: 50 },
-        { duration: '10m', target: 50 },
-        { duration: '1m', target: 0 },
+        { duration: RAMP, target: VUS },
+        { duration: HOLD, target: VUS },
+        { duration: '30s', target: 0 },
       ],
       gracefulRampDown: '30s',
     },
@@ -35,53 +39,50 @@ export const options = {
 };
 
 export function setup() {
-  const res = http.post(
-    `${BASE}/auth/login`,
-    JSON.stringify({
-      identifier: __ENV.LOGIN,
-      password: __ENV.PASSWORD,
-      deviceId: `k6-${uuidv4()}`,
-      platform: 'WEB',
-      appFlavor: 'web',
-    }),
-    { headers: { 'Content-Type': 'application/json' } },
-  );
-  check(res, { 'login ok': (r) => r.status === 200 });
-  return { token: res.json('accessToken') };
+  const pool = staffPool(VUS, 1);
+  if (pool.length < VUS) throw new Error(`only ${pool.length}/${VUS} staff logins succeeded`);
+  return { pool };
 }
 
-export default function (data) {
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${data.token}`,
-  };
-  const loadingAt = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
+export default function (d) {
+  const me = d.pool[(exec.vu.idInTest - 1) % d.pool.length];
+  const combo = pick(data.postCombos);
+  const headers = authHeaders(me.token, me.n, { 'Idempotency-Key': uuidv4() });
+  // a different loading day each time keeps the duplicate check quiet, like different real requirements
+  const loadingAt = new Date(
+    Date.now() + (2 + rnd(90)) * 86400 * 1000 + rnd(86400) * 1000,
+  ).toISOString();
+  const started = Date.now();
   const created = http.post(
     `${BASE}/placements`,
     JSON.stringify({
-      clientId: __ENV.CLIENT_ID,
-      routeId: __ENV.ROUTE_ID,
-      vehicleTypeId: __ENV.VEHICLE_TYPE_ID,
-      qtyRequired: 1,
+      clientId: combo.client_id,
+      routeId: combo.route_id,
+      vehicleTypeId: combo.vehicle_type_id,
+      qtyRequired: 1 + rnd(3),
       loadingAt,
       remarks: 'k6',
     }),
-    { headers: { ...headers, 'Idempotency-Key': uuidv4() }, tags: { step: 'create' } },
+    { headers, tags: { name: 'POST /placements (create)' } },
   );
-  if (!check(created, { 'created 201': (r) => r.status === 201 })) {
-    postFailed.add(1);
+  if (!ok(created, 'create placement', 201)) {
+    failed.add(1);
     return;
   }
-  const started = Date.now();
   const posted = http.post(
     `${BASE}/placements/${created.json('id')}/post`,
     JSON.stringify({
       confirm: ['NO_VENDOR_MATCH', 'REPORTING_BEFORE_QUOTE_DEADLINE', 'DUPLICATE'],
       duplicateReason: 'k6 load test',
     }),
-    { headers, tags: { step: 'post' } },
+    {
+      headers: { ...headers, 'Idempotency-Key': uuidv4() },
+      tags: { name: 'POST /placements/:id/post' },
+    },
   );
-  postDuration.add(Date.now() - started);
-  postFailed.add(!check(posted, { 'posted 200': (r) => r.status === 200 }));
-  sleep(1 + Math.random() * 2);
+  postMs.add(Date.now() - started);
+  postPostMs.add(posted.timings.duration);
+  failed.add(!ok(posted, 'post placement', 200));
+  // default think time 1-3 s is a stress profile (about 7 posts/s); THINK=30 gives a realistic poster (about 1.6 posts/s for 50 users)
+  sleep(THINK * (0.5 + Math.random()));
 }

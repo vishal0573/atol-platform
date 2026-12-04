@@ -176,6 +176,24 @@ export const envSchema = z
           message: 'production requires RS256 key files',
         });
       }
+      // key material strength (ATOL-639 hardening): `openssl rand -base64 32` is 44 chars; anything shorter is a weak secret
+      for (const name of ['TOKEN_HMAC_KEY', 'SECRETS_ENC_KEY'] as const) {
+        const v = env[name];
+        if (v && v.length < 32) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [name],
+            message: 'must be at least 32 characters in production (openssl rand -base64 32)',
+          });
+        }
+      }
+      if (env.CORS_ORIGINS.split(',').some((o) => o.trim() === '*')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['CORS_ORIGINS'],
+          message: 'a wildcard origin is not allowed in production (credentials are enabled)',
+        });
+      }
     }
   });
 

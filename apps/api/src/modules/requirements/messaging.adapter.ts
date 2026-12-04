@@ -11,6 +11,8 @@ const TEMPLATE: Record<RequirementMessage['reason'], string> = {
   EXTEND: 'requirement_extended',
 };
 
+const ENQUEUE_CONCURRENCY = 8;
+
 /**
  * Binds the requirements MessagingPort to the messaging queue (M08). One message per stored recipient row and
  * version, so a repeat call never double-sends. Vendors get WhatsApp to their primary contact, staff get push;
@@ -43,7 +45,7 @@ export class RequirementMessagingAdapter implements MessagingPort {
       },
     });
     const entityType = m.kind === 'ENQUIRY' ? 'Enquiry' : 'Placement';
-    for (const r of rows) {
+    const send = async (r: (typeof rows)[number]): Promise<void> => {
       const key = `req:${r.id}:v${m.version}:${m.reason}`;
       const payload = {
         number: m.number,
@@ -77,6 +79,11 @@ export class RequirementMessagingAdapter implements MessagingPort {
       } catch (e) {
         this.logger.error(`enqueue failed for recipient ${r.id}: ${String(e)}`);
       }
+    };
+    // Bounded concurrency (ATOL-639 load test): 50 sequential enqueues (about 5 queries each) made `post` take ~1 s on a quiet
+    // system. Each enqueue is idempotent on its key and independent, so a few at a time is safe and keeps the DB pool free.
+    for (let i = 0; i < rows.length; i += ENQUEUE_CONCURRENCY) {
+      await Promise.all(rows.slice(i, i + ENQUEUE_CONCURRENCY).map(send));
     }
   }
 }

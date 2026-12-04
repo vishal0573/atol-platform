@@ -2497,6 +2497,7 @@ model Notification {
   user           User      @relation("Notification_user", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)]) // notification list: newest first per user without a heap sort (ATOL-639)
   @@map("notifications")
 }
 

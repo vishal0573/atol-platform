@@ -249,6 +249,7 @@ export class DistributionService {
       existing.map((e) => keyOf(e.kind, (e.vendorId ?? e.branchId ?? e.employeeId) as string)),
     );
     const created: string[] = [];
+    const fresh: Prisma.RequirementRecipientCreateManyInput[] = [];
     for (const d of drafts) {
       if (seen.has(d.key)) {
         // a suppressed row coming back is revived instead of duplicated
@@ -265,21 +266,26 @@ export class DistributionService {
         continue;
       }
       seen.add(d.key);
-      const row = await tx.requirementRecipient.create({
-        data: {
-          ...where,
-          kind: d.kind,
-          vendorId: d.vendorId,
-          branchId: d.branchId,
-          employeeId: d.employeeId,
-          channel: d.channel,
-          rank: d.rank,
-          matchTrace: (d.matchTrace ?? undefined) as Prisma.InputJsonValue | undefined,
-          addedManually: manual,
-          createdBy: userId,
-        },
+      fresh.push({
+        ...where,
+        kind: d.kind,
+        vendorId: d.vendorId,
+        branchId: d.branchId,
+        employeeId: d.employeeId,
+        channel: d.channel,
+        rank: d.rank,
+        matchTrace: (d.matchTrace ?? undefined) as Prisma.InputJsonValue | undefined,
+        addedManually: manual,
+        createdBy: userId,
       });
-      created.push(row.id);
+    }
+    // one INSERT for the whole list (ATOL-639 load test: 40 to 50 single inserts per post dominated the post latency)
+    if (fresh.length) {
+      const rows = await tx.requirementRecipient.createManyAndReturn({
+        data: fresh,
+        select: { id: true },
+      });
+      created.push(...rows.map((r) => r.id));
     }
     return created;
   }

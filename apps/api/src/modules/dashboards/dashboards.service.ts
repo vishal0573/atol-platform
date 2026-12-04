@@ -191,8 +191,10 @@ export class DashboardsService {
   private plan(c: Ctx): Promise<Block>[] {
     const u = c.user;
     const funnels = this.can(u, 'analytics.funnels');
-    const blocks: Record<DashboardKind, Promise<Block>[]> = {
-      md: [
+    // lazy per kind: building every kind's blocks up front ran all of them (about 7x the queries) and left the unused
+    // ones as unhandled rejections on a database error (found by the ATOL-639 load test)
+    const blocks: Record<DashboardKind, () => Promise<Block>[]> = {
+      md: () => [
         this.liveRequirements(c),
         funnels ? this.funnelBlock(c, true) : none(),
         funnels ? this.leagueBlock(c) : none(),
@@ -207,12 +209,12 @@ export class DashboardsService {
           'overdue_tasks',
         ]),
       ],
-      'management-app': [
+      'management-app': () => [
         funnels ? this.funnelBlock(c, true) : none(),
         this.liveRequirements(c),
         this.redBlock(c, ['escalations_l2', 'rate_not_updated', 'overdue_placements']),
       ],
-      cmo: [
+      cmo: () => [
         funnels ? this.funnelBlock(c, false) : none(),
         this.wonLostBlock(c),
         this.lostReasonsBlock(c),
@@ -220,18 +222,18 @@ export class DashboardsService {
         this.marginBlock(c, false),
         this.redBlock(c, ['rate_not_updated', 'escalations_l2']),
       ],
-      cfo: [
+      cfo: () => [
         this.marginBlock(c, true),
         this.rateTrendBlock(c),
         this.volumeBlock(c),
         this.costBlock(c),
       ],
-      marketing: [
+      marketing: () => [
         this.myEnquiriesBlock(c),
         funnels ? this.funnelBlock(c, false) : none(),
         this.redBlock(c, ['rate_not_updated'], true),
       ],
-      branch: [
+      branch: () => [
         this.branchWorkBlock(c),
         funnels ? this.funnelBlock(c, true) : none(),
         this.ownFleetBlock(c),
@@ -243,8 +245,12 @@ export class DashboardsService {
           'overdue_tasks',
         ]),
       ],
-      ops: [this.myTasksBlock(c), this.ownFleetBlock(c, true), this.pendingConfirmationsBlock(c)],
-      zonal: [
+      ops: () => [
+        this.myTasksBlock(c),
+        this.ownFleetBlock(c, true),
+        this.pendingConfirmationsBlock(c),
+      ],
+      zonal: () => [
         this.areaBlock(c),
         funnels ? this.funnelBlock(c, true) : none(),
         this.redBlock(c, [
@@ -255,7 +261,7 @@ export class DashboardsService {
         ]),
       ],
     };
-    return blocks[c.kind];
+    return blocks[c.kind]();
   }
 
   // ------------------------------------------------------------------ helpers
