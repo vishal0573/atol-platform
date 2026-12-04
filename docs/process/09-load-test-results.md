@@ -84,6 +84,63 @@ Measured on a separate database (`atol_perf_read`: 26k enquiries, 24k placements
 
 What changed: partial indexes on enquiries / placements by branch and by owner (the scope columns, with the default sort); the vendor finder reads the materialized view for months before the last refresh and an explicit time-bounded live query (same definitions as `v_vendor_rate_monthly` / `v_vendor_quote_monthly`; results compared row by row against the old query for 8 filter / refresh-date combinations, 0 differences); expression indexes that match the live grouped views so `day >= X` is an index range; `messages_cost_cover_idx`; the materialized views refresh once a night at 02:30 IST (cron, job scheduler `analytics-refresh-views`) instead of every 15 minutes, with the live part keeping reports current (admin refresh on demand is unchanged); dashboards are cached 45 s per user in Redis (key = user id + hash of data scope, permissions, field groups, roles, language, kind, filters and IST day; off under NODE_ENV=test). The list totals are not cached: the count is now 25 buffers, and a cached total would show a stale count right after a user creates a record. Recommended Prisma pool sizes are in doc 07. D-LT-7: `seed-analytics` ids come from `anl_uuid()` (md5 with version-4 and variant bits); re-seed an existing performance database after `--clean` because the ids changed.
 
-## 6. Conclusion
+## 6. After tuning (ATOL-702)
+
+The load test was repeated after the write-path, read-path and worker changes (decisions D-82, D-83, D-84 in `07-decision-log.md`). Same scripts, same load shapes, same data volumes, a freshly built and seeded `atol_load` (about 4.2 GB), the API and the worker as separate processes with background consumers only in the worker, production environment checks on (throw-away keys, not stored anywhere). Raw output is kept outside the repo.
+
+**This is still one Windows workstation, not staging.** The same caveats as section 1 apply, and this time they mattered more: other developers' builds ran on the machine during the session and the disk was measured 100 to 850 % busy at times. Two scenarios were therefore run twice, and both results are shown. "Run A" is the first pass in the full series, "run B" is a repeat in a quieter period. Where A and B differ by 5-10x, the gap is the machine, not the code, and the honest reading is "met when the machine is quiet, not reproducible here". Connection drops through the Docker relay (`P1001`) in the API log were 0 in every run except one (1 in the broker-peak repeat). Separate incident: the relay to Redis stalled once and the API could not start until the Redis container was restarted; that run was discarded and redone.
+
+### 6.1 Before and after, every row of the section 2 table
+
+| Scenario (load) | Before (section 2) | After | Target | Verdict now |
+|---|---|---|---|---|
+| `post-requirement`, 50 posters, think time 30 s, ramp 5 m + hold 10 m (create + post) | p50 1.4 s, p95 24 s, p99 61 s; 0.5 % errors (12 of 2,237) | **Run A:** p50 0.66 s, p95 9.5 s, p99 17 s, 0 errors in 1,217 posts. **Run B:** p50 0.48 s, **p95 0.92 s**, p99 2.0 s, max 2.9 s, 0 errors in 1,286 posts | p95 < 2 s, errors < 1 % | Met in run B, missed in run A. Errors gone in both |
+| `post-requirement`, think time 2 s (stress, 5.7 posts/s) | p50 3.9 s, p95 12.9 s, p99 18 s | p50 4.7 s, p95 10.3 s, p99 21 s; 2 failed of 5,302 posts (0.04 %) | same | Missed, stress. Slightly better at the tail |
+| `broadcast-burst`, 40 posts at once | first message out 5.6 s (1,690 messages) | first message out **3.8 s** (2,026 messages); all 40 posts accepted in 5.7 s at worst | first message < 10 s | **Met** |
+| same | last message out 30.9 s, none left | last message out 33.0 s for 20 % more messages (about 61 per second against 55 before), none left queued or failed | drained < 60 s | **Met** |
+| `quote-fanout`, 100 grids, about 300 quotes in 5 min | visible on grid p50 0.32 s, p95 1.5 s, p99 3.1 s, max 5.6 s | p50 0.37 s, **p95 0.52 s**, p99 0.60 s, max 1.1 s; 0 failures; 2,010 events delivered | p95 < 5 s | **Met**, about 3x better at p95 |
+| same, REST parts | submit p95 1.07 s; grid read p95 1.05 s | submit **p95 153 ms**; grid read p95 440 ms | 200 ms; 200 ms | Submit met; grid read still missed (D-LT-3) |
+| `staff-mixed`, 300 sessions, about 60 requests/s | p95: list 4.4 s, detail 5.7 s, notifications 4.3 s, grid 6.1 s; p50: 111 / 93 / 51 / 164 ms; 1.6 % errors (HTTP 500, placements list) | **Run A:** p95 0.91 s / 1.05 s / 0.74 s / 1.35 s; p50 156 / 139 / 93 / 238 ms. **Run B:** p95 **236 / 247 / 178 / 438 ms**; p50 53 / 38 / 14 / 63 ms. No HTTP 5xx in either run; 1.4 % "errors" are HTTP 403 (see D-LT-8) | list 150, detail 100, notifications 100, grid 200 ms | Still missed at p95, but 4-25x better; medians now well inside budget in run B |
+| `broker-peak`, 1,000 partners in 10 min | p95: login 208 ms, list 156 ms, detail 111 ms, quote 368 ms; 0 errors | **Run A** (machine busy): login 978 ms, list 660 ms, detail 338 ms, quote 741 ms. **Run B** (quiet; worker process had not started, see D-LT-10): login 41 ms, list 25 ms, detail 15 ms, quote 37 ms; 0 errors in both | login 300, list 150, detail 100, quote 200 ms | Met in run B, missed in run A. Not comparable: the whole database was about 5x slower per query in run A (audit insert 13 ms against 2.5 ms before) |
+| `dashboards`, 30 MD sessions | dashboards p95 0.81 s (p50 0.10 s, p99 5.1 s, first cold hit 28 s); funnel p95 0.28 s; vendor finder p95 2.7 s (p50 0.86 s) | dashboards **p95 124 ms** (p50 14 ms, p99 0.51 s, max 6.4 s); funnel p95 64 ms; vendor finder **p95 72 ms** (p50 28 ms); 0 errors. Postgres peak 126 % CPU against 2,180 % | p95 < 2 s; budget 400 ms | **Both met**, including the 400 ms budget and the vendor finder |
+| `login`, 10 staff logins/s + 5 OTP requests/s | OTP p95 74 ms; staff login p50 298 ms, p95 2.4 s | OTP p95 63 ms; staff login p50 322 ms, p95 957 ms, p99 1.2 s | OTP 200 ms; staff login 300 ms | OTP met; staff login p95 still missed (password hashing is CPU bound; 10 logins/s is far above real use) |
+| Screen load < 2 s, availability, escalation accuracy | not measured | not measured | n/a | open |
+
+Resource use (peak, this machine): post-requirement Postgres 1,211 % CPU (A) and 171 % (B) against 875 % before, API 233 % / 123 % against 425 %, worker 18 % / 15 % against 111 %, API memory about 550 MB, worker about 280 MB. Staff-mixed Postgres 553 % / 115 % against 291 %, API about 290-360 % against 306 %. The "CPU under 75 %" criterion still cannot be judged on a shared machine.
+
+Database effect of the write-path change, post-requirement (statement statistics): the hot `number_counters` row went from mean 92 ms and worst 7.3 s per call (50 posters) to mean 7.8 ms and worst 0.8 s (run A), and mean 7.3 ms and worst 1.2 s in the stress run. Recipient and message inserts are now one statement per post (message insert mean 0.4 ms). Matching still reads about 2,000 vendor routes per post (mean 5-10 ms, about 2.1M rows per run); it is no longer the dominant cost.
+
+### 6.2 The three ATOL-702 targets
+
+| Target | Result | Verdict |
+|---|---|---|
+| Post a requirement under 2 s p95 | Run B 0.92 s (p99 2.0 s), run A 9.5 s, stress 10.3 s; 0 errors | **Met when the machine is quiet; not reproducible on this machine.** Staging run needed to certify |
+| A quote on screen under 5 s | p95 0.52 s, max 1.1 s | **Met** |
+| First message out under 10 s | Burst of 40 posts: 3.8 s. Sustained 50 posters (about 70 messages/s into a send limit of 70/s): the queue grew to about 13,000 and the first message of a post went out after a median 59 s, p95 153 s, worst 169 s while the run lasted. After the run the backlog cleared in 3.5 minutes at about 63 messages/s | **Met for the burst scenario. Not met under sustained heavy posting** (D-LT-9) |
+
+### 6.3 Status of the defects
+
+| ID | Status | Evidence |
+|---|---|---|
+| D-LT-1 post requirement slow | **Improved**; target met in the quiet run only | p95 24 s to 0.92 s (B) / 9.5 s (A); errors 0.5 % to 0 |
+| D-LT-1a number counter hot row | **Improved**, not removed | mean 92 ms to 7.8 ms, worst 7.3 s to 0.8-1.2 s |
+| D-LT-2 staff p95 tails | **Improved, still open** | p95 list 4.4 s to 0.24 s (B); budgets still missed. The enquiries total count is still the largest database cost (mean 30.6 ms against 59 ms, 5,639 calls). The HTTP 500s on the placements list did not recur in either run |
+| D-LT-3 partner quote submit | **Open, retest on staging** | quote-fanout submit p95 153 ms (met); broker-peak quote 37 ms quiet, 741 ms busy. The quote path was not changed in this ticket; results follow machine load. Grid read p95 440 ms against 200 ms |
+| D-LT-4 relay drops in latency | **Open (environment)** | 0 drops in 10 of 11 runs this time, 1 in one run; one Redis relay stall and one worker start-up failure on a drop (D-LT-10) |
+| D-LT-5 dashboards and vendor finder | **Closed** (locally) | dashboards p95 124 ms, vendor finder p95 72 ms, 400 ms budget met, Postgres peak 126 % against 2,180 %; first cold hit 6.4 s against 28 s |
+| D-LT-6 queue drain speed | **Improved, now at its ceiling** | drain about 63-65 messages/s (was about 40), which is the 70/s send limit; the stress run still ended with a backlog of 234,000 |
+| D-LT-7 analytics ids | **Closed** (fixed in section 5; not exercised by a k6 scenario) | |
+
+New findings from this run (raised, not fixed):
+
+| ID | Defect | Evidence | Suggested fix |
+|---|---|---|---|
+| D-LT-8 | **`staff-mixed` script error, not an application error.** The scenario sends the vendors list for every staff user, but marketing executives (60 of the 300 test users) have no vendor permission, so the server correctly answers 403. This is the 1.4 % "errors" in both runs. No HTTP 5xx occurred. | 717 of 3,994 vendor list calls = 403, all `GET /vendors`; 60 of 300 users are marketing | Pick the vendors list only for roles that may read vendors (or for permitted users only), then the error rate is a real signal again |
+| D-LT-9 | **Messages queue up behind the send limit under sustained heavy posting.** 50 posters posting every 30 s produce about 70 messages per second, equal to the 70/s limiter; any slowdown builds a backlog. With faster posting the backlog is larger than before (13,000 against 1,900 in the first run, because posts are no longer slowed by the database). First message out is median 59 s, p95 153 s during the run. | `post-requirement` repeat: 65,048 messages, 1,286 posts; queue 13,162 at its peak, empty 3.5 min after the run; first message out per post measured from `posted_at` | Decide the real peak (posts per hour times recipients) and size the send rate for it; prioritise the first messages of each post or send them directly; show recipients "sending" status honestly. Confirm provider rate on staging |
+| D-LT-10 | **The worker process exits if the database connection fails while it is starting** (Prisma `P1001`), and nothing restarted it in this setup. The broker-peak repeat therefore ran without a worker. In production the process manager restarts it; confirm this on staging. | worker log: unhandled error `P1001` at module init, exit | Retry the first database connection in the worker like the API does, or rely on and test the restart policy |
+
+## 7. Conclusion
 
 Met on this machine: broadcast first message and drain, quote-visible-on-grid, partner login, OTP request, dashboards p95 under 2 s. Not met: post requirement p95, staff p95 budgets, partner quote submit, vendor finder. All "not met" items are raised above; the post-requirement and staff results are heavily distorted by the shared workstation and must be repeated on production-sized staging before UAT. No security control was weakened for any run.
+
+After ATOL-702 (section 6): on this machine the quote-on-screen target, the dashboards and vendor-finder budgets, the partner and burst paths are met, posting a requirement meets 2 s p95 when the machine is quiet (0.92 s) but not when it is busy (9.5 s), and the staff list budgets are still missed at p95 although 4-25x better. The one new real concern is the message send rate under sustained heavy posting (D-LT-9). Everything remains a local result: repeat on staging before UAT.
