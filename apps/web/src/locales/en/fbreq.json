@@ -1,0 +1,18 @@
+{
+  "fbreq": {
+    "action": "Request client feedback",
+    "confirm_title": "Request client feedback",
+    "confirm_body": "This creates a one-time rating link for the client of this placement. It replaces any earlier link, which will stop working.",
+    "confirm_ok": "Create link",
+    "title": "Client feedback link",
+    "ready": "Share this link with the client. It works once and expires on {{when}}. It is shown only now.",
+    "link": "Feedback link",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copy_failed": "Could not copy. Select the link and copy it by hand.",
+    "whatsapp": "Share on WhatsApp",
+    "message": "Hello, thank you for choosing Adhunik Transport. Please rate your trip {{number}} using this one-time link: {{url}}",
+    "failed": "Could not create the feedback link.",
+    "retry": "Try again"
+  }
+}

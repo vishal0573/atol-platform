@@ -25,6 +25,9 @@ import { GuidedTour } from '@/features/help/GuidedTour';
 import { HelpButton } from '@/features/help/HelpButton';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { notify } from '@/app/notify';
+import { IdleGuard } from '@/features/shell/IdleGuard';
+import { ShortcutsHost } from '@/features/shell/ShortcutsHost';
 import { useBp } from '@/hooks/useBp';
 import { hasPermission, useAuthStore } from '@/stores/authStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -75,7 +78,9 @@ export function AppLayout() {
     return [...visible, ...hidden];
   }, [me, t]);
 
-  const onLogout = async () => {
+  const menuPaths = useMemo(() => routes.filter((r) => !r.hideInMenu).map((r) => r.path), [routes]);
+
+  const onLogout = async (idle = false) => {
     try {
       await logout();
     } catch {
@@ -83,6 +88,7 @@ export function AppLayout() {
     } finally {
       qc.clear();
       navigate('/login', { replace: true });
+      if (idle) notify.info(t('shell.idle.signed_out'));
     }
   };
 
@@ -211,6 +217,8 @@ export function AppLayout() {
       >
         {t('nav.skip_to_content')}
       </a>
+      <IdleGuard onExpire={() => void onLogout(true)} />
+      <ShortcutsHost menuPaths={menuPaths} />
       <OfflineBanner />
       <GuidedTour />
       <AnnouncementBanner />

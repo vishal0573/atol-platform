@@ -1,8 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { App } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useLiveEvents } from '@/features/enquiries/live';
 import { notifKeys, type NotificationItem } from './api';
 import { showDesktopAlert } from './desktop';
+import { showPersistentAlert } from './persistent';
 import { notificationText } from './text';
 
 /**
@@ -13,6 +16,8 @@ import { notificationText } from './text';
 export function useNotificationLive(): { connected: boolean } {
   const qc = useQueryClient();
   const { t } = useTranslation();
+  const { notification } = App.useApp();
+  const navigate = useNavigate();
   const refetch = () => void qc.invalidateQueries({ queryKey: notifKeys.all });
   return useLiveEvents(
     {
@@ -21,6 +26,7 @@ export function useNotificationLive(): { connected: boolean } {
         else void qc.invalidateQueries({ queryKey: notifKeys.count });
         void qc.invalidateQueries({ queryKey: ['notifications', 'feed'] });
         const txt = notificationText(p, t);
+        if (p.severity === 'CRITICAL') showPersistentAlert(notification, p, txt, t, qc, navigate);
         showDesktopAlert({
           ...txt,
           id: p.id,

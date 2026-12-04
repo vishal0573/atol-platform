@@ -1,0 +1,12 @@
+{
+  "routecalc": {
+    "button": "Recalculate distance",
+    "hint": "Looks up the road distance again and replaces the saved value, including a manual one.",
+    "working": "Recalculating the distance. This can take a few seconds.",
+    "success": "Distance updated to {{km}} km (source: {{source}}).",
+    "queued": "The lookup is queued. The new distance will appear here when it is ready.",
+    "not_configured": "Maps are not set up, so the distance cannot be recalculated. Ask the administrator to add the maps key.",
+    "failed": "Could not recalculate the distance.",
+    "unchanged": "The distance was checked and is still {{km}} km."
+  }
+}

@@ -31,6 +31,14 @@ export type DistanceOutcome =
  * Route road distance from Google (ATOL-629): cached per route (one call per route until a refresh is asked for),
  * switched off until GOOGLE_MAPS_ENABLED and a key are set, a daily call cap, and every call costed in `maps_api_calls`.
  */
+/** BullMQ job id for a distance lookup: one per route and day, or per route and minute when forced. */
+export function distanceJobId(routeId: string, force: boolean, now: Date = new Date()): string {
+  const iso = now.toISOString();
+  return force
+    ? `dist-${routeId}-${iso.slice(0, 16).replace(/:/g, '')}-f`
+    : `dist-${routeId}-${iso.slice(0, 10)}`;
+}
+
 @Injectable()
 export class MapsDistanceService implements OnModuleInit {
   private readonly logger = new Logger(MapsDistanceService.name);
@@ -73,14 +81,16 @@ export class MapsDistanceService implements OnModuleInit {
     return this.client;
   }
 
-  /** Queues the lookup (idempotent job id per route and day); soft-fails when Redis is unavailable. */
+  /**
+   * Queues the lookup; soft-fails when Redis is unavailable. Job ids are idempotent per route and day, and per minute
+   * for a forced refresh, so "Recalculate" works again later the same day while repeated clicks cost one lookup.
+   */
   async enqueue(routeId: string, force = false): Promise<boolean> {
     if (!this.enabled) return false;
-    const day = new Date().toISOString().slice(0, 10);
     return this.timers.schedule(
       'distance-fetch',
       { routeId, force },
-      `dist-${routeId}-${day}${force ? '-f' : ''}`,
+      distanceJobId(routeId, force),
       new Date(),
     );
   }

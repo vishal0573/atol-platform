@@ -1,12 +1,13 @@
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { Checkbox, Typography } from 'antd';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { formatIndianNumber } from '@atol/shared';
 import { toNumber, type Route } from './api';
+import { RouteRecalculate } from './RouteRecalculate';
 import { LocationSelect, applyConflictErrors, useMasterSave } from './shared';
 
 export const routeSchema = z
@@ -49,6 +50,9 @@ export function RouteForm({
     createReturn: false,
     distanceKm: toNumber(editing?.distanceKm),
   });
+  // distance the server holds now: moves when "Recalculate" replaces it, so saving does not turn it into a manual value
+  const baseline = useRef(toNumber(editing?.distanceKm));
+  const [currentKm, setCurrentKm] = useState(baseline.current);
   useEffect(() => setDirty(form.formState.isDirty), [form.formState.isDirty, setDirty]);
   const seed = editing
     ? [editing.origin, editing.destination, ...editing.routeStops.map((s) => s.location)]
@@ -57,7 +61,7 @@ export function RouteForm({
   const onSubmit = async (v: z.output<typeof routeSchema>) => {
     try {
       if (editing) {
-        const before = toNumber(editing.distanceKm);
+        const before = baseline.current;
         if (v.distanceKm != null && v.distanceKm !== before)
           await save('patch', `/routes/${editing.id}`, { distanceKm: v.distanceKm });
         if (JSON.stringify(v.stopLocationIds) !== JSON.stringify(initialStops))
@@ -177,10 +181,20 @@ export function RouteForm({
           )}
         />
       )}
-      {editing && toNumber(editing.distanceKm) != null && (
+      {editing && (
+        <RouteRecalculate
+          routeId={editing.id}
+          onUpdated={(km) => {
+            baseline.current = km;
+            setCurrentKm(km);
+            form.resetField('distanceKm', { defaultValue: km });
+          }}
+        />
+      )}
+      {editing && currentKm != null && (
         <Typography.Paragraph type="secondary">
           {t('masters.route.current_distance', {
-            km: formatIndianNumber(toNumber(editing.distanceKm) ?? 0),
+            km: formatIndianNumber(currentKm ?? 0),
           })}
         </Typography.Paragraph>
       )}

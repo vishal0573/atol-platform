@@ -1,0 +1,24 @@
+{
+  "shell": {
+    "idle": {
+      "title": "Still there?",
+      "body_one": "You have been inactive. You will be signed out in {{count}} second.",
+      "body_other": "You have been inactive. You will be signed out in {{count}} seconds.",
+      "stay": "Stay signed in",
+      "sign_out": "Sign out now",
+      "signed_out": "You were signed out after a period of inactivity. Sign in again."
+    },
+    "keys": {
+      "title": "Keyboard shortcuts",
+      "col_keys": "Keys",
+      "col_action": "What it does",
+      "desktop_only": "(desktop app only)",
+      "new_enquiry": "New enquiry",
+      "new_placement": "New placement",
+      "save": "Save the form you are working in",
+      "submit": "Post or submit the form you are working in",
+      "menu": "Open the 1st to 9th menu item",
+      "help": "Show or hide this sheet"
+    }
+  }
+}

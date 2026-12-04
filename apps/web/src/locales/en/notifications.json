@@ -78,6 +78,11 @@
       "doc.expiring": "Document expiring",
       "wa.rate_draft": "Rate read from WhatsApp",
       "maps.alert": "Maps usage alert"
+    },
+    "persistent": {
+      "open": "Open",
+      "acknowledge": "Acknowledge",
+      "ack_failed": "Could not acknowledge. Try again."
     }
   },
   "notif": {

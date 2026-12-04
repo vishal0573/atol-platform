@@ -28,6 +28,7 @@ const api = {
   setLanguage: (lang: Language): Promise<boolean> => ipcRenderer.invoke(IPC.setLanguage, lang),
   onNotificationClick: (cb: (deepLink: string) => void): (() => void) =>
     subscribe<string>(IPC.notificationClick, cb),
+  onIdle: (cb: (idleSeconds: number) => void): (() => void) => subscribe<number>(IPC.idle, cb),
   update: {
     getStatus: (): Promise<{ update: UpdateStatus }> => ipcRenderer.invoke(IPC.appInfo),
     check: (): Promise<UpdateStatus> => ipcRenderer.invoke(IPC.updateCheck),

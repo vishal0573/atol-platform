@@ -78,6 +78,11 @@
       "doc.expiring": "दस्तावेज़ की अवधि ख़त्म होने वाली है",
       "wa.rate_draft": "WhatsApp से पढ़ा गया रेट",
       "maps.alert": "मैप्स इस्तेमाल की सूचना"
+    },
+    "persistent": {
+      "open": "खोलें",
+      "acknowledge": "स्वीकार करें",
+      "ack_failed": "स्वीकार नहीं हो सका। फिर कोशिश करें।"
     }
   },
   "notif": {

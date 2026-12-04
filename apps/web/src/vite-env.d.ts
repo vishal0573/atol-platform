@@ -29,6 +29,8 @@ interface Window {
     }) => Promise<boolean>;
     setBadge: (count: number) => Promise<boolean>;
     setLanguage: (lang: 'en' | 'hi') => Promise<boolean>;
+    /** System idle seconds, sent about every 15 s by the desktop shell (powerMonitor). */
+    onIdle?: (cb: (idleSeconds: number) => void) => () => void;
     onNotificationClick: (cb: (deepLink: string) => void) => () => void;
     update: {
       getStatus: () => Promise<{ update: DesktopUpdateStatus }>;

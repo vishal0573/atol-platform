@@ -52,7 +52,13 @@ export function showDesktopAlert(n: {
       void bridge(n).catch(() => undefined);
       return;
     }
-    if (browserAlertsEnabled()) new Notification(n.title, { body: n.body });
+    if (browserAlertsEnabled())
+      new Notification(n.title, {
+        body: n.body,
+        // critical alerts stay on screen until the user acts on them
+        requireInteraction: !!n.critical,
+        ...(n.id ? { tag: n.id } : {}),
+      });
   } catch {
     /* ignore */
   }

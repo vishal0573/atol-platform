@@ -3,6 +3,7 @@ import log from 'electron-log/main';
 import type { AppInfo } from '../shared';
 import { resolveChannelConfig, resolveRemoteUrl, webRoot } from './config';
 import { loadLanguage } from './i18n';
+import { startIdleReporter } from './idle';
 import { registerIpc } from './ipc';
 import { applyRemoteCsp, registerAppProtocol, registerAppScheme } from './protocol';
 import { APP_ORIGIN, originOf } from './security';
@@ -50,6 +51,7 @@ if (!app.requestSingleInstanceLock()) {
     log.info(`ATOL desktop ${info.appVersion} (${cfg.channel}) loading ${appOrigin}`);
     registerIpc(appOrigin, info);
     createMainWindow({ appOrigin, startUrl, info });
+    startIdleReporter();
     createTray({ check: () => void checkForUpdates(), install: () => void installUpdate() });
     initUpdater(cfg.updateUrl);
 

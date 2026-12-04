@@ -37,6 +37,7 @@ import { DateTimeInput } from '@/features/enquiries/fields';
 import { useRequirementLive } from '@/features/enquiries/live';
 import { ReasonSelect, reasonLabel } from '@/features/enquiries/pickers';
 import { SourceTag } from '@/features/enquiries/SourceTag';
+import { RequestFeedbackButton } from '@/features/feedback/RequestFeedbackButton';
 import { PriorityTag, humanize } from '@/features/enquiries/shared';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
@@ -193,6 +194,11 @@ function Detail({ p, refetch }: { p: Placement; refetch: () => void }) {
             role="group"
             aria-label={t('enq.detail.actions')}
           >
+            <RequestFeedbackButton
+              placementId={p.id}
+              placementNumber={p.number}
+              status={p.status}
+            />
             {canConfirm && has('complete') && (
               <Button
                 type="primary"

@@ -9,6 +9,7 @@ export const IPC = {
   updateInstall: 'atol:update-install',
   updateStatus: 'atol:update-status', // main -> renderer
   notificationClick: 'atol:notification-click', // main -> renderer
+  idle: 'atol:idle', // main -> renderer: OS idle seconds
 } as const;
 
 export type Language = 'en' | 'hi';
