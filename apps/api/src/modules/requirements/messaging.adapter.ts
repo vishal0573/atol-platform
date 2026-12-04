@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { MessagingService } from '../messaging/messaging.service';
+import type { EnqueueMessageInput } from '../messaging/messaging.types';
 import type { MessagingPort, RequirementMessage } from './ports';
 
 const TEMPLATE: Record<RequirementMessage['reason'], string> = {
@@ -10,8 +11,6 @@ const TEMPLATE: Record<RequirementMessage['reason'], string> = {
   CANCEL: 'requirement_cancelled',
   EXTEND: 'requirement_extended',
 };
-
-const ENQUEUE_CONCURRENCY = 8;
 
 /**
  * Binds the requirements MessagingPort to the messaging queue (M08). One message per stored recipient row and
@@ -45,45 +44,44 @@ export class RequirementMessagingAdapter implements MessagingPort {
       },
     });
     const entityType = m.kind === 'ENQUIRY' ? 'Enquiry' : 'Placement';
-    const send = async (r: (typeof rows)[number]): Promise<void> => {
-      const key = `req:${r.id}:v${m.version}:${m.reason}`;
-      const payload = {
-        number: m.number,
-        kind: m.kind,
-        priority: m.priority,
-        requirementId: m.requirementId,
-      };
-      try {
-        if (r.kind === 'VENDOR' && r.vendor?.vendorContacts[0]) {
-          await this.messaging.enqueue({
-            channel: 'WHATSAPP',
-            idempotencyKey: key,
-            recipient: { vendorContactId: r.vendor.vendorContacts[0].id },
-            templateCode: TEMPLATE[m.reason],
-            language: r.vendor.language,
-            payload,
-            entityType,
-            entityId: m.requirementId,
-          });
-        } else if (r.kind === 'EMPLOYEE' && r.employeeId) {
-          await this.messaging.enqueue({
-            channel: 'PUSH',
-            idempotencyKey: key,
-            recipient: { employeeId: r.employeeId },
-            templateCode: TEMPLATE[m.reason],
-            payload,
-            entityType,
-            entityId: m.requirementId,
-          });
-        }
-      } catch (e) {
-        this.logger.error(`enqueue failed for recipient ${r.id}: ${String(e)}`);
-      }
+    const payload = {
+      number: m.number,
+      kind: m.kind,
+      priority: m.priority,
+      requirementId: m.requirementId,
     };
-    // Bounded concurrency (ATOL-639 load test): 50 sequential enqueues (about 5 queries each) made `post` take ~1 s on a quiet
-    // system. Each enqueue is idempotent on its key and independent, so a few at a time is safe and keeps the DB pool free.
-    for (let i = 0; i < rows.length; i += ENQUEUE_CONCURRENCY) {
-      await Promise.all(rows.slice(i, i + ENQUEUE_CONCURRENCY).map(send));
+    const inputs: EnqueueMessageInput[] = [];
+    for (const r of rows) {
+      const key = `req:${r.id}:v${m.version}:${m.reason}`;
+      if (r.kind === 'VENDOR' && r.vendor?.vendorContacts[0]) {
+        inputs.push({
+          channel: 'WHATSAPP',
+          idempotencyKey: key,
+          recipient: { vendorContactId: r.vendor.vendorContacts[0].id },
+          templateCode: TEMPLATE[m.reason],
+          language: r.vendor.language,
+          payload,
+          entityType,
+          entityId: m.requirementId,
+        });
+      } else if (r.kind === 'EMPLOYEE' && r.employeeId) {
+        inputs.push({
+          channel: 'PUSH',
+          idempotencyKey: key,
+          recipient: { employeeId: r.employeeId },
+          templateCode: TEMPLATE[m.reason],
+          payload,
+          entityType,
+          entityId: m.requirementId,
+        });
+      }
+    }
+    // One batch (ATOL-702, D-LT-1): a fan-out of ~50 recipients was ~5 queries per message. The batch is idempotent on
+    // each key and an unresolvable recipient is skipped and logged, so a failure never blocks the others.
+    try {
+      await this.messaging.enqueueMany(inputs);
+    } catch (e) {
+      this.logger.error(`enqueue failed for ${m.number}: ${String(e)}`);
     }
   }
 }

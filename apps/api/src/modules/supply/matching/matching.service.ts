@@ -109,37 +109,74 @@ export class MatchingService {
     return new Set(rows.map((r) => r.regionId));
   }
 
-  async buildContext(input: MatchInput, now: Date = new Date()): Promise<MatchContext> {
-    const settings = await this.loadSettings(input.branchId);
-
-    const route = await this.prisma.route.findUnique({
+  /** Own-fleet vehicles that could serve the leg (empty when own fleet is not checked first). */
+  private async loadOwnVehicles(input: MatchInput, ownFleetFirst: boolean) {
+    if (!ownFleetFirst) return [];
+    return this.prisma.vehicle.findMany({
       where: {
-        originId_destinationId: {
-          originId: input.fromLocationId,
-          destinationId: input.toLocationId,
+        isOwnFleet: true,
+        isActive: true,
+        deletedAt: null,
+        vehicleTypeId: input.vehicleTypeId,
+        OR: [
+          { homeBranchId: input.branchId },
+          { currentLocationId: input.fromLocationId },
+          { homeBranch: { locationId: input.fromLocationId } },
+        ],
+      },
+      select: {
+        id: true,
+        vehicleTypeId: true,
+        isOwnFleet: true,
+        isActive: true,
+        deletedAt: true,
+        status: true,
+        homeBranchId: true,
+        currentLocationId: true,
+        updatedAt: true,
+        homeBranch: { select: { locationId: true } },
+        ownFleetStatusLogs: {
+          select: { status: true, fromAt: true, toAt: true, createdAt: true },
+          orderBy: { fromAt: 'desc' },
+          take: 50,
         },
       },
-      select: { id: true, isActive: true, returnRouteId: true },
     });
-    // No linked return route: derive the reverse by swapping origin and destination (M05-07 #2).
-    const reverse = route?.returnRouteId
-      ? { id: route.returnRouteId }
-      : await this.prisma.route.findUnique({
-          where: {
-            originId_destinationId: {
-              originId: input.toLocationId,
-              destinationId: input.fromLocationId,
-            },
-          },
-          select: { id: true },
-        });
-    const routeId = route?.isActive === false ? null : (route?.id ?? null);
-    const returnRouteId = reverse?.id ?? null;
+  }
 
-    const [originRegions, destRegions] = await Promise.all([
+  async buildContext(input: MatchInput, now: Date = new Date()): Promise<MatchContext> {
+    // Settings, the route (and its reverse), and the regions of both ends do not depend on each other: one round of
+    // reads instead of five (ATOL-702, D-LT-1).
+    const [settings, route, swapped, originRegions, destRegions] = await Promise.all([
+      this.loadSettings(input.branchId),
+      this.prisma.route.findUnique({
+        where: {
+          originId_destinationId: {
+            originId: input.fromLocationId,
+            destinationId: input.toLocationId,
+          },
+        },
+        select: { id: true, isActive: true, returnRouteId: true },
+      }),
+      // No linked return route: derive the reverse by swapping origin and destination (M05-07 #2).
+      this.prisma.route.findUnique({
+        where: {
+          originId_destinationId: {
+            originId: input.toLocationId,
+            destinationId: input.fromLocationId,
+          },
+        },
+        select: { id: true },
+      }),
       this.regionsOf(input.fromLocationId),
       this.regionsOf(input.toLocationId),
     ]);
+    const reverse = route?.returnRouteId ? { id: route.returnRouteId } : swapped;
+    const routeId = route?.isActive === false ? null : (route?.id ?? null);
+    const returnRouteId = reverse?.id ?? null;
+
+    const ownVehiclesP = this.loadOwnVehicles(input, settings.ownFleetFirst);
+    ownVehiclesP.catch(() => undefined); // awaited below
 
     // vendor_routes that can possibly match; the pure rules re-check every condition
     const or: object[] = [];
@@ -199,39 +236,7 @@ export class MatchingService {
           })
         : [];
 
-    const ownVehicles = settings.ownFleetFirst
-      ? await this.prisma.vehicle.findMany({
-          where: {
-            isOwnFleet: true,
-            isActive: true,
-            deletedAt: null,
-            vehicleTypeId: input.vehicleTypeId,
-            OR: [
-              { homeBranchId: input.branchId },
-              { currentLocationId: input.fromLocationId },
-              { homeBranch: { locationId: input.fromLocationId } },
-            ],
-          },
-          select: {
-            id: true,
-            vehicleTypeId: true,
-            isOwnFleet: true,
-            isActive: true,
-            deletedAt: true,
-            status: true,
-            homeBranchId: true,
-            currentLocationId: true,
-            updatedAt: true,
-            homeBranch: { select: { locationId: true } },
-            ownFleetStatusLogs: {
-              select: { status: true, fromAt: true, toAt: true, createdAt: true },
-              orderBy: { fromAt: 'desc' },
-              take: 50,
-            },
-          },
-        })
-      : [];
-
+    const ownVehicles = await ownVehiclesP;
     const vendorIdsAll = [
       ...new Set([...vendorRoutes.map((r) => r.vendor.id), ...linkedOwners.map((o) => o.id)]),
     ];

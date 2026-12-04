@@ -14,6 +14,7 @@ import {
   MESSAGING_QUEUE,
   MessageChannel,
   ProviderError,
+  ProviderMessage,
   SEND_JOB,
 } from './messaging.types';
 import { ProviderRegistry } from './providers/provider.registry';
@@ -26,6 +27,9 @@ const hasOptedOut = (c: { waOptInAt: Date | null; waOptOutAt: Date | null }): bo
 /** A staff reply typed inside the 24 h window (inbox): user-initiated, so it needs "not opted out", not opt-in. */
 const isSessionText = (payload: unknown): boolean =>
   !!payload && typeof (payload as Record<string, unknown>)['sessionText'] === 'string';
+
+/** Longest a finished send waits for others to share its status UPDATE. */
+const SENT_FLUSH_MS = 10;
 
 export type DeliverOutcome = 'SENT' | 'SKIPPED' | 'SUPPRESSED' | 'FAILED';
 
@@ -129,28 +133,302 @@ export class MessagingService {
     if (r.count) await this.addJob(messageId, undefined, `r${Date.now()}`);
   }
 
+  private jobOptions(messageId: string, delayMs?: number, tag?: string) {
+    return {
+      jobId: tag ? `msg_${messageId}_${tag}` : `msg_${messageId}`,
+      delay: delayMs,
+      attempts: this.maxAttempts,
+      backoff: {
+        type: 'exponential' as const,
+        delay: this.config.get('MESSAGING_BACKOFF_MS', { infer: true }),
+        jitter: 0.2,
+      },
+      removeOnComplete: { age: 3600, count: 1000 },
+      removeOnFail: { age: 14 * 86_400, count: 5000 },
+    };
+  }
+
   /** Redis down must not lose the message: the row stays QUEUED (a sweeper / retry endpoint can re-add it). */
   private async addJob(messageId: string, delayMs?: number, tag?: string): Promise<void> {
     try {
-      await this.queue.add(
-        SEND_JOB,
-        { messageId },
-        {
-          jobId: tag ? `msg_${messageId}_${tag}` : `msg_${messageId}`,
-          delay: delayMs,
-          attempts: this.maxAttempts,
-          backoff: {
-            type: 'exponential',
-            delay: this.config.get('MESSAGING_BACKOFF_MS', { infer: true }),
-            jitter: 0.2,
-          },
-          removeOnComplete: { age: 3600, count: 1000 },
-          removeOnFail: { age: 14 * 86_400, count: 5000 },
-        },
-      );
+      await this.queue.add(SEND_JOB, { messageId }, this.jobOptions(messageId, delayMs, tag));
     } catch (e) {
       this.logger.error(`Could not queue message ${messageId}: ${(e as Error).message}`);
     }
+  }
+
+  /** Same as `addJob` for many messages: one round trip to Redis (ATOL-702). */
+  private async addJobs(jobs: { messageId: string; delayMs?: number }[]): Promise<void> {
+    if (!jobs.length) return;
+    try {
+      await this.queue.addBulk(
+        jobs.map((j) => ({
+          name: SEND_JOB,
+          data: { messageId: j.messageId },
+          opts: this.jobOptions(j.messageId, j.delayMs),
+        })),
+      );
+    } catch (e) {
+      this.logger.error(`Could not queue ${jobs.length} message(s): ${(e as Error).message}`);
+    }
+  }
+
+  /**
+   * Bulk form of `enqueue` for one requirement fan-out (ATOL-702, D-LT-1): the same rules and the same rows, but the
+   * duplicate check, recipient lookups and template lookups are one query each, the rows are one INSERT and the jobs
+   * one `addBulk`. Returns one entry per input in the same order; `null` marks an input that could not be resolved
+   * (unknown contact, no address), which is logged and never stops the others.
+   */
+  async enqueueMany(inputs: EnqueueMessageInput[]): Promise<(EnqueueResult | null)[]> {
+    const results: (EnqueueResult | null)[] = inputs.map(() => null);
+    if (!inputs.length) return results;
+
+    // a key repeated inside the batch is created once; the repeats get the same result
+    const firstOf = new Map<string, number>();
+    inputs.forEach((i, ix) => {
+      if (!firstOf.has(i.idempotencyKey)) firstOf.set(i.idempotencyKey, ix);
+    });
+    const existing = await this.prisma.message.findMany({
+      where: { idempotencyKey: { in: [...firstOf.keys()] } },
+      select: { id: true, status: true, idempotencyKey: true },
+    });
+    const known = new Map(existing.map((m) => [m.idempotencyKey, m]));
+    const jobs: { messageId: string; delayMs?: number }[] = [];
+    const todo: number[] = [];
+    for (const [key, ix] of firstOf) {
+      const m = known.get(key);
+      if (!m) {
+        todo.push(ix);
+        continue;
+      }
+      results[ix] = { messageId: m.id, status: m.status, duplicate: true };
+      if (m.status === 'QUEUED') jobs.push({ messageId: m.id, delayMs: inputs[ix]?.delayMs });
+    }
+
+    if (todo.length) {
+      const resolved = await this.resolveMany(todo.map((ix) => inputs[ix] as EnqueueMessageInput));
+      const rows: Prisma.MessageCreateManyInput[] = [];
+      const rowOf: { ix: number; suppressed: boolean }[] = [];
+      todo.forEach((ix, n) => {
+        const input = inputs[ix] as EnqueueMessageInput;
+        const r = resolved[n];
+        if (!r) return;
+        const session = isSessionText(input.payload) || input.channel === 'SMS';
+        const suppressed =
+          NEEDS_CONSENT.has(input.channel) &&
+          (session ? r.contactOptedOut === true : r.contactConsent === false);
+        rows.push({
+          channel: input.channel,
+          templateId: r.templateId,
+          recipientVendorContactId: input.recipient.vendorContactId,
+          recipientEmployeeId: input.recipient.employeeId,
+          recipientAddress: r.address,
+          language: r.language,
+          entityType: input.entityType,
+          entityId: input.entityId,
+          branchId: r.branchId,
+          payload: {
+            ...(input.payload ?? {}),
+            ...(input.templateCode ? { templateCode: input.templateCode } : {}),
+          } as Prisma.InputJsonValue,
+          idempotencyKey: input.idempotencyKey,
+          createdBy: input.createdBy,
+          ...(suppressed ? { status: 'SUPPRESSED', errorCode: 'NO_CONSENT' } : {}),
+        });
+        rowOf.push({ ix, suppressed });
+      });
+      if (rows.length) {
+        // a concurrent writer of the same key wins the row: `skipDuplicates`, then read those back
+        const created = await this.prisma.message.createManyAndReturn({
+          data: rows,
+          skipDuplicates: true,
+          select: { id: true, status: true, idempotencyKey: true },
+        });
+        const byKey = new Map(created.map((m) => [m.idempotencyKey, m]));
+        const lost = rows.filter((r) => !byKey.has(r.idempotencyKey)).map((r) => r.idempotencyKey);
+        const raced = lost.length
+          ? new Map(
+              (
+                await this.prisma.message.findMany({
+                  where: { idempotencyKey: { in: lost } },
+                  select: { id: true, status: true, idempotencyKey: true },
+                })
+              ).map((m) => [m.idempotencyKey, m]),
+            )
+          : new Map<
+              string,
+              { id: string; status: EnqueueResult['status']; idempotencyKey: string }
+            >();
+        for (const { ix, suppressed } of rowOf) {
+          const key = (inputs[ix] as EnqueueMessageInput).idempotencyKey;
+          const fresh = byKey.get(key);
+          const m = fresh ?? raced.get(key);
+          if (!m) continue;
+          results[ix] = { messageId: m.id, status: m.status, duplicate: !fresh };
+          if (fresh && !suppressed) jobs.push({ messageId: m.id, delayMs: inputs[ix]?.delayMs });
+        }
+      }
+    }
+    // repeats of a key inside the batch share the first one's result
+    inputs.forEach((i, ix) => {
+      const first = firstOf.get(i.idempotencyKey) as number;
+      if (first !== ix) {
+        const r = results[first];
+        results[ix] = r ? { ...r, duplicate: true } : null;
+      }
+    });
+    await this.addJobs(jobs);
+    return results;
+  }
+
+  /**
+   * Recipient, template and branch lookups for a batch, one query per kind. Mirrors `resolveRecipient`; an input that
+   * cannot be resolved gives `null` (logged).
+   */
+  private async resolveMany(inputs: EnqueueMessageInput[]) {
+    const contactIds = [
+      ...new Set(inputs.map((i) => i.recipient.vendorContactId).filter((x): x is string => !!x)),
+    ];
+    const employeeIds = [
+      ...new Set(
+        inputs
+          .filter((i) => !i.recipient.vendorContactId)
+          .map((i) => i.recipient.employeeId)
+          .filter((x): x is string => !!x),
+      ),
+    ];
+    const [contacts, employees] = await Promise.all([
+      contactIds.length
+        ? this.prisma.vendorContact.findMany({
+            where: { id: { in: contactIds } },
+            select: {
+              id: true,
+              mobile: true,
+              whatsapp: true,
+              isActive: true,
+              waOptInAt: true,
+              waOptOutAt: true,
+              vendor: { select: { language: true, onboardingBranchId: true } },
+              users: { select: { id: true } },
+            },
+          })
+        : [],
+      employeeIds.length
+        ? this.prisma.employee.findMany({
+            where: { id: { in: employeeIds } },
+            select: {
+              id: true,
+              mobile: true,
+              language: true,
+              homeBranchId: true,
+              users: { select: { id: true } },
+            },
+          })
+        : [],
+    ]);
+    const contactById = new Map(contacts.map((c) => [c.id, c]));
+    const employeeById = new Map(employees.map((e) => [e.id, e]));
+
+    type Partial_ = {
+      address?: string;
+      language: EnqueueMessageInput['language'];
+      contactConsent?: boolean;
+      contactOptedOut?: boolean;
+      branchId?: string;
+    };
+    const partial = inputs.map((input): Partial_ | null => {
+      const r = input.recipient;
+      let language = input.language;
+      let address = r.address;
+      let contactConsent: boolean | undefined;
+      let contactOptedOut: boolean | undefined;
+      let branchId = input.branchId;
+      if (r.vendorContactId) {
+        const c = contactById.get(r.vendorContactId);
+        if (!c) return null;
+        language ??= c.vendor.language;
+        contactConsent = c.isActive && hasConsent(c);
+        contactOptedOut = !c.isActive || hasOptedOut(c);
+        branchId ??= c.vendor.onboardingBranchId ?? undefined;
+        address ??=
+          input.channel === 'PUSH'
+            ? c.users
+              ? `user:${c.users.id}`
+              : undefined
+            : input.channel === 'WHATSAPP'
+              ? (c.whatsapp ?? c.mobile)
+              : c.mobile;
+      } else if (r.employeeId) {
+        const e = employeeById.get(r.employeeId);
+        if (!e) return null;
+        language ??= e.language;
+        branchId ??= e.homeBranchId ?? undefined;
+        address ??=
+          input.channel === 'PUSH' ? (e.users ? `user:${e.users.id}` : undefined) : e.mobile;
+      }
+      if (!address) return null;
+      return { address, language, contactConsent, contactOptedOut, branchId };
+    });
+
+    // the requirement's branch (one lookup per entity) and the approved template per code + language
+    const entities = new Map<string, Promise<string | undefined>>();
+    const tmplKeys = new Map<string, { code: string; language: string }>();
+    inputs.forEach((input, n) => {
+      const p = partial[n];
+      if (!p) return;
+      if (!p.branchId && input.entityType && input.entityId) {
+        const k = `${input.entityType}:${input.entityId}`;
+        if (!entities.has(k))
+          entities.set(k, this.branchOfEntity(input.entityType, input.entityId));
+      }
+      if (input.templateCode) {
+        const code = resolveTemplateCode(input.templateCode);
+        const language = p.language ?? 'EN';
+        tmplKeys.set(`${code}|${language}`, { code, language });
+      }
+    });
+    const templates = tmplKeys.size
+      ? await this.prisma.messageTemplate.findMany({
+          where: {
+            isActive: true,
+            OR: [...tmplKeys.values()].map((t) => ({
+              code: t.code,
+              language: t.language as never,
+            })),
+          },
+          select: { id: true, code: true, language: true },
+        })
+      : [];
+    const templateIds = new Map<string, string>();
+    for (const t of templates) {
+      const k = `${t.code}|${t.language}`;
+      if (!templateIds.has(k)) templateIds.set(k, t.id);
+    }
+    const branchOf = new Map<string, string | undefined>();
+    for (const [k, v] of entities) branchOf.set(k, await v);
+
+    return inputs.map((input, n) => {
+      const p = partial[n];
+      if (!p) {
+        this.logger.warn(`enqueueMany: recipient of ${input.idempotencyKey} cannot be resolved`);
+        return null;
+      }
+      const language = p.language ?? 'EN';
+      return {
+        address: p.address as string,
+        language,
+        contactConsent: p.contactConsent,
+        contactOptedOut: p.contactOptedOut,
+        branchId:
+          p.branchId ??
+          (input.entityType && input.entityId
+            ? branchOf.get(`${input.entityType}:${input.entityId}`)
+            : undefined),
+        templateId: input.templateCode
+          ? templateIds.get(`${resolveTemplateCode(input.templateCode)}|${language}`)
+          : undefined,
+      };
+    });
   }
 
   private async resolveRecipient(input: EnqueueMessageInput) {
@@ -229,20 +507,31 @@ export class MessagingService {
   /**
    * One delivery attempt for a queued message (called by the worker). Idempotent: only QUEUED messages are sent.
    * Retryable errors rethrow so BullMQ backs off; permanent ones and the last attempt mark the row FAILED.
+   *
+   * ATOL-702 (D-LT-6): the message and its contact's consent come back in one query, and the SENT update of
+   * concurrent deliveries is written as one UPDATE (`markSent`); the job only completes after that UPDATE committed.
    */
   async deliver(
     messageId: string,
     attempt: { made: number; max: number } = { made: 0, max: this.maxAttempts },
   ): Promise<DeliverOutcome> {
-    const msg = await this.prisma.message.findUnique({ where: { id: messageId } });
+    const [msg] = await this.prisma.$queryRaw<DeliverRow[]>`
+      SELECT m.id, m.channel::text AS channel, m.status::text AS status,
+             m.recipient_vendor_contact_id AS "recipientVendorContactId",
+             m.recipient_address AS "recipientAddress", m.language::text AS language, m.payload,
+             m.idempotency_key AS "idempotencyKey",
+             c.id IS NOT NULL AS "hasContact", c.is_active AS "contactActive",
+             c.wa_opt_in_at AS "waOptInAt", c.wa_opt_out_at AS "waOptOutAt"
+        FROM messages m
+        LEFT JOIN vendor_contacts c ON c.id = m.recipient_vendor_contact_id
+       WHERE m.id = ${messageId}::uuid`;
     if (!msg || msg.status !== 'QUEUED') return 'SKIPPED';
 
     const channel = msg.channel as MessageChannel;
     if (NEEDS_CONSENT.has(channel) && msg.recipientVendorContactId) {
-      const c = await this.prisma.vendorContact.findUnique({
-        where: { id: msg.recipientVendorContactId },
-        select: { isActive: true, waOptInAt: true, waOptOutAt: true },
-      });
+      const c = msg.hasContact
+        ? { isActive: !!msg.contactActive, waOptInAt: msg.waOptInAt, waOptOutAt: msg.waOptOutAt }
+        : null;
       const allowed =
         c &&
         c.isActive &&
@@ -262,30 +551,24 @@ export class MessagingService {
         id: msg.id,
         channel,
         address: msg.recipientAddress,
-        language: msg.language,
+        language: msg.language as ProviderMessage['language'],
         templateCode:
           typeof payload['templateCode'] === 'string' ? payload['templateCode'] : undefined,
         payload,
         idempotencyKey: msg.idempotencyKey,
       });
-      await this.prisma.message.update({
-        where: { id: msg.id },
-        data: {
-          status: 'SENT',
-          sentAt: new Date(),
-          providerMsgId: res.providerMsgId,
-          attempts: { increment: 1 },
-          error: null,
-          errorCode: null,
-          ...(res.costCategory ? { costCategory: res.costCategory } : {}),
-          ...((res.billable ?? (res.costPaise ? true : undefined)) !== undefined
-            ? { billable: res.billable ?? true }
-            : {}),
-          ...(res.costPaise !== undefined ? { costPaise: BigInt(res.costPaise) } : {}),
-          ...(res.languageUsed
-            ? { payload: { ...payload, languageUsed: res.languageUsed } as Prisma.InputJsonValue }
-            : {}),
-        },
+      await this.markSent({
+        id: msg.id,
+        providerMsgId: res.providerMsgId,
+        costCategory: res.costCategory ?? null,
+        billable:
+          (res.billable ?? (res.costPaise ? true : undefined)) === undefined
+            ? null
+            : String(res.billable ?? true),
+        costPaise: res.costPaise !== undefined ? String(res.costPaise) : null,
+        payload: res.languageUsed
+          ? JSON.stringify({ ...payload, languageUsed: res.languageUsed })
+          : null,
       });
       return 'SENT';
     } catch (e) {
@@ -310,4 +593,83 @@ export class MessagingService {
       throw e;
     }
   }
+
+  // ------------------------------------------------------------------ batched SENT updates
+
+  private sentQueue: {
+    item: SentUpdate;
+    at: Date;
+    resolve: () => void;
+    reject: (e: unknown) => void;
+  }[] = [];
+  private sentTimer?: NodeJS.Timeout;
+
+  /**
+   * Records a successful send. Deliveries that finish within a few milliseconds of each other share one UPDATE
+   * (the worker runs `MESSAGING_CONCURRENCY` jobs at once); the returned promise settles after that UPDATE, so a job
+   * is never acknowledged before its row says SENT and a failed batch fails each of its jobs (BullMQ retries them).
+   */
+  private markSent(item: SentUpdate): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      this.sentQueue.push({ item, at: new Date(), resolve, reject });
+      const max = this.config.get('MESSAGING_CONCURRENCY', { infer: true }) ?? 10;
+      if (this.sentQueue.length >= max) {
+        void this.flushSent();
+      } else if (!this.sentTimer) {
+        this.sentTimer = setTimeout(() => void this.flushSent(), SENT_FLUSH_MS);
+      }
+    });
+  }
+
+  private async flushSent(): Promise<void> {
+    if (this.sentTimer) clearTimeout(this.sentTimer);
+    this.sentTimer = undefined;
+    const batch = this.sentQueue.splice(0);
+    if (!batch.length) return;
+    try {
+      await this.prisma.$executeRaw`
+        UPDATE messages m SET
+          status = 'SENT'::"DeliveryStatus", sent_at = v.sent_at, provider_msg_id = v.provider_msg_id,
+          attempts = m.attempts + 1, error = NULL, error_code = NULL, updated_at = now(),
+          cost_category = COALESCE(v.cost_category, m.cost_category),
+          billable = COALESCE(v.billable, m.billable),
+          cost_paise = COALESCE(v.cost_paise, m.cost_paise),
+          payload = COALESCE(v.payload, m.payload)
+        FROM unnest(
+          ${batch.map((b) => b.item.id)}::uuid[], ${batch.map((b) => b.at)}::timestamptz[],
+          ${batch.map((b) => b.item.providerMsgId)}::text[], ${batch.map((b) => b.item.costCategory)}::text[],
+          ${batch.map((b) => b.item.billable)}::text[]::boolean[], ${batch.map((b) => b.item.costPaise)}::text[]::bigint[],
+          ${batch.map((b) => b.item.payload)}::text[]::jsonb[]
+        ) AS v(id, sent_at, provider_msg_id, cost_category, billable, cost_paise, payload)
+        WHERE m.id = v.id`;
+      for (const b of batch) b.resolve();
+    } catch (e) {
+      for (const b of batch) b.reject(e);
+    }
+  }
+}
+
+interface SentUpdate {
+  id: string;
+  providerMsgId: string;
+  costCategory: string | null;
+  /** 'true' / 'false' / null: sent as text and cast, so one array type serves every row. */
+  billable: string | null;
+  costPaise: string | null;
+  payload: string | null;
+}
+
+interface DeliverRow {
+  id: string;
+  channel: string;
+  status: string;
+  recipientVendorContactId: string | null;
+  recipientAddress: string;
+  language: string;
+  payload: unknown;
+  idempotencyKey: string;
+  hasContact: boolean;
+  contactActive: boolean | null;
+  waOptInAt: Date | null;
+  waOptOutAt: Date | null;
 }

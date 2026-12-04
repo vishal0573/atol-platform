@@ -142,8 +142,7 @@ export class QuotesService {
     };
   }
 
-  private async assertRate(v: QuoteValues): Promise<void> {
-    const max = await this.settings.get('quote.maxRatePaise');
+  private assertRate(v: QuoteValues, max: number): void {
     if (v.ratePaise > max || totalPaise(v.ratePaise, v.rate2Paise) > max)
       throw fieldError('ratePaise', 'MAX', { max });
     if (v.rate2Paise && v.rate2Paise > max) throw fieldError('rate2Paise', 'MAX', { max });
@@ -157,15 +156,27 @@ export class QuotesService {
     target: QuoteTarget,
     asStaff: boolean,
   ): Promise<{ recipientId: string; firm: string }> {
-    const v = await this.prisma.vendor.findFirst({
-      where: { id: vendorId, deletedAt: null },
-      select: { id: true, firm: true, status: true, isActive: true },
-    });
+    // three independent reads at once (ATOL-702, D-LT-3); the checks below keep the original order, so the same error wins
+    const [v, blocked, recipient] = await Promise.all([
+      this.prisma.vendor.findFirst({
+        where: { id: vendorId, deletedAt: null },
+        select: { id: true, firm: true, status: true, isActive: true },
+      }),
+      this.blacklist.vendorsBlocked([vendorId]),
+      this.prisma.requirementRecipient.findFirst({
+        where: {
+          vendorId,
+          kind: 'VENDOR',
+          deliveryStatus: { not: 'SUPPRESSED' },
+          ...(target.kind === 'enquiry' ? { enquiryId: target.id } : { placementId: target.id }),
+        },
+        select: { id: true },
+      }),
+    ]);
     if (!v) {
       if (asStaff) throw fieldError('vendorId', 'REF_NOT_FOUND');
       throw new AppException('NOT_FOUND');
     }
-    const blocked = await this.blacklist.vendorsBlocked([vendorId]);
     if (blocked.has(vendorId) || v.status === 'BLACKLISTED') {
       throw new AppException('VENDOR_BLACKLISTED', { vendor: v.firm });
     }
@@ -173,15 +184,6 @@ export class QuotesService {
       if (asStaff) throw fieldError('vendorId', 'REF_INACTIVE', { vendor: v.firm });
       throw new AppException('FORBIDDEN');
     }
-    const recipient = await this.prisma.requirementRecipient.findFirst({
-      where: {
-        vendorId,
-        kind: 'VENDOR',
-        deliveryStatus: { not: 'SUPPRESSED' },
-        ...(target.kind === 'enquiry' ? { enquiryId: target.id } : { placementId: target.id }),
-      },
-      select: { id: true },
-    });
     if (!recipient) {
       // a vendor is never told whether a requirement exists unless it was sent to them
       if (!asStaff) throw new AppException('NOT_FOUND');
@@ -190,8 +192,11 @@ export class QuotesService {
     return { recipientId: recipient.id, firm: v.firm };
   }
 
-  private async deadlineCheck(target: QuoteTarget, actor: Actor) {
-    const policy = await this.settings.get('quote.lateQuotePolicy');
+  private deadlineCheck(
+    target: QuoteTarget,
+    actor: Actor,
+    policy: Parameters<typeof evaluateDeadline>[0]['policy'],
+  ) {
     const r = evaluateDeadline({
       now: new Date(),
       deadline: target.deadline,
@@ -289,23 +294,30 @@ export class QuotesService {
     const { target, vendorId, input, actor } = a;
     const warnings: string[] = [];
 
-    if (a.clientRequestId) {
-      const dup = await this.prisma.quote.findUnique({
-        where: { clientRequestId: a.clientRequestId },
-      });
-      if (dup) {
-        if (dup.vendorId !== vendorId) throw new AppException('IDEMPOTENCY_KEY_REUSED');
-        return { quote: presentVendorQuote(dup), created: false, revised: false, warnings };
-      }
-    }
     const { qty, capped } = capQty(input.qtyAvailable ?? target.qtyRequired, target.qtyRequired);
-    if (capped) warnings.push('QTY_CAPPED');
     const values = this.asValues(input, qty);
-    await this.assertRate(values);
-    const { recipientId } = await this.assertVendorMayQuote(vendorId, target, actor.isStaff);
-    const dl = await this.deadlineCheck(target, actor);
+    // The reads below do not depend on each other: start them together (ATOL-702, D-LT-3: about 9 sequential round
+    // trips before the transaction), then check them in the original order so the first failing rule is unchanged.
+    const dupP = a.clientRequestId
+      ? this.prisma.quote.findUnique({ where: { clientRequestId: a.clientRequestId } })
+      : Promise.resolve(null);
+    const maxP = this.settings.get('quote.maxRatePaise');
+    const policyP = this.settings.get('quote.lateQuotePolicy');
+    const mayP = this.assertVendorMayQuote(vendorId, target, actor.isStaff);
+    const snapP = this.snapshot(target, values);
+    for (const p of [dupP, maxP, policyP, mayP, snapP]) p.catch(() => undefined); // surfaced below, in order
+
+    const dup = await dupP;
+    if (dup) {
+      if (dup.vendorId !== vendorId) throw new AppException('IDEMPOTENCY_KEY_REUSED');
+      return { quote: presentVendorQuote(dup), created: false, revised: false, warnings };
+    }
+    if (capped) warnings.push('QTY_CAPPED');
+    this.assertRate(values, await maxP);
+    const { recipientId } = await mayP;
+    const dl = this.deadlineCheck(target, actor, await policyP);
     if (dl.late) warnings.push('LATE');
-    const snap = await this.snapshot(target, values);
+    const snap = await snapP;
     const now = new Date();
 
     const out = await this.prisma
@@ -444,14 +456,19 @@ export class QuotesService {
     actor: Actor,
     assisted: boolean,
   ): Promise<void> {
-    await this.prisma.requirementRecipient
-      .update({
-        where: { id: recipientId },
-        data: { contactStatus: 'QUOTED', respondedAt: new Date() },
-      })
-      .catch(() => undefined);
-    if (target.kind === 'placement') await this.placements.onFirstQuote(target.id);
-    else await this.enquiries.onQuoteReceived(target.id);
+    // contact status and the requirement hook are independent; the socket hint waits for both, so a client that reacts
+    // to it already sees the new requirement status
+    await Promise.all([
+      this.prisma.requirementRecipient
+        .update({
+          where: { id: recipientId },
+          data: { contactStatus: 'QUOTED', respondedAt: new Date() },
+        })
+        .catch(() => undefined),
+      target.kind === 'placement'
+        ? this.placements.onFirstQuote(target.id)
+        : this.enquiries.onQuoteReceived(target.id),
+    ]);
     await this.events.quote(target.kind, target.id, created ? 'quote.created' : 'quote.revised', {
       quoteId: q.id,
       vendorId: q.vendorId,

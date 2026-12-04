@@ -239,8 +239,8 @@ export class PlacementsService implements OnModuleInit {
     );
     if (times.length) throw new AppException('VALIDATION_FAILED', undefined, { errors: times });
 
+    const number = await this.numbering.next('PLC');
     const created = await this.prisma.$transaction(async (tx) => {
-      const number = await this.numbering.next('PLC', tx);
       const p = await tx.placement.create({
         data: {
           number,
@@ -295,6 +295,8 @@ export class PlacementsService implements OnModuleInit {
   async createFromEnquiry(
     tx: Prisma.TransactionClient,
     input: {
+      /** Drawn by the caller before its transaction (NumberingService, D-83). */
+      number: string;
       enquiry: {
         id: string;
         number: string;
@@ -314,10 +316,9 @@ export class PlacementsService implements OnModuleInit {
       userId: string;
     },
   ) {
-    const number = await this.numbering.next('PLC', tx);
     const p = await tx.placement.create({
       data: {
-        number,
+        number: input.number,
         enquiryId: input.enquiry.id,
         enquiryLineId: input.line.id,
         clientId: input.enquiry.clientId,
@@ -343,7 +344,7 @@ export class PlacementsService implements OnModuleInit {
       to: 'DRAFT',
       action: 'create',
       kind: 'CREATE',
-      data: { number, fromEnquiry: input.enquiry.number, qtyRequired: input.qty },
+      data: { number: input.number, fromEnquiry: input.enquiry.number, qtyRequired: input.qty },
     });
     return p;
   }
@@ -716,7 +717,13 @@ export class PlacementsService implements OnModuleInit {
         to: 'POSTED',
         action: 'post',
         reason: warnings.includes('DUPLICATE') ? dto.duplicateReason : undefined,
-        data: { recipients: recipientIds.length, warnings, quoteDeadlineAt },
+        data: {
+          recipients: recipientIds.length,
+          // one summary row lists who was sent to, instead of a row per recipient (ATOL-702, M14)
+          recipientKeys: drafts.map((d) => d.key),
+          warnings,
+          quoteDeadlineAt,
+        },
       });
       return { next, recipientIds };
     });

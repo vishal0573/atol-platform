@@ -431,8 +431,8 @@ export class EnquiriesService implements OnModuleInit {
     const postAt = dto.schedule ? new Date(dto.schedule.postAt) : null;
     if (postAt) this.assertScheduleTime(postAt, lines, now);
 
+    const number = await this.numbering.next('ENQ');
     const created = await this.prisma.$transaction(async (tx) => {
-      const number = await this.numbering.next('ENQ', tx);
       const e = await tx.enquiry.create({
         data: {
           number,
@@ -835,8 +835,8 @@ export class EnquiriesService implements OnModuleInit {
     const e = await this.loadVisible(user, id);
     const ownerId = this.employeeOf(user);
     const canSeeTarget = user.fieldGroups.has('client_rate');
+    const number = await this.numbering.next('ENQ');
     const created = await this.prisma.$transaction(async (tx) => {
-      const number = await this.numbering.next('ENQ', tx);
       const copy = await tx.enquiry.create({
         data: {
           number,
@@ -976,7 +976,12 @@ export class EnquiriesService implements OnModuleInit {
           patch: { postedAt: now, quoteDeadlineAt, scheduledFor: null },
           reason,
           system,
-          data: { warnings, quoteDeadlineAt },
+          data: {
+            warnings,
+            quoteDeadlineAt,
+            // one summary row lists who was sent to, instead of a row per recipient (ATOL-702, M14)
+            recipientKeys: drafts.map((d) => d.key),
+          },
         },
         tx,
       );
@@ -1332,11 +1337,16 @@ export class EnquiriesService implements OnModuleInit {
     });
     if (errs.length) throw new AppException('VALIDATION_FAILED', undefined, { errors: errs });
 
+    // numbers are drawn before the transaction (D-83): the counter row is never locked across the conversion
+    const numbers: string[] = [];
+    for (const p of picked) if (p) numbers.push(await this.numbering.next('PLC'));
     const created = await this.prisma.$transaction(async (tx) => {
       const out: { id: string; number: string }[] = [];
+      let n = 0;
       for (const p of picked) {
         if (!p) continue;
         const pl = await this.placements.createFromEnquiry(tx, {
+          number: numbers[n++] as string,
           enquiry: {
             id: e.id,
             number: e.number,

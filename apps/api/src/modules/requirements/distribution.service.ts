@@ -92,6 +92,32 @@ export class DistributionService {
       where: { id: { in: routeIds } },
       select: { id: true, originId: true, destinationId: true },
     });
+    // Matching does not depend on the branch lookups below: start it now, once per leg, and collect it after them
+    // (ATOL-702, D-LT-1: the post waited for about a dozen sequential round trips before matching even began).
+    const matching = this.matching;
+    const shared = new Map<string, ReturnType<MatchingPort['match']>>();
+    const matchRuns =
+      allowVendors && matching
+        ? desc.legs.map((leg) => {
+            const route = routes.find((r) => r.id === leg.routeId);
+            if (!route) return null;
+            // legs with the same route, vehicle type and date share one matching run
+            const key = `${leg.routeId}|${leg.vehicleTypeId}|${leg.loadingAt.getTime()}`;
+            let run = shared.get(key);
+            if (!run) {
+              run = matching.match({
+                fromLocationId: route.originId,
+                toLocationId: route.destinationId,
+                vehicleTypeId: leg.vehicleTypeId,
+                branchId: desc.branchId,
+                date: leg.loadingAt,
+              });
+              shared.set(key, run);
+            }
+            return run;
+          })
+        : [];
+    for (const m of matchRuns) m?.catch(() => undefined); // surfaced where the results are used
     const origins = [...new Set(routes.map((r) => r.originId))];
     const destinations = [...new Set(routes.map((r) => r.destinationId))];
 
@@ -156,16 +182,9 @@ export class DistributionService {
         warnings.push('MATCHING_UNAVAILABLE');
       } else {
         const matched = new Map<string, MatchedRecipient>();
-        for (const leg of desc.legs) {
-          const route = routes.find((r) => r.id === leg.routeId);
-          if (!route) continue;
-          const res = await this.matching.match({
-            fromLocationId: route.originId,
-            toLocationId: route.destinationId,
-            vehicleTypeId: leg.vehicleTypeId,
-            branchId: desc.branchId,
-            date: leg.loadingAt,
-          });
+        for (const run of matchRuns) {
+          if (!run) continue;
+          const res = await run;
           for (const w of res.warnings) if (!warnings.includes(w)) warnings.push(w);
           for (const r of res.recipients) {
             if (r.source === 'OWN_FLEET') {

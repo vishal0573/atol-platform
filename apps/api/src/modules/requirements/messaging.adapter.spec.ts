@@ -10,11 +10,11 @@ const recipient = (i: number) => ({
 });
 
 describe('RequirementMessagingAdapter', () => {
-  const build = (rows: unknown[], enqueue: jest.Mock) => {
+  const build = (rows: unknown[], enqueueMany: jest.Mock) => {
     const prisma = {
       requirementRecipient: { findMany: jest.fn().mockResolvedValue(rows) },
     } as unknown as PrismaService;
-    return new RequirementMessagingAdapter(prisma, { enqueue } as unknown as MessagingService);
+    return new RequirementMessagingAdapter(prisma, { enqueueMany } as unknown as MessagingService);
   };
   const msg = {
     kind: 'PLACEMENT',
@@ -26,14 +26,16 @@ describe('RequirementMessagingAdapter', () => {
     recipientIds: [],
   } as never;
 
-  it('enqueues one message per recipient with the documented idempotency key', async () => {
-    const enqueue = jest.fn().mockResolvedValue({});
+  it('hands every recipient to one enqueueMany call with the documented idempotency key', async () => {
+    const enqueueMany = jest.fn().mockResolvedValue([]);
     await build(
       Array.from({ length: 50 }, (_, i) => recipient(i)),
-      enqueue,
+      enqueueMany,
     ).enqueueRequirement(msg);
-    expect(enqueue).toHaveBeenCalledTimes(50);
-    expect(enqueue.mock.calls[7][0]).toMatchObject({
+    expect(enqueueMany).toHaveBeenCalledTimes(1);
+    const inputs = enqueueMany.mock.calls[0][0];
+    expect(inputs).toHaveLength(50);
+    expect(inputs[7]).toMatchObject({
       idempotencyKey: 'req:r7:v1:POST',
       channel: 'WHATSAPP',
       recipient: { vendorContactId: 'c7' },
@@ -41,33 +43,30 @@ describe('RequirementMessagingAdapter', () => {
     });
   });
 
-  it('runs a bounded number of enqueues at once', async () => {
-    let active = 0;
-    let peak = 0;
-    const enqueue = jest.fn().mockImplementation(async () => {
-      active++;
-      peak = Math.max(peak, active);
-      await new Promise((r) => setTimeout(r, 2));
-      active--;
-      return {};
-    });
+  it('staff get push, branch rows and vendors without a contact get nothing', async () => {
+    const enqueueMany = jest.fn().mockResolvedValue([]);
     await build(
-      Array.from({ length: 40 }, (_, i) => recipient(i)),
-      enqueue,
+      [
+        { id: 'e1', kind: 'EMPLOYEE', employeeId: 'emp1', vendor: null },
+        { id: 'b1', kind: 'BRANCH', employeeId: null, vendor: null },
+        {
+          id: 'v1',
+          kind: 'VENDOR',
+          employeeId: null,
+          vendor: { language: 'HI', vendorContacts: [] },
+        },
+      ],
+      enqueueMany,
     ).enqueueRequirement(msg);
-    expect(peak).toBeGreaterThan(1);
-    expect(peak).toBeLessThanOrEqual(8);
+    const inputs = enqueueMany.mock.calls[0][0];
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0]).toMatchObject({ channel: 'PUSH', recipient: { employeeId: 'emp1' } });
   });
 
-  it('a failing recipient does not stop the others', async () => {
-    const enqueue = jest.fn().mockImplementation(async (i: { idempotencyKey: string }) => {
-      if (i.idempotencyKey.includes(':r3:')) throw new Error('boom');
-      return {};
-    });
-    await build(
-      Array.from({ length: 10 }, (_, i) => recipient(i)),
-      enqueue,
-    ).enqueueRequirement(msg);
-    expect(enqueue).toHaveBeenCalledTimes(10);
+  it('a failing enqueue never throws into the post', async () => {
+    const enqueueMany = jest.fn().mockRejectedValue(new Error('boom'));
+    await expect(
+      build([recipient(1)], enqueueMany).enqueueRequirement(msg),
+    ).resolves.toBeUndefined();
   });
 });
