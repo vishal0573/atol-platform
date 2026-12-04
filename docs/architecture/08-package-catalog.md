@@ -166,7 +166,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Secure storage | `flutter_secure_storage` | ^9 | Keychain/Keystore refresh tokens | shared_preferences |
 | Preferences | `shared_preferences` | ^2 | language, flags | - |
 | Push | `firebase_core`, `firebase_messaging` | ^5 / ^17 | FCM/APNs | OneSignal |
-| Local notifications | `flutter_local_notifications` | ^23 | channels, foreground display, critical sound | - |
+| Local notifications | `flutter_local_notifications` | ^22 | channels, foreground display, critical sound; ^23 needs compileSdk 37 and AGP 9.1 | - |
 | Voice input | `speech_to_text` | ^7 | on-device STT for rates/remarks (en-IN, hi-IN) | cloud STT |
 | Voice output | `flutter_tts` | ^4 | read requirement details aloud | - |
 | Connectivity | `connectivity_plus`, `internet_connection_checker_plus` | ^6 / ^2 | online detection + reachability | polling |
