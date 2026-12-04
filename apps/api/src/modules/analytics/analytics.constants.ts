@@ -2,8 +2,14 @@
 export const ANALYTICS_QUEUE = 'analytics';
 export const ANALYTICS_REFRESH_JOB = 'refresh-views';
 export const ANALYTICS_REFRESH_SCHEDULER = 'analytics-refresh-views';
-/** Aggregates refresh at least every 15 minutes (M20 s4, Assumed). */
-export const REFRESH_EVERY_MS = 15 * 60_000;
+/**
+ * The materialized views refresh once a night, outside working hours (ATOL-702, load test D-LT-5: a refresh took 12-47 s of
+ * database CPU and showed in every other request). 02:30 IST is before any branch opens. Reports stay current in between
+ * because each one reads the materialized view for the days before the last refresh and the grouped view for the days
+ * since (`AggregatesService.source`), and an administrator can refresh on demand (`POST /analytics/refresh`).
+ */
+export const REFRESH_CRON = '30 2 * * *';
+export const REFRESH_TZ = 'Asia/Kolkata';
 
 /**
  * Materialized views (migration 20261204200000) with the plain grouped view each one is built from. The live part of a

@@ -124,7 +124,7 @@ All `ai` jobs: pass `AiService.run(feature,...)` (masking, budget, logging, fall
 | `reports.scheduled-report` | `{scheduleId}` | cron from `report_schedules` (job scheduler per schedule) | |
 | `reports.daily-summary` | `{scope}` | sched 08:00 IST | MD/Directors/managers digest via WhatsApp/email/push |
 | `analytics.refresh-aggregates` | `{from?,to?}` | sched every 15 min (today) | idempotent upserts into `agg_daily_*` |
-| `analytics.refresh-mat-views` | `{}` | sched every 15 min | `REFRESH MATERIALIZED VIEW CONCURRENTLY` both MVs; skip if previous still running (`jobId=mv_refresh`) |
+| `analytics.refresh-mat-views` | `{}` | sched nightly 02:30 IST (D-84) | `REFRESH MATERIALIZED VIEW CONCURRENTLY` both MVs; skip if previous still running (`jobId=mv_refresh`) |
 | `analytics.rebuild` | `{from,to}` | nightly 02:30 (last 3 days) + manual | |
 | `analytics.nightly-scorecards` | `{}` | sched 03:30 | vendor/branch/employee scorecards for DAY/WEEK/MONTH |
 | `integration.distance-fetch` | `{routeId}` | route create/edit | Google Distance Matrix, caches in `routes.distance_km`; quota guard |

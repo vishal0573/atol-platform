@@ -222,6 +222,10 @@ export async function seedAnalytics(
   const failedReasons = m.failed.length ? m.failed : [m.lostRnu];
   const EMP = Prisma.sql`${m.employees}::uuid[]`;
   const exec = (s: Prisma.Sql) => prisma.$executeRaw(s);
+  // md5-derived ids with valid UUID version 4 / variant bits: the API validates path ids with IsUUID (D-LT-7), a plain
+  // md5()::uuid has version nibble 0-f and answers 422 on the detail endpoints
+  await prisma.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION anl_uuid(t text) RETURNS uuid LANGUAGE sql IMMUTABLE AS
+    $$ SELECT overlay(overlay(md5(t) placing '4' from 13) placing '8' from 17)::uuid $$`);
 
   // ---- days x branches x slots; h is a stable hash of the slot key, every random-looking choice derives from it
   const slots = (kind: string, perDay: number) => Prisma.sql`
@@ -240,7 +244,7 @@ export async function seedAnalytics(
     )
     INSERT INTO enquiries (id, number, type, client_id, branch_id, owner_id, status, created_at, updated_at, posted_at,
                            first_quote_at, rate_sent_at, rate_sent_late, outcome, reason_id, closed_at, quote_deadline_at, rate_due_at)
-    SELECT md5('anl-e-' || day::text || ':' || bord || ':' || k)::uuid,
+    SELECT anl_uuid('anl-e-' || day::text || ':' || bord || ':' || k),
            'ANL-E-' || to_char(day, 'YYMMDD') || bord || k,
            (CASE WHEN u2 < 10 THEN 'RFQ' WHEN u2 < 15 THEN 'CONTRACT' WHEN u2 < 30 THEN 'MULTIPLE' ELSE 'SINGLE' END)::"EnquiryType",
            (${m.clients}::uuid[])[1 + (h % ${m.clients.length})::int],
@@ -274,7 +278,7 @@ export async function seedAnalytics(
 
   await exec(Prisma.sql`
     INSERT INTO enquiry_lines (id, enquiry_id, line_no, route_id, vehicle_type_id, qty, created_at, updated_at)
-    SELECT md5(e.id::text || 'l1')::uuid, e.id, 1,
+    SELECT anl_uuid(e.id::text || 'l1'), e.id, 1,
            (${m.routes}::uuid[])[1 + (abs(hashtextextended(e.id::text, 3)) % ${m.routes.length})::int],
            (${m.vehicleTypes}::uuid[])[1 + (abs(hashtextextended(e.id::text, 5)) % ${m.vehicleTypes.length})::int],
            1 + (abs(hashtextextended(e.id::text, 9)) % 3)::int, e.created_at, e.created_at
@@ -307,7 +311,7 @@ export async function seedAnalytics(
       WHERE e.number LIKE 'ANL-E-%' AND e.status = 'CONVERTED' AND e.created_at < (${o.anchor}::date - 1)::timestamp
     )
     INSERT INTO placements (${placementCols})
-    SELECT md5('anl-p-' || c.id::text)::uuid, 'ANL-Q-' || substr(c.number, 7), c.id, c.line_id, c.client_id, c.branch_id, c.owner_id,
+    SELECT anl_uuid('anl-p-' || c.id::text), 'ANL-Q-' || substr(c.number, 7), c.id, c.line_id, c.client_id, c.branch_id, c.owner_id,
            c.route_id, c.vehicle_type_id, c.qty,
            CASE WHEN st IN ('COMPLETED') THEN c.qty WHEN st = 'PARTIALLY_PLACED' THEN GREATEST(c.qty - 1, 0) ELSE 0 END,
            st::"PlacementStatus", c.created_at + interval '1 day', c.created_at + interval '1 day', c.created_at + interval '1 day 1 hour',
@@ -330,7 +334,7 @@ export async function seedAnalytics(
       FROM s WHERE h % 10 <> 1
     )
     INSERT INTO placements (${placementCols})
-    SELECT md5('anl-p-' || day::text || ':' || bord || ':' || k)::uuid, 'ANL-P-' || to_char(day, 'YYMMDD') || bord || k, NULL, NULL,
+    SELECT anl_uuid('anl-p-' || day::text || ':' || bord || ':' || k), 'ANL-P-' || to_char(day, 'YYMMDD') || bord || k, NULL, NULL,
            (${m.clients}::uuid[])[1 + ((h / 3) % ${m.clients.length})::int], branch_id,
            (${EMP})[1 + ((bord - 1) * ${EMPLOYEES_PER_BRANCH} + (h % ${EMPLOYEES_PER_BRANCH}))::int],
            route_id, vehicle_type_id, qty,
@@ -357,7 +361,7 @@ export async function seedAnalytics(
     )
     INSERT INTO placement_allocations (id, placement_id, line_no, source, vendor_id, rate_paise, is_internal_rate, status,
                                        confirmed_at, completed_at, created_at, updated_at)
-    SELECT md5('anl-a-' || v.id::text || ':' || line_no)::uuid, v.id, line_no,
+    SELECT anl_uuid('anl-a-' || v.id::text || ':' || line_no), v.id, line_no,
            (CASE WHEN u < 12 THEN 'OWN_FLEET'
                  ELSE (CASE (${m.vendorTypes}::text[])[vidx] WHEN 'OWNER' THEN 'OWNER' WHEN 'BROKER_OWNER' THEN 'BROKER_OWNER' ELSE 'BROKER' END) END)::"AllocationSource",
            CASE WHEN u < 12 THEN NULL ELSE (${m.vendors}::uuid[])[vidx] END,
@@ -373,7 +377,7 @@ export async function seedAnalytics(
   const rateHistory = await exec(Prisma.sql`
     INSERT INTO rate_history (id, placed_at, placement_id, allocation_id, route_id, vehicle_type_id, vendor_id, branch_id, client_id,
                               rate_paise, qty, source_vehicle, is_internal)
-    SELECT md5('anl-rh-' || a.id::text)::uuid, a.confirmed_at, p.id, a.id, p.route_id, p.vehicle_type_id, a.vendor_id, p.branch_id, p.client_id,
+    SELECT anl_uuid('anl-rh-' || a.id::text), a.confirmed_at, p.id, a.id, p.route_id, p.vehicle_type_id, a.vendor_id, p.branch_id, p.client_id,
            a.rate_paise, 1, (CASE a.source WHEN 'OWN_FLEET' THEN 'OWN' ELSE a.source::text END)::"VehicleSource", a.is_internal_rate
     FROM placement_allocations a JOIN placements p ON p.id = a.placement_id
     WHERE p.number LIKE 'ANL-%' AND p.status = 'COMPLETED' AND a.status = 'COMPLETED' AND a.rate_paise IS NOT NULL
@@ -382,7 +386,7 @@ export async function seedAnalytics(
   // three quotes per placement (the first is the selected one when the placement went ahead) and two per quoted enquiry
   const quotesP = await exec(Prisma.sql`
     INSERT INTO quotes (id, placement_id, vendor_id, vehicle_type_id, rate_paise, source, status, received_at, client_request_id, created_at, updated_at)
-    SELECT md5('anl-qp-' || p.id::text || ':' || j)::uuid, p.id,
+    SELECT anl_uuid('anl-qp-' || p.id::text || ':' || j), p.id,
            (${m.vendors}::uuid[])[1 + ((array_position(${m.routes}::uuid[], p.route_id) * 5 + ((abs(hashtextextended(p.id::text, 19)) + j * 3) % 9)) % ${m.vendors.length})::int],
            p.vehicle_type_id,
            round(${base('p.route_id', 'p.vehicle_type_id')} * (90 + ((abs(hashtextextended(p.id::text || j, 23))) % 31)) / 10000.0) * 100,
@@ -394,7 +398,7 @@ export async function seedAnalytics(
     ON CONFLICT (id) DO NOTHING`);
   const quotesE = await exec(Prisma.sql`
     INSERT INTO quotes (id, enquiry_id, enquiry_line_id, vendor_id, vehicle_type_id, rate_paise, source, status, received_at, client_request_id, created_at, updated_at)
-    SELECT md5('anl-qe-' || e.id::text || ':' || j)::uuid, e.id, l.id,
+    SELECT anl_uuid('anl-qe-' || e.id::text || ':' || j), e.id, l.id,
            (${m.vendors}::uuid[])[1 + ((array_position(${m.routes}::uuid[], l.route_id) * 5 + ((abs(hashtextextended(e.id::text, 29)) + j * 3) % 9)) % ${m.vendors.length})::int],
            l.vehicle_type_id,
            round(${base('l.route_id', 'l.vehicle_type_id')} * (90 + ((abs(hashtextextended(e.id::text || j, 31))) % 31)) / 10000.0) * 100,
@@ -409,7 +413,7 @@ export async function seedAnalytics(
   const msg = (table: 'placements' | 'enquiries', n: number, type: string) => Prisma.sql`
     INSERT INTO messages (id, channel, recipient_address, idempotency_key, status, billable, cost_category, cost_paise, branch_id,
                           entity_type, entity_id, created_at, updated_at, queued_at, sent_at, delivered_at)
-    SELECT md5('anl-m-' || t.id::text || ':' || j)::uuid, 'WHATSAPP'::"Channel", '919180000001', 'anl-m-' || t.id::text || ':' || j,
+    SELECT anl_uuid('anl-m-' || t.id::text || ':' || j), 'WHATSAPP'::"Channel", '919180000001', 'anl-m-' || t.id::text || ':' || j,
            'DELIVERED'::"DeliveryStatus", TRUE, 'utility', 12, t.branch_id, ${type}, t.id,
            t.created_at + make_interval(mins => j), t.created_at + make_interval(mins => j), t.created_at + make_interval(mins => j),
            t.created_at + make_interval(mins => j), t.created_at + make_interval(mins => j)

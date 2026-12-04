@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/exceptions/app.exception';
 import { canSeeVendorRate } from '../../common/field-mask/field-groups';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { RedisService } from '../../common/redis/redis.service';
 import { ScopeService } from '../../common/scope';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { addDays, istDay, monthStart } from '../analytics/domain/period';
@@ -13,6 +15,8 @@ import type { PeriodQueryDto } from '../analytics/dto/period.dto';
 import { RatesService } from '../rates/rates.service';
 import { RegistersService } from '../registers/registers.service';
 import { CostService } from '../whatsapp/cost.service';
+import type { Env } from '../../config/env.schema';
+import { DASHBOARD_CACHE_TTL_SEC, dashboardCacheKey } from './dashboard-cache';
 
 export const DASHBOARD_KINDS = [
   'md',
@@ -25,6 +29,8 @@ export const DASHBOARD_KINDS = [
   'management-app',
 ] as const;
 export type DashboardKind = (typeof DASHBOARD_KINDS)[number];
+
+export type DashboardBody = Awaited<ReturnType<DashboardsService['compute']>>;
 
 /** Default dashboard of a role (the first matching code wins; most senior first). */
 const ROLE_KIND: [string, DashboardKind][] = [
@@ -133,7 +139,13 @@ export class DashboardsService {
     private readonly registers: RegistersService,
     private readonly rates: RatesService,
     private readonly cost: CostService,
+    private readonly redis: RedisService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
+
+  private readonly logger = new Logger(DashboardsService.name);
+  /** Requests for the same key that arrive while one is computing share that computation (no stampede on a cold key). */
+  private readonly inflight = new Map<string, Promise<unknown>>();
 
   private can = (u: AuthUser, p: string) => u.permissions.has(p);
 
@@ -141,13 +153,49 @@ export class DashboardsService {
   private canBreakdown = (u: AuthUser) =>
     u.fieldGroups.has('other_branch_perf') || !u.scope.company;
 
+  /**
+   * Cached per user for 45 s (ATOL-702). The key carries the user id and a fingerprint of the data scope, permissions
+   * and field groups (`dashboardCacheKey`), so a body is never shared between callers who see different data. Off under
+   * NODE_ENV=test so e2e suites read their own writes; a Redis failure falls through to the live computation.
+   */
   async get(
     user: AuthUser,
     kind: DashboardKind | undefined,
     q: PeriodQueryDto & { branchId?: string },
-  ) {
+  ): Promise<DashboardBody> {
     if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
     const resolved = kind ?? defaultKind(user.roles);
+    if (this.config.get('NODE_ENV', { infer: true }) === 'test')
+      return this.compute(user, resolved, q);
+    const key = dashboardCacheKey(user, resolved, { ...q });
+    const hit = await this.redis.cache.get(key).catch(() => null);
+    if (hit) {
+      try {
+        return JSON.parse(hit) as DashboardBody;
+      } catch {
+        /* corrupt entry: recompute and overwrite */
+      }
+    }
+    const running = this.inflight.get(key) as Promise<DashboardBody> | undefined;
+    if (running) return running;
+    const run = this.compute(user, resolved, q)
+      .then(async (body) => {
+        await this.redis.cache
+          .set(key, JSON.stringify(body), 'EX', DASHBOARD_CACHE_TTL_SEC)
+          .catch((e: unknown) => this.logger.warn(`dashboard cache write failed: ${String(e)}`));
+        return body;
+      })
+      .finally(() => this.inflight.delete(key));
+    this.inflight.set(key, run);
+    return run;
+  }
+
+  /** The uncached computation (public for the unit spec; callers use `get`). */
+  async compute(
+    user: AuthUser,
+    resolved: DashboardKind,
+    q: PeriodQueryDto & { branchId?: string },
+  ) {
     const period = this.analytics.period(q);
     const ctx: Ctx = {
       user,

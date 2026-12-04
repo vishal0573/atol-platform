@@ -3215,7 +3215,7 @@ Purpose: the benchmark ("is 12,000 high versus last time?") and the vendor finde
 | `agg_daily_employees` | table | date x employee | same | employee dashboards, scorecards |
 | `agg_daily_funnels` | table | date x branch x employee (null = all) | same | enquiry and placement funnels, lost reasons |
 | `scorecards` | table | subject x period | nightly `analytics.nightly-scorecards`, on-demand refresh endpoint | scorecards, leaderboards |
-| `mv_vendor_route_rates` | materialized view | route x vehicle type x vendor | `REFRESH CONCURRENTLY` every 15 min | vendor finder |
+| `mv_vendor_route_rates` | materialized view | route x vehicle type x vendor | `REFRESH CONCURRENTLY` nightly 02:30 IST (D-84); readers add a live query for days since the refresh | vendor finder |
 | `mv_route_benchmarks` | materialized view | route x vehicle type | same | quote benchmarks, rate analysis |
 
 ```sql

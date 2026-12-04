@@ -99,7 +99,7 @@ export class AnalyticsController {
   @HttpCode(200)
   @RequirePermissions('analytics.config')
   @ApiOperation({
-    summary: 'Refresh the analytics views now (the scheduled job does this every 15 minutes)',
+    summary: 'Refresh the analytics views now (the scheduled job does this at 02:30 IST)',
   })
   run() {
     return this.refresh.refreshAll();

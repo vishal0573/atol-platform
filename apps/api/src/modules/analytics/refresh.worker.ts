@@ -9,14 +9,16 @@ import {
   ANALYTICS_QUEUE,
   ANALYTICS_REFRESH_JOB,
   ANALYTICS_REFRESH_SCHEDULER,
-  REFRESH_EVERY_MS,
+  REFRESH_CRON,
+  REFRESH_TZ,
 } from './analytics.constants';
 import { RefreshService } from './refresh.service';
 
 /**
  * The `analytics` queue: one repeatable job (a BullMQ job scheduler, idempotent per scheduler id, so starting the API and
- * the worker both re-registers the same schedule instead of duplicating it) that refreshes the materialized views every
- * 15 minutes. Off under NODE_ENV=test (tests call `RefreshService.refreshAll()` directly).
+ * the worker both re-registers the same schedule instead of duplicating it) that refreshes the materialized views once a night
+ * (02:30 IST, outside working hours; an earlier release used `every 15 minutes`, and upserting the same scheduler id
+ * replaces that repeat rule). Off under NODE_ENV=test (tests call `RefreshService.refreshAll()` directly).
  */
 @Injectable()
 export class RefreshWorker implements OnApplicationBootstrap, OnModuleDestroy {
@@ -35,7 +37,7 @@ export class RefreshWorker implements OnApplicationBootstrap, OnModuleDestroy {
     try {
       await this.queue.upsertJobScheduler(
         ANALYTICS_REFRESH_SCHEDULER,
-        { every: REFRESH_EVERY_MS },
+        { pattern: REFRESH_CRON, tz: REFRESH_TZ },
         {
           name: ANALYTICS_REFRESH_JOB,
           opts: {
@@ -68,7 +70,7 @@ export class RefreshWorker implements OnApplicationBootstrap, OnModuleDestroy {
       this.logger.warn(`analytics job ${job?.id} failed: ${err.message}`),
     );
     this.worker.on('error', (err) => this.logger.warn(`analytics worker error: ${err.message}`));
-    this.logger.log(`analytics refresh scheduled every ${REFRESH_EVERY_MS / 60_000} min`);
+    this.logger.log(`analytics refresh scheduled at "${REFRESH_CRON}" ${REFRESH_TZ}`);
   }
 
   async onModuleDestroy(): Promise<void> {

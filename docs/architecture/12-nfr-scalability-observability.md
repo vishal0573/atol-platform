@@ -66,7 +66,7 @@ Conclusion: the 200 GB NVMe VPS holds ~ year 1-2 with retention policies; enable
 |---|---|
 | Partitioning | `rate_history` and `audit_log` monthly range partitions (created ahead by `maintenance.create-partitions`). `messages`, `wa_messages`, `webhook_events` start unpartitioned with `(created_at)` btree indexes; convert to monthly partitions **when `messages` > 20 M rows or autovacuum lag appears** (raw migration prepared; table swap in a maintenance window). Old partitions detached and dumped to `/data/backups/archive/`. |
 | Index policy | only indexes in doc 02 (FK indexes, composite filters). Review monthly with `pg_stat_statements` + `pg_stat_user_indexes` (drop unused). Hot composites: `tasks(assignee_id,status,due_at)`, `quotes(placement_id,status)`, `requirement_recipients(placement_id,vendor_id)`, `messages(status,created_at)`, `rate_history(route_id,vehicle_type_id,placed_at DESC)`, trigram GIN on search columns. BRIN on `created_at` for append-only big tables when partitioning is not yet used. |
-| Aggregates | dashboards read `agg_daily_*` + MVs only (doc 02 s17); concurrent refresh every 15 min (< 5 s at go-live volume). |
+| Aggregates | dashboards read `agg_daily_*` + MVs only (doc 02 s17); concurrent refresh nightly at 02:30 IST; days since the last refresh are read live (D-84). |
 | Connections | Prisma `connection_limit=15` per process x (4 api + 2 worker) = 90 + admin/reporting headroom <= `max_connections=150`. PgBouncer (transaction mode) added if processes > 10. Long queries (exports) use `atol_ro` + statement timeout 60 s; OLTP statement timeout 15 s (`ALTER ROLE atol_app SET statement_timeout='15s'`). |
 | Maintenance | autovacuum tuned for hot tables (`autovacuum_vacuum_scale_factor=0.05` on `tasks`, `quotes`, `messages`); weekly `ANALYZE` after bulk imports; `pg_stat_statements` reviewed monthly. |
 | Migrations | expand/contract; no table rewrites during peak (add columns nullable, backfill in jobs, concurrent index creation via raw SQL `CREATE INDEX CONCURRENTLY`). |
@@ -84,7 +84,7 @@ Two Redis roles (doc 07): **queue Redis** (BullMQ, Socket.IO adapter; `noevictio
 | PIN lookups | cache | 30 days | dataset reload |
 | Route distance | DB column (not cache) | forever | route/location edit |
 | Benchmarks per route/vehicle (from MV) | cache | 5 min | MV refresh completion event |
-| Analytics endpoint results | cache keyed by filter hash + scope hash | 5 min (dashboards), 60 s (red-item counters) | TTL only (aggregates refresh every 15 min) |
+| Analytics endpoint results | cache keyed by filter hash + scope hash | 5 min (dashboards), 60 s (red-item counters) | TTL only (as built: 45 s per user and scope in Redis, D-84) |
 | Vendor finder results | cache | 5 min | TTL |
 | Org tree / escalation chain | cache | 5 min | `org.changed`, `employee.changed` |
 | Idempotency keys | DB (`idempotency_keys`), Redis lock for in-flight | 24 h | purge job |

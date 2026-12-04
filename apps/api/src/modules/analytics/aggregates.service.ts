@@ -257,15 +257,25 @@ export class AggregatesService {
     toMonth: string;
     branchIds?: string[];
   }) {
-    const liveFrom = `${(await this.refresh.liveFrom('vendorRoute')).slice(0, 7)}-01`;
-    const branch = f.branchIds
+    // months before the last refresh come from the materialized view; the rest is computed live from the base tables
+    // with explicit time bounds. The plain view `v_vendor_route_monthly` is a FULL JOIN with COALESCE, so no predicate
+    // reaches the base tables through it (D-LT-5: it aggregated every quote and rate row on each call).
+    const liveFromMonth = `${(await this.refresh.liveFrom('vendorRoute')).slice(0, 7)}-01`;
+    const liveStart = liveFromMonth > f.fromMonth ? liveFromMonth : f.fromMonth;
+    const mvBranch = f.branchIds
       ? Prisma.sql`AND f.branch_id = ANY(${f.branchIds}::uuid[])`
       : Prisma.empty;
-    const where = (cut: Prisma.Sql) => Prisma.sql`f.route_id = ANY(${f.routeIds}::uuid[])
-      AND f.vehicle_type_id = ${f.vehicleTypeId}::uuid
-      AND f.month >= ${f.fromMonth}::date AND f.month <= ${f.toMonth}::date AND ${cut} ${branch}`;
+    const rhBranch = f.branchIds
+      ? Prisma.sql`AND rh.branch_id = ANY(${f.branchIds}::uuid[])`
+      : Prisma.empty;
+    const qBranch = f.branchIds
+      ? Prisma.sql`AND COALESCE(en.branch_id, p.branch_id) = ANY(${f.branchIds}::uuid[])`
+      : Prisma.empty;
+    // IST month boundaries as timestamps: inline expressions (not a CTE) so the planner sees the range and uses the
+    // received_at / placed_at indexes
+    const liveFromTs = Prisma.sql`(${liveStart}::date::timestamp AT TIME ZONE 'Asia/Kolkata')`;
+    const liveToTs = Prisma.sql`((${f.toMonth}::date + interval '1 month')::timestamp AT TIME ZONE 'Asia/Kolkata')`;
     const mv = Prisma.raw(`"${AGGREGATES.vendorRoute.mv}"`);
-    const view = Prisma.raw(`"${AGGREGATES.vendorRoute.view}"`);
     const rows = await this.prisma.$queryRaw<Row[]>`
       SELECT g.vendor_id::text AS vendor_id, g.route_id::text AS route_id,
         sum(g.lines)::int AS lines, sum(g.trips)::int AS trips, sum(g.rate_sum_paise)::bigint AS rate_sum,
@@ -275,9 +285,42 @@ export class AggregatesService {
         (array_agg(g.last_rate_paise ORDER BY g.last_at DESC NULLS LAST))[1]::bigint AS last_rate,
         sum(g.quotes)::int AS quotes, sum(g.wins)::int AS wins
       FROM (
-        SELECT f.* FROM ${mv} f WHERE ${where(Prisma.sql`f.month < ${liveFrom}::date`)}
+        SELECT f.vendor_id, f.route_id, f.lines, f.trips, f.rate_sum_paise, f.min_rate_paise, f.min_rate_at,
+               f.last_at, f.last_rate_paise, f.quotes, f.wins
+        FROM ${mv} f
+        WHERE f.route_id = ANY(${f.routeIds}::uuid[]) AND f.vehicle_type_id = ${f.vehicleTypeId}::uuid
+          AND f.month >= ${f.fromMonth}::date AND f.month <= ${f.toMonth}::date
+          AND f.month < ${liveFromMonth}::date ${mvBranch}
         UNION ALL
-        SELECT f.* FROM ${view} f WHERE ${where(Prisma.sql`f.month >= ${liveFrom}::date`)}
+        -- live rate history (same basis as v_vendor_rate_monthly: placed lines, vendor known, own fleet excluded)
+        SELECT rh.vendor_id, rh.route_id, count(*)::int, sum(rh.qty)::int, sum(rh.rate_paise)::bigint,
+               min(rh.rate_paise)::bigint,
+               (array_agg(rh.placed_at ORDER BY rh.rate_paise ASC, rh.placed_at DESC))[1],
+               max(rh.placed_at),
+               (array_agg(rh.rate_paise ORDER BY rh.placed_at DESC, rh.id))[1]::bigint, 0, 0
+        FROM rate_history rh
+        WHERE rh.vendor_id IS NOT NULL AND NOT rh.is_internal
+          AND rh.route_id = ANY(${f.routeIds}::uuid[]) AND rh.vehicle_type_id = ${f.vehicleTypeId}::uuid
+          AND rh.placed_at >= ${liveFromTs} AND rh.placed_at < ${liveToTs} ${rhBranch}
+        GROUP BY rh.vendor_id, rh.route_id
+        UNION ALL
+        -- live quotes (same basis as v_vendor_quote_monthly: not withdrawn, route / vehicle type / branch resolved)
+        SELECT k.vendor_id, k.route_id, 0, 0, 0, NULL::bigint, NULL::timestamptz, NULL::timestamptz, NULL::bigint,
+               count(*)::int, count(*) FILTER (WHERE k.status = 'SELECTED')::int
+        FROM (
+          SELECT q.vendor_id, q.status,
+                 COALESCE(el.route_id, p.route_id) AS route_id,
+                 COALESCE(q.vehicle_type_id, el.vehicle_type_id, p.vehicle_type_id) AS vehicle_type_id,
+                 COALESCE(en.branch_id, p.branch_id) AS branch_id
+          FROM quotes q
+          LEFT JOIN enquiry_lines el ON el.id = q.enquiry_line_id
+          LEFT JOIN placements p ON p.id = q.placement_id
+          LEFT JOIN enquiries en ON en.id = q.enquiry_id
+          WHERE q.status <> 'WITHDRAWN' AND q.received_at >= ${liveFromTs} AND q.received_at < ${liveToTs} ${qBranch}
+        ) k
+        WHERE k.route_id = ANY(${f.routeIds}::uuid[]) AND k.vehicle_type_id = ${f.vehicleTypeId}::uuid
+          AND k.branch_id IS NOT NULL
+        GROUP BY k.vendor_id, k.route_id
       ) g
       GROUP BY g.vendor_id, g.route_id`;
     return rows.map((r) => ({
