@@ -36,6 +36,7 @@
 | | [process/02-workflow-and-standards.md](process/02-workflow-and-standards.md) | Branching, commits, PRs, code standards |
 | | [process/03-definition-of-ready-done.md](process/03-definition-of-ready-done.md) | Definition of Ready and Definition of Done |
 | | [process/04-test-strategy.md](process/04-test-strategy.md) | Test levels, UAT catalogue, load and security tests |
+| | [process/uat/README.md](process/uat/README.md) | UAT scripts in English and Hindi per module, logins, assignment table, cases not ready for round 1 |
 | | [process/05-release-and-environments.md](process/05-release-and-environments.md) | Versioning, store releases, hotfix, rollback |
 | | [process/06-raid-log.md](process/06-raid-log.md) | Risks, assumptions, issues, dependencies |
 | | [process/07-decision-log.md](process/07-decision-log.md) | Decisions taken |

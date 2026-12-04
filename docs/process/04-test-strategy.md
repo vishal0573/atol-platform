@@ -59,6 +59,8 @@ Planned case volume (from the implementation plan): about 780 automated and manu
 
 ## 7. UAT test-case catalogue
 
+The full bilingual scripts for these cases (steps, expected results, test data, assignment) are in [uat/](uat/README.md) (ATOL-645).
+
 Conventions: IDs `UAT-<module>-nn`. Each case is run in Hindi and English where UI is involved. Steps are condensed; the full script for each case is written in sprint S6 (ticket for UAT scripts) with test data references. Priority P1 = go-live blocker. "Ops" = operations user, "Mktg" = marketing user, "BM" = Branch Manager.
 
 ### M1 Organisation, hierarchy, zones
