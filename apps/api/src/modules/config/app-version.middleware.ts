@@ -31,7 +31,7 @@ export class AppVersionMiddleware implements NestMiddleware {
     if (
       !flavor ||
       !isKnownFlavor(flavor) ||
-      (req.originalUrl ?? req.url).split('?')[0]?.endsWith('/health')
+      /\/(health|version)$/.test((req.originalUrl ?? req.url).split('?')[0] ?? '')
     )
       return next();
     const min = await this.settings.get(`app.minVersion.${flavor}`);

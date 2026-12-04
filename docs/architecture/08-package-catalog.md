@@ -53,6 +53,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Socket emit from workers | `@socket.io/redis-emitter` | ^5 | workers emit to rooms through Redis without hosting sockets | second socket server |
 | HTTP client | `@nestjs/axios`, `axios` | ^3 / ^1 | interceptors, same lib as web | `got` (second HTTP lib) |
 | HTTP retries | `axios-retry` | ^4 | exponential backoff + jitter; no hand-written retry loops | custom loops |
+| Start-up retries (database connect) | `exponential-backoff` | ^3 | bounded retry with backoff and jitter for non-HTTP calls (Prisma connect, D-LT-10) | hand-written loops |
 | Circuit breaker | `opossum` | ^8 | per-provider breaker | custom state machine |
 | Uploads | `multer` (via `@nestjs/platform-express`), `file-type` | ^1.4 / ^19 | multipart; MIME sniffing | trusting `Content-Type` |
 | Excel / CSV | `exceljs` | ^4.4 | streaming read/write of xlsx/csv, styles; API only: audit-log export (`GET /audit/export`, ATOL-323), imports templates and error workbooks; not used in the browser | `xlsx` (SheetJS, licensing/security history) |

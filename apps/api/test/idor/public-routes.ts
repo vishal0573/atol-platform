@@ -19,6 +19,15 @@ const TOKEN = 'idor-random-token-0123456789abcdef0123456789abcdef';
 
 export const PUBLIC_ROUTES: Record<string, PublicSpec> = {
   'GET /api/v1/health': { why: 'Liveness probe for the load balancer; no data.', expect: [200] },
+  'GET /api/v1/version': {
+    why: 'Release identification for deploy checks: name, version, git sha, build time, migration level; no secrets.',
+    expect: [200],
+  },
+  'GET /api/v1/metrics': {
+    why: 'Prometheus scrape: skips the JWT guard but requires the METRICS_TOKEN bearer (served outside the /api/v1 prefix).',
+    expect: [401, 404],
+    headers: { authorization: `Bearer ${TOKEN}` },
+  },
   'POST /api/v1/auth/login': {
     why: 'Credential exchange; wrong password must not authenticate.',
     expect: [401],

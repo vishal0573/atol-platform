@@ -17,7 +17,40 @@ Run it every 5 minutes from aaPanel > Cron (as `deploy`) and alert on a non-zero
 */5 * * * * deploy /usr/bin/node /srv/atol/current/infra/scripts/check-system.mjs --env-file /srv/atol/shared/.env >> /data/logs/check-system.log 2>&1 || curl -fsS "<uptime-kuma push url>?status=down&msg=check-system" > /dev/null
 ```
 
-It reads only Redis keys and the health URL; it changes nothing. Thresholds can be changed with environment variables (listed at the top of the script).
+It reads only Redis keys, the backup `status.json` and the health URL; it changes nothing.
+
+### Getting told: `--notify`
+
+Add `--notify` and the script sends the alert itself, so a disk, memory, queue or backup problem reaches the admins without anyone watching the log:
+
+- **Email** through the platform's system mail: set `ALERT_EMAIL_TO` (comma list of admin addresses) in the env file; `SYSTEM_SMTP_URL` and `SYSTEM_MAIL_FROM` are already there for scheduled reports.
+- **Webhook** (optional): `ALERT_WEBHOOK_URL` receives a JSON POST (`subject`, `text`, `level`, `results`); use it for the WhatsApp or chat gateway of the on-call phone.
+- One message when the state changes (OK to WARN to CRIT and back, plus a "RECOVERED" message), repeated every 60 minutes while CRIT (`CHECK_NOTIFY_REPEAT_MIN`). If nothing could be delivered the state is not saved, so the next run (5 minutes later) tries again.
+
+```
+*/5 * * * * deploy /usr/bin/node /srv/atol/current/infra/scripts/check-system.mjs --env-file /srv/atol/shared/.env --notify >> /data/logs/check-system.log 2>&1
+```
+
+Backups are checked too: `status.json` (written by `backup.sh`) older than 26 hours or showing `fail` is CRIT, a failed restore test is WARN.
+
+### Test the alerts (drill, 10 minutes)
+
+Run on staging, or on production at a quiet time; nothing is changed or stopped. Each command lowers a threshold or points at a fake input, so the **real** check path, mail and state handling are exercised. A mail must arrive for every one.
+
+| Alert | Drill command (prefix: `node /srv/atol/current/infra/scripts/check-system.mjs --env-file /srv/atol/shared/.env --notify`) | Expected |
+|---|---|---|
+| Disk | `CHECK_DISK_WARN_PCT=1 CHECK_DISK_CRIT_PCT=2 CHECK_STATE_FILE=/tmp/drill-disk.json <prefix>` | CRIT disk lines, mail `CRIT: disk ...`, exit 2 |
+| RAM | `printf 'MemTotal: 16000000 kB
+MemAvailable: 600000 kB
+SwapTotal: 0 kB
+SwapFree: 0 kB
+' > /tmp/meminfo; CHECK_MEMINFO_FILE=/tmp/meminfo CHECK_STATE_FILE=/tmp/drill-mem.json <prefix>` | CRIT memory 96 % used, mail `CRIT: memory` |
+| Queue failures | `CHECK_QUEUE_FAILED_WARN=0 CHECK_QUEUE_FAILED_CRIT=0 CHECK_STATE_FILE=/tmp/drill-q.json <prefix>` on a system with at least one recent failed job, or on staging add a failing job as in the test record below | CRIT queue ... failed, mail `CRIT: queue ...` |
+| Backup | `CHECK_BACKUP_MAX_AGE_H=0 CHECK_STATE_FILE=/tmp/drill-bk.json <prefix>` | CRIT backup, mail `CRIT: backup` |
+
+Delete the `/tmp/drill-*` files afterwards. The first real alert is not the time to find out the mail address was wrong.
+
+Test record (development machine, Mailpit as the SMTP server, 4 December 2026): with a fake `meminfo` at 96 % used, disk thresholds of 1 and 2 percent, and two jobs that failed on purpose in a scratch `messaging` queue, one run sent one email `[ATOL drill] CRIT: disk ., memory, queue messaging` and exited 2; the second run, state unchanged, sent nothing (de-duplicated); a backup `status.json` 90 hours old raised `CRIT backup`. After the failed jobs were removed the queue check cleared. Thresholds can be changed with environment variables (listed at the top of the script).
 
 ## Thresholds
 
@@ -27,7 +60,7 @@ It reads only Redis keys and the health URL; it changes nothing. Thresholds can 
 | Memory used (available memory, cache not counted) | 85 % | 93 % | doc 12 section 2: servers have ample RAM, so high use means a leak or a runaway job |
 | Swap used | 50 % (warning) | - | the 4 GB swap is only a safety net |
 | API health URL | - | any non-200 or no answer | `/api/v1/health` checks database and Redis |
-| Queue failed jobs (kept failed list) | 1 or more | 25 or more | each failure is a message, report or timer that did not run |
+| Queue failed jobs (failed in the last 15 minutes, per queue) | 1 or more | 25 or more | each failure is a message, report or timer that did not run. Failed jobs stay on the list for review, so only recent ones count. Tune with `CHECK_QUEUE_FAILED_WINDOW_MIN` (default 15; 0 counts the whole kept list), `CHECK_QUEUE_FAILED_WARN` and `CHECK_QUEUE_FAILED_CRIT` in the env file of the cron job |
 | Queue waiting jobs | 500 | 5,000 | a backlog the consumers are not draining |
 | Oldest waiting job age | 2 minutes | 10 minutes | consumers stuck or not running |
 | Queue has no connected consumer | - | any queue with 0 consumers (`webhooks` only when `WHATSAPP_ENABLED=true`) | worker down or started with the wrong settings |
@@ -63,10 +96,17 @@ Queues: `messaging` (outgoing messages), `webhooks` (incoming WhatsApp events), 
 
 ## Backups
 
-If `status.json` is older than 26 hours or shows `fail` ([backup and restore](backup-and-restore.md)): check free space on `/data/backups`, run `/srv/atol/scripts/backup-db.sh manual-<date>` by hand and read its error, check that PostgreSQL accepts the backup role (`~deploy/.pgpass`), then tell the developer. A missed night is acceptable once; two in a row is an incident.
+If `status.json` is older than 26 hours or shows `fail` ([backup and restore](backup-and-restore.md)): check free space on `/data/backups`, run `/srv/atol/current/infra/scripts/backup.sh manual-<date>` by hand and read its error, check that PostgreSQL accepts the backup role (`~deploy/.pgpass`), then tell the developer. A missed night is acceptable once; two in a row is an incident.
+
+## Metrics (`/metrics`)
+
+The API exposes Prometheus metrics at `/metrics` (root of the API port, not under `/api/v1`). It needs `Authorization: Bearer <METRICS_TOKEN>` and is switched off with `METRICS_ENABLED=false` (then 404). It never accepts a user login token. In production the token must be a real one (`openssl rand -hex 32`, at least 32 characters; the API refuses to start with the `.env.example` value). Scrape it from the server itself (`http://127.0.0.1:3000/metrics`) and do not publish `/metrics` through Nginx.
+
+Contents: Node process metrics, `http_request_duration_seconds{method,route,status}` (route is the template such as `/api/v1/vendors/:id`, never the raw URL), `queue_jobs{queue,state}` for every queue (waiting, active, delayed, failed) and `queue_metrics_up` (0 when Redis cannot be read).
+
+Not exposed: the worker process (`atol-worker`) has no HTTP port and runs as a PM2 cluster, so a per-process scrape port would be shared between instances and give misleading numbers. Queue depth is read from Redis by the API and so already covers what the worker consumes; whether a worker is connected is the `consumers` field of the check script. Database pool and host metrics come from `postgres_exporter` and `node_exporter` (doc 12 section 8.2) when Prometheus is adopted.
 
 ## What is not automated yet
 
 - The monitoring wiring itself (Uptime Kuma monitors, aaPanel alerts, Sentry DSN) is configuration on the server, not code; follow doc 07 section 4 step 10.
-- There is no `/metrics` endpoint in the API yet (hardening checklist D-6), so Prometheus/Grafana are not used; the check script and Bull Board cover queues for now.
-- Failed-login and 5xx rate alerts need Sentry or log rules on the server; nothing in the repo sends them.
+- Failed-login and 5xx rate alerts need Sentry or log rules on the server (or Prometheus rules on `http_request_duration_seconds_count{status=~"5.."}`); nothing in the repo sends them.

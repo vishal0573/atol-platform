@@ -4,9 +4,18 @@ Who: developer on duty; the ATOL ops contact may run the script if the developer
 
 Use when a release is unhealthy: health check fails, errors in `pm2 logs`, or users report broken screens right after a deploy. Rolling back is safe because migrations are forward-only and backward compatible for one release (doc 07 section 8): the previous code runs on the new schema.
 
-**Status:** `rollback.sh` is a listing in doc 07 section 8, not a file in the repo. The manual steps below are the same thing.
+**Script:** `infra/scripts/rollback.sh` (target: under 5 minutes, normally 1 to 2; it prints the elapsed time and warns above 300 seconds).
 
-## Steps (code only, the normal case)
+```
+/srv/atol/current/infra/scripts/rollback.sh                 # to the release in shared/previous_release
+/srv/atol/current/infra/scripts/rollback.sh <sha> --reason "checkout broken"   # to a named release
+```
+
+It checks the target is a complete build, switches the `current` symlink atomically, reloads PM2 with the target's sha and build time, waits for `/health` (and `/version`), swaps `previous_release` so the rollback can itself be undone, and appends a line to `/srv/atol/shared/ops.log`. It needs no network, build or database access, which is why it is fast.
+
+**Database rule (forward-only).** Migrations are never reverted. Every migration must work with the previous release's code (add columns as nullable or with a default; drop or rename in a later release, after no running code reads them). `rollback.sh` therefore never touches the database; it only reports when migrations of the live release stay applied. A database restore is a separate decision that needs the lead's approval (section below) and loses everything entered since the backup.
+
+## Manual steps (what the script does)
 
 1. Find the previous release: `cat /srv/atol/shared/previous_release` (written by the deploy). If missing, list `ls -1dt /srv/atol/releases/*`; the second newest is the previous one.
 2. Switch back: `ln -sfn <previous release path> /srv/atol/current`.
@@ -19,7 +28,7 @@ Use when a release is unhealthy: health check fails, errors in `pm2 logs`, or us
 The previous code should work with the new schema. If it does not (the migration broke a rule above), **stop and get the lead's approval** before touching data:
 
 1. Stop writes: `pm2 stop atol-api atol-worker`.
-2. Take a dump of the current state first (`/srv/atol/scripts/backup-db.sh before-restore-<date>`), so nothing is lost.
+2. Take a dump of the current state first (`/srv/atol/current/infra/scripts/backup.sh before-restore-<date>`), so nothing is lost.
 3. Restore the `pre-deploy-<sha>` dump into a **side database** and compare, as in [backup and restore](backup-and-restore.md), "Restore into a side database". Only after the lead decides, restore it as the live database; everything entered since the deploy is lost, so tell ATOL which time window.
 4. Switch the release back (steps 1 to 4 above) and start the apps: `pm2 start /srv/atol/current/infra/pm2/ecosystem.config.js`.
 

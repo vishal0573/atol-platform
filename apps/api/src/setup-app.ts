@@ -21,7 +21,8 @@ export function configureApp(app: INestApplication): void {
     'trust proxy',
     config.get('TRUST_PROXY', { infer: true }),
   );
-  app.setGlobalPrefix(API_PREFIX);
+  // /metrics stays at the root: Prometheus scrapes it from localhost and it is bearer-token gated (metrics.controller.ts)
+  app.setGlobalPrefix(API_PREFIX, { exclude: ['metrics'] });
   // Webhook signatures are computed over the exact bytes Meta sent: keep the raw body for /webhooks/* only
   // (replaces Nest's default JSON parser; every other route is parsed exactly as before).
   (app as NestExpressApplication).useBodyParser('json', {

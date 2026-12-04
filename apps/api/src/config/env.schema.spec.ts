@@ -61,6 +61,16 @@ describe('env schema: production guards', () => {
     expect(() => validateEnv({ ...base, CORS_ORIGINS: '*' })).not.toThrow();
   });
 
+  it('refuses the placeholder or a short METRICS_TOKEN in production only', () => {
+    expect(() => validateEnv({ ...prod, METRICS_TOKEN: 'dev-only' })).toThrow(/METRICS_TOKEN/);
+    expect(() => validateEnv({ ...prod, METRICS_TOKEN: 'short-token' })).toThrow(/METRICS_TOKEN/);
+    expect(() => validateEnv({ ...prod, METRICS_TOKEN: 'm'.repeat(64) })).not.toThrow();
+    expect(() =>
+      validateEnv({ ...prod, METRICS_ENABLED: 'false', METRICS_TOKEN: 'dev-only' }),
+    ).not.toThrow();
+    expect(() => validateEnv({ ...base, METRICS_TOKEN: 'dev-only' })).not.toThrow();
+  });
+
   it('keeps development lenient', () => {
     expect(() =>
       validateEnv({ ...base, SECRETS_ENC_KEY: 'dev', OTP_DEV_BYPASS: '000000' }),

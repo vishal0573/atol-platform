@@ -12,16 +12,20 @@ Sources: [ADR-007 hosting](../adr/ADR-007-aapanel-pm2-hosting.md), [ADR-008 back
 | [Certificate renewal](certificate-renewal.md) | Ops | Expiry warning, or the renewal failed |
 | [WhatsApp template update](whatsapp-template-update.md) | Ops (portal), developer for seed changes | New or changed message wording |
 | [Add a branch](add-a-branch.md) | ATOL admin (portal) | A new ATOL branch opens |
-| [Alerts: disk, RAM and queues](alerts.md) | Ops first, developer if it persists | An alert fires |
+| [Alerts: disk, RAM and queues](alerts.md) | Ops first, developer if it persists | An alert fires; alert drill |
+| [Cutover](cutover.md) | Lead, developer, ATOL coordinator | T-7 to T+7 around go-live, go/no-go, rollback rehearsal |
+| [Production smoke tests](smoke-tests.md) | QA, developer | After every production deploy and at cutover |
+| [Handover checklist](handover-checklist.md) | PM, lead, ATOL | End of the project, before sign-off (Clause 15.1) |
+| [Hypercare](hypercare.md) | On-call developer, ops, PM | The first weeks after go-live |
 
 ## What exists in the repository and what does not
 
 Written down in the docs but **not built yet** (each runbook says so where it matters):
 
-- The server scripts of doc 07 sections 8 and 9 (`deploy.sh`, `rollback.sh`, `backup-db.sh`, `backup-files.sh`, `backup-config.sh`, `status.sh`, `certcheck.sh`) are listings in the doc, not files in the repo. Create them under `/srv/atol/scripts/` from the doc once, and review them in a pull request.
-- The deploy workflows (`deploy-staging.yml`, `deploy-prod.yml`) do not exist; only `ci.yml` does. Deploys are run by hand on the server until they are written.
-- `node dist/scripts/raw-sql-check.js`, `/api/v1/version`, `/metrics`, `/api/v1/internal/alerts` and the `maintenance.backup-status` job are not in the code.
-- `infra/pm2/ecosystem.config.js` and `infra/scripts/check-system.mjs` **do exist** (added with these runbooks).
+- `infra/scripts/`: `deploy.sh`, `rollback.sh`, `backup.sh`, `restore-test.sh`, `smoke.mjs`, `check-system.mjs` (with `--notify`) exist. `backup-config.sh`, `status.sh` and `certcheck.sh` of doc 07 are still listings only.
+- The deploy workflows (`deploy-staging.yml`, `deploy-prod.yml`) do not exist; only `ci.yml` does. Deploys run `deploy.sh` by hand on the server until they are written.
+- `/api/v1/version` and `/metrics` exist (see [alerts](alerts.md), "Metrics"). `node dist/scripts/raw-sql-check.js`, `/api/v1/internal/alerts` and the `maintenance.backup-status` job are not in the code.
+- `infra/pm2/ecosystem.config.js` exists.
 
 ## Conventions
 

@@ -2,13 +2,22 @@
 
 Decisions: ADR-008 (local, encrypted backups, no cloud), doc 07 section 9 (scripts and schedule), doc 12 section 11 (disaster recovery). Targets: lose at most 24 hours of data (RPO), be running again within 4 hours (RTO).
 
-**Status:** the backup scripts exist as listings in doc 07 section 9 and are not yet files in the repo, and `status.json` is written by `status.sh` from the same listing. Install them once under `/srv/atol/scripts/` (owner `deploy`, mode 750), put the cron lines from the doc's table into aaPanel > Cron, then follow this page. The `maintenance.backup-status` job that alerts on a stale `status.json` is not built; until it is, do the daily check below by hand or add an Uptime Kuma "keyword" check.
+**Scripts:** `infra/scripts/backup.sh` (database and uploads) and `infra/scripts/restore-test.sh` (automated restore test) exist in the repository. `backup-config.sh` (encrypted archive of `.env`, keys and site config) and the second-disk and NAS copies are still the listings of doc 07 section 9. The `maintenance.backup-status` job is not built; the stale/failed backup alert is done by `check-system.mjs` reading `status.json` ([alerts](alerts.md)).
+
+```
+/srv/atol/current/infra/scripts/backup.sh [label]      # cron 01:30 IST daily: label nightly; deploy.sh uses pre-deploy-<sha>
+/srv/atol/current/infra/scripts/restore-test.sh [dump] # monthly; exit code 0 = pass
+```
+
+`backup.sh`: `pg_dump -Fc`, verified with `pg_restore --list`, optional GPG encryption (`ATOL_BACKUP_GPG_RECIPIENT`; set it in production, the script warns when it is not), SHA-256 file next to each backup, uploads folder as `tar.gz` with its own checksum, local rotation (30 daily, 14 days for pre-deploy, monthly copy of the 1st kept 12 months in `archive/`), result written to `/data/backups/status.json`. Backups stay on this server and the second disk or NAS only (ADR-008); no cloud service is used.
+
+`restore-test.sh`: verifies the checksum and age, restores the newest dump into a scratch database `atol_restore_test_<time>`, checks migrations count, row counts of `users`, `vendors`, `enquiries`, `placements`, `quotes`, `messages`, `audit_log`, `settings`, reads the uploads archive, always drops the scratch database, and exits non-zero on any failure (also written to `status.json`). It never touches the live database. Encrypted dumps need the offline GPG key, so on production run it on the staging server with a copied backup; the role used needs CREATEDB (`ATOL_RESTORE_ADMIN_URL`).
 
 ## What is backed up
 
 | What | How and when (IST) | Where | Kept |
 |---|---|---|---|
-| PostgreSQL | `backup-db.sh`, `pg_dump -Fc`, checked with `pg_restore --list`, `gpg`-encrypted, SHA-256 file. 01:30 daily and before each deploy | `/data/backups/db/` | 30 daily, 12 monthly, pre-deploy 14 days |
+| PostgreSQL | `backup.sh`, `pg_dump -Fc`, checked with `pg_restore --list`, `gpg`-encrypted, SHA-256 file. 01:30 daily and before each deploy | `/data/backups/db/` | 30 daily, 12 monthly, pre-deploy 14 days |
 | Uploaded files | `backup-files.sh`, `rsync` hard-link snapshots, 02:15 daily | `/data/backups/files/<date>/` | 30 days |
 | Config and secrets | `backup-config.sh`, encrypted archive of `.env`, keys, Nginx and aaPanel site config, weekly Sunday 02:45 and after any change | `/data/backups/config/` | per script |
 | Second copies | nightly `rsync` to a second disk (03:30); the ATOL office NAS pulls `/data/backups/` over SSH with a read-only key | second disk, NAS | same |
@@ -29,7 +38,7 @@ The GPG **private** key is held offline by ATOL and the Splicity lead. It is not
 
 Purpose: prove the backups can actually be restored. **Never test on production.** Use the staging server (or a spare machine with PostgreSQL 16 and the GPG private key) and record the result.
 
-Monthly test, about 30 minutes:
+Monthly test, about 30 minutes. The quick way is `restore-test.sh` (steps 2 to 8 below, automated, about 2 minutes for a 25 MB database); do the manual list when you also want to start a staging API against the restored data or when the script fails:
 
 1. Pick a backup file: a different one each month (a recent daily one, and once a quarter a monthly one). Copy it and its `.sha256` to the staging server (`scp`), never decrypt on production.
 2. Verify: `sha256sum -c atol_nightly_<date>.dump.gpg.sha256`.

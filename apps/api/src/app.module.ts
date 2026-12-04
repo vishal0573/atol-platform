@@ -20,6 +20,7 @@ import { ensureRequestId } from './common/request-id';
 import { AppConfigModule } from './config/config.module';
 import type { Env } from './config/env.schema';
 import { throttleLimits } from './config/throttle-limits';
+import { MetricsModule } from './metrics/metrics.module';
 import { HealthModule } from './health/health.module';
 import { AccessAdminModule } from './modules/access/access-admin.module';
 import { AdminQueuesModule } from './modules/admin-queues/admin-queues.module';
@@ -157,6 +158,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     }),
     PrismaModule,
     HealthModule,
+    MetricsModule,
     AuthModule,
     ScopeModule,
     ConfigAdminModule,

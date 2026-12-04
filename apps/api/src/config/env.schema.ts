@@ -99,6 +99,11 @@ export const envSchema = z
     MESSAGING_RATE_PER_SEC: int(70),
     MESSAGING_MAX_ATTEMPTS: int(5),
     MESSAGING_BACKOFF_MS: int(10_000),
+    /** Recipients of one requirement fan-out that go ahead of the long tail in the send queue (D-LT-9). */
+    MESSAGING_FIRST_WAVE: int(20),
+    /** Start-up: attempts to reach PostgreSQL before the process gives up and exits (PM2 then restarts it, D-LT-10). */
+    DB_CONNECT_MAX_ATTEMPTS: int(12),
+    DB_CONNECT_MAX_DELAY_MS: int(15_000),
 
     // AI (ATOL-510): off until ATOL records consent (Q-26); keys never in git.
     AI_ENABLED: bool.default(false),
@@ -157,7 +162,11 @@ export const envSchema = z
 
     SENTRY_DSN: optStr,
     METRICS_ENABLED: bool.default(true),
+    /** Bearer token Prometheus presents to /metrics; with none set the endpoint refuses everyone. */
+    METRICS_TOKEN: optStr,
     GIT_SHA: z.string().default('dev'),
+    /** ISO timestamp of the build, injected by infra/scripts/deploy.sh. */
+    BUILD_TIME: optStr,
     SWAGGER_ENABLED: optStr,
     STORAGE_LOCAL_ROOT: z.string().default('./uploads'),
   })
@@ -222,6 +231,22 @@ export const envSchema = z
             path: [name],
             message:
               'is the development placeholder from .env.example; generate a real key (openssl rand -base64 32)',
+          });
+        }
+      }
+      if (env.METRICS_ENABLED && env.METRICS_TOKEN) {
+        if (isPlaceholderKey(env.METRICS_TOKEN)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['METRICS_TOKEN'],
+            message:
+              'is the development placeholder from .env.example; generate a real token (openssl rand -hex 32)',
+          });
+        } else if (env.METRICS_TOKEN.length < 32) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['METRICS_TOKEN'],
+            message: 'must be at least 32 characters in production (openssl rand -hex 32)',
           });
         }
       }
