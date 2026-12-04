@@ -2,8 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 
 /**
- * Worker entrypoint: `node dist/worker.js`. Runs the same processors that the API starts when WORKERS_ENABLED=true,
- * so production can set WORKERS_ENABLED=false on the API and scale workers separately (doc 07).
+ * Worker entrypoint: `node dist/worker.js`. Runs the queue consumers and job schedulers (messaging, WhatsApp webhooks,
+ * analytics refresh, scheduled reports). Production sets WORKERS_ENABLED=false on the API so nothing runs twice (doc 07).
  */
 async function bootstrap(): Promise<void> {
   // Must be set before the config module is imported (it reads process.env once).
@@ -12,7 +12,7 @@ async function bootstrap(): Promise<void> {
   const { WorkerModule } = await import('./worker.module');
   const app = await NestFactory.createApplicationContext(WorkerModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
-  app.enableShutdownHooks();
+  app.enableShutdownHooks(); // SIGTERM/SIGINT close BullMQ workers (PM2 kill_timeout) and Redis/Prisma
   app.get(Logger).log('worker started');
 }
 

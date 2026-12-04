@@ -170,7 +170,8 @@ docker compose up -d
 pnpm install
 pnpm --filter api prisma migrate dev          # creates schema + raw SQL migrations
 pnpm --filter api db:seed                     # reference data, templates, pincodes (~19k rows), fixtures
-pnpm dev                                      # turbo: api (:3000), worker, web (:5173)
+pnpm dev                                      # turbo: api (:3000, runs the queue consumers in-process), web (:5173)
+# optional, to test the split: WORKERS_ENABLED=false on the API, and in another terminal `pnpm --filter @atol/api build && node apps/api/dist/worker.js`
 pnpm --filter api orval                       # regenerates typed web client after API changes
 # mobile: cd apps/mobile && flutter pub get && dart run build_runner build && flutter run --flavor partner -t lib/main_partner.dart
 ```
@@ -194,51 +195,26 @@ Scripts: `pnpm test` (Jest unit), `pnpm test:e2e` (Supertest against Testcontain
 
 ## 5. PM2 ecosystem
 
-```js
-// infra/pm2/ecosystem.config.js
-const cwd = '/srv/atol/current/apps/api';
-const common = {
-  cwd,
-  env_file: '/srv/atol/shared/.env',   // supported by PM2 5.3+; otherwise `node --env-file`
-  interpreter: 'node',
-  node_args: '--enable-source-maps',
-  time: true,
-  merge_logs: true,
-  out_file: '/data/logs/pm2/out.log',
-  error_file: '/data/logs/pm2/err.log',
-  autorestart: true,
-  max_restarts: 10,
-  min_uptime: '20s',
-};
-module.exports = {
-  apps: [
-    {
-      ...common,
-      name: 'atol-api',
-      script: 'dist/main.js',
-      exec_mode: 'cluster',
-      instances: 4,                     // 8 vCPU box; 2 on staging
-      max_memory_restart: '900M',
-      kill_timeout: 15000,              // finish in-flight requests
-      listen_timeout: 20000,
-      wait_ready: true,                 // app sends process.send('ready') after boot
-      env: { NODE_ENV: 'production', PROCESS_ROLE: 'api', PORT: 3000 },
-    },
-    {
-      ...common,
-      name: 'atol-worker',
-      script: 'dist/main.worker.js',
-      exec_mode: 'cluster',
-      instances: 2,
-      max_memory_restart: '1200M',
-      kill_timeout: 30000,              // let BullMQ jobs finish (worker.close())
-      env: { NODE_ENV: 'production', PROCESS_ROLE: 'worker' },
-    },
-  ],
-};
-```
+The real file is `infra/pm2/ecosystem.config.js` (two apps, both cluster mode, env file read with `node --env-file`, logs under `/data/logs/pm2`). Summary:
 
-Notes: the worker app registers job schedulers idempotently at boot; only the processors are scaled. Sockets in cluster mode rely on the Redis adapter; WebSocket transport only (no sticky sessions needed). `pm2 reload` gives zero-downtime reloads for the cluster app; migrations must therefore be **backward compatible** (expand/contract).
+| PM2 app | Script | Instances (prod / staging) | Env set by PM2 | `kill_timeout` |
+|---|---|---|---|---|
+| `atol-api` | `dist/main.js` | 4 / 2 | `PROCESS_ROLE=api`, `WORKERS_ENABLED=false`, `PORT=3000` | 15 s, `wait_ready` (the app sends `process.send('ready')` once it listens) |
+| `atol-worker` | `dist/worker.js` (there is no `main.worker.js`) | 2 / 1 | `PROCESS_ROLE=worker` | 30 s, lets BullMQ finish active jobs |
+
+Which process runs which background job (code: `apps/api/src/worker.module.ts`; the switch is `workersEnabled()` in `modules/messaging/messaging.worker.ts`):
+
+| Queue / job | Runs in | Notes |
+|---|---|---|
+| `messaging` consumer (outbound WhatsApp, push, SMS, email delivery) | worker | |
+| `webhooks` consumer (`WebhookProcessor`: WhatsApp statuses, inbound messages, template and quality events) | worker | the API only verifies the signature, stores the event and enqueues it; realtime hints from the worker reach clients through a headless Socket.IO emitter on the Redis adapter |
+| `analytics` consumer + 15-minute materialized-view refresh scheduler | worker | |
+| `analytics-jobs` consumer + nightly scores (02:00 IST), trend check (02:30 IST) and every scheduled report (one job scheduler per schedule) | worker | |
+| `timers` consumer (escalation, reminders, sweepers: `task-sweep`, `email-tick`, `docs-expiry-tick`, `renewal-tick`, `legacy-tick`) | **API** | handlers are registered by the request-path services, so this consumer stays in `atol-api` until those handlers move; the worker deliberately does not consume it |
+
+`WORKERS_ENABLED` is empty by default: on outside production (so `pnpm dev`, which starts only the API, and the e2e suite run every consumer in the one API process) and off in production. Never set it to true on the API while `atol-worker` runs.
+
+Notes: the worker app registers job schedulers idempotently at boot (several worker instances are safe); only the processors are scaled. Sockets in cluster mode rely on the Redis adapter; WebSocket transport only (no sticky sessions needed). `pm2 reload` gives zero-downtime reloads for the cluster app; migrations must therefore be **backward compatible** (expand/contract). Procedures: `docs/runbooks/`.
 
 ## 6. Nginx (per site)
 
@@ -318,7 +294,7 @@ SSL: aaPanel Let's Encrypt (File or DNS verification), auto-renew 30 days before
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `ci.yml` | PR, push | pnpm install (cached), lint, typecheck, `i18n:check`, `prisma validate`, unit tests, e2e (Postgres/Redis service containers), OpenAPI export + `oasdiff` breaking-change check, orval regeneration diff must be empty, build all, `pnpm audit --prod`, gitleaks; Flutter: `analyze`, `test`, build runner diff check |
+| `ci.yml` | PR, push | pnpm install (cached), lint, typecheck, `i18n:check`, `prisma validate`, unit tests, e2e (Postgres/Redis service containers), OpenAPI export + `oasdiff` breaking-change check, orval regeneration diff must be empty, build all, `pnpm audit --prod --audit-level=high`, gitleaks; Flutter: `analyze`, `test`, build runner diff check |
 | `deploy-staging.yml` | push to `develop` | build api/web, rsync to staging `/srv/atol/releases/$SHA`, `deploy.sh`, smoke test, Slack/WhatsApp notify |
 | `deploy-prod.yml` | tag `vX.Y.Z` on `main` + manual approval (GitHub environment) | same as staging against prod; keeps last 5 releases |
 | `desktop-release.yml` | tag `desktop-vX.Y.Z` | Windows runner builds NSIS installer, signs (OV cert in secrets), uploads installer + `latest.yml` to `/srv/atol/desktop-updates/` |

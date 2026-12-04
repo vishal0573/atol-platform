@@ -98,6 +98,9 @@ export class TimersService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     if (this.config.get('NODE_ENV', { infer: true }) === 'test') return;
+    // The standalone worker loads these services (WhatsApp, reports) but does not own the timer handlers' consumer:
+    // consuming here would run handlers twice per process pair, so only the API process consumes `timers`.
+    if (this.config.get('PROCESS_ROLE', { infer: true }) === 'worker') return;
     this.worker = new Worker(
       TIMERS_QUEUE,
       async (job) => {

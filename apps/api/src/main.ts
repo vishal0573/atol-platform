@@ -13,6 +13,7 @@ async function bootstrap(): Promise<void> {
   const port = app.get<ConfigService<Env, true>>(ConfigService).get('PORT', { infer: true });
   await app.listen(port);
   app.get(Logger).log(`API listening on :${port} (prefix /api/v1)`);
+  process.send?.('ready'); // PM2 wait_ready (infra/pm2/ecosystem.config.js); a no-op outside PM2
 }
 
 void bootstrap();

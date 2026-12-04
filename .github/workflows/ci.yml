@@ -111,6 +111,21 @@ jobs:
             apps/web/e2e/.report
           retention-days: 14
 
+  audit:
+    # Separate job so a newly published advisory flags the run without hiding lint, test and build results.
+    # Production dependencies only; fails on high or critical. Accepted exceptions are listed, with reasons and review
+    # dates, under pnpm.auditConfig.ignoreGhsas in package.json and in the hardening checklist (D-3).
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm audit --prod --audit-level=high
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

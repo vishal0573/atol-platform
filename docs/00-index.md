@@ -41,3 +41,6 @@
 | | [process/06-raid-log.md](process/06-raid-log.md) | Risks, assumptions, issues, dependencies |
 | | [process/07-decision-log.md](process/07-decision-log.md) | Decisions taken |
 | | [process/08-meeting-and-reporting.md](process/08-meeting-and-reporting.md) | Weekly report, reviews, milestone acceptance, change requests |
+
+| | [process/10-security-hardening-checklist.md](process/10-security-hardening-checklist.md) | Go-live hardening checks, gaps found, accepted dependency advisories with review dates |
+| **Runbooks** | [runbooks/README.md](runbooks/README.md) | Ops and developer procedures: [deploy](runbooks/deploy.md), [rollback](runbooks/rollback.md), [backup and restore](runbooks/backup-and-restore.md) (with the restore test), [certificate renewal](runbooks/certificate-renewal.md), [WhatsApp template update](runbooks/whatsapp-template-update.md), [add a branch](runbooks/add-a-branch.md), [alerts for disk, RAM and queues](runbooks/alerts.md) |

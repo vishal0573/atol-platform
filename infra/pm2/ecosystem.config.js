@@ -1,0 +1,53 @@
+// PM2 apps for the ATOL VPS (ADR-007, doc 07 section 5). Start: `pm2 start infra/pm2/ecosystem.config.js`.
+// Release layout: /srv/atol/current -> /srv/atol/releases/<sha>; shared env file /srv/atol/shared/.env (mode 600).
+// Values come from the environment of the deploy user; defaults below match doc 07.
+//   ATOL_API_INSTANCES   API cluster size (4 on production, 2 on staging)
+//   ATOL_WORKER_INSTANCES worker cluster size (2 on production, 1 on staging)
+//   ATOL_ENV_FILE        env file read with `node --env-file` (does not override variables set below)
+//   ATOL_LOG_DIR         PM2 log directory
+const root = process.env.ATOL_ROOT || '/srv/atol/current';
+const envFile = process.env.ATOL_ENV_FILE || '/srv/atol/shared/.env';
+const logDir = process.env.ATOL_LOG_DIR || '/data/logs/pm2';
+
+const common = {
+  cwd: `${root}/apps/api`,
+  interpreter: 'node',
+  node_args: `--enable-source-maps --env-file=${envFile}`,
+  time: true,
+  merge_logs: true,
+  autorestart: true,
+  max_restarts: 10,
+  min_uptime: '20s',
+  exec_mode: 'cluster',
+};
+
+module.exports = {
+  apps: [
+    {
+      ...common,
+      name: 'atol-api',
+      script: 'dist/main.js',
+      instances: Number(process.env.ATOL_API_INSTANCES || 4),
+      max_memory_restart: '900M',
+      kill_timeout: 15000, // let in-flight requests finish
+      listen_timeout: 20000,
+      wait_ready: true, // src/main.ts sends process.send('ready') once the server listens
+      out_file: `${logDir}/api-out.log`,
+      error_file: `${logDir}/api-err.log`,
+      // WORKERS_ENABLED=false: the API serves HTTP and the `timers` consumer only; every other queue consumer and job
+      // scheduler runs in atol-worker. Setting it to true here would run those jobs in both processes.
+      env: { NODE_ENV: 'production', PROCESS_ROLE: 'api', PORT: 3000, WORKERS_ENABLED: 'false' },
+    },
+    {
+      ...common,
+      name: 'atol-worker',
+      script: 'dist/worker.js', // there is no dist/main.worker.js
+      instances: Number(process.env.ATOL_WORKER_INSTANCES || 2),
+      max_memory_restart: '1200M',
+      kill_timeout: 30000, // lets BullMQ finish active jobs (worker.close() on SIGTERM)
+      out_file: `${logDir}/worker-out.log`,
+      error_file: `${logDir}/worker-err.log`,
+      env: { NODE_ENV: 'production', PROCESS_ROLE: 'worker' },
+    },
+  ],
+};

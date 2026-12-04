@@ -33,6 +33,29 @@ describe('env schema: production guards', () => {
     expect(() => validateEnv({ ...prod, SECRETS_ENC_KEY: 'dev-only' })).toThrow(/SECRETS_ENC_KEY/);
   });
 
+  it('requires the secrets key and refuses the .env.example placeholders in production', () => {
+    expect(() => validateEnv({ ...prod, SECRETS_ENC_KEY: undefined })).toThrow(/SECRETS_ENC_KEY/);
+    // the committed examples are base64 of "dev-only-...-change-me"
+    const devKey = Buffer.from('dev-only-32-byte-key-change-me').toString('base64');
+    const devHmac = Buffer.from('dev-only-hmac-key-change-me-32b').toString('base64');
+    expect(() => validateEnv({ ...prod, SECRETS_ENC_KEY: devKey })).toThrow(/placeholder/);
+    expect(() => validateEnv({ ...prod, TOKEN_HMAC_KEY: devHmac })).toThrow(/placeholder/);
+    expect(() => validateEnv({ ...base, TOKEN_HMAC_KEY: devHmac })).not.toThrow();
+  });
+
+  it('needs the previous key id when a previous secrets key is set', () => {
+    expect(() => validateEnv({ ...prod, SECRETS_ENC_KEY_PREVIOUS: 'p'.repeat(44) })).toThrow(
+      /SECRETS_ENC_KEY_PREVIOUS_ID/,
+    );
+    expect(() =>
+      validateEnv({
+        ...prod,
+        SECRETS_ENC_KEY_PREVIOUS: 'p'.repeat(44),
+        SECRETS_ENC_KEY_PREVIOUS_ID: 'k0',
+      }),
+    ).not.toThrow();
+  });
+
   it('refuses a wildcard CORS origin in production only', () => {
     expect(() => validateEnv({ ...prod, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
     expect(() => validateEnv({ ...base, CORS_ORIGINS: '*' })).not.toThrow();

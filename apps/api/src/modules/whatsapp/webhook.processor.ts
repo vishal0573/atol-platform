@@ -9,11 +9,14 @@ import { InboundHandler } from './inbound.handler';
 import { MessageNotFoundYet, StatusHandler } from './status.handler';
 import { SystemEventsHandler } from './system-events.handler';
 import type { WaEvent } from './domain/webhook-payload';
+import { workersEnabled } from '../messaging/messaging.worker';
 import { WEBHOOKS_QUEUE } from './whatsapp.constants';
 
 /**
  * Processes `webhook_events` rows from the `webhooks` queue. Idempotent: PROCESSED rows are skipped and every handler
- * dedupes on the provider message id. It runs in the API process (it pushes realtime events) whenever WHATSAPP_ENABLED.
+ * dedupes on the provider message id. The consumer runs in the worker process (`src/worker.ts`) when WHATSAPP_ENABLED;
+ * the API only verifies, stores and enqueues (WebhookIngestService) and uses `process()` for the admin replay. In
+ * dev/test (WORKERS_ENABLED unset, NODE_ENV not production) the API process consumes the queue itself.
  */
 @Injectable()
 export class WebhookProcessor implements OnApplicationBootstrap, OnModuleDestroy {
@@ -30,7 +33,7 @@ export class WebhookProcessor implements OnApplicationBootstrap, OnModuleDestroy
   ) {}
 
   onApplicationBootstrap(): void {
-    if (!this.cfg.enabled || this.config.get('PROCESS_ROLE', { infer: true }) === 'worker') return;
+    if (!this.cfg.enabled || !workersEnabled(this.config)) return;
     this.worker = new Worker(
       WEBHOOKS_QUEUE,
       async (job) =>

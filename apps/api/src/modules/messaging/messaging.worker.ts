@@ -6,7 +6,11 @@ import type { Env } from '../../config/env.schema';
 import { MessagingService } from './messaging.service';
 import { MESSAGING_QUEUE } from './messaging.types';
 
-/** Workers run in the API process when WORKERS_ENABLED (default on outside production) and in `src/worker.ts`. */
+/**
+ * Where queue consumers and job schedulers run: always in the worker process (`PROCESS_ROLE=worker`, `src/worker.ts`);
+ * in the API process only when WORKERS_ENABLED=true, which defaults to ON outside production (so `pnpm dev` and the e2e
+ * suite need no second process) and OFF in production. Never set it true on the API while a worker is running.
+ */
 export function workersEnabled(config: ConfigService<Env, true>): boolean {
   if (config.get('PROCESS_ROLE', { infer: true }) === 'worker') return true;
   const flag = config.get('WORKERS_ENABLED', { infer: true });

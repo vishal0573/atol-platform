@@ -3,6 +3,14 @@ import { z } from 'zod';
 /** Empty strings in .env mean "unset". */
 const emptyToUndefined = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
 const optStr = z.preprocess(emptyToUndefined, z.string().optional());
+
+/** True for the committed development keys in .env.example (plain or base64 text containing "dev-only" / "change-me"). */
+export function isPlaceholderKey(v: string): boolean {
+  const texts = [v, Buffer.from(v, 'base64').toString('utf8')].map((s) => s.toLowerCase());
+  return texts.some(
+    (s) => s.includes('dev-only') || s.includes('change-me') || s.includes('changeme'),
+  );
+}
 const bool = z.preprocess(
   (v) => (typeof v === 'string' ? ['true', '1', 'yes'].includes(v.toLowerCase()) : v),
   z.boolean(),
@@ -54,6 +62,9 @@ export const envSchema = z
     JWT_SECRET: optStr,
     SECRETS_ENC_KEY: optStr,
     SECRETS_ENC_KEY_ID: z.string().default('k1'),
+    // key rotation: the key that encrypted older secrets, kept for decrypt only until they are re-encrypted
+    SECRETS_ENC_KEY_PREVIOUS: optStr,
+    SECRETS_ENC_KEY_PREVIOUS_ID: optStr,
     TOKEN_HMAC_KEY: z.string().min(16, 'TOKEN_HMAC_KEY must be at least 16 chars'),
     OTP_DEV_BYPASS: optStr,
     LOGIN_MAX_FAILURES: int(5),
@@ -177,13 +188,40 @@ export const envSchema = z
         });
       }
       // key material strength (ATOL-639 hardening): `openssl rand -base64 32` is 44 chars; anything shorter is a weak secret
-      for (const name of ['TOKEN_HMAC_KEY', 'SECRETS_ENC_KEY'] as const) {
+      if (!env.SECRETS_ENC_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SECRETS_ENC_KEY'],
+          message:
+            'production requires SECRETS_ENC_KEY (mailbox and integration secrets are encrypted with it)',
+        });
+      }
+      if (env.SECRETS_ENC_KEY_PREVIOUS && !env.SECRETS_ENC_KEY_PREVIOUS_ID) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SECRETS_ENC_KEY_PREVIOUS_ID'],
+          message: 'set the key id that SECRETS_ENC_KEY_PREVIOUS was used with',
+        });
+      }
+      for (const name of [
+        'TOKEN_HMAC_KEY',
+        'SECRETS_ENC_KEY',
+        'SECRETS_ENC_KEY_PREVIOUS',
+      ] as const) {
         const v = env[name];
         if (v && v.length < 32) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [name],
             message: 'must be at least 32 characters in production (openssl rand -base64 32)',
+          });
+        }
+        if (v && isPlaceholderKey(v)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [name],
+            message:
+              'is the development placeholder from .env.example; generate a real key (openssl rand -base64 32)',
           });
         }
       }
