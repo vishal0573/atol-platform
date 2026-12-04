@@ -67,9 +67,11 @@ describe('Scorecards, league and feedback (e2e)', () => {
 
   describe('scorecard list and detail', () => {
     it('ranks branches for a company viewer and only the own branch for a branch manager', async () => {
-      const all = await get(md, `/scorecards?subjectType=BRANCH&${range()}&pageSize=100`).expect(
-        200,
-      );
+      // filter to this run's branches: the shared e2e database holds branches from many runs, more than one page
+      const all = await get(
+        md,
+        `/scorecards?subjectType=BRANCH&${range()}&q=${fx.sfx}&pageSize=100`,
+      ).expect(200);
       const ids = all.body.data.map((r: { subjectId: string }) => r.subjectId);
       expect(ids).toEqual(expect.arrayContaining([fx.branchA, fx.branchB]));
       const a = all.body.data.find((r: { subjectId: string }) => r.subjectId === fx.branchA);
@@ -78,9 +80,10 @@ describe('Scorecards, league and feedback (e2e)', () => {
       expect(a.score).toBeLessThanOrEqual(100);
       expect(all.body.period.type).toBe('CUSTOM');
 
-      const own = await get(bmA, `/scorecards?subjectType=BRANCH&${range()}&pageSize=100`).expect(
-        200,
-      );
+      const own = await get(
+        bmA,
+        `/scorecards?subjectType=BRANCH&${range()}&q=${fx.sfx}&pageSize=100`,
+      ).expect(200);
       const ownIds = own.body.data.map((r: { subjectId: string }) => r.subjectId);
       expect(ownIds).toContain(fx.branchA);
       expect(ownIds).not.toContain(fx.branchB);

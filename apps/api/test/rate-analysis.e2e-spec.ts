@@ -285,7 +285,9 @@ describe('Rate analysis, drill-down, heatmap, trends, rate import (e2e)', () => 
           where: { userId: mdUser.id, entityId: trendRoute },
         })
       ).params;
-      expect(JSON.stringify(params)).not.toMatch(/paise|\d{5,}/);
+      // no rupee amounts (paise) leak into the notification; the route name carries a random test suffix, so leave it out
+      const { route: _route, ...rest } = params as Record<string, unknown>;
+      expect(JSON.stringify(rest)).not.toMatch(/paise|\d{5,}/);
 
       const list = await get(md, `/analytics/trend-alerts?days=7`).expect(200);
       const a = list.body.data.find((r: { route: { id: string } }) => r.route.id === trendRoute);
