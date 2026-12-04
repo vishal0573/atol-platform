@@ -257,6 +257,17 @@ export class OrgTreeService {
   }
 
   /** Chain for a branch: starts from the Branch Manager's own superiors, with the BM as first step. */
+  /** The chain of an employee the caller may see (same Employee scope as `GET /employees/:id`); else 404 (ATOL-641). */
+  async resolveChainFor(employeeId: string, user: AuthUser) {
+    await this.scope.requireVisible(
+      user,
+      'Employee',
+      (where) => this.prisma.employee.findFirst({ where, select: { id: true } }),
+      { id: employeeId, deletedAt: null },
+    );
+    return this.resolveChain(employeeId);
+  }
+
   async resolveBranchChain(branchId: string, user: AuthUser, at = new Date()) {
     const branch = await this.prisma.branch.findFirst({
       where: { AND: [{ id: branchId }, branchScope(user)] },

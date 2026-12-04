@@ -305,10 +305,36 @@ Pass criteria: p95 within target, error rate under 1%, no queue backlog growth a
 - Input: DTO validation fuzzing, file upload type and size checks, Excel formula injection in imports and exports.
 - Webhooks: signature verification (WhatsApp, Flows), replay protection, rate limiting.
 - OWASP ZAP baseline on staging; `pnpm audit` and Dependabot clean of High/Critical; gitleaks on every PR.
+- How to run the permission and IDOR suite and the ZAP baseline: see "Permission, IDOR and ZAP baseline" below.
 - Server checklist: SSH keys only, UFW, fail2ban, DB and Redis on localhost, backups encrypted, aaPanel port restricted, HTTPS with HSTS.
 - Mobile/desktop: tokens in secure storage, no secrets in bundles, Electron context isolation and no Node integration in renderer.
 - AI privacy: masking verified in logged prompts; no personal data to providers.
 - Run `/security-review` on every PR in the sensitive areas (see 02).
+
+### Permission, IDOR and ZAP baseline (ATOL-641)
+
+**Suite**: `apps/api/test/idor.e2e-spec.ts` (helpers in `apps/api/test/idor/`). Postgres and Redis must be up (`docker compose up -d`); it uses the isolated `atol_e2e` database like every other e2e spec and builds its own two branches (different zones), two partners and their data, so it never relies on "the first row".
+
+```
+cd apps/api
+pnpm exec jest --config test/jest-e2e.json --runInBand test/idor.e2e-spec   # about 3 minutes
+```
+
+- Routes are read from controller metadata at runtime (`test/idor/routes.ts`), nothing is listed by hand. The first test fails when a route has no access metadata, when a route with path parameters has no entry in `test/idor/expectations.ts`, when an `@Public()` route has no entry in `test/idor/public-routes.ts`, or when an entry no longer matches a route.
+- Per `:id` route: an out-of-scope staff user gets 404 (never 403 or 200) and the database is unchanged; a partner session gets 403/404; a foreign child under the caller's own parent (for example another client's contact) is 404; the in-scope caller really reaches the record (positive control). Everywhere: anonymous is 401, a user without the permission is 403, staff and partner tokens do not cross. Public routes reject random tokens, bad signatures and missing API keys.
+- Confidential fields (client rate, margin, outstanding) are scanned for in detail responses of roles without the group, and in partner responses.
+- Adding a route: add its entry (`scoped` unless the data is not branch-owned by design; a `shared` entry needs a written reason). A body is needed for write routes so the request passes validation and reaches the scope check.
+- The local Docker port relay sometimes drops connections (P1001, ECONNRESET): the suite retries; rerun if it still reports a 500.
+
+**ZAP baseline** (passive scan, no attack traffic): `infra/security/zap-baseline.sh` runs `ghcr.io/zaproxy/zaproxy:stable` in Docker against a running API and, optionally, the built web app. Rules and justified ignores are in `.zap/rules.tsv`.
+
+```
+# API on port 3100 (production-like headers need NODE_ENV=production), web build served by vite preview
+pnpm --filter @atol/web build && pnpm --filter @atol/web exec vite preview --port 4173 --host 0.0.0.0
+OUT_DIR=/path/outside/repo API_URL=http://host.docker.internal:3100 WEB_URL=http://host.docker.internal:4173   infra/security/zap-baseline.sh
+```
+
+Reports (HTML, MD, JSON) go to `OUT_DIR`, which must be outside the repository. The release gate is "no High alert"; Medium and Low findings are triaged in the report notes.
 
 ## 10. Release checklist
 

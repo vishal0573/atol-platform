@@ -396,8 +396,8 @@ export class OrgController {
   @Get('escalation-chain/:employeeId')
   @RequirePermissions('org.view')
   @ApiOperation({ summary: 'Resolved escalation chain with skipped (off/vacant) levels' })
-  chain(@UuidParam('employeeId') employeeId: string) {
-    return this.tree.resolveChain(employeeId);
+  chain(@UuidParam('employeeId') employeeId: string, @CurrentUser() user: AuthUser) {
+    return this.tree.resolveChainFor(employeeId, user);
   }
 
   @Get('branches/:branchId/escalation-chain')

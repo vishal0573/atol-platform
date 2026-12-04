@@ -14,6 +14,7 @@ import type {
   SummaryQueryDto,
 } from './dto/rate-analysis.dto';
 import { MonthAvg, findExceptions, seasonal } from './domain/stats';
+import { assertImportBatchVisible } from '../imports/import-access';
 
 type Row = Record<string, unknown>;
 const RULE = { branch: 'branch_id' };
@@ -270,12 +271,20 @@ export class RateAnalysisService {
   }
 
   /** Unresolved rows of a historical import, read from the batch summary (route, vehicle type, branch and vendor). */
-  async unresolved(batchId: string) {
+  async unresolved(batchId: string, user: AuthUser) {
     const batch = await this.prisma.importBatch.findFirst({
       where: { id: batchId, type: 'RATES' },
-      select: { id: true, status: true, totalRows: true, errorRows: true, summary: true },
+      select: {
+        id: true,
+        status: true,
+        totalRows: true,
+        errorRows: true,
+        summary: true,
+        uploadedById: true,
+      },
     });
     if (!batch) throw new AppException('NOT_FOUND');
+    await assertImportBatchVisible(this.prisma, user, batch.uploadedById);
     const s = (batch.summary ?? {}) as {
       errors?: { row: number; column?: string; code: string; params?: Record<string, unknown> }[];
       warnings?: { row: number; column?: string; code: string; params?: Record<string, unknown> }[];

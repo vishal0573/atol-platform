@@ -579,11 +579,47 @@ export class ScorecardsService {
     if (ids && !ids.includes(id)) throw new AppException('NOT_FOUND');
   }
 
+  /**
+   * Broker scorecards follow the data scope (doc 03 section 4.4: "Y (branch)"): a vendor is in a branch's scope when it
+   * was onboarded there or has dealt with the branch (requirement recipient, quote or placed rate), the same test as
+   * the inactive-brokers list. `visibleIds` stays open for vendors because the league table ranks them company-wide;
+   * a by-id read or refresh must not (ATOL-641).
+   */
+  private async assertVendorInScope(
+    user: AuthUser,
+    subject: SubjectType,
+    id: string,
+  ): Promise<void> {
+    if (subject !== 'VENDOR' || user.type !== 'STAFF' || user.scope.company) return;
+    const ids = user.scope.branchIds;
+    if (ids.length) {
+      const hit = await this.prisma.$queryRaw<{ ok: number }[]>(Prisma.sql`
+        SELECT 1 AS ok FROM vendors v
+        WHERE v.id = ${id}::uuid AND (
+          v.onboarding_branch_id = ANY(${ids}::uuid[])
+          OR EXISTS (SELECT 1 FROM rate_history h WHERE h.vendor_id = v.id AND h.branch_id = ANY(${ids}::uuid[]))
+          OR EXISTS (
+            SELECT 1 FROM requirement_recipients rr
+            LEFT JOIN placements p ON p.id = rr.placement_id
+            LEFT JOIN enquiries e ON e.id = rr.enquiry_id
+            WHERE rr.vendor_id = v.id AND (p.branch_id = ANY(${ids}::uuid[]) OR e.branch_id = ANY(${ids}::uuid[])))
+          OR EXISTS (
+            SELECT 1 FROM quotes q
+            LEFT JOIN placements p ON p.id = q.placement_id
+            LEFT JOIN enquiries e ON e.id = q.enquiry_id
+            WHERE q.vendor_id = v.id AND (p.branch_id = ANY(${ids}::uuid[]) OR e.branch_id = ANY(${ids}::uuid[]))))
+        LIMIT 1`);
+      if (hit.length) return;
+    }
+    throw new AppException('NOT_FOUND');
+  }
+
   /** One scorecard with its trend (the stored periods up to it, newest first). */
   async detail(user: AuthUser, subject: SubjectType, id: string, q: ScorecardDetailQueryDto) {
     if (user.type === 'VENDOR' && !(subject === 'VENDOR' && id === user.vendorId))
       throw new AppException('NOT_FOUND');
     this.assertVisible(await this.visibleIds(user, subject), id);
+    await this.assertVendorInScope(user, subject, id);
     const exists =
       subject === 'BRANCH'
         ? await this.prisma.branch.findUnique({ where: { id }, select: { id: true } })
@@ -698,6 +734,7 @@ export class ScorecardsService {
   /** On-demand recompute of one entity (US-M10-08.2): once a minute per user, and the stored snapshot is updated. */
   async refreshOne(user: AuthUser, subject: SubjectType, id: string, q: ScorePeriodDto) {
     this.assertVisible(await this.visibleIds(user, subject), id);
+    await this.assertVendorInScope(user, subject, id);
     const ok = await this.redis.cache
       .set(`scores:refresh:${user.id}`, '1', 'EX', 60, 'NX')
       .catch(() => 'OK');

@@ -551,6 +551,10 @@ export class QuotesService {
   async withdrawAsStaff(id: string, user: AuthUser, reason?: string) {
     const q = await this.prisma.quote.findUnique({ where: { id } });
     if (!q) throw new AppException('NOT_FOUND');
+    // the requirement must be inside the caller's scope: out of scope is a 404, same as `select` (ATOL-641)
+    const target = await this.ctx.fromQuote(q, { requireOpen: false });
+    if (target.kind === 'placement') await this.placements.loadVisible(user, target.id);
+    else await this.enquiries.loadVisible(user, target.id);
     return this.withdraw(q, this.staffActor(user), reason);
   }
 

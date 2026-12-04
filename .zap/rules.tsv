@@ -1,0 +1,5 @@
+# OWASP ZAP baseline rules (ATOL-641). Format: <rule id> <TAB> <IGNORE|WARN|FAIL> <TAB> <note>
+# Rules not listed keep the baseline default (WARN). The release gate (infra/security/zap-baseline.sh) fails on any High alert.
+# Only rules that cannot apply here are ignored, each with its reason. Anything real stays visible in the report.
+10096	IGNORE	(Timestamp Disclosure - Unix) matches numeric constants inside third-party bundles (hash and PRNG constants in the minified React / Ant Design / ECharts code), never a server timestamp; the API sends no such values in headers or HTML.
+10027	IGNORE	(Information Disclosure - Suspicious Comments) matches licence text ("HATSOEVER ... LOSS OF USE") kept by the minifier in third-party code; our own source ships no comments in the build.

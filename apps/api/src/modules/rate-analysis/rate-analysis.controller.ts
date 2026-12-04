@@ -46,7 +46,7 @@ export class RateAnalysisController {
     summary:
       'Rows of a historical rate import whose route, vehicle type, branch or vendor did not resolve',
   })
-  unresolved(@Param('batchId', ParseUUIDPipe) batchId: string) {
-    return this.svc.unresolved(batchId);
+  unresolved(@Param('batchId', ParseUUIDPipe) batchId: string, @CurrentUser() user: AuthUser) {
+    return this.svc.unresolved(batchId, user);
   }
 }

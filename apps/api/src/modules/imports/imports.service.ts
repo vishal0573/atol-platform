@@ -29,6 +29,7 @@ import { quotesImporter } from '../quotes/quotes.importer';
 import { ratesImporter } from '../rate-analysis/rates.importer';
 import { routesImporter } from './importers/routes.importer';
 import { vehicleTypesImporter } from './importers/vehicle-types.importer';
+import { assertImportBatchVisible, importBatchScope } from './import-access';
 
 type Lang = 'en' | 'hi';
 
@@ -384,12 +385,13 @@ export class ImportsService {
   }
 
   // ------------------------------------------------------------------ read
-  private async load(id: string) {
+  private async load(id: string, user: AuthUser) {
     const b = await this.prisma.importBatch.findUnique({
       where: { id },
       include: { file: { select: { fileName: true, sha256: true } } },
     });
     if (!b) throw new AppException('NOT_FOUND');
+    await assertImportBatchVisible(this.prisma, user, b.uploadedById);
     return b;
   }
 
@@ -400,7 +402,7 @@ export class ImportsService {
   }
 
   async view(id: string, user: AuthUser) {
-    const b = await this.load(id);
+    const b = await this.load(id, user);
     const imp = this.impOfBatch(b.type);
     if (!user.permissions.has(imp.permission)) throw new AppException('NOT_FOUND');
     const lang: Lang = user.language;
@@ -444,6 +446,7 @@ export class ImportsService {
     const where: Prisma.ImportBatchWhereInput = {
       type: wanted ? (allowed.includes(wanted) ? wanted : '__none__') : { in: allowed },
       ...(q.status ? { status: q.status } : {}),
+      ...importBatchScope(user),
     };
     const orderBy = parseSort(q.sort, ['createdAt', 'status'], [{ createdAt: 'desc' }]);
     const [rows, total] = await this.prisma.$transaction([
@@ -479,7 +482,7 @@ export class ImportsService {
   }
 
   async errorFile(id: string, user: AuthUser) {
-    const b = await this.load(id);
+    const b = await this.load(id, user);
     const imp = this.impOfBatch(b.type);
     if (!user.permissions.has(imp.permission) || !b.errorFileId)
       throw new AppException('NOT_FOUND');
@@ -490,7 +493,7 @@ export class ImportsService {
   // ------------------------------------------------------------------ approve / reject
   /** Approve = one transaction for every row, the audit trail and the batch status (US-M15-02). */
   async approve(id: string, dto: ApproveImportDto, user: AuthUser) {
-    const batch = await this.load(id);
+    const batch = await this.load(id, user);
     const imp = this.impOfBatch(batch.type);
     if (!user.permissions.has(imp.permission)) throw new AppException('NOT_FOUND');
     if (batch.errorRows > 0)
@@ -598,7 +601,7 @@ export class ImportsService {
   }
 
   async reject(id: string, user: AuthUser) {
-    const batch = await this.load(id);
+    const batch = await this.load(id, user);
     const imp = this.impOfBatch(batch.type);
     if (!user.permissions.has(imp.permission)) throw new AppException('NOT_FOUND');
     const claim = await this.prisma.importBatch.updateMany({
