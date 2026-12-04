@@ -16,4 +16,7 @@ async function bootstrap(): Promise<void> {
   process.send?.('ready'); // PM2 wait_ready (infra/pm2/ecosystem.config.js); a no-op outside PM2
 }
 
-void bootstrap();
+bootstrap().catch((err: unknown) => {
+  console.error('API failed to start:', err instanceof Error ? err.message : err);
+  process.exit(1);
+});

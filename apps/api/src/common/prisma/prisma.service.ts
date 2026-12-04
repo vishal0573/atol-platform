@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import { AuditedClient, createAuditedClient } from '../audit/audit.extension';
 import type { Env } from '../../config/env.schema';
+import { connectWithRetry } from './connect-with-retry';
 
 /**
  * Raw Prisma client (system access, no audit capture). Application code that changes audited entities should
@@ -14,13 +15,20 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private readonly logger = new Logger(PrismaService.name);
   readonly audited: AuditedClient;
 
-  constructor(config: ConfigService<Env, true>, cls: ClsService) {
+  constructor(
+    private readonly config: ConfigService<Env, true>,
+    cls: ClsService,
+  ) {
     super({ datasourceUrl: config.get('DATABASE_URL', { infer: true }) });
     this.audited = createAuditedClient(this, cls);
   }
 
   async onModuleInit(): Promise<void> {
-    await this.$connect();
+    await connectWithRetry(() => this.$connect(), {
+      maxAttempts: this.config.get('DB_CONNECT_MAX_ATTEMPTS', { infer: true }) ?? 12,
+      maxDelayMs: this.config.get('DB_CONNECT_MAX_DELAY_MS', { infer: true }) ?? 15_000,
+      log: (m) => this.logger.warn(m),
+    });
     this.logger.log('Database connected');
   }
 

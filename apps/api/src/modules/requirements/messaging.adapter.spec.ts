@@ -1,20 +1,36 @@
 import type { PrismaService } from '../../common/prisma/prisma.service';
 import type { MessagingService } from '../messaging/messaging.service';
+import { FIRST_WAVE_PRIORITY, TAIL_PRIORITY } from '../messaging/messaging.types';
 import { RequirementMessagingAdapter } from './messaging.adapter';
 
-const recipient = (i: number) => ({
+const recipient = (i: number, over: Record<string, unknown> = {}) => ({
   id: `r${i}`,
   kind: 'VENDOR',
+  channel: 'WHATSAPP',
   employeeId: null,
-  vendor: { language: 'EN', vendorContacts: [{ id: `c${i}` }] },
+  vendor: { language: 'EN', vendorContacts: [{ id: `c${i}`, users: null }] },
+  ...over,
 });
+const withApp = (i: number, devices: unknown[]) =>
+  recipient(i, {
+    channel: 'PUSH',
+    vendor: { language: 'EN', vendorContacts: [{ id: `c${i}`, users: { devices } }] },
+  });
 
 describe('RequirementMessagingAdapter', () => {
-  const build = (rows: unknown[], enqueueMany: jest.Mock) => {
+  const build = (
+    rows: unknown[],
+    enqueueMany: jest.Mock,
+    env: Record<string, unknown> = { PUSH_ENABLED: true, MESSAGING_FIRST_WAVE: 20 },
+  ) => {
     const prisma = {
       requirementRecipient: { findMany: jest.fn().mockResolvedValue(rows) },
     } as unknown as PrismaService;
-    return new RequirementMessagingAdapter(prisma, { enqueueMany } as unknown as MessagingService);
+    return new RequirementMessagingAdapter(
+      prisma,
+      { enqueueMany } as unknown as MessagingService,
+      { get: (k: string) => env[k] } as never,
+    );
   };
   const msg = {
     kind: 'PLACEMENT',
@@ -68,5 +84,46 @@ describe('RequirementMessagingAdapter', () => {
     await expect(
       build([recipient(1)], enqueueMany).enqueueRequirement(msg),
     ).resolves.toBeUndefined();
+  });
+
+  describe('vendor channel (stored recipient channel)', () => {
+    const channelsOf = async (rows: unknown[], env?: Record<string, unknown>) => {
+      const enqueueMany = jest.fn().mockResolvedValue([]);
+      await build(rows, enqueueMany, env).enqueueRequirement(msg);
+      return (enqueueMany.mock.calls[0][0] as { channel: string }[]).map((i) => i.channel);
+    };
+
+    it('uses PUSH for a PUSH recipient whose contact has an app user with a device token', async () => {
+      expect(await channelsOf([withApp(1, [{ id: 'd1' }])])).toEqual(['PUSH']);
+    });
+
+    it('falls back to WhatsApp when there is no device token, push is off, or the row says WhatsApp', async () => {
+      expect(await channelsOf([withApp(1, [])])).toEqual(['WHATSAPP']);
+      expect(
+        await channelsOf([withApp(1, [{ id: 'd1' }])], {
+          PUSH_ENABLED: false,
+          MESSAGING_FIRST_WAVE: 20,
+        }),
+      ).toEqual(['WHATSAPP']);
+      expect(await channelsOf([{ ...withApp(1, [{ id: 'd1' }]), channel: 'WHATSAPP' }])).toEqual([
+        'WHATSAPP',
+      ]);
+      expect(await channelsOf([recipient(1, { channel: null })])).toEqual(['WHATSAPP']);
+    });
+  });
+
+  describe('first wave priority (D-LT-9)', () => {
+    it('queues the first N recipients ahead of the tail', async () => {
+      const enqueueMany = jest.fn().mockResolvedValue([]);
+      await build(
+        Array.from({ length: 30 }, (_, i) => recipient(i)),
+        enqueueMany,
+        { PUSH_ENABLED: false, MESSAGING_FIRST_WAVE: 5 },
+      ).enqueueRequirement(msg);
+      const p = (enqueueMany.mock.calls[0][0] as { priority: number }[]).map((i) => i.priority);
+      expect(p.slice(0, 5)).toEqual(Array(5).fill(FIRST_WAVE_PRIORITY));
+      expect(p.slice(5)).toEqual(Array(25).fill(TAIL_PRIORITY));
+      expect(FIRST_WAVE_PRIORITY).toBeLessThan(TAIL_PRIORITY);
+    });
   });
 });

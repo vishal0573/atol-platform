@@ -8,6 +8,7 @@ import { MESSAGING_QUEUE } from './messaging.types';
 import { LogProvider } from './providers/log.provider';
 import { ProviderRegistry } from './providers/provider.registry';
 import { FcmProvider, SmsProvider } from './providers/stub.providers';
+import { PushFallbackService } from './push-fallback.service';
 import { SmsFallbackService } from './sms-fallback.service';
 import { SmsWebhookController } from './sms-webhook.controller';
 
@@ -17,6 +18,7 @@ import { SmsWebhookController } from './sms-webhook.controller';
   controllers: [SmsWebhookController],
   providers: [
     SmsFallbackService,
+    PushFallbackService,
     MessagingService,
     MessagingWorker,
     ProviderRegistry,

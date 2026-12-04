@@ -1,7 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { MessagingService } from '../messaging/messaging.service';
-import type { EnqueueMessageInput } from '../messaging/messaging.types';
+import {
+  FIRST_WAVE_PRIORITY,
+  TAIL_PRIORITY,
+  type EnqueueMessageInput,
+} from '../messaging/messaging.types';
+import type { Env } from '../../config/env.schema';
 import type { MessagingPort, RequirementMessage } from './ports';
 
 const TEMPLATE: Record<RequirementMessage['reason'], string> = {
@@ -14,8 +20,14 @@ const TEMPLATE: Record<RequirementMessage['reason'], string> = {
 
 /**
  * Binds the requirements MessagingPort to the messaging queue (M08). One message per stored recipient row and
- * version, so a repeat call never double-sends. Vendors get WhatsApp to their primary contact, staff get push;
- * branch rows are reached through realtime rooms, not messages. Vendor payloads never carry rates or the client.
+ * version, so a repeat call never double-sends. Vendors go to their primary contact on the channel stored on the
+ * recipient row: PUSH when it says PUSH, push is live and the contact has a signed-in app user with a device token,
+ * otherwise WhatsApp (a push that later fails is re-sent by WhatsApp, `PushFallbackService`). Staff get push; branch
+ * rows are reached through realtime rooms, not messages. Vendor payloads never carry rates or the client.
+ *
+ * Fairness (D-LT-9): the first `MESSAGING_FIRST_WAVE` recipients of a fan-out (best rank first) are queued at
+ * `FIRST_WAVE_PRIORITY`, the rest at `TAIL_PRIORITY`, so a new requirement's first messages never wait behind the long
+ * tail of an older fan-out; the 70/s limiter is unchanged.
  */
 @Injectable()
 export class RequirementMessagingAdapter implements MessagingPort {
@@ -24,11 +36,13 @@ export class RequirementMessagingAdapter implements MessagingPort {
   constructor(
     private readonly prisma: PrismaService,
     private readonly messaging: MessagingService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   async enqueueRequirement(m: RequirementMessage): Promise<void> {
     const rows = await this.prisma.requirementRecipient.findMany({
       where: { id: { in: m.recipientIds }, deliveryStatus: { not: 'SUPPRESSED' } },
+      orderBy: [{ rank: 'asc' }, { createdAt: 'asc' }],
       include: {
         vendor: {
           select: {
@@ -37,7 +51,18 @@ export class RequirementMessagingAdapter implements MessagingPort {
               where: { isActive: true },
               orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
               take: 1,
-              select: { id: true },
+              select: {
+                id: true,
+                users: {
+                  select: {
+                    devices: {
+                      where: { revokedAt: null, fcmToken: { not: null } },
+                      take: 1,
+                      select: { id: true },
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -51,13 +76,19 @@ export class RequirementMessagingAdapter implements MessagingPort {
       requirementId: m.requirementId,
     };
     const inputs: EnqueueMessageInput[] = [];
+    const pushLive = this.config.get('PUSH_ENABLED', { infer: true });
+    const firstWave = this.config.get('MESSAGING_FIRST_WAVE', { infer: true });
     for (const r of rows) {
       const key = `req:${r.id}:v${m.version}:${m.reason}`;
+      const priority = inputs.length < firstWave ? FIRST_WAVE_PRIORITY : TAIL_PRIORITY;
       if (r.kind === 'VENDOR' && r.vendor?.vendorContacts[0]) {
+        const contact = r.vendor.vendorContacts[0];
+        const push = r.channel === 'PUSH' && pushLive && !!contact.users?.devices.length;
         inputs.push({
-          channel: 'WHATSAPP',
+          channel: push ? 'PUSH' : 'WHATSAPP',
+          priority,
           idempotencyKey: key,
-          recipient: { vendorContactId: r.vendor.vendorContacts[0].id },
+          recipient: { vendorContactId: contact.id },
           templateCode: TEMPLATE[m.reason],
           language: r.vendor.language,
           payload,
@@ -67,6 +98,7 @@ export class RequirementMessagingAdapter implements MessagingPort {
       } else if (r.kind === 'EMPLOYEE' && r.employeeId) {
         inputs.push({
           channel: 'PUSH',
+          priority,
           idempotencyKey: key,
           recipient: { employeeId: r.employeeId },
           templateCode: TEMPLATE[m.reason],

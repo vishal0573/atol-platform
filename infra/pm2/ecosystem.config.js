@@ -16,8 +16,12 @@ const common = {
   time: true,
   merge_logs: true,
   autorestart: true,
-  max_restarts: 10,
-  min_uptime: '20s',
+  // Crash loop (e.g. database or Redis down at start): restart after 1 s, doubling up to ~15 s, back to 1 s once the
+  // process has stayed up 30 s. max_restarts counts only restarts of a process that died before min_uptime; with the
+  // backoff cap, 1000 of them is hours of retrying, so the app is not left permanently "errored" by a long outage.
+  exp_backoff_restart_delay: 1000,
+  min_uptime: '30s',
+  max_restarts: 1000,
   exec_mode: 'cluster',
 };
 

@@ -54,11 +54,11 @@ export class MessagingService {
     this.queue.on('error', (err) => this.logger.warn(`messaging queue error: ${err.message}`));
   }
 
-  private failureHook?: (messageId: string) => Promise<void>;
+  private readonly failureHooks: ((messageId: string) => Promise<void>)[] = [];
 
-  /** Called once when a message ends FAILED after its last attempt (the SMS fallback registers here, ATOL-622). */
+  /** Called once when a message ends FAILED after its last attempt (the SMS and push fallbacks register here). */
   onFinalFailure(fn: (messageId: string) => Promise<void>): void {
-    this.failureHook = fn;
+    this.failureHooks.push(fn);
   }
 
   get maxAttempts(): number {
@@ -71,7 +71,8 @@ export class MessagingService {
       select: { id: true, status: true },
     });
     if (existing) {
-      if (existing.status === 'QUEUED') await this.addJob(existing.id, input.delayMs);
+      if (existing.status === 'QUEUED')
+        await this.addJob(existing.id, input.delayMs, undefined, input.priority);
       return { messageId: existing.id, status: existing.status, duplicate: true };
     }
     const { address, language, contactConsent, contactOptedOut, branchId } =
@@ -120,7 +121,7 @@ export class MessagingService {
       }
       throw e;
     }
-    if (!suppressed) await this.addJob(row.id, input.delayMs);
+    if (!suppressed) await this.addJob(row.id, input.delayMs, undefined, input.priority);
     return { messageId: row.id, status: row.status, duplicate: false };
   }
 
@@ -133,10 +134,11 @@ export class MessagingService {
     if (r.count) await this.addJob(messageId, undefined, `r${Date.now()}`);
   }
 
-  private jobOptions(messageId: string, delayMs?: number, tag?: string) {
+  private jobOptions(messageId: string, delayMs?: number, tag?: string, priority?: number) {
     return {
       jobId: tag ? `msg_${messageId}_${tag}` : `msg_${messageId}`,
       delay: delayMs,
+      ...(priority ? { priority } : {}),
       attempts: this.maxAttempts,
       backoff: {
         type: 'exponential' as const,
@@ -149,23 +151,34 @@ export class MessagingService {
   }
 
   /** Redis down must not lose the message: the row stays QUEUED (a sweeper / retry endpoint can re-add it). */
-  private async addJob(messageId: string, delayMs?: number, tag?: string): Promise<void> {
+  private async addJob(
+    messageId: string,
+    delayMs?: number,
+    tag?: string,
+    priority?: number,
+  ): Promise<void> {
     try {
-      await this.queue.add(SEND_JOB, { messageId }, this.jobOptions(messageId, delayMs, tag));
+      await this.queue.add(
+        SEND_JOB,
+        { messageId },
+        this.jobOptions(messageId, delayMs, tag, priority),
+      );
     } catch (e) {
       this.logger.error(`Could not queue message ${messageId}: ${(e as Error).message}`);
     }
   }
 
   /** Same as `addJob` for many messages: one round trip to Redis (ATOL-702). */
-  private async addJobs(jobs: { messageId: string; delayMs?: number }[]): Promise<void> {
+  private async addJobs(
+    jobs: { messageId: string; delayMs?: number; priority?: number }[],
+  ): Promise<void> {
     if (!jobs.length) return;
     try {
       await this.queue.addBulk(
         jobs.map((j) => ({
           name: SEND_JOB,
           data: { messageId: j.messageId },
-          opts: this.jobOptions(j.messageId, j.delayMs),
+          opts: this.jobOptions(j.messageId, j.delayMs, undefined, j.priority),
         })),
       );
     } catch (e) {
@@ -193,7 +206,7 @@ export class MessagingService {
       select: { id: true, status: true, idempotencyKey: true },
     });
     const known = new Map(existing.map((m) => [m.idempotencyKey, m]));
-    const jobs: { messageId: string; delayMs?: number }[] = [];
+    const jobs: { messageId: string; delayMs?: number; priority?: number }[] = [];
     const todo: number[] = [];
     for (const [key, ix] of firstOf) {
       const m = known.get(key);
@@ -202,7 +215,12 @@ export class MessagingService {
         continue;
       }
       results[ix] = { messageId: m.id, status: m.status, duplicate: true };
-      if (m.status === 'QUEUED') jobs.push({ messageId: m.id, delayMs: inputs[ix]?.delayMs });
+      if (m.status === 'QUEUED')
+        jobs.push({
+          messageId: m.id,
+          delayMs: inputs[ix]?.delayMs,
+          priority: inputs[ix]?.priority,
+        });
     }
 
     if (todo.length) {
@@ -265,7 +283,12 @@ export class MessagingService {
           const m = fresh ?? raced.get(key);
           if (!m) continue;
           results[ix] = { messageId: m.id, status: m.status, duplicate: !fresh };
-          if (fresh && !suppressed) jobs.push({ messageId: m.id, delayMs: inputs[ix]?.delayMs });
+          if (fresh && !suppressed)
+            jobs.push({
+              messageId: m.id,
+              delayMs: inputs[ix]?.delayMs,
+              priority: inputs[ix]?.priority,
+            });
         }
       }
     }
@@ -585,10 +608,11 @@ export class MessagingService {
           ...(failed ? { status: 'FAILED', failedAt: new Date() } : {}),
         },
       });
-      if (failed && this.failureHook)
-        await this.failureHook(msg.id).catch((err) =>
-          this.logger.warn(`failure hook for ${msg.id}: ${String(err)}`),
-        );
+      if (failed)
+        for (const hook of this.failureHooks)
+          await hook(msg.id).catch((err) =>
+            this.logger.warn(`failure hook for ${msg.id}: ${String(err)}`),
+          );
       if (!retryable) throw new UnrecoverableError((e as Error).message);
       throw e;
     }

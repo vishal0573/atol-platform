@@ -1,6 +1,7 @@
-import { Global, Injectable, Module, OnModuleDestroy } from '@nestjs/common';
+import { Global, Injectable, Logger, Module, OnModuleDestroy } from '@nestjs/common';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { Server } from 'socket.io';
+import { createPubSubClient } from './common/redis/pubsub-client';
 import { RedisService } from './common/redis/redis.service';
 import { RealtimeService } from './modules/realtime/realtime.service';
 
@@ -12,14 +13,13 @@ import { RealtimeService } from './modules/realtime/realtime.service';
 @Injectable()
 class HeadlessRealtime implements OnModuleDestroy {
   private readonly io = new Server();
-  private readonly clients: { quit(): Promise<unknown>; on(e: string, f: () => void): unknown }[] =
-    [];
+  private readonly clients: { quit(): Promise<unknown> }[] = [];
 
   constructor(redis: RedisService, realtime: RealtimeService) {
-    const pub = redis.client.duplicate();
-    const sub = redis.client.duplicate();
-    pub.on('error', () => undefined);
-    sub.on('error', () => undefined);
+    const logger = new Logger('WorkerRealtime');
+    const warn = (m: string) => logger.warn(m);
+    const pub = createPubSubClient(redis.client, 'pub', warn);
+    const sub = createPubSubClient(redis.client, 'sub', warn);
     this.clients.push(pub, sub);
     this.io.adapter(createAdapter(pub, sub));
     realtime.attach(this.io.of('/live'));

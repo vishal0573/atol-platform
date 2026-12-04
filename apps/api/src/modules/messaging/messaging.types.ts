@@ -3,6 +3,10 @@ import type { Language } from '@prisma/client';
 export const MESSAGING_QUEUE = 'messaging';
 export const SEND_JOB = 'send';
 
+/** Send priorities of a requirement fan-out (D-LT-9): first wave jumps the long tail of older fan-outs. */
+export const FIRST_WAVE_PRIORITY = 1;
+export const TAIL_PRIORITY = 10;
+
 /** Channels the queue sends on (ATOL-321). */
 export type MessageChannel = 'PUSH' | 'WHATSAPP' | 'SMS';
 
@@ -30,6 +34,11 @@ export interface EnqueueMessageInput {
   /** Branch the cost is charged to; derived from the entity or recipient when omitted. */
   branchId?: string;
   delayMs?: number;
+  /**
+   * BullMQ send priority, 1 (first) to 2,097,152; lower goes first. Omitted = ahead of every prioritised job, which is
+   * where one-off messages (OTP, replies) belong. Requirement fan-outs use `FIRST_WAVE_PRIORITY` / `TAIL_PRIORITY`.
+   */
+  priority?: number;
   createdBy?: string;
 }
 

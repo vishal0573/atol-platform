@@ -16,4 +16,7 @@ async function bootstrap(): Promise<void> {
   app.get(Logger).log('worker started');
 }
 
-void bootstrap();
+bootstrap().catch((err: unknown) => {
+  console.error('worker failed to start:', err instanceof Error ? err.message : err);
+  process.exit(1);
+});
