@@ -98,13 +98,17 @@ describe('partner vehicle verification', () => {
     await waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(calls));
   });
 
-  it('the pending filter hides verified vehicles', async () => {
+  it('the pending filter asks the server for unverified vehicles', async () => {
     as(['vendors.view']);
     renderWithProviders(<VehiclesTab />);
     await screen.findByText('MH12AB2222');
     await userEvent.click(screen.getByRole('combobox', { name: 'Verification' }));
     await userEvent.click(await screen.findByTitle('Pending verification'));
-    await waitFor(() => expect(screen.queryByText('MH12AB2222')).toBeNull());
-    expect(screen.getByText('MH12AB1111')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith(
+        '/vehicles',
+        expect.objectContaining({ params: expect.objectContaining({ verified: 'false' }) }),
+      ),
+    );
   });
 });

@@ -68,6 +68,7 @@ export class VehiclesService {
     if (q.status) and.push({ status: q.status });
     if (q.vehicleTypeId) and.push({ vehicleTypeId: q.vehicleTypeId });
     if (q.isActive !== undefined) and.push({ isActive: q.isActive });
+    if (q.verified !== undefined) and.push({ verifiedAt: q.verified ? { not: null } : null });
     const where = await this.scope.scoped<Prisma.VehicleWhereInput>(user, 'Vehicle', { AND: and });
     const orderBy = parseSort(q.sort, ['regNo', 'createdAt', 'status'], [{ regNo: 'asc' }]);
     const [rows, total] = await this.prisma.$transaction([

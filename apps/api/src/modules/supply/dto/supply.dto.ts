@@ -365,6 +365,12 @@ export class VehicleListQueryDto extends PageQueryDto {
   @Transform(bool)
   @IsBoolean()
   isActive?: boolean;
+
+  /** `false` lists partner-added vehicles still waiting for staff verification (D-93). */
+  @IsOptional()
+  @Transform(bool)
+  @IsBoolean()
+  verified?: boolean;
 }
 
 export class CreateDriverDto {

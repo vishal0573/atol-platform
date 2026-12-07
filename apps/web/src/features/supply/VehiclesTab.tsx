@@ -31,22 +31,25 @@ export default function VehiclesTab() {
   const { t } = useTranslation();
   const canCreate = usePermission('vendors.create');
   const canManage = usePermission('vendors.manage');
-  const list = useListParams(['regNo', 'vehicleTypeId', 'isOwnFleet', 'status', 'isActive']);
+  const list = useListParams([
+    'regNo',
+    'vehicleTypeId',
+    'isOwnFleet',
+    'status',
+    'isActive',
+    'verified',
+  ]);
   const query = useSupplyList<VehicleRow>('/vehicles', {
     page: list.page,
     pageSize: list.pageSize,
     ...list.values,
   });
   const [drawer, setDrawer] = useState<{ editing: VehicleRow | null } | null>(null);
-  // The API has no verification filter, so "pending only" filters the loaded page here
-  const [onlyPending, setOnlyPending] = useState(false);
   const [confirming, setConfirming] = useState<VehicleRow | null>(null);
   const verify = useIdempotentMutation<string, unknown>({
     mutationFn: async (id, config) => (await api.post(`/vehicles/${id}/verify`, {}, config)).data,
     invalidate: [supplyKey('/vehicles') as unknown as string[]],
   });
-
-  const shown = (rows: VehicleRow[]) => (onlyPending ? rows.filter(isPendingVerification) : rows);
 
   const owner = (v: VehicleRow) =>
     v.isOwnFleet ? t('supply.vehicle.own_fleet') : (v.ownerVendor?.firm ?? t('common.dash'));
@@ -166,8 +169,8 @@ export default function VehiclesTab() {
         />
         <Select
           allowClear
-          value={onlyPending ? 'pending' : undefined}
-          onChange={(v) => setOnlyPending(v === 'pending')}
+          value={list.values.verified === 'false' ? 'pending' : undefined}
+          onChange={(v) => list.set({ verified: v === 'pending' ? 'false' : undefined })}
           placeholder={t('supply.vehicle.verification.filter')}
           aria-label={t('supply.vehicle.verification.filter')}
           style={{ width: 210, maxWidth: '100%' }}
@@ -176,13 +179,10 @@ export default function VehiclesTab() {
       </Toolbar>
       <QueryState
         query={query}
-        isEmpty={(d) => shown(d.data).length === 0}
+        isEmpty={(d) => d.data.length === 0}
         empty={{
-          filtered: list.filtered || onlyPending,
-          onClearFilters: () => {
-            list.clear();
-            setOnlyPending(false);
-          },
+          filtered: list.filtered,
+          onClearFilters: list.clear,
           action: canCreate && !list.filtered && (
             <Button type="primary" onClick={() => setDrawer({ editing: null })}>
               {t('supply.vehicle.add')}
@@ -192,7 +192,7 @@ export default function VehiclesTab() {
       >
         {(d) => (
           <MasterTable
-            rows={shown(d.data)}
+            rows={d.data}
             total={d.meta.total}
             page={list.page}
             pageSize={list.pageSize}

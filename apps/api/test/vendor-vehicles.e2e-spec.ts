@@ -378,6 +378,17 @@ describe('Partner vehicle availability (e2e)', () => {
         .set(bearer(exec))
         .expect(403);
       const admin = await login(app, ADMIN);
+      const pendingIds = async () =>
+        (
+          await request(app.getHttpServer())
+            .get('/api/v1/vehicles?verified=false&pageSize=100')
+            .set(bearer(admin))
+            .expect(200)
+        ).body.data.map((v: { id: string; verifiedAt: string | null }) => {
+          expect(v.verifiedAt).toBeNull();
+          return v.id;
+        });
+      expect(await pendingIds()).toContain(pendingId);
       const verify = () =>
         request(app.getHttpServer())
           .post(`/api/v1/vehicles/${pendingId}/verify`)
