@@ -122,7 +122,7 @@ Column notes: **Hindi** is the UI text. **Hinglish** is how it is commonly said/
 ### 3.1 Core business terms
 | # | English | Hindi | Hinglish |
 |---|---|---|---|
-| 1 | Enquiry | पूछताछ (इन्क्वायरी) | enquiry |
+| 1 | Enquiry | इन्क्वायरी | enquiry, poochtaach |
 | 2 | Requirement | रिक्वायरमेंट | requirement, requirement aayi |
 | 3 | Placement | प्लेसमेंट (गाड़ी लगवाना) | placement, gaadi lagwana |
 | 4 | Vehicle | गाड़ी | gaadi, vehicle |
@@ -405,7 +405,34 @@ Column notes: **Hindi** is the UI text. **Hinglish** is how it is commonly said/
 | 253 | Vehicle number and driver mobile are needed | गाड़ी नंबर और ड्राइवर का मोबाइल ज़रूरी है | - |
 | 254 | You will not receive new requirements | आपको नई रिक्वायरमेंट नहीं मिलेंगी | - |
 
-Total: **254 terms and phrases.**
+### 3.9 Added terms (D-86 alignment)
+Terms the apps already needed that had no row. Everything in this table is for native-reviewer sign-off (see `04a-hindi-review-notes.md`).
+
+| # | English | Hindi | Hinglish |
+|---|---|---|---|
+| 255 | User (system user) | यूज़र | user |
+| 256 | Password | पासवर्ड | password |
+| 257 | Forgot password | पासवर्ड भूल गए | forgot password |
+| 258 | Reset (password, setting, device) | रीसेट करें | reset |
+| 259 | Stay signed in | लॉगिन बनाए रखें | stay logged in |
+| 260 | Are you still there? (idle warning) | क्या आप यहाँ हैं? | still there |
+| 261 | Edit details | विवरण बदलें | edit details |
+| 262 | Undo | पहले जैसा करें | undo |
+| 263 | Revision (of a quotation) | रिविज़न | revision |
+| 264 | Web portal | वेब पोर्टल | portal |
+| 265 | Escalation board | एस्केलेशन बोर्ड | escalation board |
+| 266 | Mark as exited (employee left) | नौकरी छोड़ दी, यह दर्ज करें | mark exited |
+| 267 | Drill-down | गहराई से विश्लेषण | drill down |
+| 268 | Alert | अलर्ट | alert |
+| 269 | Trend alert | रुझान अलर्ट | trend alert |
+| 270 | Integration monitor | इंटीग्रेशन मॉनिटर | integration monitor |
+| 271 | Device | डिवाइस | device |
+| 272 | Session | सेशन | session |
+| 273 | Success rate (percent) | सफलता का प्रतिशत | success rate |
+
+Banned variants (enforced by `scripts/check-hindi-glossary.mjs`, wired into `pnpm i18n:check`): साइन इन / साइन आउट / लॉग इन (use लॉगिन, लॉगआउट), शाखा (ब्रांच), पूछताछ / एन्क्वायरी (इन्क्वायरी), टास्क (काम), उपयोगकर्ता (यूज़र), वाहन (गाड़ी), दर (रेट), प्रबंधक (मैनेजर), बेड़ा (अपनी गाड़ियाँ), लीग तालिका (रैंकिंग), कार्यकारी (एक्ज़ीक्यूटिव).
+
+Total: **273 terms and phrases.**
 
 ---
 

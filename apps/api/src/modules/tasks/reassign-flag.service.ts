@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -15,6 +16,10 @@ export interface FlagResult {
  * open task gets `reassignFlaggedAt` and a `REASSIGN_FLAGGED` timeline event, the reporting manager and the branch
  * manager are told, and one audit entry records the count. The task keeps running its escalation ladder (the ladder
  * already skips an inactive assignee); flagging is idempotent, a task is flagged once until it is reassigned.
+ *
+ * A change that leaves only some of the person's work behind (a branch move or a removed branch mapping, a new backup,
+ * a new manager) flags just the tasks that no longer fit, through `only` (a task filter added to the person's own open
+ * tasks).
  */
 @Injectable()
 export class ReassignFlagService {
@@ -26,7 +31,11 @@ export class ReassignFlagService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  async flagForEmployee(employeeId: string, reason: string): Promise<FlagResult> {
+  async flagForEmployee(
+    employeeId: string,
+    reason: string,
+    only?: Prisma.TaskWhereInput,
+  ): Promise<FlagResult> {
     const emp = await this.prisma.employee.findUnique({
       where: { id: employeeId },
       select: { id: true, name: true, managerId: true, homeBranchId: true },
@@ -37,6 +46,7 @@ export class ReassignFlagService {
         assigneeId: employeeId,
         status: { in: [...OPEN_STATUSES] },
         reassignFlaggedAt: null,
+        ...(only ? { AND: [only] } : {}),
       },
       select: { id: true, branchId: true },
     });

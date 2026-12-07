@@ -79,7 +79,7 @@ const RATING_UI = {
 /** Connection, quality rating and budget at a glance (ATOL-427). */
 function StatusPanel({ status }: { status: WaStatus }) {
   const { t } = useTranslation();
-  const canCost = usePermission('wa.report');
+  const canCost = usePermission('comms.cost');
   const cost = useCostSummary(monthNow(), canCost);
   const rating = RATING_UI[status.qualityRating];
   const rc = statusColours[rating.colour];

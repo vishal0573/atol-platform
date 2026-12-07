@@ -20,7 +20,12 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
   let clientId: string;
   let routeId: string;
   let typeId: string;
-  const made = { enquiries: [] as string[], users: [] as string[], employees: [] as string[] };
+  const made = {
+    enquiries: [] as string[],
+    users: [] as string[],
+    employees: [] as string[],
+    clients: [] as string[],
+  };
   // a loading date few other suites use (kept under 24 days: timers cannot be scheduled further out)
   const slot = () =>
     new Date(
@@ -33,6 +38,7 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
       const r = request(app.getHttpServer()).post(`/api/v1${p}`).set(bearer(s));
       return key ? r.set('Idempotency-Key', randomUUID()) : r;
     },
+    patch: (p: string) => request(app.getHttpServer()).patch(`/api/v1${p}`).set(bearer(s)),
     del: (p: string) => request(app.getHttpServer()).delete(`/api/v1${p}`).set(bearer(s)),
   });
   let M: ReturnType<typeof call>;
@@ -156,6 +162,7 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
     } catch {
       /* leftovers are harmless in the e2e database */
     }
+    await prisma.client.deleteMany({ where: { id: { in: made.clients } } }).catch(() => undefined);
     await prisma.user.deleteMany({ where: { id: { in: made.users } } }).catch(() => undefined);
     await prisma.employee
       .deleteMany({ where: { id: { in: made.employees } } })
@@ -199,6 +206,68 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
       made.enquiries.push(copy.id);
       const r = await M.post(`/enquiries/${copy.id}/post`, false).send({}).expect(422);
       expect(JSON.stringify(r.body)).toContain('REQUIRED');
+    });
+
+    it('the Team app continues the copied draft: update (client, line, date) then post, no second enquiry', async () => {
+      const src = await newEnquiry();
+      const copy = (await M.post(`/enquiries/${src.id}/copy`).expect(201)).body;
+      made.enquiries.push(copy.id);
+      const other = await prisma.client.create({
+        data: { name: `E2E Continue Draft ${randomUUID()}` },
+      });
+      made.clients.push(other.id);
+      const before = await prisma.enquiry.count({ where: { createdBy: mkt.user.id } });
+
+      const when = slot();
+      const upd = await M.patch(`/enquiries/${copy.id}`)
+        .send({
+          version: copy.version,
+          type: 'MULTIPLE',
+          clientId: other.id,
+          remarks: 'Changed on the phone',
+          lines: [{ routeId, vehicleTypeId: typeId, qty: 2, loadingAt: when.toISOString() }],
+        })
+        .expect(200);
+      expect(upd.body).toMatchObject({
+        id: copy.id,
+        status: 'DRAFT',
+        clientId: other.id,
+        remarks: 'Changed on the phone',
+        version: copy.version + 1,
+      });
+      expect(upd.body.enquiryLines).toHaveLength(1);
+      expect(upd.body.enquiryLines[0]).toMatchObject({ qty: 2 });
+      await M.post(`/enquiries/${copy.id}/post`, false)
+        .send({
+          version: upd.body.version,
+          confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'],
+          duplicateReason: 'e2e continue',
+        })
+        .expect(200);
+      const posted = await prisma.enquiry.findUniqueOrThrow({ where: { id: copy.id } });
+      expect(posted.status).toBe('POSTED');
+      // the same row went out: nothing else was created for this user in between
+      expect(await prisma.enquiry.count({ where: { createdBy: mkt.user.id } })).toBe(before);
+    });
+
+    it('the client can only be changed while the enquiry is a draft', async () => {
+      const src = await newEnquiry({}, slot());
+      const post = await M.post(`/enquiries/${src.id}/post`, false)
+        .send({ confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'], duplicateReason: 'e2e lock' })
+        .expect(200);
+      src.version = post.body.version ?? src.version + 1;
+      const other = await prisma.client.create({
+        data: { name: `E2E Client Lock ${randomUUID()}` },
+      });
+      made.clients.push(other.id);
+      const r = await M.patch(`/enquiries/${src.id}`)
+        .send({ version: src.version, clientId: other.id })
+        .expect((res) => expect(res.status).toBeGreaterThanOrEqual(400));
+      expect(JSON.stringify(r.body)).toContain('CANNOT_CHANGE_AFTER_POST');
+      const missing = await M.patch(`/enquiries/${src.id}`)
+        .send({ version: src.version, clientId: randomUUID() })
+        .expect((res) => expect(res.status).toBeGreaterThanOrEqual(400));
+      expect(missing.status).toBeGreaterThanOrEqual(400);
     });
 
     it('copying an enquiry outside the data scope is 404; a missing idempotency key is refused', async () => {
@@ -286,12 +355,18 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
     });
 
     it('the duplicate check lists in-scope duplicates and only counts the ones outside the scope', async () => {
+      // a client of its own: other suites leave open enquiries on the shared demo client, route and vehicle type,
+      // and the duplicate rule is per client + route + vehicle + day
+      const own = await prisma.client.create({
+        data: { name: `E2E Duplicate Check ${randomUUID()}` },
+      });
+      made.clients.push(own.id);
       const when = slot();
-      const a = await newEnquiry({}, when);
+      const a = await newEnquiry({ clientId: own.id }, when);
       await M.post(`/enquiries/${a.id}/post`, false)
         .send({ confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'], duplicateReason: 'e2e setup' })
         .expect(200);
-      const body = { clientId, routeId, vehicleTypeId: typeId, date: when.toISOString() };
+      const body = { clientId: own.id, routeId, vehicleTypeId: typeId, date: when.toISOString() };
       const mine = await M.post('/enquiries/duplicate-check', false).send(body).expect(200);
       expect(mine.body.data.map((d: { id: string }) => d.id)).toContain(a.id);
       const theirs = await P.post('/enquiries/duplicate-check', false).send(body).expect(200);

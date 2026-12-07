@@ -51,3 +51,6 @@ env/*.staging.json
 key.properties
 google-services.json
 GoogleService-Info.plist
+
+# golden diff images written by failing tests
+test/failures/

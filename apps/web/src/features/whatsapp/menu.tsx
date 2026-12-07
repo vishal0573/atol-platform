@@ -22,6 +22,6 @@ export const COMMUNICATION_MENU_CHILDREN: MenuEntry[] = [
     path: '/whatsapp/log',
     labelKey: 'wa.nav.log',
     icon: <BarChartOutlined />,
-    perm: ['wa.report'],
+    perm: ['comms.cost'],
   },
 ];

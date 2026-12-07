@@ -76,6 +76,7 @@ class AuthInterceptor extends Interceptor {
     required this.refresher,
     required this.onSessionExpired,
     this.onDeviceRevoked,
+    this.onPasswordChangeRequired,
   });
 
   final Dio dio;
@@ -83,6 +84,9 @@ class AuthInterceptor extends Interceptor {
   final TokenRefresher refresher;
   final void Function() onSessionExpired;
   final void Function()? onDeviceRevoked;
+
+  /// A temporary password is still in force (403 `PASSWORD_CHANGE_REQUIRED`).
+  final void Function()? onPasswordChangeRequired;
 
   static const _retriedKey = 'auth_retried';
   static const _noAuthPaths = ['/auth/login', '/auth/otp', '/auth/refresh'];
@@ -115,6 +119,11 @@ class AuthInterceptor extends Interceptor {
         !_isAuthEndpoint(req.path)) {
       await tokenStore.clear();
       (onDeviceRevoked ?? onSessionExpired)();
+      return handler.next(err);
+    }
+    if (err.response?.statusCode == 403 &&
+        code == ErrorCodes.passwordChangeRequired) {
+      onPasswordChangeRequired?.call();
       return handler.next(err);
     }
     final refreshable =

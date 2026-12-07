@@ -12,6 +12,7 @@
   "OTP_EXPIRED": "The OTP has expired. Request a new one",
   "FORBIDDEN": "You do not have permission to do this",
   "FIELD_NOT_ALLOWED": "You cannot set this field",
+  "PASSWORD_CHANGE_REQUIRED": "You must change your temporary password before continuing",
   "ACCOUNT_LOCKED": "Account locked for {minutes} minutes after too many wrong attempts",
   "VENDOR_BLACKLISTED": "This vendor is blacklisted",
   "NOT_FOUND": "Not found",

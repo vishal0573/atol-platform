@@ -3,13 +3,13 @@
   "common_retry": "फिर से कोशिश करें",
   "common_cancel": "रद्द करें",
   "common_continue": "आगे बढ़ें",
-  "common_logout": "लॉग आउट",
+  "common_logout": "लॉगआउट",
   "common_language": "भाषा",
   "common_demo_data": "डेमो डेटा - असली नहीं",
   "common_loading": "लोड हो रहा है",
   "lang_english": "English",
   "lang_hindi": "हिन्दी",
-  "auth_partner_title": "अपने मोबाइल नंबर से साइन इन करें",
+  "auth_partner_title": "अपने मोबाइल नंबर से लॉगिन करें",
   "auth_partner_subtitle": "हम आपको 6 अंकों का OTP भेजेंगे",
   "auth_mobile_label": "मोबाइल नंबर",
   "auth_mobile_required": "अपना मोबाइल नंबर डालें",
@@ -22,7 +22,7 @@
   "auth_otp_resend": "OTP फिर से भेजें",
   "auth_otp_resend_in": "{seconds} सेकंड में OTP फिर से भेजें",
   "auth_otp_change_number": "नंबर बदलें",
-  "auth_staff_title": "साइन इन करें",
+  "auth_staff_title": "लॉगिन करें",
   "auth_staff_subtitle": "अपना ATOL ईमेल या मोबाइल नंबर इस्तेमाल करें",
   "auth_identifier_label": "ईमेल या मोबाइल नंबर",
   "auth_identifier_required": "अपना ईमेल या मोबाइल नंबर डालें",
@@ -30,7 +30,7 @@
   "auth_password_required": "अपना पासवर्ड डालें",
   "auth_password_show": "पासवर्ड दिखाएँ",
   "auth_password_hide": "पासवर्ड छुपाएँ",
-  "auth_sign_in": "साइन इन",
+  "auth_sign_in": "लॉगिन",
   "home_greeting": "नमस्ते, {name}",
   "home_requirements_title": "मेरी रिक्वायरमेंट",
   "home_demo_banner": "यह सिर्फ़ डेमो डेटा है। असली रिक्वायरमेंट आगे के रिलीज़ में यहाँ दिखेंगी।",
@@ -57,11 +57,11 @@
   "err_invalid_query": "अनुरोध सही नहीं था।",
   "err_invalid_sort": "अनुरोध सही नहीं था।",
   "err_idempotency_key_required": "कृपया फिर से कोशिश करें।",
-  "err_unauthenticated": "कृपया फिर से साइन इन करें।",
+  "err_unauthenticated": "कृपया फिर से लॉगिन करें।",
   "err_invalid_credentials": "ID या पासवर्ड ग़लत है।",
-  "err_token_expired": "आपका सेशन खत्म हो गया। कृपया फिर से साइन इन करें।",
-  "err_refresh_reused": "कृपया फिर से साइन इन करें।",
-  "err_device_revoked": "इस फ़ोन को साइन आउट कर दिया गया है। कृपया फिर से साइन इन करें।",
+  "err_token_expired": "आपका सेशन खत्म हो गया। कृपया फिर से लॉगिन करें।",
+  "err_refresh_reused": "कृपया फिर से लॉगिन करें।",
+  "err_device_revoked": "इस फ़ोन को लॉगआउट कर दिया गया है। कृपया फिर से लॉगिन करें।",
   "err_otp_invalid": "OTP ग़लत है। देखकर फिर से डालें।",
   "err_otp_expired": "OTP का समय खत्म हो गया। नया OTP मँगवाएँ।",
   "err_forbidden": "आपको इसकी अनुमति नहीं है।",
@@ -157,7 +157,7 @@
   },
   "profile_not_available": "उपलब्ध नहीं",
   "profile_devices": "मेरे फ़ोन",
-  "profile_devices_hint": "देखें कि आप कहाँ-कहाँ साइन इन हैं",
+  "profile_devices_hint": "देखें कि आप कहाँ-कहाँ लॉगिन हैं",
   "profile_app_version": "ऐप वर्ज़न {version}",
   "@profile_app_version": {
     "placeholders": {
@@ -185,8 +185,8 @@
       }
     }
   },
-  "devices_logout": "इस फ़ोन को लॉग आउट करें",
-  "devices_logout_title": "{name} को लॉग आउट करें?",
+  "devices_logout": "इस फ़ोन को लॉगआउट करें",
+  "devices_logout_title": "{name} को लॉगआउट करें?",
   "@devices_logout_title": {
     "placeholders": {
       "name": {
@@ -194,8 +194,8 @@
       }
     }
   },
-  "devices_logout_body": "वह फ़ोन अगली बार नेट से जुड़ते ही साइन आउट हो जाएगा।",
-  "devices_logout_done": "फ़ोन लॉग आउट हो गया",
+  "devices_logout_body": "वह फ़ोन अगली बार नेट से जुड़ते ही लॉगआउट हो जाएगा।",
+  "devices_logout_done": "फ़ोन लॉगआउट हो गया",
   "upgrade_required_version": "ज़रूरी वर्ज़न: {min}",
   "@upgrade_required_version": {
     "placeholders": {
@@ -335,11 +335,11 @@
   "req_driver_mobile": "ड्राइवर का मोबाइल नंबर",
   "req_send_details": "जानकारी भेजें",
   "team_requirements_title": "मेरी रिक्वायरमेंट",
-  "team_enquiries_title": "पूछताछ",
-  "team_kind_enquiry": "पूछताछ",
+  "team_enquiries_title": "इन्क्वायरी",
+  "team_kind_enquiry": "इन्क्वायरी",
   "team_kind_placement": "प्लेसमेंट",
   "team_empty_title": "अभी कोई रिक्वायरमेंट नहीं",
-  "team_empty_body": "आपकी शाखा की पूछताछ और प्लेसमेंट यहाँ दिखेंगी।",
+  "team_empty_body": "आपकी ब्रांच की इन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।",
   "fleet_title": "अपनी गाड़ियाँ",
   "fleet_set_available": "खाली करें",
   "fleet_set_on_trip": "सफर में करें",
@@ -347,9 +347,9 @@
   "fleet_stale": "काफी समय से अपडेट नहीं हुआ। कृपया देखें।",
   "fleet_saved": "स्थिति सेव हो गई",
   "fleet_empty_title": "अपनी कोई गाड़ी नहीं",
-  "fleet_empty_body": "आपकी शाखा की गाड़ियाँ यहाँ दिखेंगी।",
-  "enq_new_button": "नई पूछताछ",
-  "enq_new_title": "पूछताछ भेजें",
+  "fleet_empty_body": "आपकी ब्रांच की गाड़ियाँ यहाँ दिखेंगी।",
+  "enq_new_button": "नई इन्क्वायरी",
+  "enq_new_title": "इन्क्वायरी भेजें",
   "enq_client": "क्लाइंट",
   "enq_from": "कहाँ से",
   "enq_to": "कहाँ तक",
@@ -363,12 +363,12 @@
   "enq_location_hint": "शहर का नाम, पुराना नाम या पिन",
   "enq_pin_helper": "पिन पता है? डालें, कहाँ से का शहर भर जाएगा।",
   "enq_pin_no_location": "इस पिन का शहर सूची में नहीं है। कहाँ से खुद चुनें।",
-  "enq_post_button": "पूछताछ भेजें",
+  "enq_post_button": "इन्क्वायरी भेजें",
   "enq_post_now": "अभी भेजें",
-  "enq_saved_not_posted": "पूछताछ सेव है पर अभी भेजी नहीं गई। अभी भेजें दबाएँ।",
-  "enq_duplicate_title": "मिलती-जुलती पूछताछ है",
-  "enq_duplicate_body": "ऐसी ही पूछताछ अभी भेजी जा चुकी है। इसे भी भेजें?",
-  "enq_duplicate_body_numbers": "ऐसी ही पूछताछ अभी भेजी जा चुकी है: {numbers}। इसे भी भेजें?",
+  "enq_saved_not_posted": "इन्क्वायरी सेव है पर अभी भेजी नहीं गई। अभी भेजें दबाएँ।",
+  "enq_duplicate_title": "मिलती-जुलती इन्क्वायरी है",
+  "enq_duplicate_body": "ऐसी ही इन्क्वायरी अभी भेजी जा चुकी है। इसे भी भेजें?",
+  "enq_duplicate_body_numbers": "ऐसी ही इन्क्वायरी अभी भेजी जा चुकी है: {numbers}। इसे भी भेजें?",
   "@enq_duplicate_body_numbers": {
     "placeholders": {
       "numbers": {
@@ -379,15 +379,15 @@
   "enq_no_vendor_body": "इस रूट पर कोई वेंडर नहीं मिला। यह सिर्फ़ ब्रांच को जाएगी।",
   "enq_confirm_title": "कृपया पक्का करें",
   "enq_post_anyway": "हाँ, भेजें",
-  "enq_posted_title": "पूछताछ भेज दी गई",
+  "enq_posted_title": "इन्क्वायरी भेज दी गई",
   "enq_done": "हो गया",
   "enq_post_another": "एक और भेजें",
   "enq_type_vehicles": "गाड़ियाँ",
   "enq_type_rfq": "बड़ी इन्क्वायरी (RFQ)",
   "enq_copy_previous": "पिछली वाली कॉपी करें",
-  "enq_copy_title": "पिछली पूछताछ चुनें",
-  "enq_copy_empty": "कॉपी करने के लिए अभी कोई पिछली पूछताछ नहीं है।",
-  "enq_copy_empty_body": "पहली पूछताछ भेजें, फिर अगली बार उसे कॉपी कर सकेंगे।",
+  "enq_copy_title": "पिछली इन्क्वायरी चुनें",
+  "enq_copy_empty": "कॉपी करने के लिए अभी कोई पिछली इन्क्वायरी नहीं है।",
+  "enq_copy_empty_body": "पहली इन्क्वायरी भेजें, फिर अगली बार उसे कॉपी कर सकेंगे।",
   "enq_copy_done": "{number} से कॉपी हुई। लोडिंग की तारीख़ और समय चुनें।",
   "@enq_copy_done": {
     "placeholders": {
@@ -413,7 +413,7 @@
   "enq_draft_restored": "आपका सेव किया ड्राफ़्ट वापस आ गया।",
   "enq_draft_discard": "ड्राफ़्ट हटाएँ",
   "enq_draft_kept": "इस फ़ोन में सेव है। इंटरनेट से जुड़कर पोस्ट दबाएँ।",
-  "enq_duplicate_list": "मिलती-जुलती पूछताछ",
+  "enq_duplicate_list": "मिलती-जुलती इन्क्वायरी",
   "enq_duplicate_owner": "मालिक: {name}",
   "@enq_duplicate_owner": {
     "placeholders": {
@@ -940,15 +940,15 @@
   "translate_suggestion": "अनुवाद (सुझाव है, कृपया जाँच लें)",
   "kpi_title": "मुख्य आँकड़े",
   "kpi_period": "{from} से {to} तक के आँकड़े",
-  "kpi_open_enquiries": "खुली पूछताछ",
+  "kpi_open_enquiries": "खुली इन्क्वायरी",
   "kpi_open_placements": "खुले प्लेसमेंट",
-  "kpi_enquiries_received": "मिली पूछताछ",
-  "kpi_enquiry_conversion": "बिज़नेस में बदली पूछताछ",
+  "kpi_enquiries_received": "मिली इन्क्वायरी",
+  "kpi_enquiry_conversion": "बिज़नेस में बदली इन्क्वायरी",
   "kpi_placement_success": "सफल प्लेसमेंट",
   "kpi_pct": "{value}%",
   "kpi_on_target": "लक्ष्य पूरा",
   "kpi_below_target": "लक्ष्य से कम",
-  "funnel_enquiry_title": "पूछताछ फ़नल",
+  "funnel_enquiry_title": "इन्क्वायरी फ़नल",
   "funnel_placement_title": "प्लेसमेंट फ़नल",
   "funnel_received": "मिली",
   "funnel_good_rate": "अच्छा रेट मिला",
@@ -1043,7 +1043,7 @@
   "outbox_kind_task_escalate": "काम ऊपर भेजा",
   "outbox_kind_fleet": "गाड़ी की स्थिति",
   "outbox_kind_wa_reply": "WhatsApp जवाब",
-  "outbox_kind_enquiry": "पूछताछ",
+  "outbox_kind_enquiry": "इन्क्वायरी",
   "outbox_kind_language": "भाषा की सेटिंग",
   "outbox_kind_other": "अपडेट",
   "note_voice_tooltip": "बोलकर लिखें",
@@ -1117,9 +1117,9 @@
   "map_not_configured_title": "नक्शा अभी चालू नहीं है",
   "map_not_configured_body": "अभी सूची दिख रही है। पिकअप के पास अपनी गाड़ियाँ और वेंडर देखने के लिए किसी काम को दबाएँ।",
   "map_empty_title": "नक्शे पर कुछ नहीं",
-  "map_empty_body": "रूट की जानकारी वाली खुली एन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।",
+  "map_empty_body": "रूट की जानकारी वाली खुली इन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।",
   "map_not_on_map": "{n} की लोकेशन नहीं है",
-  "map_kind_enquiry": "एन्क्वायरी",
+  "map_kind_enquiry": "इन्क्वायरी",
   "map_kind_placement": "प्लेसमेंट",
   "nearby_title": "पिकअप के पास",
   "nearby_pickup": "पिकअप: {place}",
@@ -1215,7 +1215,7 @@
   "usr_deactivate_title": "इस यूज़र को बंद करें?",
   "usr_reason_label": "कारण",
   "usr_reason_required": "कारण लिखें (कम से कम 5 अक्षर)",
-  "usr_deactivated": "यूज़र बंद हो गया और हर फोन से लॉग आउट हो गया",
+  "usr_deactivated": "यूज़र बंद हो गया और हर फोन से लॉगआउट हो गया",
   "usr_activate": "चालू करें",
   "usr_activate_title": "इस यूज़र को चालू करें?",
   "usr_activate_body": "{name} फिर से लॉगिन कर सकेंगे।",
@@ -1229,7 +1229,7 @@
   "usr_activated": "यूज़र चालू हो गया",
   "usr_reset_access": "एक्सेस रीसेट करें",
   "usr_reset_access_title": "एक्सेस रीसेट करें?",
-  "usr_reset_access_body": "{name} हर फोन से लॉग आउट हो जाएँगे और दोबारा लॉगिन करना होगा।",
+  "usr_reset_access_body": "{name} हर फोन से लॉगआउट हो जाएँगे और दोबारा लॉगिन करना होगा।",
   "@usr_reset_access_body": {
     "placeholders": {
       "name": {
@@ -1237,10 +1237,10 @@
       }
     }
   },
-  "usr_access_reset_done": "हर फोन से लॉग आउट हो गया",
+  "usr_access_reset_done": "हर फोन से लॉगआउट हो गया",
   "usr_reset_device": "डिवाइस रीसेट करें",
   "usr_reset_device_title": "इस पार्टनर का डिवाइस रीसेट करें?",
-  "usr_reset_device_body": "{name} लॉग आउट हो जाएँगे। अगला OTP लॉगिन नया फोन दर्ज करेगा।",
+  "usr_reset_device_body": "{name} लॉगआउट हो जाएँगे। अगला OTP लॉगिन नया फोन दर्ज करेगा।",
   "@usr_reset_device_body": {
     "placeholders": {
       "name": {
@@ -1259,9 +1259,9 @@
       }
     }
   },
-  "usr_logout_device": "इस फोन को लॉग आउट करें",
-  "usr_logout_device_title": "इस फोन को लॉग आउट करें?",
-  "usr_logout_device_body": "{device} अभी लॉग आउट हो जाएगा।",
+  "usr_logout_device": "इस फोन को लॉगआउट करें",
+  "usr_logout_device_title": "इस फोन को लॉगआउट करें?",
+  "usr_logout_device_body": "{device} अभी लॉगआउट हो जाएगा।",
   "@usr_logout_device_body": {
     "placeholders": {
       "device": {
@@ -1269,7 +1269,7 @@
       }
     }
   },
-  "usr_device_logged_out": "फोन लॉग आउट हो गया",
+  "usr_device_logged_out": "फोन लॉगआउट हो गया",
   "usr_last_admin": "यह आखिरी चालू एडमिन है। पहले दूसरा एडमिन बनाएँ।",
   "usr_needs_connection": "इंटरनेट नहीं है। कुछ बदला नहीं गया।",
   "bio_setting_title": "फिंगरप्रिंट या चेहरे से खोलें",
@@ -1305,6 +1305,14 @@
   "fp_password_mismatch": "दोनों पासवर्ड एक जैसे नहीं हैं",
   "fp_save": "पासवर्ड सेव करें",
   "fp_done": "पासवर्ड बदल गया। नए पासवर्ड से लॉगिन करें।",
+  "err_password_change_required": "आगे बढ़ने के लिए नया पासवर्ड बनाएँ।",
+  "cp_title": "नया पासवर्ड बनाएँ",
+  "cp_body": "एडमिन ने आपका पासवर्ड रीसेट किया है। आगे बढ़ने के लिए नया पासवर्ड बनाएँ।",
+  "cp_current": "अस्थायी पासवर्ड",
+  "cp_current_required": "अस्थायी पासवर्ड डालें",
+  "cp_save": "पासवर्ड सेव करें",
+  "cp_done": "पासवर्ड बदल गया।",
+  "cp_sign_out": "लॉगआउट करें",
   "task_reassign": "किसी और को दें",
   "task_reassign_title": "यह काम किसे देना है",
   "task_reassign_search": "नाम खोजें",
@@ -1385,7 +1393,7 @@
     }
   },
   "notif_task_reassign_title": "काम किसी और को देने हैं",
-  "notif_task_reassign_body": "{name} को बंद कर दिया गया है। {count} खुले काम किसी और को देने हैं।",
+  "notif_task_reassign_body": "{name} के {count} खुले काम किसी और को देने हैं।",
   "@notif_task_reassign_body": {
     "placeholders": {
       "name": {
@@ -1415,7 +1423,7 @@
   "notif_type_enquiry_duplicate_override": "दोबारा इन्क्वायरी डाली गई",
   "usr_reset_password": "पासवर्ड रीसेट करें",
   "usr_reset_confirm_title": "पासवर्ड रीसेट करें?",
-  "usr_reset_confirm_body": "{name} हर जगह से साइन-आउट हो जाएँगे और अगली बार साइन-इन पर नया पासवर्ड बनाना होगा।",
+  "usr_reset_confirm_body": "{name} हर जगह से लॉगआउट हो जाएँगे और अगली बार लॉगिन पर नया पासवर्ड बनाना होगा।",
   "@usr_reset_confirm_body": {
     "placeholders": {
       "name": {

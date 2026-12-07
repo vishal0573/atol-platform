@@ -147,11 +147,14 @@ class _EnquiryQuickPostScreenState
     final l = AppLocalizations.of(context);
     var t = picked;
     var offline = false;
+    var onServer = false;
     try {
       // Online: the server decides what may be copied.
       t = await ref
           .read(enquiryRepositoryProvider)
           .copyOnServer(picked.id, const Uuid().v4());
+      onServer =
+          true; // a DRAFT now exists on the server: this form continues it
     } on NetworkFailure {
       offline = true; // fall back to the copy saved on this phone
     } on Object {
@@ -160,6 +163,7 @@ class _EnquiryQuickPostScreenState
     if (!mounted) return;
     final copy = EnquiryDraft.fromTemplate(
       t,
+      onServer: onServer,
     ).copyWith(copiedFrom: picked.number);
     _remarks.text = copy.remarks;
     _idempotencyKey = const Uuid().v4(); // a copy is a new enquiry
@@ -282,6 +286,57 @@ class _EnquiryQuickPostScreenState
     return ids;
   }
 
+  /// The form was started with an online "Copy previous", so the server
+  /// already holds a DRAFT: the form's values go onto it and it is posted,
+  /// instead of creating (and orphaning) a second enquiry. Null when a
+  /// file stopped the update.
+  Future<CreatedEnquiry?> _continueServerDraft(
+    AppLocalizations l,
+    EnquiryRepository repo,
+    String serverId,
+  ) async {
+    final d = _draft;
+    final Map<String, dynamic> body;
+    if (d.rfq) {
+      final ids = await _uploadAll(l, repo);
+      if (ids == null) return null;
+      body = {
+        'type': 'RFQ',
+        'duration': 'IMMEDIATE',
+        'lines': const <Object>[],
+        'attachmentFileIds': ids,
+        'remarks': d.remarks.trim(),
+      };
+    } else {
+      final routeId = await repo.resolveRoute(d.from!.id, d.to!.id);
+      body = {
+        'type': d.qty > 1 ? 'MULTIPLE' : 'SINGLE',
+        'duration': 'IMMEDIATE',
+        'lines': [
+          {
+            'routeId': routeId,
+            'vehicleTypeId': d.vehicleType!.id,
+            'qty': d.qty,
+            'loadingAt': d.loadingAt!.toUtc().toIso8601String(),
+            ...d.lineExtras,
+          },
+        ],
+        'remarks': d.remarks.trim(),
+      };
+    }
+    final c = await repo.updateDraft(
+      id: serverId,
+      version: _draft.serverVersion,
+      clientId: d.client!.id,
+      body: body,
+    );
+    if (mounted) {
+      _draft = _draft.copyWith(serverVersion: c.version);
+      _persist();
+    }
+    return c;
+  }
+
   Future<void> _submit() async {
     if (_busy) return;
     setState(() => _submitted = true);
@@ -295,7 +350,11 @@ class _EnquiryQuickPostScreenState
     try {
       var created = _created;
       if (created == null) {
-        if (_draft.rfq) {
+        final serverId = _draft.serverId;
+        if (serverId != null) {
+          created = await _continueServerDraft(l, repo, serverId);
+          if (created == null) return;
+        } else if (_draft.rfq) {
           final ids = await _uploadAll(l, repo);
           if (ids == null) return;
           created = await repo.createRfq(

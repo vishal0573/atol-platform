@@ -20,7 +20,7 @@ Hindi terms follow the ATOL Hindi glossary. Button names in the broker and field
 | 8   | V-T-01 | See your tasks and acknowledge                 | अपना काम देखें और "देख लिया" दबाएँ     | Operations, marketing | 1:30 |
 | 9   | V-T-02 | Enter a rate for a broker after a call         | ब्रोकर के कॉल पर उसका रेट लिखें        | Operations, marketing, managers | 1:45   |
 | 10  | V-T-06 | Confirm the vehicle (web)                      | गाड़ी पक्की करें (वेब)                 | Operations, managers | 2:00   |
-| 11  | V-T-03 | Post a new enquiry                             | नई पूछताछ भेजें                        | Marketing, CMO     | 2:00   |
+| 11  | V-T-03 | Post a new enquiry                             | नई इन्क्वायरी भेजें                        | Marketing, CMO     | 2:00   |
 | 12  | V-T-07 | Mark the rate as sent to the client (web)      | रेट क्लाइंट को भेजा, यह दर्ज करें (वेब) | Marketing, CMO     | 1:30   |
 | 13  | V-M-01 | Tasks, escalations and approvals               | काम, एस्केलेशन और मंज़ूरियाँ            | Managers, management | 2:30 |
 | 14  | V-M-03 | Your dashboard and funnels                     | आपका डैशबोर्ड और फ़नल                  | Managers, management | 2:00 |
@@ -44,7 +44,7 @@ Common rules for every video:
 **Shot list**
 
 1. Splash screen with the ATOL logo and the two language buttons. Finger taps the Hindi button.
-2. Title "अपने मोबाइल नंबर से साइन इन करें". Finger taps the number box. Type the sample number on the large keypad.
+2. Title "अपने मोबाइल नंबर से लॉगिन करें". Finger taps the number box. Type the sample number on the large keypad.
 3. Finger taps "OTP भेजें".
 4. A WhatsApp message arrives with a 6-digit code. Show the code.
 5. OTP screen "OTP डालें". The 6 boxes fill. If not, type the 6 digits. Finger taps "जाँचें".
@@ -347,7 +347,7 @@ Open Placements and the placement, for example PL-1042. The bar shows how many v
 
 ---
 
-## 11. V-T-03 Post a new enquiry / नई पूछताछ भेजें
+## 11. V-T-03 Post a new enquiry / नई इन्क्वायरी भेजें
 
 - **Role:** Marketing executive and CMO (they create and post enquiries). Operations executives and Branch Managers do not create enquiries. **Length:** about 2:30.
 - **Screens:** Team app New enquiry (T-ENQ-02); web New enquiry (W-ENQ-02), recipients (W-ENQ-05).
@@ -355,16 +355,16 @@ Open Placements and the placement, for example PL-1042. The bar shows how many v
 
 **Shot list**
 
-1. Team app home. Finger taps "नई पूछताछ".
-2. Title "पूछताछ भेजें". Choose "क्लाइंट" (sample client). Choose "कहाँ से" and "कहाँ तक". Highlight the hint: city name, old name or PIN.
+1. Team app home. Finger taps "नई इन्क्वायरी".
+2. Title "इन्क्वायरी भेजें". Choose "क्लाइंट" (sample client). Choose "कहाँ से" and "कहाँ तक". Highlight the hint: city name, old name or PIN.
 3. Type a PIN. The "कहाँ से" city fills in.
 4. Choose "गाड़ी का टाइप". Use "एक ज़्यादा" for the number of vehicles. Choose "लोडिंग की तारीख और समय".
-5. Finger taps "पूछताछ भेजें". If a similar enquiry exists, the box "मिलती-जुलती पूछताछ है" shows its number and "मालिक: ..." (the owner). To go on, write the reason in "दोबारा क्यों भेज रहे हैं?" (at least 3 letters). Or stop. Say: the owner of the existing enquiry is told.
+5. Finger taps "इन्क्वायरी भेजें". If a similar enquiry exists, the box "मिलती-जुलती इन्क्वायरी है" shows its number and "मालिक: ..." (the owner). To go on, write the reason in "दोबारा क्यों भेज रहे हैं?" (at least 3 letters). Or stop. Say: the owner of the existing enquiry is told.
 6. If no broker matches: the line "इस रूट पर कोई वेंडर नहीं मिला। यह सिर्फ़ ब्रांच को जाएगी।"
-7. Box "कृपया पक्का करें". Finger taps "हाँ, भेजें". Screen "पूछताछ भेज दी गई" with the number (sample EN-2081).
+7. Box "कृपया पक्का करें". Finger taps "हाँ, भेजें". Screen "इन्क्वायरी भेज दी गई" with the number (sample EN-2081).
 8. Web: same flow with the form "New enquiry". Show "What kind of enquiry?": single, multiple, large (RFQ), contract. Highlight the note "This type is sent to branches only. It is not sent to brokers" for RFQ and contract.
 9. Web: "Save and choose who gets it". Show the lists "Branches and managers" and "Brokers and lorry owners", with the Remove button. Tap "Post now".
-10. Copy previous, Team app: on the new enquiry screen tap "पिछली वाली कॉपी करें". Title "पिछली पूछताछ चुनें". Pick an enquiry. The form fills in. Highlight the note "तारीख़ कॉपी नहीं होती। क्लाइंट की फ़ाइल भी कॉपी नहीं होती।" and the line "... से कॉपी हुई। लोडिंग की तारीख़ और समय चुनें।" Choose the date and time and post.
+10. Copy previous, Team app: on the new enquiry screen tap "पिछली वाली कॉपी करें". Title "पिछली इन्क्वायरी चुनें". Pick an enquiry. The form fills in. Highlight the note "तारीख़ कॉपी नहीं होती। क्लाइंट की फ़ाइल भी कॉपी नहीं होती।" and the line "... से कॉपी हुई। लोडिंग की तारीख़ और समय चुनें।" Choose the date and time and post.
 11. Copy previous, web: on the Enquiries list tap "Copy" on a row. A draft opens with the message "Copied as draft ... Fill in the dates and check it."
 12. Large (RFQ) or contract enquiry: the section "Customer email or RFQ" with "Choose file" (PDF, Excel, Word, mail, JPG or PNG). Show that posting is blocked until the file is attached: "Attach the customer email or RFQ". Same on the Team app with "फ़ाइल जोड़ें".
 13. Web, similar enquiry: the box "A similar enquiry already exists" lists them with "Owner: ...". Show "Post anyway" and the box "Why post it again?".
@@ -373,15 +373,15 @@ Open Placements and the placement, for example PL-1042. The bar shows how many v
 Start with a new enquiry. Pick the client. Choose where from and where to. You can type a city name, an old name, or a PIN code. Pick the vehicle type, how many vehicles, and the loading date and time. Tap Post enquiry. If a similar enquiry was posted a short while ago, the app tells you, so you do not post twice. Write why you are posting it again, then tap Yes, post. The owner of the earlier enquiry is told. Posted before something similar? Tap Copy previous, pick the enquiry, and only choose a new date and time. The date and the customer file are not copied. A large enquiry and a contract enquiry need the customer email or RFQ file attached before you can post. The enquiry gets a number, like EN-2081. ATOL sends it to the matching brokers and owners and to the branches. On the web you choose the kind of enquiry. A large enquiry and a contract enquiry go to branches only, never to brokers. Before posting you see who will get it. You can remove people from the list.
 
 **Narration HI** (Draft — pending native Hindi review)
-नई पूछताछ से शुरू करें। क्लाइंट चुनें।
+नई इन्क्वायरी से शुरू करें। क्लाइंट चुनें।
 "कहाँ से" और "कहाँ तक" चुनें। शहर का नाम, पुराना नाम या पिन कोड डाल सकते हैं।
 गाड़ी का टाइप, गाड़ियों की संख्या, और लोडिंग की तारीख और समय चुनें।
-"पूछताछ भेजें" दबाएँ।
-अगर ऐसी ही पूछताछ अभी भेजी जा चुकी है, तो ऐप बता देगा, ताकि दो बार न जाए। "दोबारा क्यों भेज रहे हैं?" में कारण लिखें और "हाँ, भेजें" दबाएँ। पहले वाली पूछताछ के मालिक को बता दिया जाता है।
-पहले जैसी पूछताछ दोबारा भेजनी है? "पिछली वाली कॉपी करें" दबाएँ, पूछताछ चुनें, और सिर्फ़ नई तारीख़ और समय चुनें। तारीख़ और क्लाइंट की फ़ाइल कॉपी नहीं होती।
-बड़ी (RFQ) और कॉन्ट्रैक्ट इन्क्वायरी में क्लाइंट का ईमेल या RFQ फ़ाइल जोड़े बिना पूछताछ नहीं जाती।
-पूछताछ को नंबर मिल जाता है, जैसे EN-2081। ATOL उसे सही ब्रोकर, मालिक और ब्रांच को भेज देता है।
-वेब पर आप पूछताछ का प्रकार चुनते हैं। बड़ी इन्क्वायरी (RFQ) और कॉन्ट्रैक्ट इन्क्वायरी सिर्फ़ ब्रांच को जाती हैं, ब्रोकर को कभी नहीं।
+"इन्क्वायरी भेजें" दबाएँ।
+अगर ऐसी ही इन्क्वायरी अभी भेजी जा चुकी है, तो ऐप बता देगा, ताकि दो बार न जाए। "दोबारा क्यों भेज रहे हैं?" में कारण लिखें और "हाँ, भेजें" दबाएँ। पहले वाली इन्क्वायरी के मालिक को बता दिया जाता है।
+पहले जैसी इन्क्वायरी दोबारा भेजनी है? "पिछली वाली कॉपी करें" दबाएँ, इन्क्वायरी चुनें, और सिर्फ़ नई तारीख़ और समय चुनें। तारीख़ और क्लाइंट की फ़ाइल कॉपी नहीं होती।
+बड़ी (RFQ) और कॉन्ट्रैक्ट इन्क्वायरी में क्लाइंट का ईमेल या RFQ फ़ाइल जोड़े बिना इन्क्वायरी नहीं जाती।
+इन्क्वायरी को नंबर मिल जाता है, जैसे EN-2081। ATOL उसे सही ब्रोकर, मालिक और ब्रांच को भेज देता है।
+वेब पर आप इन्क्वायरी का प्रकार चुनते हैं। बड़ी इन्क्वायरी (RFQ) और कॉन्ट्रैक्ट इन्क्वायरी सिर्फ़ ब्रांच को जाती हैं, ब्रोकर को कभी नहीं।
 भेजने से पहले आप देखते हैं कि किसे जाएगी। ज़रूरत हो तो सूची से नाम हटा दें।
 
 ---
@@ -407,13 +407,13 @@ Start with a new enquiry. Pick the client. Choose where from and where to. You c
 When quotes come in, open the enquiry and look at the quote grid. Each rate shows a colour against past rates. Choose the vendor you want. Then send your rate to the client in your usual way. Now come back and tap "Rate sent to client". Fill the rate and a short note, and save. The status turns green. This matters. If you do not record it in time, the enquiry turns red, "Rate not updated", and your manager is told. When the client agrees, tap Convert to placement.
 
 **Narration HI** (Draft — pending native Hindi review)
-कोटेशन आने लगें, तो पूछताछ खोलकर कोटेशन की सूची देखें।
+कोटेशन आने लगें, तो इन्क्वायरी खोलकर कोटेशन की सूची देखें।
 हर रेट के साथ पुराने रेट से तुलना का रंग दिखता है।
 जो वेंडर चुनना है, चुनें।
 फिर क्लाइंट को रेट अपनी आम तरह से भेजें: फ़ोन या ईमेल से।
 उसके बाद वापस आएँ और "Rate sent to client" दबाएँ। रेट और छोटा नोट डालकर सेव करें।
 स्थिति हरी हो जाती है: "रेट क्लाइंट को भेजा"।
-यह ज़रूरी है। समय पर दर्ज न करें, तो पूछताछ लाल हो जाती है, "रेट अपडेट नहीं हुआ", और आपके मैनेजर को बता दिया जाता है।
+यह ज़रूरी है। समय पर दर्ज न करें, तो इन्क्वायरी लाल हो जाती है, "रेट अपडेट नहीं हुआ", और आपके मैनेजर को बता दिया जाता है।
 क्लाइंट हाँ कहे, तो "प्लेसमेंट बनाएँ" दबाएँ।
 
 ---
@@ -482,9 +482,9 @@ Open the app and look at the red items first. Below are your key numbers: open e
 
 **Narration HI** (Draft — pending native Hindi review)
 ऐप खोलें और सबसे पहले लाल मामले देखें।
-उनके नीचे आपकी मुख्य संख्याएँ हैं: खुली पूछताछ, खुले प्लेसमेंट, कितनी पूछताछ आईं, और कितनी बिज़नेस में बदलीं।
+उनके नीचे आपकी मुख्य संख्याएँ हैं: खुली इन्क्वायरी, खुले प्लेसमेंट, कितनी इन्क्वायरी आईं, और कितनी बिज़नेस में बदलीं।
 हर संख्या बताती है कि वह लक्ष्य पर है या उससे नीचे, शब्दों और निशान, दोनों से।
-नीचे फ़नल हैं। पूछताछ फ़नल में दिखता है कि कितनों में अच्छा रेट मिला, कितनों का रेट समय पर क्लाइंट को गया, और कितनी बदलीं।
+नीचे फ़नल हैं। इन्क्वायरी फ़नल में दिखता है कि कितनों में अच्छा रेट मिला, कितनों का रेट समय पर क्लाइंट को गया, और कितनी बदलीं।
 प्लेसमेंट फ़नल में माँगी गई, तय हुई और कुछ तय गाड़ियाँ दिखती हैं।
 वेब पोर्टल पर किसी भी संख्या को दबाएँ, तो पीछे की सूची खुल जाती है।
 "Funnels" में समय बदलें। "Registers" में छाँटें और एक्सपोर्ट करें।
@@ -509,7 +509,7 @@ Open the app and look at the red items first. Below are your key numbers: open e
 7. Show "Sign out everywhere" for all of a user's devices.
 8. Staff forgot the password. Show the sign-in page link "Forgot password?". Steps: enter email or mobile number, tap "Send OTP", enter the 6-digit OTP and the new password (10 or more characters with a capital letter, a small letter and a number), tap "Change password". Say: the person is signed out on all devices. The same link is on the Team and Management apps.
 8a. Say: this link does not work for the MD, Directors, CMO, CFO, administrators, or anyone who uses two-step login. They ask an administrator. Open the user and tap "Reset password". Confirm. A "Temporary password" shows once. Tap "Copy" and give it to the person. They must change it at the next sign-in. You cannot reset your own password this way.
-8b. Say: when you deactivate a user, their open tasks are flagged for reassignment, and the manager and Branch Manager are told. The tasks are not moved by themselves. Show the Management app too: the Users screen has "बंद करें" (Deactivate) and "चालू करें" with a reason, "इस फोन को लॉग आउट करें" for each phone, and "पासवर्ड रीसेट करें".
+8b. Say: when you deactivate a user, their open tasks are flagged for reassignment, and the manager and Branch Manager are told. The tasks are not moved by themselves. Show the Management app too: the Users screen has "बंद करें" (Deactivate) and "चालू करें" with a reason, "इस फोन को लॉगआउट करें" for each phone, and "पासवर्ड रीसेट करें".
 9. Broker changed phone: the broker signs in with an OTP on the new phone, and the old phone is signed out.
 10. Web, "Settings", tab "Escalation ladder". Show the steps Reminder, Level 1, Level 2, Level 3 and Critical, each with its offset in minutes and who is told (Push, WhatsApp). Change one offset. Show the rule: each step must be later than the one before. Choose "Ladder for" a vertical or priority with "Add ladder". Tap "Save ladder". Say: a change applies to new tasks only. Tasks already running keep the ladder they started with. Every save is a new version in the audit log. This needs the permission to manage settings.
 11. Show the audit log entry for these actions under "Audit".

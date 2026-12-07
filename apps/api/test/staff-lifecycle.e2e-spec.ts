@@ -194,6 +194,126 @@ describe('Staff lifecycle: deactivation flags, admin password reset, orphan uplo
     });
   });
 
+  describe('open tasks are flagged when an employee moves (ATOL-413, US-M01-11 / 12)', () => {
+    const patch = (s: Session, p: string) => http().patch(`/api/v1${p}`).set(bearer(s));
+    const put = (s: Session, p: string) => http().put(`/api/v1${p}`).set(bearer(s));
+
+    /** One open task per spec on the placement, owned by the employee. */
+    const task = async (
+      employeeId: string,
+      over: { branchId?: string; backupId?: string | null; escalationLevel?: number } = {},
+    ) => {
+      const exe = await prisma.employee.findUniqueOrThrow({ where: { email: EXEC.identifier } });
+      const placement = await prisma.placement.findFirstOrThrow({});
+      const t = await prisma.task.create({
+        data: {
+          type: 'QUOTE_COLLECTION',
+          placementId: placement.id,
+          assigneeId: employeeId,
+          branchId: over.branchId ?? (exe.homeBranchId as string),
+          backupId: over.backupId ?? null,
+          escalationLevel: over.escalationLevel ?? 0,
+          dueAt: hours(4),
+          policy: { v: 1, kind: 'placement', clock: 'WALL', ackMin: 10, levels: [] },
+          status: 'OPEN',
+        },
+      });
+      made.tasks.push(t.id);
+      return t;
+    };
+    const flagged = async (ids: string[]) =>
+      (await prisma.task.findMany({ where: { id: { in: ids } } }))
+        .filter((t) => t.reassignFlaggedAt)
+        .map((t) => t.id)
+        .sort();
+    const otherBranch = async (not: string) =>
+      prisma.branch.findFirstOrThrow({ where: { isActive: true, id: { not } } });
+
+    it('a branch move flags the tasks of the old branch only', async () => {
+      const p = await person('E2E Mover');
+      const home = p.emp.homeBranchId as string;
+      const dest = await otherBranch(home);
+      const here = await task(p.emp.id);
+      const there = await task(p.emp.id, { branchId: dest.id });
+      await patch(admin, `/employees/${p.emp.id}`)
+        .send({ homeBranchId: dest.id, scopeType: 'BRANCH', scopeId: dest.id })
+        .expect(200);
+      expect(await flagged([here.id, there.id])).toEqual([here.id]);
+      expect(
+        await prisma.auditLog.count({
+          where: { entity: 'Employee', entityId: p.emp.id, reason: 'BRANCH_CHANGED' },
+        }),
+      ).toBe(1);
+      const bmUser = await prisma.user.findFirstOrThrow({ where: { employeeId: bmEmployeeId } });
+      expect(
+        await prisma.notification.count({
+          where: { userId: bmUser.id, type: 'task.reassign_flagged', entityId: p.emp.id },
+        }),
+      ).toBe(1);
+      await prisma.notification.deleteMany({ where: { entityId: p.emp.id } });
+    });
+
+    it('a new backup flags the tasks that still name the old backup', async () => {
+      const p = await person('E2E Backup Change');
+      const oldBackup = await person('E2E Old Backup');
+      const newBackup = await person('E2E New Backup');
+      await prisma.employee.update({
+        where: { id: p.emp.id },
+        data: { backupId: oldBackup.emp.id },
+      });
+      const stale = await task(p.emp.id, { backupId: oldBackup.emp.id });
+      const fresh = await task(p.emp.id, { backupId: newBackup.emp.id });
+      const none = await task(p.emp.id);
+      await patch(admin, `/employees/${p.emp.id}`).send({ backupId: newBackup.emp.id }).expect(200);
+      expect(await flagged([stale.id, fresh.id, none.id])).toEqual([stale.id]);
+      // unrelated edits flag nothing
+      await patch(admin, `/employees/${p.emp.id}`)
+        .send({ name: 'E2E Backup Change 2' })
+        .expect(200);
+      expect(await flagged([fresh.id, none.id])).toEqual([]);
+      await prisma.notification.deleteMany({ where: { entityId: p.emp.id } });
+    });
+
+    it('a new manager flags the tasks already escalated up the old chain', async () => {
+      const p = await person('E2E Manager Change');
+      const mgr = await person('E2E New Manager');
+      const escalated = await task(p.emp.id, { escalationLevel: 1 });
+      const calm = await task(p.emp.id);
+      await patch(admin, `/employees/${p.emp.id}`)
+        .send({ managerId: mgr.emp.id, confirmWarnings: true })
+        .expect(200);
+      expect(await flagged([escalated.id, calm.id])).toEqual([escalated.id]);
+      await prisma.notification.deleteMany({ where: { entityId: p.emp.id } });
+    });
+
+    it('removing a branch mapping flags the tasks of that branch; the covered branches keep theirs', async () => {
+      const p = await person('E2E Mapping');
+      const home = p.emp.homeBranchId as string;
+      const extra = await otherBranch(home);
+      const mine = await task(p.emp.id);
+      const theirs = await task(p.emp.id, { branchId: extra.id });
+      await put(admin, `/employees/${p.emp.id}/branches`)
+        .send({
+          branches: [
+            { branchId: home, isPrimary: true },
+            { branchId: extra.id, isPrimary: false },
+          ],
+        })
+        .expect(200);
+      expect(await flagged([mine.id, theirs.id])).toEqual([]); // adding flags nothing
+      await put(admin, `/employees/${p.emp.id}/branches`)
+        .send({ branches: [{ branchId: home, isPrimary: true }] })
+        .expect(200);
+      expect(await flagged([mine.id, theirs.id])).toEqual([theirs.id]);
+      expect(
+        await prisma.auditLog.count({
+          where: { entity: 'Employee', entityId: p.emp.id, reason: 'BRANCH_MAPPING_REMOVED' },
+        }),
+      ).toBe(1);
+      await prisma.notification.deleteMany({ where: { entityId: p.emp.id } });
+    });
+  });
+
   describe('administrator password reset', () => {
     it('is refused for non-administrators and for the own account', async () => {
       const p = await person('E2E Reset Target');
@@ -232,6 +352,24 @@ describe('Staff lifecycle: deactivation flags, admin password reset, orphan uplo
       const me = await http().get('/api/v1/me').set(bearer(fresh)).expect(200);
       expect(me.body.mustChangePassword).toBe(true);
 
+      // while the temporary password is in force every other route answers PASSWORD_CHANGE_REQUIRED
+      for (const [method, path] of [
+        ['get', '/api/v1/enquiries'],
+        ['get', '/api/v1/tasks'],
+        ['patch', '/api/v1/me'],
+        ['get', '/api/v1/me/devices'],
+      ] as const) {
+        const blocked = await http()[method](path).set(bearer(fresh)).send({}).expect(403);
+        expect(blocked.body.code).toBe('PASSWORD_CHANGE_REQUIRED');
+      }
+      // refresh and logout stay open so a client can always leave
+      const other = await login(app, { identifier: p.creds.identifier, password: temp });
+      await http()
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: other.refreshToken, deviceId: other.deviceId })
+        .expect(200);
+      await http().post('/api/v1/auth/logout').set(bearer(other)).send({}).expect(204);
+
       // the audit entry never holds the secret; nothing stores the response for replay
       const audit = await prisma.auditLog.findMany({
         where: {
@@ -265,6 +403,10 @@ describe('Staff lifecycle: deactivation flags, admin password reset, orphan uplo
         .set(bearer(fresh))
         .send({ currentPassword: temp, newPassword: 'Brand-New-Pass1' })
         .expect(204);
+      // the same token is released at once (the cached principal was dropped)
+      const released = await http().get('/api/v1/tasks').set(bearer(fresh));
+      expect(released.body.code).not.toBe('PASSWORD_CHANGE_REQUIRED');
+      expect(released.status).not.toBe(403);
       const next = await login(app, {
         identifier: p.creds.identifier,
         password: 'Brand-New-Pass1',

@@ -67,7 +67,6 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'vendors.manage',
     'vendors.view',
     'wa.inbox',
-    'wa.report',
   ],
   MD: [
     'access.approvals',
@@ -653,15 +652,11 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
   VENDOR: [],
 };
 
-/** Doc 03 cell is "-" but the role holds the code on purpose (a decision-log entry wins over doc 03). */
-export const DOC_DASH_BUT_GRANTED: { code: string; role: SystemRoleCode; reason: string }[] = [
-  {
-    code: 'wa.report',
-    role: 'ADMIN',
-    reason:
-      'Doc 03 gives the message log and cost dashboard to comms.cost (administrator Y) and wa.report to others, but GET /messages, /messages/cost-summary and /messages/:id are guarded by wa.report (API spec). Removing it would take the delivery log away from the administrator (M08 delivery log screen; morning check in the quick cards). Gap G10: move the routes to comms.cost, then drop this grant.',
-  },
-];
+/**
+ * Doc 03 cell is "-" but the role holds the code on purpose (a decision-log entry wins over doc 03). Empty since gap G10
+ * closed: the message log routes are guarded by comms.cost, so the administrator no longer needs wa.report.
+ */
+export const DOC_DASH_BUT_GRANTED: { code: string; role: SystemRoleCode; reason: string }[] = [];
 
 /**
  * Doc 03 cells that are not plain Y / R / "-" (A = needs approval, S = own records, Config) and whether the role holds
@@ -1158,5 +1153,11 @@ export const GRANT_REVOKES: {
       ],
       OPS_EXEC: ['placements.create', 'placements.fail'],
     },
+  },
+  {
+    // G10: GET /messages, /messages/cost-summary and /messages/:id moved from wa.report to comms.cost (doc 03), so the
+    // administrator's kept wa.report grant is dropped. Runs once, also on databases where batch 1 already ran.
+    id: '2026-12-permission-reconciliation-2-g10',
+    grants: { ADMIN: ['wa.report'] },
   },
 ];

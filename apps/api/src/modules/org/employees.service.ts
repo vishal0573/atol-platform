@@ -349,13 +349,41 @@ export class EmployeesService {
       if (dto.delegateId) await this.assertPerson(dto.delegateId, 'delegateId', id);
       data.delegateId = dto.delegateId;
     }
-    // TODO(ATOL-413): a manager/backup/branch change enqueues the task-reassignment job (M07); only exit and deactivation flag open tasks so far.
     const updated = await this.prisma.audited.employee.update({
       where: { id },
       data,
       include: employeeInclude,
     });
+    await this.flagTasksAfterChange(current, updated);
     return this.present(updated);
+  }
+
+  /**
+   * US-M01-11 / ATOL-413: what a move leaves behind waits for a manager to reassign it (open tasks are flagged, the
+   * managers are told). A branch move flags the tasks of the old branch, a new backup the tasks that still name the old
+   * backup, a new manager the tasks already escalated up the old chain.
+   */
+  private async flagTasksAfterChange(
+    before: { managerId: string | null; backupId: string | null; homeBranchId: string | null },
+    after: {
+      id: string;
+      managerId: string | null;
+      backupId: string | null;
+      homeBranchId: string | null;
+    },
+  ): Promise<void> {
+    if (before.homeBranchId && after.homeBranchId !== before.homeBranchId)
+      await this.reassignFlags.flagForEmployee(after.id, 'BRANCH_CHANGED', {
+        branchId: before.homeBranchId,
+      });
+    if (before.backupId && after.backupId !== before.backupId)
+      await this.reassignFlags.flagForEmployee(after.id, 'BACKUP_CHANGED', {
+        backupId: before.backupId,
+      });
+    if (before.managerId && after.managerId !== before.managerId)
+      await this.reassignFlags.flagForEmployee(after.id, 'MANAGER_CHANGED', {
+        escalationLevel: { gt: 0 },
+      });
   }
 
   // ------------------------------------------------------------------ exit
@@ -471,8 +499,9 @@ export class EmployeesService {
     if (errors.length) throw this.invalid(...errors);
     for (const b of items) assertBranchWritable(user, b.branchId);
 
+    let before: { branchId: string }[] = [];
     const result = await this.prisma.$transaction(async (tx) => {
-      const before = await tx.employeeBranch.findMany({ where: { employeeId: id } });
+      before = await tx.employeeBranch.findMany({ where: { employeeId: id } });
       await tx.employeeBranch.deleteMany({ where: { employeeId: id } });
       if (items.length)
         await tx.employeeBranch.createMany({
@@ -500,7 +529,17 @@ export class EmployeesService {
       );
       return after;
     });
-    // TODO(ATOL-413): removing a mapping reassigns that branch's open tasks (US-M01-12); only exit and deactivation flag open tasks so far.
+    // US-M01-12 AC3: open tasks of a branch the person no longer covers wait for reassignment
+    const covered = new Set(result.map((b) => b.branchId));
+    const home = result.find((b) => b.isPrimary)?.branchId ?? emp.homeBranchId;
+    if (home) covered.add(home);
+    const removed = [...new Set([...before.map((b) => b.branchId), emp.homeBranchId])].filter(
+      (b): b is string => !!b && !covered.has(b),
+    );
+    if (removed.length)
+      await this.reassignFlags.flagForEmployee(id, 'BRANCH_MAPPING_REMOVED', {
+        branchId: { in: removed },
+      });
     return result;
   }
 

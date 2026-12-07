@@ -24,9 +24,18 @@ enum SessionNotice {
 
 @immutable
 class Session {
-  const Session(this.status, {this.userName, this.notice = SessionNotice.none});
+  const Session(
+    this.status, {
+    this.userName,
+    this.notice = SessionNotice.none,
+    this.mustChangePassword = false,
+  });
 
   final SessionStatus status;
+
+  /// Signed in with an administrator's temporary password: the router only
+  /// allows the change-password screen.
+  final bool mustChangePassword;
   final String? userName;
   final SessionNotice notice;
 }
@@ -63,8 +72,28 @@ class SessionController extends Notifier<Session> {
   }
 
   /// Called after a successful login (tokens already stored).
-  void signedIn(AuthUser user) =>
-      state = Session(SessionStatus.authenticated, userName: user.name);
+  void signedIn(AuthUser user) => state = Session(
+    SessionStatus.authenticated,
+    userName: user.name,
+    mustChangePassword: user.mustChangePassword,
+  );
+
+  /// The API answered `PASSWORD_CHANGE_REQUIRED` (e.g. a restored session).
+  void passwordChangeRequired() {
+    if (state.status != SessionStatus.authenticated) return;
+    if (state.mustChangePassword) return;
+    state = Session(
+      SessionStatus.authenticated,
+      userName: state.userName,
+      mustChangePassword: true,
+    );
+  }
+
+  /// The new password was saved: the app opens.
+  void passwordChanged() => state = Session(
+    SessionStatus.authenticated,
+    userName: state.userName,
+  );
 
   /// Refresh token was rejected: back to login.
   void expire() => _signedOut(SessionNotice.expired);

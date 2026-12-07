@@ -14,6 +14,8 @@ export interface Me {
   /** Confidential field groups the user may see (client_rate, outstanding...). */
   fieldGroups?: string[];
   language?: Language;
+  /** Set after an administrator reset: only the change-password screen is reachable. */
+  mustChangePassword?: boolean;
   homeBranch?: { id: string; code: string; name: string } | null;
   manager?: { id: string; name: string; designation: string } | null;
   backup?: { id: string; name: string } | null;

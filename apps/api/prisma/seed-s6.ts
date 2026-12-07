@@ -160,13 +160,13 @@ const TOURS: TourSeed[] = [
       step(
         1,
         'T-ENQ-01',
-        'आपकी एन्क्वायरी और उनके टाइमर यहाँ हैं। लाल मतलब देर।',
+        'आपकी इन्क्वायरी और उनके टाइमर यहाँ हैं। लाल मतलब देर।',
         'Your enquiries and their timers are here. Red means late.',
       ),
       step(
         2,
         'T-ENQ-02',
-        'नई एन्क्वायरी स्टेप में भरें, या पिछली एन्क्वायरी कॉपी करें।',
+        'नई इन्क्वायरी स्टेप में भरें, या पिछली इन्क्वायरी कॉपी करें।',
         'Create an enquiry step by step, or copy a previous one.',
       ),
       step(
@@ -209,7 +209,7 @@ const TOURS: TourSeed[] = [
       step(
         2,
         'W-MENU',
-        'बाईं ओर का मेनू आपके काम के हिसाब से है। यहाँ से पूछताछ, प्लेसमेंट, रेट और रिपोर्ट खोलें।',
+        'बाईं ओर का मेनू आपके काम के हिसाब से है। यहाँ से इन्क्वायरी, प्लेसमेंट, रेट और रिपोर्ट खोलें।',
         'The menu on the left follows your role. Open enquiries, placements, rates and reports from here.',
       ),
       step(
@@ -227,7 +227,7 @@ const TOURS: TourSeed[] = [
       step(
         5,
         'W-LANG',
-        'ऊपर EN / हिन्दी बटन से भाषा बदलें। यह पूरे पोर्टल पर लागू होती है।',
+        'ऊपर EN / हिन्दी बटन से भाषा बदलें। यह पूरे वेब पोर्टल पर लागू होती है।',
         'Use the EN / हिन्दी switch at the top to change language across the portal.',
       ),
     ],
@@ -302,7 +302,7 @@ const VIDEOS: { screenKey: string; EN: string; HI: string }[] = [
     EN: 'Enter a rate for a broker after a call',
     HI: 'ब्रोकर के कॉल पर उसका रेट लिखें',
   },
-  { screenKey: 'V-T-03', EN: 'Post a new enquiry or placement', HI: 'नया एन्क्वायरी या प्लेसमेंट डालें' },
+  { screenKey: 'V-T-03', EN: 'Post a new enquiry or placement', HI: 'नई इन्क्वायरी या प्लेसमेंट डालें' },
   { screenKey: 'V-M-01', EN: 'Tasks and escalations', HI: 'काम और एस्केलेशन' },
   {
     screenKey: 'V-M-02',

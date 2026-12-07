@@ -12,7 +12,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "i18n:check": "turbo run i18n:check",
+    "i18n:check": "turbo run i18n:check && node scripts/check-hindi-glossary.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "infra:up": "docker compose up -d",

@@ -77,7 +77,7 @@ export class MessagesController {
   ) {}
 
   @Get()
-  @RequirePermissions('wa.report')
+  @RequirePermissions('comms.cost')
   @ApiOperation({
     summary:
       'Delivery log (cursor); filters channel, status, entityType, entityId, branchId, templateCode, from, to',
@@ -87,7 +87,7 @@ export class MessagesController {
   }
 
   @Get('cost-summary')
-  @RequirePermissions('wa.report')
+  @RequirePermissions('comms.cost')
   @ApiOperation({
     summary: 'Month cost by branch, channel, category and template; GST separate; budget status',
   })
@@ -96,7 +96,7 @@ export class MessagesController {
   }
 
   @Get(':id')
-  @RequirePermissions('wa.report')
+  @RequirePermissions('comms.cost')
   get(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
     return this.log.get(user, id);
   }

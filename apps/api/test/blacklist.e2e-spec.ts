@@ -56,6 +56,7 @@ describe('Blacklist (e2e)', () => {
     rank: number,
     roleCode: string,
     scopeType: 'ZONE' | 'REGION',
+    homeBranch = false,
   ) => {
     const exe = await prisma.employee.findUniqueOrThrow({
       where: { email: 'exec.mumbai@atol.local' },
@@ -77,6 +78,7 @@ describe('Blacklist (e2e)', () => {
         designationId: d.id,
         scopeType,
         scopeId: scopeType === 'ZONE' ? mum.zoneId : mum.regionId,
+        ...(homeBranch ? { homeBranchId: mum.id } : {}),
       },
     });
     made.employees.push(emp.id);
@@ -264,6 +266,36 @@ describe('Blacklist (e2e)', () => {
       await prisma.fileObject
         .deleteMany({ where: { id: { in: [foreign.id, attached.id] } } })
         .catch(() => undefined);
+    }
+  });
+
+  it('an approver cannot approve or reject their own request (Zonal Head and RM hold both permissions)', async () => {
+    // with a home branch, so the entry they raise is inside their own data scope
+    const rmHome = api(await staff('E2E RM Home', 7, 'RM', 'REGION', true));
+    const zhHome = api(await staff('E2E ZH Home', 6, 'ZONAL_HEAD', 'ZONE', true));
+    for (const [who, S] of [
+      ['RM', rmHome],
+      ['ZH', zhHome],
+    ] as const) {
+      const d = await newDriver();
+      const req = await S.post('/blacklist')
+        .send({
+          entityType: 'DRIVER',
+          entityId: d.id,
+          reasonCodeId: reasonId,
+          remarks: `${who} raised`,
+        })
+        .expect(201);
+      made.entries.push(req.body.id);
+      const approve = await S.post(`/blacklist/${req.body.id}/approve`).send({}).expect(403);
+      expect(approve.body.code).toBe('SELF_APPROVAL_FORBIDDEN');
+      const reject = await S.post(`/blacklist/${req.body.id}/reject`)
+        .send({ note: 'changed my mind' })
+        .expect(403);
+      expect(reject.body.code).toBe('SELF_APPROVAL_FORBIDDEN');
+      // nothing changed: still waiting for someone else
+      const after = await S.get(`/blacklist/${req.body.id}`).expect(200);
+      expect(after.body).toMatchObject({ status: 'REQUESTED', active: false });
     }
   });
 

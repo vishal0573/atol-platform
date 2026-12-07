@@ -55,7 +55,7 @@ Status: draft v0.1. Base URL `https://app.<domain>/api/v1`. OpenAPI 3 is generat
 |---|---|
 | 400 | `MALFORMED_JSON`, `INVALID_QUERY`, `INVALID_SORT`, `IDEMPOTENCY_KEY_REQUIRED` |
 | 401 | `UNAUTHENTICATED`, `TOKEN_EXPIRED`, `REFRESH_REUSED` (family revoked), `DEVICE_REVOKED`, `OTP_INVALID`, `OTP_EXPIRED` |
-| 403 | `FORBIDDEN` (missing permission), `FIELD_NOT_ALLOWED`, `ACCOUNT_LOCKED`, `VENDOR_BLACKLISTED` |
+| 403 | `FORBIDDEN` (missing permission), `FIELD_NOT_ALLOWED`, `ACCOUNT_LOCKED`, `PASSWORD_CHANGE_REQUIRED` (administrator temporary password still in force: only `GET /me`, `POST /me/password`, logout and refresh answer), `VENDOR_BLACKLISTED` |
 | 404 | `NOT_FOUND` (also out-of-scope) |
 | 409 | `VERSION_CONFLICT`, `DUPLICATE` (unique violation, `errors[].field` set), `IDEMPOTENCY_IN_PROGRESS`, `QUOTE_LOCKED`, `ALREADY_ACKNOWLEDGED` |
 | 410 | `LINK_EXPIRED`, `LINK_USED` (quote links) |
@@ -367,11 +367,11 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET/POST/PATCH | /message-templates | comms.templates / comms.templates | per code+language |
 | POST | /message-templates/{id}/submit | comms.templates | submit to Meta; status synced by webhook/job |
 | POST | /message-templates/{id}/preview | comms.templates | render with sample vars |
-| GET | /messages | wa.report | delivery log; filter `channel,status,entity,from,to` |
-| GET | /messages/{id} | wa.report | |
+| GET | /messages | comms.cost | delivery log; filter `channel,status,entity,from,to` |
+| GET | /messages/{id} | comms.cost | |
 | POST | /messages/{id}/retry | wa.reply | |
 | POST | /messages/{id}/seen | signed in | 204, idempotent. The recipient's own push only (404 otherwise); sets READ and cancels the waiting WhatsApp copy (D-87) |
-| GET | /messages/cost-summary | wa.report | budget vs usage |
+| GET | /messages/cost-summary | comms.cost | budget vs usage |
 | GET | /wa/conversations | wa.inbox | cursor; `status,assignedTo=me,branchId,unread=true,q`; row has `windowOpen` (<24h since `lastInboundAt`) and SLA clock |
 | GET | /wa/conversations/{id} | wa.inbox | with linked vendor/requirement |
 | GET | /wa/conversations/{id}/messages | wa.inbox | cursor |

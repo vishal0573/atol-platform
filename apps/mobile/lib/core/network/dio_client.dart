@@ -34,6 +34,7 @@ Dio createApiDio({
   required void Function() onSessionExpired,
   void Function(String? minVersion)? onUpgradeRequired,
   void Function()? onDeviceRevoked,
+  void Function()? onPasswordChangeRequired,
   HttpClientAdapter? adapter,
 }) {
   final headers = AppHeadersInterceptor(
@@ -62,6 +63,7 @@ Dio createApiDio({
       refresher: refresher,
       onSessionExpired: onSessionExpired,
       onDeviceRevoked: onDeviceRevoked,
+      onPasswordChangeRequired: onPasswordChangeRequired,
     ),
     ErrorMapperInterceptor(onUpgradeRequired: onUpgradeRequired),
   ]);

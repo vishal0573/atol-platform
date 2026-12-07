@@ -2767,6 +2767,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fp_done => 'Password changed. Sign in with the new password.';
 
   @override
+  String get err_password_change_required => 'Set a new password to continue.';
+
+  @override
+  String get cp_title => 'Set a new password';
+
+  @override
+  String get cp_body =>
+      'An administrator reset your password. Choose a new password to continue.';
+
+  @override
+  String get cp_current => 'Temporary password';
+
+  @override
+  String get cp_current_required => 'Enter the temporary password';
+
+  @override
+  String get cp_save => 'Save password';
+
+  @override
+  String get cp_done => 'Password changed.';
+
+  @override
+  String get cp_sign_out => 'Sign out';
+
+  @override
   String get task_reassign => 'Give to someone else';
 
   @override
@@ -2868,7 +2893,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notif_task_reassign_body(String name, int count) {
-    return '$name was deactivated. $count open task(s) need to be reassigned.';
+    return '$name has open tasks that need a new owner: $count open task(s) must be reassigned.';
   }
 
   @override

@@ -138,6 +138,12 @@ export class CreateEnquiryDto {
 /** Edit: same shape, every part optional; `lines` replaces the whole set. Needs If-Match (or `version`). */
 export class UpdateEnquiryDto {
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) version?: number;
+  @ApiPropertyOptional({
+    description: 'Change the client; DRAFT only (the Team app continues a copied draft)',
+  })
+  @IsOptional()
+  @IsUUID()
+  clientId?: string;
   @ApiPropertyOptional({ enum: EnquiryTypeDto })
   @IsOptional()
   @IsEnum(EnquiryTypeDto)

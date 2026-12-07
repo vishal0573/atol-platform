@@ -78,6 +78,8 @@ final dioProvider = Provider<Dio>((ref) {
         ref.read(sessionControllerProvider.notifier).expire(),
     onDeviceRevoked: () =>
         ref.read(sessionControllerProvider.notifier).deviceRevoked(),
+    onPasswordChangeRequired: () =>
+        ref.read(sessionControllerProvider.notifier).passwordChangeRequired(),
     onUpgradeRequired: (min) {
       if (min != null && min.isNotEmpty) {
         unawaited(ref.read(appConfigCacheProvider).saveMinVersion(min));

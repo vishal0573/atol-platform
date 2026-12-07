@@ -78,7 +78,6 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'ownfleet.update',
       'wa.inbox',
       'comms.templates',
-      'wa.report',
       'comms.cost',
       'email.inbox',
       'email.report',
@@ -100,7 +99,6 @@ export const MENU_ENTRIES: MenuEntry[] = [
         perm: [
           'wa.inbox',
           'comms.templates',
-          'wa.report',
           'comms.cost',
           'email.inbox',
           'email.report',

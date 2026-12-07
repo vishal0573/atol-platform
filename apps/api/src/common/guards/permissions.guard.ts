@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, Logger } from '@nestjs/commo
 import { Reflector } from '@nestjs/core';
 import { AppException } from '../exceptions/app.exception';
 import {
+  ALLOW_PASSWORD_CHANGE_KEY,
   IS_AUTHENTICATED_KEY,
   IS_PUBLIC_KEY,
   REQUIRE_PERMISSIONS_KEY,
@@ -26,6 +27,13 @@ export class PermissionsGuard implements CanActivate {
 
     const user = context.switchToHttp().getRequest().user as AuthUser | undefined;
     if (!user) throw new AppException('UNAUTHENTICATED');
+
+    if (
+      user.mustChangePassword &&
+      !this.reflector.getAllAndOverride<boolean>(ALLOW_PASSWORD_CHANGE_KEY, targets)
+    ) {
+      throw new AppException('PASSWORD_CHANGE_REQUIRED');
+    }
 
     const vendorOnly = this.reflector.getAllAndOverride<boolean>(VENDOR_ONLY_KEY, targets);
     const staffOnly = this.reflector.getAllAndOverride<boolean>(STAFF_ONLY_KEY, targets);

@@ -217,7 +217,7 @@
   },
   "task_reassign": {
     "title": "Tasks need a new owner",
-    "body": "{{name}} was deactivated. {{count}} open task(s) need to be reassigned."
+    "body": "{{name}} has open tasks that need a new owner: {{count}} open task(s) must be reassigned."
   },
   "enquiry": {
     "duplicate_override": {

@@ -13,6 +13,7 @@
     "otp_expired": "OTP expired. Get a new OTP.",
     "forbidden": "You do not have access to this. Ask your manager.",
     "field_not_allowed": "You cannot change this field.",
+    "password_change_required": "Set a new password to continue.",
     "account_locked": "Account locked for 15 minutes. Call helpdesk.",
     "vendor_blacklisted": "This vendor is blacklisted.",
     "not_found": "We could not find this.",

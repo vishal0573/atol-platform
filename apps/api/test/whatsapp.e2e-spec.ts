@@ -438,7 +438,7 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
       expect(failed.errorCode).toBe('131026');
     });
 
-    it('delivery log and cost summary per branch and month (wa.report)', async () => {
+    it('delivery log and cost summary per branch and month (comms.cost)', async () => {
       const list = await http()
         .get(`${api}/messages`)
         .query({ limit: 50, entityType: 'Placement', entityId: p1.id })
@@ -455,7 +455,9 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
       expect(
         sum.body.byBranch.find((b: { branchId: string }) => b.branchId === p1.branchId).costPaise,
       ).toBeGreaterThanOrEqual(12);
-      await http().get(`${api}/messages/cost-summary`).set(bearer(bm)).expect(200); // BM sees own branch
+      // doc 03: the log and cost dashboard are comms.cost (MD, Director, CMO, CFO, VP, administrator); a BM has none
+      await http().get(`${api}/messages/cost-summary`).set(bearer(bm)).expect(403);
+      await http().get(`${api}/messages`).set(bearer(bm)).expect(403);
       await http().get(`${api}/messages/${messageId}`).set(bearer(admin)).expect(200);
     });
 
@@ -670,11 +672,17 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
         .expect(201);
       expect(res.body.direction).toBe('OUT');
       await waitUntil(async () => fake.sent().length > before);
-      expect(fake.sent()[before]?.body).toMatchObject({
-        type: 'text',
-        to: vA.phone,
-        text: { body: 'Rate bhej do bhai' },
-      });
+      await waitUntil(async () =>
+        fake
+          .sent()
+          .some((x) => (x.body as { text?: { body?: string } }).text?.body === 'Rate bhej do bhai'),
+      );
+      expect(
+        fake
+          .sent()
+          .find((x) => (x.body as { text?: { body?: string } }).text?.body === 'Rate bhej do bhai')
+          ?.body,
+      ).toMatchObject({ type: 'text', to: vA.phone, text: { body: 'Rate bhej do bhai' } });
       const wa = await prisma.waMessage.findUniqueOrThrow({ where: { id: res.body.id } });
       const m = await waitMessage(wa.messageId as string, (s) => s === 'SENT');
       messageIds.push(m.id);
@@ -688,7 +696,24 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
         .set('Idempotency-Key', `reply-${sfx}-1`)
         .send({ text: 'Rate bhej do bhai' });
       expect(again.body.id).toBe(res.body.id);
-      expect(fake.sent().length).toBe(before + 1);
+      // count this reply only: another e2e process on the shared database can add unrelated sends
+      const mine = fake
+        .sent()
+        .filter(
+          (x) =>
+            (x.body as { to?: string; text?: { body?: string } }).to === vA.phone &&
+            (x.body as { text?: { body?: string } }).text?.body === 'Rate bhej do bhai',
+        );
+      // on a mismatch the failure shows everything sent since the test began
+      expect({
+        mine: mine.length,
+        sent: fake
+          .sent()
+          .slice(before)
+          .map((x) => x.body),
+      }).toMatchObject({
+        mine: 1,
+      });
     });
 
     it('outside the window free text is refused (422 WA_WINDOW_CLOSED) and only an approved UTILITY template goes', async () => {

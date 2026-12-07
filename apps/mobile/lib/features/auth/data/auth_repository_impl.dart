@@ -102,7 +102,10 @@ class AuthRepositoryImpl implements AuthRepository {
       refreshToken: d['refreshToken'] as String,
       userName: name,
     );
-    return AuthUser(name: name);
+    return AuthUser(
+      name: name,
+      mustChangePassword: user['mustChangePassword'] == true,
+    );
   }
 
   @override

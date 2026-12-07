@@ -1,6 +1,7 @@
 import { errorI18nKey } from '@atol/shared';
 import i18n from '@/i18n';
 import { notify } from '@/app/notify';
+import { useAuthStore } from '@/stores/authStore';
 import { toAppError, type AppError } from './problem';
 
 const DEDUPE_MS = 4000;
@@ -29,6 +30,12 @@ export function handleApiError(e: unknown, opts: { silent?: boolean } = {}): App
   if (opts.silent || isFormHandled(err)) return err;
   // Session end is announced once by the auth flow (redirect to login).
   if (err.status === 401) return err;
+  // The temporary password is still in force: the guard swaps in the change-password screen.
+  if (err.code === 'PASSWORD_CHANGE_REQUIRED') {
+    const { me, setMe } = useAuthStore.getState();
+    if (me && !me.mustChangePassword) setMe({ ...me, mustChangePassword: true });
+    return err;
+  }
   // Always answered by a confirmation modal at the call site, never by a toast.
   if (err.code === 'CONFIRMATION_REQUIRED') return err;
 

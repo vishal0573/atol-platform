@@ -1,7 +1,7 @@
 {
   "export": {
     "sheet": {
-      "enquiries": "पूछताछ रजिस्टर",
+      "enquiries": "इन्क्वायरी रजिस्टर",
       "placements": "प्लेसमेंट रजिस्टर",
       "failed-placements": "विफल और आंशिक प्लेसमेंट",
       "lost-business": "खोया हुआ व्यापार",
@@ -15,7 +15,7 @@
       "status": "स्थिति",
       "outcome": "नतीजा",
       "client": "ग्राहक",
-      "branch": "शाखा",
+      "branch": "ब्रांच",
       "owner": "ज़िम्मेदार",
       "routes": "रूट",
       "vehicle_types": "गाड़ी के प्रकार",

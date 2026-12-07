@@ -23,5 +23,7 @@ export interface AuthUser {
   /** Confidential field groups held through roles (client_rate, margin, ...); drives response masking. */
   fieldGroups: ReadonlySet<string>;
   language: 'en' | 'hi';
+  /** Set by an administrator's temporary-password reset; every route except the allow-listed ones answers 403. */
+  mustChangePassword?: boolean;
   scope: ResolvedScope;
 }

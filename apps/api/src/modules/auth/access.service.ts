@@ -108,6 +108,7 @@ export class AccessService {
       permissions,
       fieldGroups: new Set(roles.flatMap((r) => r.roleFieldGroups.map((g) => g.fieldGroup.code))),
       language: user.language === 'HI' ? 'hi' : 'en',
+      mustChangePassword: user.mustChangePassword,
       scope: await this.resolveScope(user),
     };
   }

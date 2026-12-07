@@ -24,6 +24,18 @@ class PasswordResetRepository {
     );
   });
 
+  /// `POST /me/password` (204): replaces the own password. Clears the
+  /// administrator's must-change flag; other devices are signed out.
+  Future<void> change({
+    required String currentPassword,
+    required String newPassword,
+  }) => guardApi(
+    () => dio.post<dynamic>(
+      '/me/password',
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    ),
+  );
+
   /// `POST /auth/password/reset` (204).
   Future<void> reset({
     required String identifier,

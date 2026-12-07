@@ -3,7 +3,12 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import type { AuthUser } from '../../common/auth-user';
-import { Authenticated, CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import {
+  AllowPasswordChange,
+  Authenticated,
+  CurrentUser,
+  Public,
+} from '../../common/decorators/auth.decorators';
 import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators';
 import { throttleLimits } from '../../config/throttle-limits';
 import { AuthService, ClientContext } from './auth.service';
@@ -95,6 +100,7 @@ export class AuthController {
 
   @Post('logout')
   @Authenticated()
+  @AllowPasswordChange()
   @ApiBearerAuth()
   @HttpCode(204)
   async logout(@CurrentUser() user: AuthUser, @Body() dto: LogoutDto): Promise<void> {
@@ -114,6 +120,7 @@ export class MeController {
 
   @Post('password')
   @Authenticated()
+  @AllowPasswordChange()
   @HttpCode(204)
   @ApiOperation({ summary: 'Change my password (current + new); other devices are signed out' })
   async changePassword(
@@ -125,6 +132,7 @@ export class MeController {
 
   @Get()
   @Authenticated()
+  @AllowPasswordChange()
   @ApiOperation({ summary: 'Profile, roles, effective permissions, data scope, language' })
   get(@CurrentUser() user: AuthUser) {
     return this.me.get(user);

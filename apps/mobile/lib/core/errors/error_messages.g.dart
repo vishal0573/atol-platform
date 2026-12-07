@@ -34,6 +34,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_field_not_allowed;
     case 'ACCOUNT_LOCKED':
       return l.err_account_locked;
+    case 'PASSWORD_CHANGE_REQUIRED':
+      return l.err_password_change_required;
     case 'VENDOR_BLACKLISTED':
       return l.err_vendor_blacklisted;
     case 'ROLE_SELF_EDIT_FORBIDDEN':

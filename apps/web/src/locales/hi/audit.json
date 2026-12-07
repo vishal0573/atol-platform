@@ -32,7 +32,7 @@
     },
     "col": {
       "time": "कब",
-      "actor": "उपयोगकर्ता",
+      "actor": "यूज़र",
       "action": "कार्रवाई",
       "record": "रिकॉर्ड",
       "changes": "बदलाव",
@@ -43,7 +43,7 @@
       "branch": "ब्रांच",
       "ip": "IP पता",
       "request": "रिक्वेस्ट ID",
-      "actor": "उपयोगकर्ता"
+      "actor": "यूज़र"
     },
     "action": {
       "CREATE": "बनाया",
@@ -53,9 +53,9 @@
       "REJECT": "नामंज़ूर किया",
       "READ_CONFIDENTIAL": "गोपनीय जानकारी देखी",
       "EXPORT": "निकाला (export)",
-      "LOGIN": "साइन इन",
-      "LOGOUT": "साइन आउट",
-      "LOGIN_FAILED": "साइन इन नहीं हुआ"
+      "LOGIN": "लॉगिन",
+      "LOGOUT": "लॉगआउट",
+      "LOGIN_FAILED": "लॉगिन नहीं हुआ"
     },
     "diff": {
       "title": "बदली हुई जानकारी",

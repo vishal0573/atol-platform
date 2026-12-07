@@ -8,7 +8,7 @@
     "sec_email": "ईमेल",
     "open_enquiries": "खुली इन्क्वायरी: {n}",
     "open_placements": "खुले प्लेसमेंट: {n}",
-    "overdue_tasks": "देर वाले टास्क: {n}",
+    "overdue_tasks": "देर वाले काम: {n}",
     "emails_overdue": "जवाब का समय निकल चुके ईमेल: {n}",
     "emails_due_today": "आज जवाब देने वाले ईमेल: {n}",
     "red_item": "{ref}: {issue}"

@@ -291,7 +291,7 @@ describe('Access control admin API (e2e)', () => {
       .expect(409);
     expect(inUse.body.code).toBe('ROLE_IN_USE');
     expect(inUse.body.params).toEqual({ users: 1 });
-    expect(inUse.body.title).toBe('यह रोल उपयोगकर्ताओं को दिया गया है। पहले उनसे हटाएँ');
+    expect(inUse.body.title).toBe('यह रोल कुछ यूज़र को दिया गया है। पहले उनसे हटाएँ');
 
     await prisma.userRole.deleteMany({ where: { roleId: role.id } });
     const done = await http().delete(`/api/v1/roles/${role.id}`).set(bearer(admin)).expect(200);

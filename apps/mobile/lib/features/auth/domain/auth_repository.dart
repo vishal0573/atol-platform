@@ -17,9 +17,13 @@ class OtpChallenge {
 /// Signed-in user as far as the foundation needs it.
 @immutable
 class AuthUser {
-  const AuthUser({required this.name});
+  const AuthUser({required this.name, this.mustChangePassword = false});
 
   final String name;
+
+  /// An administrator reset the password: only the change-password screen
+  /// may be shown until it is replaced.
+  final bool mustChangePassword;
 }
 
 /// All methods throw a `Failure` (core/errors) on error.

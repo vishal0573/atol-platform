@@ -54,14 +54,14 @@
     "kinds_error": "रिपोर्ट की सूची नहीं मिली। बाद में फिर कोशिश करें।",
     "kind": {
       "register": {
-        "enquiries": "पूछताछ रजिस्टर",
+        "enquiries": "इन्क्वायरी रजिस्टर",
         "placements": "प्लेसमेंट रजिस्टर",
         "failed-placements": "विफल प्लेसमेंट रजिस्टर",
         "lost-business": "खोया व्यापार रजिस्टर",
         "quotes": "कोटेशन रजिस्टर"
       },
       "funnel": {
-        "enquiries": "पूछताछ फ़नल",
+        "enquiries": "इन्क्वायरी फ़नल",
         "placements": "प्लेसमेंट फ़नल"
       },
       "league": {
@@ -106,7 +106,7 @@
       "NO_EMAIL": "ईमेल पता नहीं",
       "NO_SMTP": "ईमेल भेजना सेट नहीं है",
       "EMAIL_DISABLED": "ईमेल चैनल बंद है",
-      "INACTIVE_USER": "उपयोगकर्ता सक्रिय नहीं है",
+      "INACTIVE_USER": "यूज़र सक्रिय नहीं है",
       "SEND_ERROR": "भेजना विफल रहा",
       "SCHEDULE_PAUSED": "शेड्यूल रुका था",
       "FAILED": "भेजना विफल रहा"

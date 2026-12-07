@@ -73,6 +73,41 @@ void main() {
       expect(adapter.requests, hasLength(1), reason: 'no refresh attempt');
     });
 
+    test(
+      '403 PASSWORD_CHANGE_REQUIRED keeps the tokens and tells the app',
+      () async {
+        var must = 0;
+        var expired = 0;
+        final adapter = FakeAdapter(
+          (_) => jsonResponse(403, {
+            'code': 'PASSWORD_CHANGE_REQUIRED',
+            'status': 403,
+          }),
+        );
+        final store = MemoryTokenStore()
+          ..access = 'a'
+          ..refresh = 'r';
+        final dio = createApiDio(
+          baseUrl: 'http://api.test',
+          flavorKey: 'team',
+          appVersion: '1.0.0',
+          tokenStore: store,
+          languageCode: () => 'en',
+          onSessionExpired: () => expired++,
+          onPasswordChangeRequired: () => must++,
+          adapter: adapter,
+        );
+        await expectLater(
+          dio.get<dynamic>('/tasks'),
+          throwsA(isA<DioException>()),
+        );
+        expect(must, 1);
+        expect(expired, 0);
+        expect(store.refresh, 'r');
+        expect(adapter.requests, hasLength(1), reason: 'no refresh attempt');
+      },
+    );
+
     test('session controller keeps the notice for the login screen', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

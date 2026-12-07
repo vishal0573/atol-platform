@@ -6,7 +6,7 @@ Internal engineering note. Date: 2026-12-05. Scope: the system roles' seeded gra
 
 - The matrix was parsed from doc 03 section 4.1 to 4.4 (14 role columns per row; the unit test fails if a row has another column count).
 - The seeded grants were taken from source, not from a database: `prisma/seed.ts` (the only deploy-time seed that writes role grants; it runs `seedPermissions`, `seedRoles`, `seedOrg`, `seedMasters`, `seedWhatsAppReference`, `seedS6`, then demo data outside production), with the extra grant tables it merged (`SPRINT5_GRANTS`, `EMAIL_AI_GRANTS`, `S6_GRANTS`, `S6_ANALYTICS_GRANTS`, `rates.view` for all staff, the `views` helper that gave every `*.view` code to MD to BM).
-- 198 cells differed (role x code). Result: 133 grants added (120 plain Y / R cells, 3 Marketing S cells that the code scopes, 10 for the new `audit.record_history` code) and 21 removed; the remaining differences are A / S / Config cells decided in section 5, plus the one kept "-" cell in section 4.
+- 198 cells differed (role x code). Result: 133 grants added (120 plain Y / R cells, 3 Marketing S cells that the code scopes, 10 for the new `audit.record_history` code) and 21 removed (plus `wa.report` from the administrator by G10, section 4); the remaining differences are A / S / Config cells decided in section 5.
 - Cell reading: `Y`, `Y (scope)` and `R` = granted; `-` = not granted; `A` = needs approval; `S` = own records; `Config` = per deployment.
 - Precedence: decision-log entry (D-number) > module acceptance criterion > doc 03. A grant of a code that no route checks is harmless and noted (G8).
 - The earlier agent's numbers were partly a parser or database artefact: it reported `audit.record_history` as missing from the seed, but the code did not exist anywhere in the catalogue; the `integration.view` and CFO read grants are real (they came from the `views` helper).
@@ -53,9 +53,9 @@ Internal engineering note. Date: 2026-12-05. Scope: the system roles' seeded gra
 | `vendors.view` | MKT_EXEC | Doc 03 Y for Marketing: vendor master list, scoped by the Vendor scope rule (branch). |
 | `wa.inbox` | MD, DIRECTOR, CMO, VP, GM, ZONAL_HEAD, RM, MKT_EXEC, ADMIN | Doc 03 Y. Conversations are branch-scoped (WaConversation rule). Widens the administrator to WhatsApp conversations with brokers. |
 | `wa.reply` | CMO, ZONAL_HEAD, RM, MKT_EXEC | Doc 03 Y (CMO, Zonal Head, RM, Marketing). |
-| `wa.report` | DIRECTOR, CMO, VP, GM, ZONAL_HEAD, RM | Doc 03 Y (Director, CMO, VP, GM, Zonal Head, RM): delivery log and response report. |
+| `wa.report` | DIRECTOR, CMO, VP, GM, ZONAL_HEAD, RM | Doc 03 Y (Director, CMO, VP, GM, Zonal Head, RM): the WhatsApp response report. No route checks it (G8); since G10 the delivery log is `comms.cost`. |
 
-## 4. Grants removed (21)
+## 4. Grants removed (21, plus one by G10)
 
 | Code | Roles | Reason / citation |
 |---|---|---|
@@ -72,6 +72,8 @@ Internal engineering note. Date: 2026-12-05. Scope: the system roles' seeded gra
 | `scores.view` | CFO | Doc 03 "-" for CFO; D-57 never granted CFO. |
 | `tasks.view` | CFO | Doc 03 "-" for CFO. |
 | `vendors.view` | CFO | Doc 03 "-" for CFO. |
+
+Removed in a second one-time batch (`2026-12-permission-reconciliation-2-g10`): `wa.report` from ADMIN. It was kept only because the message log was guarded by `wa.report`; the log routes are now `comms.cost` (see G10).
 
 Kept although a literal reading could remove it: `integration.view` for VP (D-69, ADR-009; doc 03 now shows VP as R).
 
@@ -148,7 +150,7 @@ Kept although a literal reading could remove it: `integration.view` for VP (D-69
 - **G6 `audit.record_history` / BM "S (record history)"**: US-M14-06 (per-record history timeline) is not built; `audit.view` is a whole-log permission and is not granted to BM.
 - **G7 `clients.manage` create does not force the account owner to be the caller**; update and list are scoped by owner.
 - **G8 Unused codes** (no route or guard): `access.approvals`, `audit.record_history`, `comms.preferences`, `config.flags`, `enquiries.client_rate`, `quotes.adoption`, `quotes.approve_variance`, `supply.edit_recipients`, `tasks.escalate`, `tasks.pause` (D-33), `tasks.sla_report`, `announce.read`. Their grants have no effect until a route checks them.
-- **G10 Message log guard**: see section 4 (wa.report vs comms.cost).
+- **G10 Message log guard (closed)**: `GET /messages`, `/messages/cost-summary` and `/messages/:id` are guarded by `comms.cost` (doc 03: "Messaging log and cost dashboard"; `wa.report` is the response report). Holders of `comms.cost`: MD, Director, CMO, CFO, VP, administrator. GM, Zonal Head, RM and Branch Manager held `wa.report` only, so they no longer reach the delivery log or cost summary (doc 03 "-"); the web menu follows. `POST /messages/:id/retry` stays `wa.reply`. `wa.report` is now unused by any route (G8).
 - **G9 Variance approval (`quotes.approve_variance`)**: no approval flow for costlier-vendor selection (off by default, Q-06).
 
 ## 7. Widened access (review before UAT)

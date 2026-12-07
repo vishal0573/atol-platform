@@ -88,6 +88,9 @@ class EnquiryDraft {
     this.remarks = '',
     this.attachments = const [],
     this.copiedFrom,
+    this.serverId,
+    this.serverVersion,
+    this.lineExtras = const {},
   });
 
   factory EnquiryDraft.fromJson(Map<String, dynamic> j) => EnquiryDraft(
@@ -104,11 +107,21 @@ class EnquiryDraft {
         if (a is Map) DraftAttachment.fromJson(a.cast<String, dynamic>()),
     ],
     copiedFrom: j['copiedFrom'] as String?,
+    serverId: j['serverId'] as String?,
+    serverVersion: (j['serverVersion'] as num?)?.toInt(),
+    lineExtras: (j['lineExtras'] as Map?)?.cast<String, Object>() ?? const {},
   );
 
   /// "Copy previous": everything except the date (US-M21-07.2); attachments
   /// are never copied, the new request needs its own customer file.
-  factory EnquiryDraft.fromTemplate(EnquiryTemplate t) => EnquiryDraft(
+  ///
+  /// With [onServer] the template is the DRAFT the server made, and the form
+  /// continues that very enquiry (update, then post) instead of creating a
+  /// second one.
+  factory EnquiryDraft.fromTemplate(
+    EnquiryTemplate t, {
+    bool onServer = false,
+  }) => EnquiryDraft(
     rfq: t.isRfq,
     client: t.client.id.isEmpty ? null : t.client,
     from: t.from,
@@ -117,6 +130,9 @@ class EnquiryDraft {
     qty: t.qty,
     remarks: t.remarks ?? '',
     copiedFrom: t.number,
+    serverId: onServer ? t.id : null,
+    serverVersion: onServer ? t.version : null,
+    lineExtras: onServer ? t.lineExtras : const {},
   );
 
   static EnquiryDraft? decode(String? raw) {
@@ -141,6 +157,12 @@ class EnquiryDraft {
 
   /// Number of the enquiry this was copied from (for the note on the form).
   final String? copiedFrom;
+
+  /// The server DRAFT this form continues (online "Copy previous"), and its
+  /// row version. Null when the form has no server enquiry yet.
+  final String? serverId;
+  final int? serverVersion;
+  final Map<String, Object> lineExtras;
 
   /// Nothing worth saving yet.
   bool get isEmpty =>
@@ -179,6 +201,8 @@ class EnquiryDraft {
     String? remarks,
     List<DraftAttachment>? attachments,
     String? copiedFrom,
+    String? serverId,
+    int? serverVersion,
   }) => EnquiryDraft(
     rfq: rfq ?? this.rfq,
     client: client ?? this.client,
@@ -190,6 +214,9 @@ class EnquiryDraft {
     remarks: remarks ?? this.remarks,
     attachments: attachments ?? this.attachments,
     copiedFrom: copiedFrom ?? this.copiedFrom,
+    serverId: serverId ?? this.serverId,
+    serverVersion: serverVersion ?? this.serverVersion,
+    lineExtras: lineExtras,
   );
 
   String encode() => jsonEncode(toJson());
@@ -205,6 +232,9 @@ class EnquiryDraft {
     'remarks': remarks,
     'attachments': [for (final a in attachments) a.toJson()],
     'copiedFrom': copiedFrom,
+    'serverId': serverId,
+    'serverVersion': serverVersion,
+    'lineExtras': lineExtras,
   };
 
   static Map<String, dynamic>? _json(PickOption? o) =>

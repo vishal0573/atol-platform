@@ -59,6 +59,15 @@ export function restoreSession(): Promise<void> {
   return restoring;
 }
 
+/** POST /me/password (204): clears the must-change flag and signs out the other devices. */
+export async function changePassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<void> {
+  await api.post('/me/password', input);
+  useAuthStore.getState().setMe(await fetchMe());
+}
+
 export async function logout(): Promise<void> {
   try {
     await api.post('/auth/logout', { refreshToken: refreshTokenStore.get() ?? undefined }, {

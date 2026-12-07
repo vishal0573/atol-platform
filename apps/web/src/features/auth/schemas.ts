@@ -43,6 +43,25 @@ export const isPolicyPassword = (v: string): boolean =>
   /[A-Z]/.test(v) &&
   /[0-9]/.test(v);
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'val.required'),
+    newPassword: resetSchemaPassword(),
+    confirmPassword: z.string().min(1, 'val.required'),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'val.password_mismatch',
+  });
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+
+function resetSchemaPassword() {
+  return z
+    .string()
+    .min(1, 'val.required')
+    .refine((v) => v.length === 0 || isPolicyPassword(v), 'val.password_policy');
+}
+
 export const forgotSchema = z.object({
   identifier: loginSchema.shape.identifier,
 });

@@ -18,6 +18,7 @@ abstract final class ErrorCodes {
   static const String forbidden = 'FORBIDDEN';
   static const String fieldNotAllowed = 'FIELD_NOT_ALLOWED';
   static const String accountLocked = 'ACCOUNT_LOCKED';
+  static const String passwordChangeRequired = 'PASSWORD_CHANGE_REQUIRED';
   static const String vendorBlacklisted = 'VENDOR_BLACKLISTED';
   static const String roleSelfEditForbidden = 'ROLE_SELF_EDIT_FORBIDDEN';
   static const String privilegeEscalationForbidden =
@@ -106,6 +107,7 @@ abstract final class ErrorCodes {
     'FORBIDDEN': 403,
     'FIELD_NOT_ALLOWED': 403,
     'ACCOUNT_LOCKED': 403,
+    'PASSWORD_CHANGE_REQUIRED': 403,
     'VENDOR_BLACKLISTED': 403,
     'ROLE_SELF_EDIT_FORBIDDEN': 403,
     'PRIVILEGE_ESCALATION_FORBIDDEN': 403,

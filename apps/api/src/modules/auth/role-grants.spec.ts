@@ -153,6 +153,23 @@ describe('seeded role grants match doc 03 (docs/process/13-permission-reconcilia
     }
   });
 
+  it('revoke batches have unique ids so each runs once, and G10 is a batch of its own', () => {
+    const ids = GRANT_REVOKES.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const g10 = GRANT_REVOKES.find((r) => r.id.endsWith('-g10'));
+    expect(g10?.grants).toEqual({ ADMIN: ['wa.report'] });
+    // appended after the first batch, so databases that already ran batch 1 still run it
+    expect(ids.indexOf(g10!.id)).toBeGreaterThan(0);
+  });
+
+  it('G10: the message log follows comms.cost (doc 03); the administrator no longer holds wa.report', () => {
+    expect(DOC_DASH_BUT_GRANTED).toEqual([]);
+    expect(has('ADMIN', 'wa.report')).toBe(false);
+    expect(has('ADMIN', 'comms.cost')).toBe(true);
+    const cost = SYSTEM_ROLE_CODES.filter((r) => has(r, 'comms.cost')).sort();
+    expect(cost).toEqual(['ADMIN', 'CFO', 'CMO', 'DIRECTOR', 'MD', 'VP']);
+  });
+
   it('keeps the rules decided outside the matrix', () => {
     // D-86: the administrator holds announce.send
     expect(has('ADMIN', 'announce.send')).toBe(true);

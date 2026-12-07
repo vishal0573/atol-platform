@@ -278,7 +278,7 @@ const VEHICLES: {
 
 const REASONS: [ReasonType, string, string, string][] = [
   ['CANCEL', 'CLIENT_CANCELLED', 'Client cancelled the load', 'ग्राहक ने लोड रद्द किया'],
-  ['CANCEL', 'DUPLICATE_ENQUIRY', 'Duplicate enquiry', 'दोहराई गई पूछताछ'],
+  ['CANCEL', 'DUPLICATE_ENQUIRY', 'Duplicate enquiry', 'दोहराई गई इन्क्वायरी'],
   ['CANCEL', 'WRONG_DETAILS', 'Wrong details entered', 'गलत जानकारी दर्ज हुई'],
   ['FAIL', 'NO_VEHICLE', 'No vehicle available', 'गाड़ी उपलब्ध नहीं'],
   ['FAIL', 'VEHICLE_BREAKDOWN', 'Vehicle breakdown', 'गाड़ी खराब हुई'],

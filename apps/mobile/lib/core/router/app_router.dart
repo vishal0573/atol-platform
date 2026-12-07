@@ -4,6 +4,7 @@ import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/announcements/presentation/announcement_detail_screen.dart';
 import 'package:atol_mobile/features/announcements/presentation/announcements_screen.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
+import 'package:atol_mobile/features/auth/presentation/change_password_screen.dart';
 import 'package:atol_mobile/features/dashboard/presentation/management_home_screen.dart';
 import 'package:atol_mobile/features/help/presentation/help_screen.dart';
 import 'package:atol_mobile/features/help/presentation/tour_screen.dart';
@@ -29,6 +30,9 @@ abstract final class Routes {
   /// a new password.
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
+
+  /// Forced after an administrator's temporary password: nothing else opens.
+  static const changePassword = '/change-password';
 
   /// Management: approvals queue and one approval (pass the item as `extra`).
   static const approvals = '/approvals';
@@ -115,6 +119,7 @@ class _SessionListenable extends ChangeNotifier {
 String? authRedirect({
   required SessionStatus status,
   required Uri location,
+  bool mustChangePassword = false,
 }) {
   final path = location.path;
   final atAuth =
@@ -137,6 +142,10 @@ String? authRedirect({
         queryParameters: _from(location),
       ).toString();
     case SessionStatus.authenticated:
+      if (mustChangePassword) {
+        return path == Routes.changePassword ? null : Routes.changePassword;
+      }
+      if (path == Routes.changePassword) return Routes.home;
       if (atAuth || path == Routes.splash) {
         final from = location.queryParameters['from'];
         return (from != null && from.startsWith('/') && !from.startsWith('//'))
@@ -175,6 +184,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => authRedirect(
       status: ref.read(sessionControllerProvider).status,
       location: state.uri,
+      mustChangePassword: ref
+          .read(sessionControllerProvider)
+          .mustChangePassword,
     ),
     routes: [
       GoRoute(
@@ -214,6 +226,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             TourScreen(force: s.uri.queryParameters['force'] == '1'),
       ),
       GoRoute(path: Routes.outbox, builder: (_, _) => const OutboxScreen()),
+      GoRoute(
+        path: Routes.changePassword,
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       ...flavorRoutes(config.flavor),
     ],

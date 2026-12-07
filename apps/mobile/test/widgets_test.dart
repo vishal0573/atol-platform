@@ -154,7 +154,7 @@ void main() {
 
       await t.tap(find.text('हिन्दी'));
       await t.pumpAndSettle();
-      expect(find.text('साइन इन'), findsOneWidget);
+      expect(find.text('लॉगिन'), findsOneWidget);
       expect(container.read(localeProvider).languageCode, 'hi');
       expect(
         container.read(sharedPreferencesProvider).getString('language'),
@@ -173,7 +173,7 @@ void main() {
         language: 'hi',
         flavor: Flavor.team,
       );
-      expect(find.text('साइन इन'), findsOneWidget);
+      expect(find.text('लॉगिन'), findsOneWidget);
     });
   });
 

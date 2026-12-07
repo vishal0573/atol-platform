@@ -299,6 +299,7 @@ export class PasswordResetService {
         tx,
       );
     });
+    this.access.invalidate(user.id);
     await Promise.all(others.map((d) => this.access.markDeviceRevoked(d.id)));
   }
 }

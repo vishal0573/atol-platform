@@ -4873,6 +4873,54 @@ abstract class AppLocalizations {
   /// **'Password changed. Sign in with the new password.'**
   String get fp_done;
 
+  /// No description provided for @err_password_change_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password to continue.'**
+  String get err_password_change_required;
+
+  /// No description provided for @cp_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get cp_title;
+
+  /// No description provided for @cp_body.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator reset your password. Choose a new password to continue.'**
+  String get cp_body;
+
+  /// No description provided for @cp_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password'**
+  String get cp_current;
+
+  /// No description provided for @cp_current_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the temporary password'**
+  String get cp_current_required;
+
+  /// No description provided for @cp_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get cp_save;
+
+  /// No description provided for @cp_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get cp_done;
+
+  /// No description provided for @cp_sign_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get cp_sign_out;
+
   /// No description provided for @task_reassign.
   ///
   /// In en, this message translates to:
@@ -5044,7 +5092,7 @@ abstract class AppLocalizations {
   /// No description provided for @notif_task_reassign_body.
   ///
   /// In en, this message translates to:
-  /// **'{name} was deactivated. {count} open task(s) need to be reassigned.'**
+  /// **'{name} has open tasks that need a new owner: {count} open task(s) must be reassigned.'**
   String notif_task_reassign_body(String name, int count);
 
   /// No description provided for @notif_enquiry_duplicate_title.

@@ -18,7 +18,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_continue => 'आगे बढ़ें';
 
   @override
-  String get common_logout => 'लॉग आउट';
+  String get common_logout => 'लॉगआउट';
 
   @override
   String get common_language => 'भाषा';
@@ -36,7 +36,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lang_hindi => 'हिन्दी';
 
   @override
-  String get auth_partner_title => 'अपने मोबाइल नंबर से साइन इन करें';
+  String get auth_partner_title => 'अपने मोबाइल नंबर से लॉगिन करें';
 
   @override
   String get auth_partner_subtitle => 'हम आपको 6 अंकों का OTP भेजेंगे';
@@ -79,7 +79,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_otp_change_number => 'नंबर बदलें';
 
   @override
-  String get auth_staff_title => 'साइन इन करें';
+  String get auth_staff_title => 'लॉगिन करें';
 
   @override
   String get auth_staff_subtitle =>
@@ -104,7 +104,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_password_hide => 'पासवर्ड छुपाएँ';
 
   @override
-  String get auth_sign_in => 'साइन इन';
+  String get auth_sign_in => 'लॉगिन';
 
   @override
   String home_greeting(String name) {
@@ -204,21 +204,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_idempotency_key_required => 'कृपया फिर से कोशिश करें।';
 
   @override
-  String get err_unauthenticated => 'कृपया फिर से साइन इन करें।';
+  String get err_unauthenticated => 'कृपया फिर से लॉगिन करें।';
 
   @override
   String get err_invalid_credentials => 'ID या पासवर्ड ग़लत है।';
 
   @override
   String get err_token_expired =>
-      'आपका सेशन खत्म हो गया। कृपया फिर से साइन इन करें।';
+      'आपका सेशन खत्म हो गया। कृपया फिर से लॉगिन करें।';
 
   @override
-  String get err_refresh_reused => 'कृपया फिर से साइन इन करें।';
+  String get err_refresh_reused => 'कृपया फिर से लॉगिन करें।';
 
   @override
   String get err_device_revoked =>
-      'इस फ़ोन को साइन आउट कर दिया गया है। कृपया फिर से साइन इन करें।';
+      'इस फ़ोन को लॉगआउट कर दिया गया है। कृपया फिर से लॉगिन करें।';
 
   @override
   String get err_otp_invalid => 'OTP ग़लत है। देखकर फिर से डालें।';
@@ -472,7 +472,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_devices => 'मेरे फ़ोन';
 
   @override
-  String get profile_devices_hint => 'देखें कि आप कहाँ-कहाँ साइन इन हैं';
+  String get profile_devices_hint => 'देखें कि आप कहाँ-कहाँ लॉगिन हैं';
 
   @override
   String profile_app_version(String version) {
@@ -499,19 +499,19 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get devices_logout => 'इस फ़ोन को लॉग आउट करें';
+  String get devices_logout => 'इस फ़ोन को लॉगआउट करें';
 
   @override
   String devices_logout_title(String name) {
-    return '$name को लॉग आउट करें?';
+    return '$name को लॉगआउट करें?';
   }
 
   @override
   String get devices_logout_body =>
-      'वह फ़ोन अगली बार नेट से जुड़ते ही साइन आउट हो जाएगा।';
+      'वह फ़ोन अगली बार नेट से जुड़ते ही लॉगआउट हो जाएगा।';
 
   @override
-  String get devices_logout_done => 'फ़ोन लॉग आउट हो गया';
+  String get devices_logout_done => 'फ़ोन लॉगआउट हो गया';
 
   @override
   String upgrade_required_version(String min) {
@@ -707,10 +707,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get team_requirements_title => 'मेरी रिक्वायरमेंट';
 
   @override
-  String get team_enquiries_title => 'पूछताछ';
+  String get team_enquiries_title => 'इन्क्वायरी';
 
   @override
-  String get team_kind_enquiry => 'पूछताछ';
+  String get team_kind_enquiry => 'इन्क्वायरी';
 
   @override
   String get team_kind_placement => 'प्लेसमेंट';
@@ -720,7 +720,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get team_empty_body =>
-      'आपकी शाखा की पूछताछ और प्लेसमेंट यहाँ दिखेंगी।';
+      'आपकी ब्रांच की इन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।';
 
   @override
   String get fleet_title => 'अपनी गाड़ियाँ';
@@ -744,13 +744,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fleet_empty_title => 'अपनी कोई गाड़ी नहीं';
 
   @override
-  String get fleet_empty_body => 'आपकी शाखा की गाड़ियाँ यहाँ दिखेंगी।';
+  String get fleet_empty_body => 'आपकी ब्रांच की गाड़ियाँ यहाँ दिखेंगी।';
 
   @override
-  String get enq_new_button => 'नई पूछताछ';
+  String get enq_new_button => 'नई इन्क्वायरी';
 
   @override
-  String get enq_new_title => 'पूछताछ भेजें';
+  String get enq_new_title => 'इन्क्वायरी भेजें';
 
   @override
   String get enq_client => 'क्लाइंट';
@@ -793,25 +793,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस पिन का शहर सूची में नहीं है। कहाँ से खुद चुनें।';
 
   @override
-  String get enq_post_button => 'पूछताछ भेजें';
+  String get enq_post_button => 'इन्क्वायरी भेजें';
 
   @override
   String get enq_post_now => 'अभी भेजें';
 
   @override
   String get enq_saved_not_posted =>
-      'पूछताछ सेव है पर अभी भेजी नहीं गई। अभी भेजें दबाएँ।';
+      'इन्क्वायरी सेव है पर अभी भेजी नहीं गई। अभी भेजें दबाएँ।';
 
   @override
-  String get enq_duplicate_title => 'मिलती-जुलती पूछताछ है';
+  String get enq_duplicate_title => 'मिलती-जुलती इन्क्वायरी है';
 
   @override
   String get enq_duplicate_body =>
-      'ऐसी ही पूछताछ अभी भेजी जा चुकी है। इसे भी भेजें?';
+      'ऐसी ही इन्क्वायरी अभी भेजी जा चुकी है। इसे भी भेजें?';
 
   @override
   String enq_duplicate_body_numbers(String numbers) {
-    return 'ऐसी ही पूछताछ अभी भेजी जा चुकी है: $numbers। इसे भी भेजें?';
+    return 'ऐसी ही इन्क्वायरी अभी भेजी जा चुकी है: $numbers। इसे भी भेजें?';
   }
 
   @override
@@ -825,7 +825,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enq_post_anyway => 'हाँ, भेजें';
 
   @override
-  String get enq_posted_title => 'पूछताछ भेज दी गई';
+  String get enq_posted_title => 'इन्क्वायरी भेज दी गई';
 
   @override
   String get enq_done => 'हो गया';
@@ -843,14 +843,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enq_copy_previous => 'पिछली वाली कॉपी करें';
 
   @override
-  String get enq_copy_title => 'पिछली पूछताछ चुनें';
+  String get enq_copy_title => 'पिछली इन्क्वायरी चुनें';
 
   @override
-  String get enq_copy_empty => 'कॉपी करने के लिए अभी कोई पिछली पूछताछ नहीं है।';
+  String get enq_copy_empty =>
+      'कॉपी करने के लिए अभी कोई पिछली इन्क्वायरी नहीं है।';
 
   @override
   String get enq_copy_empty_body =>
-      'पहली पूछताछ भेजें, फिर अगली बार उसे कॉपी कर सकेंगे।';
+      'पहली इन्क्वायरी भेजें, फिर अगली बार उसे कॉपी कर सकेंगे।';
 
   @override
   String enq_copy_done(String number) {
@@ -914,7 +915,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन में सेव है। इंटरनेट से जुड़कर पोस्ट दबाएँ।';
 
   @override
-  String get enq_duplicate_list => 'मिलती-जुलती पूछताछ';
+  String get enq_duplicate_list => 'मिलती-जुलती इन्क्वायरी';
 
   @override
   String enq_duplicate_owner(String name) {
@@ -1770,16 +1771,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get kpi_open_enquiries => 'खुली पूछताछ';
+  String get kpi_open_enquiries => 'खुली इन्क्वायरी';
 
   @override
   String get kpi_open_placements => 'खुले प्लेसमेंट';
 
   @override
-  String get kpi_enquiries_received => 'मिली पूछताछ';
+  String get kpi_enquiries_received => 'मिली इन्क्वायरी';
 
   @override
-  String get kpi_enquiry_conversion => 'बिज़नेस में बदली पूछताछ';
+  String get kpi_enquiry_conversion => 'बिज़नेस में बदली इन्क्वायरी';
 
   @override
   String get kpi_placement_success => 'सफल प्लेसमेंट';
@@ -1796,7 +1797,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get kpi_below_target => 'लक्ष्य से कम';
 
   @override
-  String get funnel_enquiry_title => 'पूछताछ फ़नल';
+  String get funnel_enquiry_title => 'इन्क्वायरी फ़नल';
 
   @override
   String get funnel_placement_title => 'प्लेसमेंट फ़नल';
@@ -2128,7 +2129,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get outbox_kind_wa_reply => 'WhatsApp जवाब';
 
   @override
-  String get outbox_kind_enquiry => 'पूछताछ';
+  String get outbox_kind_enquiry => 'इन्क्वायरी';
 
   @override
   String get outbox_kind_language => 'भाषा की सेटिंग';
@@ -2389,7 +2390,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get map_empty_body =>
-      'रूट की जानकारी वाली खुली एन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।';
+      'रूट की जानकारी वाली खुली इन्क्वायरी और प्लेसमेंट यहाँ दिखेंगी।';
 
   @override
   String map_not_on_map(int n) {
@@ -2397,7 +2398,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get map_kind_enquiry => 'एन्क्वायरी';
+  String get map_kind_enquiry => 'इन्क्वायरी';
 
   @override
   String get map_kind_placement => 'प्लेसमेंट';
@@ -2598,7 +2599,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get usr_reason_required => 'कारण लिखें (कम से कम 5 अक्षर)';
 
   @override
-  String get usr_deactivated => 'यूज़र बंद हो गया और हर फोन से लॉग आउट हो गया';
+  String get usr_deactivated => 'यूज़र बंद हो गया और हर फोन से लॉगआउट हो गया';
 
   @override
   String get usr_activate => 'चालू करें';
@@ -2622,11 +2623,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String usr_reset_access_body(String name) {
-    return '$name हर फोन से लॉग आउट हो जाएँगे और दोबारा लॉगिन करना होगा।';
+    return '$name हर फोन से लॉगआउट हो जाएँगे और दोबारा लॉगिन करना होगा।';
   }
 
   @override
-  String get usr_access_reset_done => 'हर फोन से लॉग आउट हो गया';
+  String get usr_access_reset_done => 'हर फोन से लॉगआउट हो गया';
 
   @override
   String get usr_reset_device => 'डिवाइस रीसेट करें';
@@ -2636,7 +2637,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String usr_reset_device_body(String name) {
-    return '$name लॉग आउट हो जाएँगे। अगला OTP लॉगिन नया फोन दर्ज करेगा।';
+    return '$name लॉगआउट हो जाएँगे। अगला OTP लॉगिन नया फोन दर्ज करेगा।';
   }
 
   @override
@@ -2655,18 +2656,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get usr_logout_device => 'इस फोन को लॉग आउट करें';
+  String get usr_logout_device => 'इस फोन को लॉगआउट करें';
 
   @override
-  String get usr_logout_device_title => 'इस फोन को लॉग आउट करें?';
+  String get usr_logout_device_title => 'इस फोन को लॉगआउट करें?';
 
   @override
   String usr_logout_device_body(String device) {
-    return '$device अभी लॉग आउट हो जाएगा।';
+    return '$device अभी लॉगआउट हो जाएगा।';
   }
 
   @override
-  String get usr_device_logged_out => 'फोन लॉग आउट हो गया';
+  String get usr_device_logged_out => 'फोन लॉगआउट हो गया';
 
   @override
   String get usr_last_admin =>
@@ -2767,6 +2768,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fp_done => 'पासवर्ड बदल गया। नए पासवर्ड से लॉगिन करें।';
+
+  @override
+  String get err_password_change_required =>
+      'आगे बढ़ने के लिए नया पासवर्ड बनाएँ।';
+
+  @override
+  String get cp_title => 'नया पासवर्ड बनाएँ';
+
+  @override
+  String get cp_body =>
+      'एडमिन ने आपका पासवर्ड रीसेट किया है। आगे बढ़ने के लिए नया पासवर्ड बनाएँ।';
+
+  @override
+  String get cp_current => 'अस्थायी पासवर्ड';
+
+  @override
+  String get cp_current_required => 'अस्थायी पासवर्ड डालें';
+
+  @override
+  String get cp_save => 'पासवर्ड सेव करें';
+
+  @override
+  String get cp_done => 'पासवर्ड बदल गया।';
+
+  @override
+  String get cp_sign_out => 'लॉगआउट करें';
 
   @override
   String get task_reassign => 'किसी और को दें';
@@ -2870,7 +2897,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String notif_task_reassign_body(String name, int count) {
-    return '$name को बंद कर दिया गया है। $count खुले काम किसी और को देने हैं।';
+    return '$name के $count खुले काम किसी और को देने हैं।';
   }
 
   @override
@@ -2901,7 +2928,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String usr_reset_confirm_body(String name) {
-    return '$name हर जगह से साइन-आउट हो जाएँगे और अगली बार साइन-इन पर नया पासवर्ड बनाना होगा।';
+    return '$name हर जगह से लॉगआउट हो जाएँगे और अगली बार लॉगिन पर नया पासवर्ड बनाना होगा।';
   }
 
   @override

@@ -21,6 +21,7 @@ import 'package:atol_mobile/features/auth/domain/auth_repository.dart';
 import 'package:atol_mobile/features/auth/domain/biometric_authenticator.dart';
 import 'package:atol_mobile/features/auth/domain/password_policy.dart';
 import 'package:atol_mobile/features/auth/presentation/biometric_gate.dart';
+import 'package:atol_mobile/features/auth/presentation/change_password_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/forgot_password_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/reset_password_screen.dart';
 import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
@@ -42,6 +43,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
 import 'helpers/a11y_checks.dart';
@@ -741,6 +743,111 @@ void main() {
           isNull,
         );
       }
+    });
+  });
+
+  group('forced password change', () {
+    test('the router allows nothing else while the flag is set', () {
+      String? go(String p, {bool must = true}) => authRedirect(
+        status: SessionStatus.authenticated,
+        location: Uri.parse(p),
+        mustChangePassword: must,
+      );
+      expect(go('/home'), Routes.changePassword);
+      expect(go('/tasks'), Routes.changePassword);
+      expect(go(Routes.login), Routes.changePassword);
+      expect(go(Routes.changePassword), isNull);
+      // once changed, the screen is not a place to stay
+      expect(go(Routes.changePassword, must: false), Routes.home);
+      expect(go('/home', must: false), isNull);
+    });
+
+    test(
+      'the session carries the flag until the password is changed',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final c = ProviderContainer(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+          ],
+        );
+        addTearDown(c.dispose);
+        await Future<void>.delayed(Duration.zero);
+        final n = c.read(sessionControllerProvider.notifier)
+          ..signedIn(const AuthUser(name: 'Asha', mustChangePassword: true));
+        expect(c.read(sessionControllerProvider).mustChangePassword, isTrue);
+        n.passwordChanged();
+        final s = c.read(sessionControllerProvider);
+        expect(s.mustChangePassword, isFalse);
+        expect(s.status, SessionStatus.authenticated);
+        expect(s.userName, 'Asha');
+        // a restored session learns it from the API's answer
+        n.passwordChangeRequired();
+        expect(c.read(sessionControllerProvider).mustChangePassword, isTrue);
+      },
+    );
+
+    testWidgets('validates, then posts the current and the new password', (
+      t,
+    ) async {
+      final e = await _open(t, const ChangePasswordScreen(), {
+        'POST /me/password': (o) => jsonResponse(204, null),
+      });
+      expect(find.text('Set a new password'), findsWidgets);
+      await t.enterText(
+        find.byKey(const Key('currentPasswordField')),
+        'Temp-Pass-1234',
+      );
+      await t.enterText(find.byKey(const Key('newPasswordField')), 'short');
+      await t.enterText(find.byKey(const Key('confirmPasswordField')), 'short');
+      await t.ensureVisible(find.text('Save password'));
+      await t.tap(find.text('Save password'));
+      await t.pump();
+      expect(find.text('Use at least 10 characters'), findsOneWidget);
+      expect(e.adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+
+      await t.enterText(
+        find.byKey(const Key('newPasswordField')),
+        'ValidPass123',
+      );
+      await t.enterText(
+        find.byKey(const Key('confirmPasswordField')),
+        'ValidPass123',
+      );
+      await t.tap(find.text('Save password'));
+      await _settle(t);
+      final post = e.adapter.requests.singleWhere((r) => r.method == 'POST');
+      expect(post.path, '/me/password');
+      expect(post.data, {
+        'currentPassword': 'Temp-Pass-1234',
+        'newPassword': 'ValidPass123',
+      });
+    });
+
+    testWidgets('a wrong temporary password is shown in Hindi too', (t) async {
+      await _open(t, const ChangePasswordScreen(), {
+        'POST /me/password': (o) =>
+            jsonResponse(401, problem('INVALID_CREDENTIALS', 401)),
+      }, language: 'hi');
+      await t.enterText(
+        find.byKey(const Key('currentPasswordField')),
+        'Wrong-Pass-1234',
+      );
+      await t.enterText(
+        find.byKey(const Key('newPasswordField')),
+        'ValidPass123',
+      );
+      await t.enterText(
+        find.byKey(const Key('confirmPasswordField')),
+        'ValidPass123',
+      );
+      await t.ensureVisible(find.text('पासवर्ड सेव करें'));
+      await t.tap(find.text('पासवर्ड सेव करें'));
+      await _settle(t);
+      expect(find.byType(ChangePasswordScreen), findsOneWidget);
+      expect(find.text('नया पासवर्ड बनाएँ'), findsWidgets);
     });
   });
 

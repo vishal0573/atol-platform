@@ -178,6 +178,123 @@ void main() {
     expect(find.text('From the server'), findsOneWidget);
     expect(saved(container)!.copiedFrom, 'ENQ-2026-000009');
     expect(find.textContaining('copied from this phone'), findsNothing);
+    // the form now continues the server DRAFT (no second enquiry later)
+    expect(saved(container)!.serverId, 'e10');
+  });
+
+  testWidgets('Copy previous offline keeps no server draft to continue', (
+    t,
+  ) async {
+    final (_, container) = await open(
+      t,
+      handler: (o) {
+        if (o.path.endsWith('/copy')) {
+          throw DioException(
+            requestOptions: o,
+            type: DioExceptionType.connectionError,
+          );
+        }
+        return jsonResponse(200, {'data': <Object>[]});
+      },
+      past: [_template()],
+    );
+    await t.tap(find.text('Copy previous'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Shree Ganesh Traders'));
+    await t.pumpAndSettle();
+    expect(saved(container)!.serverId, isNull);
+  });
+
+  group('posting a copied server draft', () {
+    EnquiryDraft copied() => _completeDraft().copyWith(
+      qty: 2,
+      remarks: 'Handle with care',
+      serverId: 's1',
+      serverVersion: 1,
+    );
+
+    ApiHandler handler({bool staleOnce = false}) {
+      var stale = staleOnce;
+      return (o) {
+        if (o.path == '/routes/resolve') {
+          return jsonResponse(200, {'id': 'rt1'});
+        }
+        if (o.method == 'PATCH' && o.path == '/enquiries/s1') {
+          if (stale) {
+            stale = false;
+            return jsonResponse(409, {
+              'type': 'about:blank',
+              'title': 'Conflict',
+              'status': 409,
+              'code': 'VERSION_CONFLICT',
+              'detail': 'x',
+            });
+          }
+          return jsonResponse(200, {
+            'id': 's1',
+            'number': 'ENQ-2026-000030',
+            'version': 5,
+          });
+        }
+        if (o.method == 'GET' && o.path == '/enquiries/s1') {
+          return jsonResponse(200, {'id': 's1', 'version': 4});
+        }
+        return jsonResponse(200, {'id': 's1'});
+      };
+    }
+
+    testWidgets('updates and posts that draft; nothing new is created', (
+      t,
+    ) async {
+      final (env, container) = await open(
+        t,
+        handler: handler(),
+        draft: copied(),
+      );
+      await t.ensureVisible(find.text('Post enquiry'));
+      await t.tap(find.text('Post enquiry'));
+      await t.pumpAndSettle();
+      final reqs = env.adapter.requests;
+      expect(
+        reqs.where((r) => r.method == 'POST' && r.path == '/enquiries'),
+        isEmpty,
+        reason: 'no second enquiry',
+      );
+      final patch = reqs.singleWhere((r) => r.method == 'PATCH');
+      expect(patch.path, '/enquiries/s1');
+      final body = patch.data as Map;
+      expect(body['version'], 1);
+      expect(body['clientId'], 'c1');
+      expect(body['type'], 'MULTIPLE');
+      expect(body['remarks'], 'Handle with care');
+      final line = (body['lines'] as List).single as Map;
+      expect(line['routeId'], 'rt1');
+      expect(line['vehicleTypeId'], 'v1');
+      expect(line['qty'], 2);
+      final post = reqs.last;
+      expect(post.path, '/enquiries/s1/post');
+      expect((post.data as Map)['version'], 5);
+      expect(find.text('Enquiry posted'), findsOneWidget);
+      expect(saved(container), isNull);
+    });
+
+    testWidgets('a stale row version is refreshed once and retried', (t) async {
+      final (env, _) = await open(
+        t,
+        handler: handler(staleOnce: true),
+        draft: copied(),
+      );
+      await t.ensureVisible(find.text('Post enquiry'));
+      await t.tap(find.text('Post enquiry'));
+      await t.pumpAndSettle();
+      final patches = env.adapter.requests
+          .where((r) => r.method == 'PATCH')
+          .toList();
+      expect(patches, hasLength(2));
+      expect((patches.first.data as Map)['version'], 1);
+      expect((patches.last.data as Map)['version'], 4);
+      expect(find.text('Enquiry posted'), findsOneWidget);
+    });
   });
 
   testWidgets('Copy previous offline falls back to the phone with a note', (

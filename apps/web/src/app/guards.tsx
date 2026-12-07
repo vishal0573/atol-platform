@@ -7,6 +7,7 @@ import type { PermissionCode } from '@atol/shared';
 import { restoreSession } from '@/api/auth';
 import { Forbidden } from '@/components/Forbidden';
 import { usePermission } from '@/hooks/usePermission';
+import ForcedPasswordChange from '@/features/auth/ForcedPasswordChange';
 import { useAuthStore } from '@/stores/authStore';
 
 /** Login URL that returns the user to where they were (doc 10 s3.2: redirect with return URL). */
@@ -24,6 +25,7 @@ export function safeNext(next: string | null): string {
 /** Protects a route tree: restores the session on first load, redirects to /login when signed out. */
 export function RequireAuth({ children }: { children?: ReactNode }) {
   const status = useAuthStore((s) => s.status);
+  const me = useAuthStore((s) => s.me);
   const loc = useLocation();
   const { t } = useTranslation();
 
@@ -43,6 +45,8 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
   if (status === 'anonymous') {
     return <Navigate to={loginUrl(loc.pathname + loc.search)} replace />;
   }
+  // an administrator reset: nothing else is reachable until the temporary password is replaced
+  if (me?.mustChangePassword) return <ForcedPasswordChange />;
   return <>{children ?? <Outlet />}</>;
 }
 

@@ -526,6 +526,10 @@ export class EnquiriesService implements OnModuleInit {
     if (posted && dto.quoteDeadlineAt)
       throw fieldError('quoteDeadlineAt', 'CANNOT_CHANGE_AFTER_POST');
 
+    const clientChanged = !!dto.clientId && dto.clientId !== e.clientId;
+    if (clientChanged && e.status !== 'DRAFT')
+      throw fieldError('clientId', 'CANNOT_CHANGE_AFTER_POST');
+
     const type = dto.type ?? e.type;
     const duration = dto.duration ?? e.duration;
     const canSeeTarget = user.fieldGroups.has('client_rate');
@@ -548,7 +552,8 @@ export class EnquiriesService implements OnModuleInit {
       if (errs.length) throw new AppException('VALIDATION_FAILED', undefined, { errors: errs });
     }
     if (dto.lines) await this.assertRefs(undefined, undefined, dto.lines);
-    if (dto.clientContactId) await this.assertRefs(e.clientId, dto.clientContactId, []);
+    if (clientChanged) await this.assertRefs(dto.clientId, dto.clientContactId, []);
+    else if (dto.clientContactId) await this.assertRefs(e.clientId, dto.clientContactId, []);
 
     const before = {
       lines: e.enquiryLines.map((l) => ({
@@ -585,7 +590,11 @@ export class EnquiriesService implements OnModuleInit {
           ...(dto.type ? { type } : {}),
           ...(dto.duration ? { duration } : {}),
           ...(dto.priority ? { priority: dto.priority } : {}),
-          ...(dto.clientContactId ? { clientContactId: dto.clientContactId } : {}),
+          ...(clientChanged
+            ? { clientId: dto.clientId, clientContactId: dto.clientContactId ?? null }
+            : dto.clientContactId
+              ? { clientContactId: dto.clientContactId }
+              : {}),
           ...(dto.remarks !== undefined ? { remarks: dto.remarks } : {}),
           ...(dto.internalRemarks !== undefined ? { internalRemarks: dto.internalRemarks } : {}),
           ...(dto.quoteDeadlineAt ? { quoteDeadlineAt: new Date(dto.quoteDeadlineAt) } : {}),

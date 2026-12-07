@@ -8,7 +8,7 @@ export const whatsappRoutes: RouteObject[] = [
     path: 'whatsapp/templates',
     ...guardedLazy(['comms.templates'], () => import('./TemplatesPage')),
   },
-  { path: 'whatsapp/log', ...guardedLazy(['wa.report'], () => import('./MessageLogPage')) },
+  { path: 'whatsapp/log', ...guardedLazy(['comms.cost'], () => import('./MessageLogPage')) },
   { path: 'whatsapp/:id', ...guardedLazy(['wa.inbox'], () => import('./WhatsAppInboxPage')) },
   // deep links sent by the API (notification `deepLink`)
   { path: 'settings/whatsapp', element: <Navigate to="/whatsapp/templates" replace /> },

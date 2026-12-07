@@ -18,6 +18,8 @@ class EnquiryTemplate {
     this.to,
     this.vehicleType,
     this.remarks,
+    this.version,
+    this.lineExtras = const {},
   });
 
   factory EnquiryTemplate.fromJson(Map<String, dynamic> j) {
@@ -38,6 +40,12 @@ class EnquiryTemplate {
       vehicleType: _option(first['vehicleType']),
       qty: ((first['qty'] as num?)?.toInt() ?? 1).clamp(1, 50),
       remarks: asString(j['remarks']),
+      version: (j['version'] as num?)?.toInt(),
+      lineExtras: {
+        for (final k in const ['material', 'weightT', 'specialNeeds'])
+          if (first[k] case final Object v) k: v,
+        'targetRatePaise': ?int.tryParse('${first['targetRatePaise'] ?? ''}'),
+      },
     );
   }
 
@@ -51,6 +59,14 @@ class EnquiryTemplate {
   final PickOption? vehicleType;
   final int qty;
   final String? remarks;
+
+  /// Row version of a server draft made by `POST /enquiries/:id/copy`.
+  final int? version;
+
+  /// What the first line carries besides route, vehicle, quantity and date
+  /// (material, weight, special needs, target rate): the Post form does not
+  /// edit these, so continuing a copied draft sends them back unchanged.
+  final Map<String, Object> lineExtras;
 
   bool get isRfq => type == 'RFQ' || type == 'CONTRACT';
 

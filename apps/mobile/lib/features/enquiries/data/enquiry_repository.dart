@@ -1,5 +1,6 @@
 import 'package:atol_mobile/core/data/api_support.dart';
 import 'package:atol_mobile/core/data/json_cache.dart';
+import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/features/enquiries/domain/enquiry_template.dart';
 import 'package:atol_mobile/features/enquiries/domain/pick_option.dart';
@@ -50,6 +51,38 @@ class EnquiryRepository {
         );
         return EnquiryTemplate.fromJson(asJsonMap(res.data));
       });
+
+  /// `PATCH /enquiries/:id` on the DRAFT that "Copy previous" made: the form's
+  /// values go onto that enquiry (client included, DRAFT only), so posting
+  /// reuses it instead of creating a second one. A stale row version (the
+  /// answer of an earlier call was lost) is refreshed once and retried.
+  Future<CreatedEnquiry> updateDraft({
+    required String id,
+    required int? version,
+    required String clientId,
+    required Map<String, dynamic> body,
+  }) => guardApi(() async {
+    Future<CreatedEnquiry> send(int? v) async {
+      final res = await dio.patch<dynamic>(
+        '/enquiries/$id',
+        data: {'version': ?v, 'clientId': clientId, ...body},
+      );
+      final j = asJsonMap(res.data);
+      return CreatedEnquiry(
+        id: asString(j['id']) ?? id,
+        number: asString(j['number']) ?? '',
+        version: (j['version'] as num?)?.toInt(),
+      );
+    }
+
+    try {
+      if (version != null) return await send(version);
+    } on DioException catch (e) {
+      if (failureFrom(e).code != 'VERSION_CONFLICT') rethrow;
+    }
+    final cur = await dio.get<dynamic>('/enquiries/$id');
+    return send((asJsonMap(cur.data)['version'] as num?)?.toInt());
+  });
 
   /// `POST /enquiries/attachments`: stores the customer's email / RFQ file
   /// and returns its id for `attachmentFileIds`.
