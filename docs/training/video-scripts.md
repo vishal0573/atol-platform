@@ -1,6 +1,6 @@
 # ATOL help videos: scripts for 15 short videos (ATOL-709)
 
-Status: Draft v1. Hindi narration is marked "Draft — pending native Hindi review" and must be checked by an ATOL branch person before recording.
+Status: Draft v2 (updated to match the app after the permission reconciliation and the new features). Hindi narration is marked "Draft — pending native Hindi review" and must be checked by an ATOL branch person before recording.
 
 These scripts extend the help content plan (`docs/design/07-help-content-plan.md`) and follow the end-to-end flow: enquiry, requirement post, vendor notification, quote, placement, escalation, reports. Each video is 1 to 3 minutes. All screens show **sample data** only (Mumbai to Bengaluru, 32 ft container, EN-2081, PL-1042, ₹23,500). These are not real clients, brokers or rates.
 
@@ -18,13 +18,13 @@ Hindi terms follow the ATOL Hindi glossary. Button names in the broker and field
 | 6   | V-P-07 | Enter a rate by voice                          | बोलकर रेट डालें                        | Broker, owner      | 1:00   |
 | 7   | V-P-09 | My score and ranking                           | मेरा स्कोर और रैंकिंग                  | Broker, owner      | 1:00   |
 | 8   | V-T-01 | See your tasks and acknowledge                 | अपना काम देखें और "देख लिया" दबाएँ     | Operations, marketing | 1:30 |
-| 9   | V-T-02 | Enter a rate for a broker after a call         | ब्रोकर के कॉल पर उसका रेट लिखें        | Operations         | 1:45   |
-| 10  | V-T-06 | Confirm the vehicle (web)                      | गाड़ी पक्की करें (वेब)                 | Operations         | 2:00   |
-| 11  | V-T-03 | Post a new enquiry                             | नई पूछताछ भेजें                        | Marketing          | 2:00   |
-| 12  | V-T-07 | Mark the rate as sent to the client (web)      | रेट क्लाइंट को भेजा, यह दर्ज करें (वेब) | Marketing          | 1:30   |
-| 13  | V-M-01 | Tasks and escalations                          | काम और एस्केलेशन                       | Managers, management | 2:00 |
+| 9   | V-T-02 | Enter a rate for a broker after a call         | ब्रोकर के कॉल पर उसका रेट लिखें        | Operations, marketing, managers | 1:45   |
+| 10  | V-T-06 | Confirm the vehicle (web)                      | गाड़ी पक्की करें (वेब)                 | Operations, managers | 2:00   |
+| 11  | V-T-03 | Post a new enquiry                             | नई पूछताछ भेजें                        | Marketing, CMO     | 2:00   |
+| 12  | V-T-07 | Mark the rate as sent to the client (web)      | रेट क्लाइंट को भेजा, यह दर्ज करें (वेब) | Marketing, CMO     | 1:30   |
+| 13  | V-M-01 | Tasks, escalations and approvals               | काम, एस्केलेशन और मंज़ूरियाँ            | Managers, management | 2:30 |
 | 14  | V-M-03 | Your dashboard and funnels                     | आपका डैशबोर्ड और फ़नल                  | Managers, management | 2:00 |
-| 15  | V-W-03 | Create users, give roles, sign out a device (web) | यूज़र बनाएँ, रोल दें, फ़ोन लॉगआउट करें | Administrator      | 2:30   |
+| 15  | V-W-03 | Create users, give roles, sign out a device (web) | यूज़र बनाएँ, रोल दें, फ़ोन लॉगआउट करें | Administrator      | 3:00   |
 
 Common rules for every video:
 
@@ -76,7 +76,7 @@ OTP नहीं आया? कुछ सेकंड रुकें, फिर
 
 **Shot list**
 
-1. Phone lock screen with an ATOL alert. Finger taps it.
+1. Phone lock screen with an ATOL phone notification. Finger taps it. Say: if you do not open it, a WhatsApp message with the same requirement follows after 5 minutes. For an urgent requirement, you get both at once.
 2. Requirement detail: route "Mumbai से Bengaluru", "2 गाड़ियाँ, 32 फ़ुट कंटेनर", "कोटेशन का समय". Highlight the quote-by time.
 3. Finger taps "कोटेशन भेजें".
 4. Quote form "आपका कोटेशन". Finger taps the rate box. Type 23500 (sample). Highlight the line that repeats the amount in words.
@@ -85,10 +85,10 @@ OTP नहीं आया? कुछ सेकंड रुकें, फिर
 7. Green message "कोटेशन भेज दिया गया". Open "मेरे कोटेशन": the quote shows, with the line "तक बदल सकते हैं".
 
 **Narration EN**
-ATOL has sent you a new requirement. Tap the alert. Check the route, the vehicle and how many vehicles are needed. See the quote-by time. Tap Send quotation. Type your rate in numbers, for example 23500. It also shows in words, so you will not add a wrong zero. Set how many vehicles you can give, and when they are free. Tap Send quotation. Check the rate and the route, then tap Yes, send. Done. Your quote is now in My quotes, and you can change it until the time ends.
+ATOL has sent you a new requirement. Tap the notification on your phone. If you do not open it, the same requirement comes to you on WhatsApp after 5 minutes. For an urgent one, you get both at once. Check the route, the vehicle and how many vehicles are needed. See the quote-by time. Tap Send quotation. Type your rate in numbers, for example 23500. It also shows in words, so you will not add a wrong zero. Set how many vehicles you can give, and when they are free. Tap Send quotation. Check the rate and the route, then tap Yes, send. Done. Your quote is now in My quotes, and you can change it until the time ends.
 
 **Narration HI** (Draft — pending native Hindi review)
-ATOL से नई रिक्वायरमेंट आई है। अलर्ट दबाएँ।
+ATOL से नई रिक्वायरमेंट आई है। फ़ोन की सूचना दबाएँ। न खोलें, तो 5 मिनट बाद वही रिक्वायरमेंट WhatsApp पर आती है। ज़रूरी रिक्वायरमेंट में दोनों साथ आते हैं।
 रूट देखें, गाड़ी का टाइप देखें, और कितनी गाड़ी चाहिए, यह देखें। "कोटेशन का समय" भी देखें।
 "कोटेशन भेजें" दबाएँ।
 रेट अंकों में डालें, जैसे 23500। नीचे शब्दों में भी दिखेगा, तो ज़ीरो की गलती नहीं होगी।
@@ -280,7 +280,7 @@ All your work is in one place. Open Tasks. You see My tasks, and My team if you 
 
 ## 9. V-T-02 Enter a rate for a broker after a call / ब्रोकर के कॉल पर उसका रेट लिखें
 
-- **Role:** Operations executive. **Length:** about 1:45.
+- **Role:** Operations executive, marketing executive, Branch Manager, Regional Manager, Zonal Head (all can enter a vendor's rate). **Length:** about 1:45.
 - **Screens:** Quote grid (W-QUO-01), assisted entry (W-QUO-02); Team app: Enter vendor rate (T-QUO-02).
 - **Linked in app:** `V-T-02`.
 
@@ -313,9 +313,9 @@ A broker has phoned you with a rate. Do not write it on paper. Enter it in the a
 
 ## 10. V-T-06 Confirm the vehicle (web) / गाड़ी पक्की करें (वेब)
 
-- **Role:** Operations executive (also managers). **Length:** about 2:00.
+- **Role:** Operations executive, Branch Manager, Regional Manager, Zonal Head. A marketing executive can do the same for their own placements. **Length:** about 2:00.
 - **Screens:** Web placement list (W-PLC-01), placement detail (W-PLC-03), vehicle line editor (W-PLC-04).
-- **Linked in app:** `V-T-06`. Not in the first seed (see the table below).
+- **Linked in app:** `V-T-06`.
 
 **Shot list**
 
@@ -328,9 +328,10 @@ A broker has phoned you with a rate. Do not write it on paper. Enter it in the a
 7. Case: a vehicle number is blacklisted. The system refuses with the reason. Show the message.
 8. Case: the broker backs out. Finger taps "Vendor backed out" and shows the line returning to "still needed".
 9. When all are confirmed, status turns "सभी गाड़ियाँ तय" (green).
+10. Say: the placement is created and posted by marketing or the Branch Manager. Operations allocates and confirms the vehicles. Operations executives do not create or fail a placement.
 
 **Narration EN**
-Open Placements and the placement, for example PL-1042. The bar shows how many vehicles are confirmed. Tap Add vehicles. Choose where the vehicle comes from: your own fleet, or a broker or owner. Enter how many and the agreed rate. The line stays amber until the vehicle number and the driver mobile are in. Enter them, or use what the broker sent from the app. Then tap Confirm. The line turns green and the bar moves. If a vehicle is blacklisted, the system will not accept it and tells you why. If a broker backs out, tap Vendor backed out. The vehicle goes back to still needed. When all lines are green, the placement is fully placed.
+Open Placements and the placement, for example PL-1042. The bar shows how many vehicles are confirmed. Tap Add vehicles. Choose where the vehicle comes from: your own fleet, or a broker or owner. Enter how many and the agreed rate. The line stays amber until the vehicle number and the driver mobile are in. Enter them, or use what the broker sent from the app. Then tap Confirm. The line turns green and the bar moves. If a vehicle is blacklisted, the system will not accept it and tells you why. If a broker backs out, tap Vendor backed out. The vehicle goes back to still needed. When all lines are green, the placement is fully placed. Marketing or the Branch Manager creates the placement. Operations adds and confirms the vehicles.
 
 **Narration HI** (Draft — pending native Hindi review)
 "Placements" खोलें और अपना प्लेसमेंट खोलें, जैसे PL-1042।
@@ -342,12 +343,13 @@ Open Placements and the placement, for example PL-1042. The bar shows how many v
 गाड़ी ब्लैकलिस्ट हो, तो सिस्टम उसे नहीं लेता और कारण बता देता है।
 ब्रोकर ऐन वक्त पर मना कर दे, तो "Vendor backed out" दबाएँ। वह गाड़ी फिर से "बाकी" में आ जाती है।
 सारी लाइनें हरी हो जाएँ, तो प्लेसमेंट में "सभी गाड़ियाँ तय" दिखता है।
+प्लेसमेंट मार्केटिंग या ब्रांच मैनेजर बनाते हैं। ऑपरेशन्स गाड़ी जोड़ता और पक्की करता है।
 
 ---
 
 ## 11. V-T-03 Post a new enquiry / नई पूछताछ भेजें
 
-- **Role:** Marketing executive (also operations). **Length:** about 2:00.
+- **Role:** Marketing executive and CMO (they create and post enquiries). Operations executives and Branch Managers do not create enquiries. **Length:** about 2:30.
 - **Screens:** Team app New enquiry (T-ENQ-02); web New enquiry (W-ENQ-02), recipients (W-ENQ-05).
 - **Linked in app:** `V-T-03`.
 
@@ -357,40 +359,44 @@ Open Placements and the placement, for example PL-1042. The bar shows how many v
 2. Title "पूछताछ भेजें". Choose "क्लाइंट" (sample client). Choose "कहाँ से" and "कहाँ तक". Highlight the hint: city name, old name or PIN.
 3. Type a PIN. The "कहाँ से" city fills in.
 4. Choose "गाड़ी का टाइप". Use "एक ज़्यादा" for the number of vehicles. Choose "लोडिंग की तारीख और समय".
-5. Finger taps "पूछताछ भेजें". If a similar enquiry exists, the box "मिलती-जुलती पूछताछ है" shows its number. Choose to go on or to stop.
+5. Finger taps "पूछताछ भेजें". If a similar enquiry exists, the box "मिलती-जुलती पूछताछ है" shows its number and "मालिक: ..." (the owner). To go on, write the reason in "दोबारा क्यों भेज रहे हैं?" (at least 3 letters). Or stop. Say: the owner of the existing enquiry is told.
 6. If no broker matches: the line "इस रूट पर कोई वेंडर नहीं मिला। यह सिर्फ़ ब्रांच को जाएगी।"
 7. Box "कृपया पक्का करें". Finger taps "हाँ, भेजें". Screen "पूछताछ भेज दी गई" with the number (sample EN-2081).
 8. Web: same flow with the form "New enquiry". Show "What kind of enquiry?": single, multiple, large (RFQ), contract. Highlight the note "This type is sent to branches only. It is not sent to brokers" for RFQ and contract.
 9. Web: "Save and choose who gets it". Show the lists "Branches and managers" and "Brokers and lorry owners", with the Remove button. Tap "Post now".
+10. Copy previous, Team app: on the new enquiry screen tap "पिछली वाली कॉपी करें". Title "पिछली पूछताछ चुनें". Pick an enquiry. The form fills in. Highlight the note "तारीख़ कॉपी नहीं होती। क्लाइंट की फ़ाइल भी कॉपी नहीं होती।" and the line "... से कॉपी हुई। लोडिंग की तारीख़ और समय चुनें।" Choose the date and time and post.
+11. Copy previous, web: on the Enquiries list tap "Copy" on a row. A draft opens with the message "Copied as draft ... Fill in the dates and check it."
+12. Large (RFQ) or contract enquiry: the section "Customer email or RFQ" with "Choose file" (PDF, Excel, Word, mail, JPG or PNG). Show that posting is blocked until the file is attached: "Attach the customer email or RFQ". Same on the Team app with "फ़ाइल जोड़ें".
+13. Web, similar enquiry: the box "A similar enquiry already exists" lists them with "Owner: ...". Show "Post anyway" and the box "Why post it again?".
 
 **Narration EN**
-Start with a new enquiry. Pick the client. Choose where from and where to. You can type a city name, an old name, or a PIN code. Pick the vehicle type, how many vehicles, and the loading date and time. Tap Post enquiry. If a similar enquiry was posted a short while ago, the app tells you, so you do not post twice. Check the box and tap Yes, post. The enquiry gets a number, like EN-2081. ATOL sends it to the matching brokers and owners and to the branches. On the web you choose the kind of enquiry. A large enquiry and a contract enquiry go to branches only, never to brokers. Before posting you see who will get it. You can remove people from the list.
+Start with a new enquiry. Pick the client. Choose where from and where to. You can type a city name, an old name, or a PIN code. Pick the vehicle type, how many vehicles, and the loading date and time. Tap Post enquiry. If a similar enquiry was posted a short while ago, the app tells you, so you do not post twice. Write why you are posting it again, then tap Yes, post. The owner of the earlier enquiry is told. Posted before something similar? Tap Copy previous, pick the enquiry, and only choose a new date and time. The date and the customer file are not copied. A large enquiry and a contract enquiry need the customer email or RFQ file attached before you can post. The enquiry gets a number, like EN-2081. ATOL sends it to the matching brokers and owners and to the branches. On the web you choose the kind of enquiry. A large enquiry and a contract enquiry go to branches only, never to brokers. Before posting you see who will get it. You can remove people from the list.
 
 **Narration HI** (Draft — pending native Hindi review)
 नई पूछताछ से शुरू करें। क्लाइंट चुनें।
 "कहाँ से" और "कहाँ तक" चुनें। शहर का नाम, पुराना नाम या पिन कोड डाल सकते हैं।
 गाड़ी का टाइप, गाड़ियों की संख्या, और लोडिंग की तारीख और समय चुनें।
 "पूछताछ भेजें" दबाएँ।
-अगर ऐसी ही पूछताछ अभी भेजी जा चुकी है, तो ऐप बता देगा, ताकि दो बार न जाए। देखकर "हाँ, भेजें" दबाएँ।
+अगर ऐसी ही पूछताछ अभी भेजी जा चुकी है, तो ऐप बता देगा, ताकि दो बार न जाए। "दोबारा क्यों भेज रहे हैं?" में कारण लिखें और "हाँ, भेजें" दबाएँ। पहले वाली पूछताछ के मालिक को बता दिया जाता है।
+पहले जैसी पूछताछ दोबारा भेजनी है? "पिछली वाली कॉपी करें" दबाएँ, पूछताछ चुनें, और सिर्फ़ नई तारीख़ और समय चुनें। तारीख़ और क्लाइंट की फ़ाइल कॉपी नहीं होती।
+बड़ी (RFQ) और कॉन्ट्रैक्ट इन्क्वायरी में क्लाइंट का ईमेल या RFQ फ़ाइल जोड़े बिना पूछताछ नहीं जाती।
 पूछताछ को नंबर मिल जाता है, जैसे EN-2081। ATOL उसे सही ब्रोकर, मालिक और ब्रांच को भेज देता है।
 वेब पर आप पूछताछ का प्रकार चुनते हैं। बड़ी इन्क्वायरी (RFQ) और कॉन्ट्रैक्ट इन्क्वायरी सिर्फ़ ब्रांच को जाती हैं, ब्रोकर को कभी नहीं।
 भेजने से पहले आप देखते हैं कि किसे जाएगी। ज़रूरत हो तो सूची से नाम हटा दें।
-
-Production note: "Copy previous" (docs/product/modules/M03, US-M03-09) is not built in the app or the web portal at the time of writing. Do not show it in this video until it is built.
 
 ---
 
 ## 12. V-T-07 Mark the rate as sent to the client (web) / रेट क्लाइंट को भेजा, यह दर्ज करें (वेब)
 
-- **Role:** Marketing executive. **Length:** about 1:30.
+- **Role:** Marketing executive (own and team enquiries) and CMO. **Length:** about 1:30.
 - **Screens:** Enquiry detail (W-ENQ-06), mark rate sent (W-ENQ-09), quote grid (W-QUO-01).
-- **Linked in app:** `V-T-07`. Not in the first seed.
+- **Linked in app:** `V-T-07`.
 
 **Shot list**
 
 1. Web portal, menu "Enquiries". Open EN-2081 (sample).
 2. Show the status "कोटेशन आ रहे हैं" and the "Quotes" tab with the quote grid. Highlight the benchmark colours and "Lowest quote".
-3. Choose a quote and tap "Select". (Costlier choice asks for a reason.)
+3. Choose a quote and tap "Select". (If the company has switched on the costlier-quote check, choosing a costlier quote needs remarks of at least 5 letters, and a senior person approves.)
 4. Say: you send the rate to the client by your usual way (phone or email).
 5. Finger taps "Rate sent to client". Fill the rate to client (sample ₹26,500), time and note. Save.
 6. The status turns green "रेट क्लाइंट को भेजा".
@@ -412,12 +418,11 @@ When quotes come in, open the enquiry and look at the quote grid. Each rate show
 
 ---
 
-## 13. V-M-01 Tasks and escalations / काम और एस्केलेशन
+## 13. V-M-01 Tasks, escalations and approvals / काम, एस्केलेशन और मंज़ूरियाँ
 
-- **Role:** Branch Manager, Regional Manager, Zonal Head, GM, VP, MD, Directors. **Length:** about 2:00.
-- **Screens:** Management app home (M-DSH-01) and Tasks (M-ESC-01); web Escalation board (W-ESC-02), task detail (W-ESC-03).
+- **Role:** Branch Manager, Regional Manager, Zonal Head, GM, VP, MD, Directors, CMO. Who can decide which request depends on the role (see the shot list). **Length:** about 2:30.
+- **Screens:** Management app home (M-DSH-01), Tasks (M-ESC-01) and Approvals; web Escalation board (W-ESC-02), task detail (W-ESC-03) and Approvals.
 - **Linked in app:** `V-M-01`.
-- **Not built:** there is no approvals screen in the Management app. Approvals are handled on the web portal. The seeded title for V-M-01 says "Approvals and escalations in one tap". Update the title to match this script when the content admin creates the row (see mismatches).
 
 **Shot list**
 
@@ -426,12 +431,18 @@ When quotes come in, open the enquiry and look at the quote grid. Each rate show
 3. Escalation colours on the level chips: yellow is level 1, orange level 2, red level 3, dark red level 4. Each chip also has a number.
 4. Open an escalated task. Show "ऊपर भेजे गए कदम": who it was sent to and when, and "देखा जाना बाकी".
 5. Finger taps "मैंने देख लिया" ("Escalation acknowledged").
-6. Web: menu "Escalations", then "Escalation board". Filter "Level 2 and above". Open one. Show Reassign with a reason, and Pause.
-7. Show the task history: owner changes are kept.
-8. End card: the web portal is where approvals are decided.
+6. Back on home, tap the tile "मंज़ूरी" (Approvals). It shows a badge with the number waiting, and appears only for people who can decide approvals. The list shows what waits for you: "नया वेंडर", "ब्लैकलिस्ट", "समय बढ़ाना", "महँगा कोटेशन". Each row says who asked and when.
+7. Open one. Show "किसने माँगा", "कब माँगा", the note, and for a deadline extension the new deadline, and for a costlier quote how far above the cheapest quote it is.
+8. Finger taps "मंज़ूरी दें", then confirms. Or "मना करें" and writes the reason (at least 5 letters). Message "मंज़ूरी दे दी गई" or "मना कर दिया गया".
+9. Say: you see only the requests you are allowed to decide. A new vendor is decided by the Branch Manager, Regional Manager or Zonal Head. A blacklist or suspension is decided by the Regional Manager, Zonal Head, GM, VP, CMO, Directors or MD. A costlier quote is decided by the GM, VP, CMO or a Director. A deadline extension is decided by a Branch Manager or above, always above the person who asked. The person who asked is told the result.
+10. Say: with no internet, nothing is sent. Try again when you are online.
+10a. Profile: switch on "फिंगरप्रिंट या चेहरे से खोलें". Next time the screen "App locked" asks for fingerprint or face. "पासवर्ड से खोलें" is the other way in. After 3 failed tries, or when the phone's fingerprints change, sign in with the password once.
+11. Web: menu "Escalations", then "Escalation board". Filter "Level 2 and above". Open one. Show Reassign with a reason, and Pause.
+12. Show the task history: owner changes are kept.
+13. Web: menu "Approvals" shows the same requests, with the filter "Filter by type", and the buttons Approve and Reject.
 
 **Narration EN**
-Your first screen shows what is red today. Tap Tasks. Late items are counted at the top. Each task shows a level: yellow is level 1, orange is 2, red is 3, and dark red is 4. Open one. You see who it went to before you, and when. Tap "I have seen this" so that ATOL knows you have it. To move the work to someone else, use the web portal. Open Escalations, then the Escalation board. Filter for the higher levels. Open an item, tap Reassign, and write why. The full history is kept. Approvals are also decided on the web portal.
+Your first screen shows what is red today. Tap Tasks. Late items are counted at the top. Each task shows a level: yellow is level 1, orange is 2, red is 3, and dark red is 4. Open one. You see who it went to before you, and when. Tap "I have seen this" so that ATOL knows you have it. Now open Approvals. Here are the requests that wait for your decision: a new vendor, a blacklist, a deadline extension, or a costlier quote. Open one, read who asked and why, and tap Approve. To say no, tap Reject and write the reason. The person who asked is told. You see only the requests that you are allowed to decide. You need internet to decide. In your Profile you can switch on unlock with fingerprint or face, so you do not type the password each time. To move a task to someone else, use the web portal. Open Escalations, then the Escalation board. Filter for the higher levels. Open an item, tap Reassign, and write why. The full history is kept. The web portal also has an Approvals page with the same list.
 
 **Narration HI** (Draft — pending native Hindi review)
 पहली स्क्रीन पर वही दिखता है जो आज लाल है।
@@ -439,9 +450,13 @@ Your first screen shows what is red today. Tap Tasks. Late items are counted at 
 हर काम का एक स्तर है: पीला स्तर 1, नारंगी स्तर 2, लाल स्तर 3, और गहरा लाल स्तर 4।
 एक काम खोलें। देखें कि आपसे पहले यह किसके पास गया और कब।
 "मैंने देख लिया" दबाएँ, ताकि ATOL को पता चले कि आपने इसे पकड़ लिया।
+अब "मंज़ूरी" खोलें। यहाँ वे माँगें हैं जिन पर आपका फ़ैसला बाकी है: नया वेंडर, ब्लैकलिस्ट, समय बढ़ाना, या महँगा कोटेशन।
+एक खोलें, देखें किसने और क्यों माँगा, और "मंज़ूरी दें" दबाएँ।
+मना करना हो, तो "मना करें" दबाएँ और कारण लिखें। माँगने वाले को बता दिया जाता है।
+आपको सिर्फ़ वही माँगें दिखती हैं जिन पर फ़ैसला देने की आपको अनुमति है। फ़ैसले के लिए इंटरनेट चाहिए। प्रोफ़ाइल में "फिंगरप्रिंट या चेहरे से खोलें" चालू कर सकते हैं, तब हर बार पासवर्ड नहीं डालना पड़ेगा।
 काम किसी और को देना हो, तो वेब पोर्टल में "Escalations" खोलें, फिर "Escalation board"।
 ऊँचे स्तर वाले काम छाँटें। एक खोलें, "Reassign" दबाएँ और कारण लिखें। पूरा रिकॉर्ड रहता है।
-मंज़ूरियाँ भी वेब पोर्टल पर दी जाती हैं।
+वेब पोर्टल में भी "मंज़ूरियाँ" का पेज है, उसमें यही सूची मिलती है।
 
 ---
 
@@ -449,7 +464,7 @@ Your first screen shows what is red today. Tap Tasks. Late items are counted at 
 
 - **Role:** Managers and management (BM and above, MD, Directors, CMO). **Length:** about 2:00.
 - **Screens:** Management app home (M-DSH-01) with KPIs and funnels; web Overview (W-DSH-01..08), Funnels (W-ANA-02), Registers.
-- **Linked in app:** `V-M-03`. Not in the first seed.
+- **Linked in app:** `V-M-03`.
 
 **Shot list**
 
@@ -479,9 +494,9 @@ Open the app and look at the red items first. Below are your key numbers: open e
 
 ## 15. V-W-03 Create users, give roles, sign out a device (web) / यूज़र बनाएँ, रोल दें, फ़ोन लॉगआउट करें
 
-- **Role:** Administrator. **Length:** about 2:30.
-- **Screens:** Web Users and access (W-USR-01..03), My devices (W-SET-02).
-- **Linked in app:** `V-W-03`. Not in the first seed.
+- **Role:** Administrator (the Management app Users screen is also for administrators). Staff use Forgot password themselves. **Length:** about 3:00.
+- **Screens:** Web Users and access (W-USR-01..03), My devices (W-SET-02), sign-in page (forgot password); Management app Users.
+- **Linked in app:** `V-W-03`.
 
 **Shot list**
 
@@ -492,12 +507,15 @@ Open the app and look at the red items first. Below are your key numbers: open e
 5. Show the user's devices. Sample case: a phone is lost. Finger taps "Sign out" for that device.
 6. Show the confirm box "Sign out … ? It is signed out on its next request." and the message "Device signed out."
 7. Show "Sign out everywhere" for all of a user's devices.
-8. Staff forgot the password: the administrator or Branch Manager helps; the portal has no "forgot password" link at this time. Say so plainly.
+8. Staff forgot the password. Show the sign-in page link "Forgot password?". Steps: enter email or mobile number, tap "Send OTP", enter the 6-digit OTP and the new password (10 or more characters with a capital letter, a small letter and a number), tap "Change password". Say: the person is signed out on all devices. The same link is on the Team and Management apps.
+8a. Say: this link does not work for the MD, Directors, CMO, CFO, administrators, or anyone who uses two-step login. They ask an administrator. Open the user and tap "Reset password". Confirm. A "Temporary password" shows once. Tap "Copy" and give it to the person. They must change it at the next sign-in. You cannot reset your own password this way.
+8b. Say: when you deactivate a user, their open tasks are flagged for reassignment, and the manager and Branch Manager are told. The tasks are not moved by themselves. Show the Management app too: the Users screen has "बंद करें" (Deactivate) and "चालू करें" with a reason, "इस फोन को लॉग आउट करें" for each phone, and "पासवर्ड रीसेट करें".
 9. Broker changed phone: the broker signs in with an OTP on the new phone, and the old phone is signed out.
-10. Show the audit log entry for these actions under "Audit".
+10. Web, "Settings", tab "Escalation ladder". Show the steps Reminder, Level 1, Level 2, Level 3 and Critical, each with its offset in minutes and who is told (Push, WhatsApp). Change one offset. Show the rule: each step must be later than the one before. Choose "Ladder for" a vertical or priority with "Add ladder". Tap "Save ladder". Say: a change applies to new tasks only. Tasks already running keep the ladder they started with. Every save is a new version in the audit log. This needs the permission to manage settings.
+11. Show the audit log entry for these actions under "Audit".
 
 **Narration EN**
-This video is for administrators. Open Administration, then User access. Open a user. You see the role, the area and the reporting manager. The role decides what the person can do. The area decides which records they can see. To change a role, choose the new one and save. Roles and field groups are under their own menu items. Changes there need approval of the MD or a Director. A phone is lost? Open the user's devices and tap Sign out on that phone. A box asks you to confirm. The phone is signed out on its next request. Use Sign out everywhere to end all devices. A staff member forgot the password? Ask the administrator or the Branch Manager. There is no forgot-password link yet. A broker with a new phone signs in with an OTP, and the old phone is signed out. Every change is written in the audit log.
+This video is for administrators. Open Administration, then User access. Open a user. You see the role, the area and the reporting manager. The role decides what the person can do. The area decides which records they can see. To change a role, choose the new one and save. Roles and field groups are under their own menu items. Changes there need approval of the MD or a Director. A phone is lost? Open the user's devices and tap Sign out on that phone. A box asks you to confirm. The phone is signed out on its next request. Use Sign out everywhere to end all devices. A staff member forgot the password? On the sign-in page they tap Forgot password, get an OTP on their registered mobile number, and set a new password. This does not work for the MD, Directors, CMO, CFO, administrators, or anyone with two-step login. For them, open the user and tap Reset password. A temporary password shows once. Give it to the person. They must change it at the next sign-in. When you deactivate a user, their open tasks are flagged so that a manager can give them to someone else. You can also do this from the Management app, on the Users screen. A broker with a new phone signs in with an OTP, and the old phone is signed out. On Settings, the Escalation ladder tab sets when each step of an escalation fires and who is told, by phone notification or WhatsApp. A change applies to new tasks only. Tasks already running keep their old ladder. Every change is written in the audit log.
 
 **Narration HI** (Draft — pending native Hindi review)
 यह वीडियो एडमिन के लिए है। "Administration" खोलें, फिर "User access"।
@@ -507,8 +525,10 @@ This video is for administrators. Open Administration, then User access. Open a 
 रोल और गोपनीय फ़ील्ड अलग मेनू में हैं। वहाँ के बदलाव के लिए MD या डायरेक्टर की मंज़ूरी चाहिए।
 फ़ोन खो गया? यूज़र के फ़ोन की सूची खोलें और उस फ़ोन पर "Sign out" दबाएँ। पूछने वाले बॉक्स में पक्का करें। उस फ़ोन का लॉगिन अगली बार खत्म हो जाएगा।
 सारे फ़ोन बंद करने के लिए "Sign out everywhere" दबाएँ।
-किसी कर्मचारी का पासवर्ड भूल गया? एडमिन या ब्रांच मैनेजर से कहें। अभी "पासवर्ड भूल गए" का लिंक नहीं है।
+कर्मचारी पासवर्ड भूल गया? लॉगिन पेज पर "पासवर्ड भूल गए?" दबाएँ। दर्ज मोबाइल नंबर पर OTP आएगा। OTP और नया पासवर्ड डालें। MD, डायरेक्टर, CMO, CFO, एडमिन और दो-स्तरीय लॉगिन वाले यूज़र के लिए यह नहीं चलता। उनके लिए यूज़र खोलकर "पासवर्ड रीसेट करें" दबाएँ। "अस्थायी पासवर्ड" एक बार दिखता है। उसे व्यक्ति को दें। अगले लॉगिन पर उसे बदलना होगा।
+किसी यूज़र को बंद करें, तो उसके खुले काम बदलाव के लिए चिह्नित हो जाते हैं। मैनेजर उन्हें किसी और को दे सकता है। यही सब मैनेजमेंट ऐप की "यूज़र" स्क्रीन पर भी हो सकता है।
 ब्रोकर का नया फ़ोन हो, तो वह नए फ़ोन पर OTP से लॉगिन करता है, और पुराना फ़ोन अपने आप बंद हो जाता है।
+"Settings" में "एस्केलेशन सीढ़ी" टैब है। वहाँ तय होता है कि एस्केलेशन का हर कदम कितने मिनट बाद चले और किसे बताया जाए, सूचना से या WhatsApp से। बदलाव सिर्फ़ नए कामों पर लागू होता है। चल रहे काम अपनी पुरानी सीढ़ी पर ही रहते हैं।
 हर बदलाव ऑडिट लॉग में लिखा जाता है।
 
 ---
@@ -519,56 +539,49 @@ This video is for administrators. Open Administration, then User access. Open a 
 
 - A help video is a row with a **screen key**, a language (Hindi or English), a title and a video file. The key is the video ID, for example `V-P-02`. There is one row per language. The app shows the video in the user's language and falls back to the other language.
 - Rows can be listed for any user, and filtered by key. Only people with the "send announcements" permission (`announce.send`) can create, change, switch off or upload a video. They do this on the web portal, page **Help** (`/help`). A row that is switched off is not shown to users.
-- The first seed creates rows (switched off, no file) only for: **V-P-01, V-P-02, V-P-03, V-P-04, V-P-05, V-T-01, V-T-02, V-T-03, V-M-01, V-M-02**. For every other ID in this document, the content admin must **create the row** (key, language, title, file) on the Help page.
-- **Web:** the "?" button at the top opens the video that matches the page. The match is made from the page address (see the mapping below). If no address matches, it opens `V-W-01`.
-- **Mobile apps (Partner, Team, Management):** the Help screen (Profile, or the Help tile on home) lists all active videos in the user's language, with "Call helpdesk" and "Show the tour again". Videos need internet; without it the app says so. The mobile apps do not open a video from a screen button.
+- The seed creates a placeholder row (switched off, no file) for every one of the 15 videos in this document, and for `V-P-03` and `V-M-02`. The content admin links the recording and switches the row on. The seed never changes a row that already has a recording.
+- **Web:** the "?" button at the top opens the video that matches the page. The match is made from the page address (see the mapping below). If no address matches, it opens `V-T-01`.
+- **Mobile apps (Partner, Team, Management):** the Help screen (Profile, or the Help tile on home) lists all the videos in the user's language, with "Call helpdesk" and "Show the tour again". Videos need internet; without it the app says so. The mobile apps do not open a video from a screen button.
 - **Guided tours** are separate. Each tour has a code. The app asks for the tour for its own app and the user's role, shows it at first sign-in, and the user can skip it or play it again from Help.
 
 ### Video to key table
 
-| Video ID | App                         | Where the user finds it                                   | Help key / screenKey | Row seeded? |
+| Video ID | App                         | Where the user finds it                                   | Help key / screenKey | Placeholder row |
 | -------- | --------------------------- | --------------------------------------------------------- | -------------------- | ----------- |
 | V-P-01   | Partner                     | Help, Help videos                                         | `V-P-01`             | Yes         |
 | V-P-02   | Partner                     | Help, Help videos                                         | `V-P-02`             | Yes         |
 | V-P-04   | Partner                     | Help, Help videos                                         | `V-P-04`             | Yes         |
 | V-P-05   | Partner                     | Help, Help videos                                         | `V-P-05`             | Yes         |
-| V-P-06   | Partner                     | Help, Help videos                                         | `V-P-06`             | No, create  |
-| V-P-07   | Partner                     | Help, Help videos                                         | `V-P-07`             | No, create  |
-| V-P-09   | Partner                     | Help, Help videos                                         | `V-P-09`             | No, create  |
+| V-P-06   | Partner                     | Help, Help videos                                         | `V-P-06`             | Yes         |
+| V-P-07   | Partner                     | Help, Help videos                                         | `V-P-07`             | Yes         |
+| V-P-09   | Partner                     | Help, Help videos                                         | `V-P-09`             | Yes         |
 | V-T-01   | Team                        | Help, Help videos                                         | `V-T-01`             | Yes         |
 | V-T-02   | Team                        | Help, Help videos                                         | `V-T-02`             | Yes         |
 | V-T-03   | Team                        | Help, Help videos                                         | `V-T-03`             | Yes         |
-| V-T-06   | Team, Web                   | Help, Help videos; web "?" on placement pages (see below) | `V-T-06`             | No, create  |
-| V-T-07   | Team, Web                   | Help, Help videos                                         | `V-T-07`             | No, create  |
+| V-T-06   | Team, Web                   | Help, Help videos; web "?" on placement pages (see below) | `V-T-06`             | Yes         |
+| V-T-07   | Team, Web                   | Help, Help videos                                         | `V-T-07`             | Yes         |
 | V-M-01   | Management                  | Help, Help videos                                         | `V-M-01`             | Yes         |
-| V-M-03   | Management                  | Help, Help videos                                         | `V-M-03`             | No, create  |
-| V-W-03   | Web                         | "?" button on `/admin/user-access`; page Help             | `V-W-03`             | No, create  |
+| V-M-03   | Management                  | Help, Help videos                                         | `V-M-03`             | Yes         |
+| V-W-03   | Web                         | "?" button on any admin page; page Help             | `V-W-03`             | Yes         |
 
 Also seeded but not in this list of 15 (recorded later): `V-P-03` (quote from WhatsApp in one tap) and `V-M-02` (morning briefing and asking questions).
 
 ### Web "?" button mapping (as built)
 
-The web portal picks the longest matching address start. If none matches, it uses `V-W-01`.
+The web portal picks the longest matching address start. If none matches, it uses `V-T-01`. The home page uses `V-M-03`.
 
-| Page address starts with       | Key      |
-| ------------------------------ | -------- |
-| `/admin/imports`               | `V-W-02` |
-| `/admin/masters`               | `V-W-02` |
-| `/admin/user-access`           | `V-W-03` |
-| `/admin/roles`                 | `V-W-04` |
-| `/admin/field-groups`          | `V-W-04` |
-| `/admin/settings`              | `V-W-05` |
-| `/whatsapp/templates`          | `V-W-06` |
-| `/reports`                     | `V-W-07` |
-| `/rates`                       | `V-W-08` |
-| `/quotes`                      | `V-W-09` |
-| `/blacklist`                   | `V-W-10` |
-| `/email`                       | `V-W-11` |
-| `/admin/ai`                    | `V-W-12` |
-| `/admin/audit`                 | `V-W-13` |
-| `/reports/funnels`             | `V-W-14` |
-| `/dashboards`                  | `V-W-14` |
-| anything else (fallback)       | `V-W-01` |
+| Page address starts with | Key      |
+| ------------------------ | -------- |
+| `/enquiries`             | `V-T-03` |
+| `/placements`            | `V-T-06` |
+| `/work`, `/tasks`, `/follow-ups` | `V-T-01` |
+| `/escalations`           | `V-M-01` |
+| `/brokers`, `/whatsapp`, `/email`, `/quotes` | `V-T-02` |
+| `/rates`                 | `V-T-07` |
+| `/dashboards`, `/reports`, home page | `V-M-03` |
+| `/briefing`              | `V-M-02` |
+| `/admin` (all admin pages) | `V-W-03` |
+| anything else (fallback) | `V-T-01` |
 
 ### Guided tour codes
 
@@ -580,17 +593,13 @@ The web portal picks the longest matching address start. If none matches, it use
 | `tour.web.v1`      | Web portal | All staff                |
 | `tour.mgmt.v1`     | Management | Management and managers  |
 
-### Mismatches and gaps found
+### Notes for the content admin
 
-1. **Only 10 rows are seeded.** V-P-06, V-P-07, V-P-09, V-T-06, V-T-07, V-M-03 and V-W-03 need rows created by the content admin before the video can be linked.
-2. **Web keys point to videos that do not exist yet.** The web maps pages to `V-W-02` to `V-W-14`, but no `V-W-xx` row is seeded, not even the `V-W-01` fallback. Until rows exist, the "?" button finds nothing.
-3. **Web "?" does not point to the videos in this pack.** The mapping has no entry for `/enquiries`, `/placements`, `/work` or the home page, so V-T-03, V-T-06, V-T-07 and V-M-01 are only reachable from the Help page on the web or from the mobile Help screen. Mapping `/quotes` goes to `V-W-09`, but the quote grid lives inside the enquiry and placement pages. This pack uses the V-T and V-M keys for these web tasks, as the content plan has no web-specific IDs for them. Decide whether to add web IDs.
-4. **V-M-01 title.** The seeded title is "Approvals and escalations in one tap". The Management app has no approvals screen, so this script is "Tasks and escalations". Change the title when creating the final rows.
-5. **V-T-03 "copy previous".** The content plan promises "copy a previous enquiry". That is not built in the app or the web portal. The script leaves it out.
-6. **V-T-06 and V-T-07 are web tasks.** The Team app has no screen to confirm a vehicle or to mark the rate as sent. The content plan lists them under the Team app. They are recorded on the web portal.
-7. **Hindi strings in the apps use "पूछताछ" and "शाखा" in places.** The glossary says "पूछताछ (इन्क्वायरी)" and "ब्रांच". The scripts use "पूछताछ" and "ब्रांच". Align before recording.
-8. **Hindi sign-in word.** The app says "साइन इन"; the glossary says "लॉगिन". The scripts use "लॉगिन" in titles and the app word on buttons. Align before recording.
-9. **Voice input.** The voice button exists on the quote and enquiry screens. Check the exact spoken phrases on a real phone before recording V-P-07.
+1. All rows are placeholders until the video is recorded. Until then the Help screen shows the title and "This video cannot be played in the app yet." on mobile, and "There is no video for this screen yet." on the web.
+2. The web "?" button uses the V-T, V-M and V-W-03 keys listed above. There are no other web video IDs, so `/approvals` has no video of its own and opens the fallback `V-T-01`; V-M-01 covers approvals and is reached from the Help page and the mobile Help screen.
+3. V-T-06 and V-T-07 are web tasks. The Team app has no screen to confirm a vehicle or to mark the rate as sent.
+4. Hindi words in the scripts follow the Hindi glossary (for example "मंज़ूरियाँ" for Approvals). The app words are being aligned to the same glossary. Check every button name on the real screen before recording.
+5. Voice input exists on the quote and enquiry screens. Check the spoken phrases on a real phone before recording V-P-07.
 
 ---
 

@@ -21,7 +21,7 @@ This folder is the round-level pack: the plan, the entry and exit rules, the scr
 - UAT runs on **staging only**. Staging holds test data and a masked copy of ATOL masters. Never enter real client or vendor details. Production data is not copied to staging.
 - Apps: web portal (computer or tablet), Windows desktop app, Partner app, Team app, Management app. The UAT coordinator gives the web address, installers and install links.
 - Use normal office internet unless a script asks for weak network or aeroplane mode. Times on screen are IST.
-- Each tester uses the login for the role in the script. Passwords come from the UAT coordinator and are never written down in this repo.
+- Each tester uses the login for the role in the script. What each role can do follows the permission matrix agreed with ATOL (a Marketing Executive or Branch Manager posts placements; an Operations Executive allocates and confirms them). Passwords come from the UAT coordinator and are never written down in this repo.
 
 ## 3. Roles in UAT
 
@@ -72,14 +72,15 @@ A round is complete when:
 Some scripts depend on something ATOL has not yet given or on a part that is not built. Keep them in the plan. Mark them **Blocked** and do not fail them for that reason. The full table is `docs/process/uat/README.md` section 5. Groups at the time of writing:
 
 - WhatsApp business number and approved message templates (M08, M17).
-- SMS sender for OTP and the phone alert set-up (M06, M08, M21).
+- SMS sender for OTP (also used by staff "Forgot password?") and the phone alert set-up (M06, M08, M12, M21).
 - The ATOL sales mailbox and email sending (M13 schedules, M18).
 - AI access and the monthly limit (M16, M18, M19).
 - Maps access for distance and the map view (M22).
 - Signed desktop installer and app store accounts (M21).
 - The existing ATOL software test copy (M15, Phase 3).
-- Help videos and written guides (M23). Videos and the tour are tested; written guides are delivered by the training pack (ATOL-709).
-- Parts that are not built yet and are not failures: for example the file upload on large (RFQ) enquiries, review actions on the inactive-broker list, and the staff "forgot password" screen (ask the administrator or the helpdesk).
+- Help video files and written guides (M23). The tour and the list of videos are tested; recorded videos come later; written guides are delivered by the training pack (ATOL-709).
+- Parts that are not built yet and are not failures: for example review actions on the inactive-broker list. The file upload on large (RFQ) and contract enquiries, the staff "Forgot password?" reset, copy of a previous enquiry, the escalation ladder editor, the approvals inbox and the Management app Approvals and Users screens are built and are tested.
+- Help videos: every video in the plan is listed in the apps. A video that is not recorded yet shows a message and is not a failure.
 
 ## 8. How to run and record
 

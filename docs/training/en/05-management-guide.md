@@ -6,21 +6,24 @@ ATOL Transport Operations Platform. Training guide for senior management. All na
 
 Managing Director, Directors, Chief Marketing Officer, Chief Finance Officer, Vice Presidents and General Managers. A short box for Finance executives is in section 9.
 
-You use the **Management app** for a quick look and for tasks, and the **web portal** for dashboards, reports, the escalation board, communication cost and the audit log.
+You use the **Management app** for a quick look, for tasks and for **Approvals**. You use the **web portal** for dashboards, reports, the escalation board, communication cost and the audit log.
 
 ## 2. What you can see and what you cannot
 
-| Role         | Sees                                                                                                              | Does not see                                                |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| MD, Director | The whole company, all dashboards, funnels, league tables, escalations, audit log, confidential fields           | Nothing is hidden by design                                 |
-| CMO          | Whole company for marketing, plus a read view of operations. Client rate and margin                              | The audit log search                                        |
-| CFO          | Commercial and financial figures, client rate, margin, outstanding, audit of financial records                   | Operational editing. The CFO cannot change enquiries        |
-| VP           | Own vertical (Operations)                                                                                         | Other verticals                                             |
-| GM           | Assigned zones                                                                                                    | Zones not assigned. Communication cost report               |
+| Role         | Sees and can do                                                                                                                                                                                  | Does not see or cannot do                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| MD           | The whole company, all dashboards, funnels, league tables, escalations, audit log, WhatsApp and email inboxes (read), confidential fields. Approves blacklist. Sends announcements                 | Create or edit enquiries, placements or quotes. Reply in the WhatsApp inbox        |
+| Director     | Same as the MD. Also closes or reopens an enquiry, fails a placement, approves a costlier quote, and sees the integration monitor (read)                                                          | Create or edit enquiries. Reply in the WhatsApp inbox                              |
+| CMO          | The whole company for marketing, plus a read view of operations. Client rate and margin. Creates, copies, posts and converts enquiries, creates placements, manages clients, replies in the WhatsApp inbox. Asks for and approves blacklist. Approves a costlier quote. Reopen approval | The audit log search                                       |
+| CFO          | Commercial and financial figures, client rate, margin, outstanding, the quote grid (read only), audit of financial records, communication cost                                                    | Operational editing. Vendor master, blacklist, tasks, scorecards, feedback and map are not shown |
+| VP           | Own vertical (Operations). Approves blacklist and a costlier quote. Reassigns tasks. Sends announcements. Reads the integration monitor                                                            | Other verticals. Reply in the WhatsApp inbox                                       |
+| GM           | Assigned zones. Approves blacklist and a costlier quote. Acknowledges and reassigns tasks. Sends announcements                                                                                    | Zones not assigned. Communication cost report. Reply in the WhatsApp inbox         |
+
+None of these roles creates or fails a placement except the CMO (create) and the CMO and Directors (fail). Allocating vehicles and confirming placements is done by operations, branch and regional staff, not by this group.
 
 **Why some figures are hidden.** ATOL decides which role may see which sensitive figure. The system removes the figure before it reaches the screen, so it is not just covered up. Sensitive groups are client (sell) rate, margin, outstanding and other branches' performance. Dashboard tiles that need a hidden group are left out, not shown as zero. If a number is missing for you, it is by design, not a fault.
 
-The administrator can change these settings. Changes to who sees what need approval from the MD or a Director and are written to the audit log.
+The administrator changes these settings. ATOL rule: changes to who sees what need the agreement of the MD or a Director first. They are written to the audit log.
 
 ## 3. Sign in, language and devices
 
@@ -34,9 +37,14 @@ The administrator can change these settings. Changes to who sees what need appro
 **Management app**
 
 1. Type ATOL email or mobile number and password. Tap **Sign in**.
-2. Biometric unlock may be offered on your phone; use it if you like.
+2. The app offers **Unlock with fingerprint or face** ("Open the app without typing your password"). Switch it on if you like. After 3 failed tries, or if the phone's fingerprints or faces change, sign in with your password once. You can always tap **Use password instead**.
 3. The first time, a 6-step tour opens. Tap **Skip** or **Next**. See it again from Help with **Show the tour again**.
 4. Language switch is on the home screen.
+
+**Forgot your password?**
+
+- **VP and GM** can reset it themselves. On the sign-in screen tap **Forgot password?**, type your email or mobile number and tap **Send OTP**. Type the OTP, type a **New password** and **Confirm new password** (10 or more characters, with a capital letter, a small letter and a number), then tap **Change password**. The Management app has the same link, with **Save password**. You are signed out on all devices.
+- **MD, Directors, CMO and CFO** cannot reset by OTP, because these roles use two-step login. Ask an administrator. They give you a one-time temporary password. You must change it when you sign in.
 
 **Devices.** Web: user menu, **My devices**. Phone: My profile, **My devices**. Sign out any phone you no longer use.
 
@@ -103,11 +111,34 @@ The administrator can change these settings. Changes to who sees what need appro
 
 ### 5.10 Approvals
 
-Approvals are done on the web portal.
+Approvals are on the web portal **and** in the Management app.
 
-- **Blacklist decisions:** Broker network, **Blacklist**, filter **Waiting for me**, then **Approve** or **Reject**.
-- **Reopen a closed enquiry:** the CMO or a Director approves after the marketing executive asks. A reason is required.
-- **Costlier-vendor selection above the allowed difference:** this check is off unless ATOL turns it on.
+**Who decides what**
+
+| Approval                                          | Who decides                                   |
+| ------------------------------------------------- | --------------------------------------------- |
+| Blacklist, suspension, reinstatement              | MD, Directors, CMO, VP, GM (also RM, Zonal Head) |
+| Costlier quote above the allowed difference       | Directors, CMO, VP, GM. Off unless ATOL turns it on |
+| Reopen a closed enquiry                           | CMO or a Director, after marketing asks. A reason is required |
+| New vendor                                        | Branch Manager, Regional Manager, Zonal Head   |
+| Deadline extension beyond the limit               | A manager above the requester, from Branch Manager up |
+
+**Web**
+
+1. Left menu: **Escalations**, then **Approvals**. The title is "Approvals waiting for you".
+2. Use **Filter by type** to see one kind only.
+3. Open a request, read the details, tap **Approve** or **Reject**, write the reason if asked, and confirm.
+4. A reason is required when you reject a costlier quote. Blacklist rejection needs a note.
+5. The requester is told. You cannot decide your own request.
+
+**Phone**
+
+1. In the Management app tap **Approvals**. A number shows how many are waiting.
+2. Tap a request. The screen "Decide" shows who asked and the note.
+3. Tap **Approve** and then **Yes, approve**. Or tap **Reject**, write the reason (at least 5 letters) and confirm.
+4. You need internet for this. Without it you see "No internet. Nothing was sent. Try again when you are online."
+
+The **Approvals** tile appears only if your role can approve a vendor or a blacklist. If you do not see it on the phone, use the web inbox.
 
 ### 5.11 Audit log and record history (MD, Directors; CFO for financial records)
 
@@ -119,11 +150,11 @@ Approvals are done on the web portal.
 
 ## 6. Escalation and critical items, in plain words
 
-A new placement starts clocks. If nobody acknowledges, the system reminds the executive, then the Branch Manager, Regional Manager and Zonal Head. At the deadline it becomes critical and reaches GM and VP. MD and Directors see critical items on the dashboard and the daily summary. If a level has no person, it is skipped. Timers count working hours only and skip holidays.
+A new placement starts clocks. If nobody acknowledges, the system reminds the executive, then the Branch Manager, Regional Manager and Zonal Head. At the deadline it becomes critical and reaches GM and VP. MD and Directors see critical items on the dashboard and the daily summary. The administrator can also add the Directors and the MD to the Critical step. If a level has no person, it is skipped. Timers count working hours only and skip holidays. The administrator edits the times in **Settings**, tab **Escalation ladder**. A change applies to new tasks only. Tasks already running keep the ladder they started with.
 
 ## 7. What is not in the phone app
 
-The Management app has no approvals screen and no email inbox. Use the web portal. The mobile map and "ask in plain language" are marked coming later.
+The Management app has red items, key numbers, tasks, **Approvals**, announcements and help. The administrator also has **Users**. It does not have reports, the escalation board or the audit log. Use the web portal. The mobile map and "ask in plain language" are marked coming later.
 
 ## 8. What to do when
 
@@ -131,7 +162,7 @@ The Management app has no approvals screen and no email inbox. Use the web porta
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | No internet                           | The app shows the last saved numbers with their time. Refresh when online.                                                |
 | "Not sent"                            | Your action is saved on the phone and will go when the network returns. See Unsent items.                                 |
-| Forgot password                       | No self-service reset yet. Call the helpdesk or ask an administrator.                                                     |
+| Forgot password                       | VP and GM: tap **Forgot password?** (section 3). MD, Directors, CMO and CFO: ask an administrator for a temporary password. |
 | OTP not coming                        | Wait for the timer, tap **Resend OTP**. Check the network. Then call the helpdesk.                                        |
 | A number looks wrong                  | Tap the number and open the list behind it. Check the "data as of" time. If the list is also wrong, tell the helpdesk with a screenshot. Do not paste personal data. |
 | A figure is missing                   | It may be hidden for your role. Ask an administrator only if you need it for your job; a Director must approve the change. |
@@ -141,7 +172,7 @@ The Management app has no approvals screen and no email inbox. Use the web porta
 
 ## 9. Box for Finance executives
 
-Finance executives can read dashboards, rate history, registers, client and rate data allowed to their role, and cost reports. They cannot change enquiries, placements, quotes or vendors. They cannot approve anything. Export is limited to their own permission. If you need an edit, ask the owner of the record.
+Finance executives can read dashboards, rate history, registers, the quote grid, client and rate data allowed to their role, and reports. They cannot change enquiries, placements, quotes or vendors. They cannot approve anything. They do not see the vendor master, the blacklist, tasks or the WhatsApp inbox. Export is limited to their own permission. If you need an edit, ask the owner of the record.
 
 ## 10. Who to call
 

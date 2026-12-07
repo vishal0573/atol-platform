@@ -14,7 +14,7 @@ You run the day-to-day placement work for your branch. When a placement or enqui
 1. See the task and tap **Acknowledge**.
 2. Call brokers and enter their rates if they phone in.
 3. Check the quotes next to the benchmark.
-4. Allocate vehicles (own fleet or broker/owner vehicles).
+4. Allocate vehicles (own fleet or broker/owner vehicles) after the broker is selected.
 5. Confirm each vehicle with vehicle number and driver mobile.
 
 ---
@@ -39,8 +39,25 @@ You run the day-to-day placement work for your branch. When a placement or enqui
 - Other branches' performance (own branch only).
 - Settings, user roles and confidential field settings (only the administrator).
 
-**You can do:** enter an assisted quote for a broker, allocate and confirm vehicles, allocate own fleet, pause the clock with a reason, ask for help.
-**You cannot do:** create or post an enquiry (marketing does this), mark "rate sent to client", or approve or blacklist (you can raise a blacklist request if you have this right).
+**You can do:**
+
+- Enter an assisted quote for a broker, also a late quote.
+- Allocate vehicles, enter vehicle and driver, confirm and mark a placement completed.
+- Allocate own fleet and update own-fleet availability.
+- Add a new broker, owner, vehicle or driver. It waits for approval.
+- Raise a blacklist request, and view the blacklist register (read only).
+- Reply in the WhatsApp inbox and the email inbox (your own mailboxes).
+- Pause the clock with a reason, and ask for help.
+
+**You cannot do:**
+
+- Create, post, copy or close an enquiry, or mark "rate sent to client". Marketing does this.
+- Create, post or fail a placement. Marketing and the Branch Manager do this.
+- Select a broker or lock quotes. Marketing, the Branch Manager and above do this.
+- Approve a new broker, a blacklist or a deadline extension.
+- Reassign a task.
+
+The placement is posted by Marketing or the Branch Manager. You carry it on from the allocation step.
 
 If a button is missing, your role does not have that right. That is normal.
 
@@ -62,6 +79,17 @@ If a button is missing, your role does not have that right. That is normal.
 2. Type your user ID or email and password. Click **Sign in**.
 3. Choose your language with the language switch at the top.
 
+**Forgot your password?**
+
+1. On the sign-in screen, tap or click **Forgot password?**
+2. Type your email or mobile number. Tap **Send OTP**.
+3. An OTP (6 digits) comes to the mobile number registered for your account.
+4. Type the OTP. Type a **New password** and **Confirm new password**. The password needs 10 or more characters, with a capital letter, a small letter and a number.
+5. Tap **Save password** (phone) or **Change password** (web).
+6. You see that the password is changed. You are signed out on all devices. Sign in with the new password.
+
+If the OTP does not come, tap **Send OTP again** after the timer ends.
+
 Good to know:
 
 - A short **tour** shows on first sign-in. Skip it or finish it. See it again from **Help**, **Show the tour again**.
@@ -80,7 +108,7 @@ Good to know:
 
 ## 5. See your tasks and tap Acknowledge (T-ESC-01, T-ESC-02; web W-ESC-01)
 
-Every new requirement makes a task for you. A timer runs. If nobody acknowledges in time, the task goes up to your Branch Manager.
+Every new requirement makes a task for you. A timer runs. If nobody acknowledges in time, the task goes up step by step: your Branch Manager, then your Regional Manager, then your Zonal Head. The administrator sets the steps and times in the escalation ladder. A task keeps the ladder it started with.
 
 1. Open **Tasks** (phone) or **Escalations** > **Tasks** (web).
 2. Choose **My tasks**. A manager can also choose **My team**.
@@ -147,14 +175,13 @@ If rates show as hidden, your role does not see rates.
 
 ---
 
-## 8. Select a broker (W-QUO-04)
+## 8. Who selects the broker (W-QUO-04)
 
-1. In the grid, click **Select** on the row you want.
-2. Choose how many vehicles.
-3. If you pick a costlier broker, write the reason.
-4. Confirm. The quote is locked. Other quotes show **Not selected**.
+You do not select a broker. You do not see the **Select** button. Marketing, the Branch Manager, the Regional Manager or the Zonal Head selects. They lock the quote. Other quotes show **Not selected**.
 
-You can select more than one broker for one placement. Total cannot be more than needed.
+Your part: make sure every broker who phoned has a rate in the grid, so the right person can choose. Tell your Branch Manager when the quotes are ready.
+
+After a broker is selected, go to the next step and allocate vehicles.
 
 ---
 
@@ -174,7 +201,7 @@ If a vehicle, driver or owner is blacklisted, the system refuses it and shows th
 
 **If a broker backs out:** open the line, click **Vendor backed out**. The vehicle goes back to "still needed". Pick the next best quote.
 
-**If you cannot arrange the vehicles:** click **Mark failed** and write the reason. A missed placement time is never closed by itself. It turns red and goes up the ladder.
+**If you cannot arrange the vehicles:** tell your Branch Manager. You do not have **Mark failed**. The Branch Manager or Marketing marks it. A missed placement time is never closed by itself. It turns red and goes up the ladder.
 
 ---
 
@@ -213,6 +240,10 @@ Paused time is not counted against you.
 
 **Vendor finder**: open **Vendor finder**, search by route and vehicle type, and call a broker in one tap.
 
+**New broker or vehicle**: you can add one. It shows as pending approval. It gets no requirements until a Branch Manager or above approves it. You are told in the app when it is decided.
+
+**Blacklist request**: you can raise a request with a reason. You cannot approve it.
+
 **WhatsApp**: open **WhatsApp** to read and reply to conversations. After 24 hours from the broker's last message, you can reply only with an approved message template. Pick one in the template picker.
 
 ---
@@ -230,14 +261,16 @@ The Windows desktop app shows the same screens as the web portal, with pop-up al
 | **Not sent - will send when online** on a task or rate | No internet. The work is saved on the phone and goes once when the network returns. Open **Unsent items** to see it. Tap **Send now** to try again. |
 | Item says **Could not send - tap to retry** | Tap it, then **Send now**. Still failing: call the helpdesk. |
 | **Closed before it could be sent** | The requirement closed meanwhile. Check with your manager. |
-| Forgot password | Ask your Branch Manager or the administrator to reset it. You can also call the helpdesk. There is no self-service reset yet. |
-| OTP not coming | Wait, then **Resend OTP**. Check the number. Then call the helpdesk. |
+| Forgot password | Tap **Forgot password?** on the sign-in screen and use the OTP (section 3). If this does not work, ask an administrator. They give you a one-time temporary password. You must change it at your next sign-in. |
+| OTP not coming | Wait, then tap **Send OTP again**. Check your registered number. Then call the helpdesk. |
 | Wrong rate entered for a broker | Enter the correct rate again. It is saved as a **revision** with history. |
 | Wrong vehicle number or driver | Open the line, click **Edit**, fix it. If already confirmed, ask your Branch Manager. |
 | It says **Changed by another user. Refresh.** | Someone else saved first. Refresh the page and do your change again. |
 | It says **You do not have permission** | Your role does not allow it. Ask your manager. |
 | **This vehicle is blacklisted** | Choose a different vehicle. Do not try to get around it. |
-| **Quote time is over** | Late quotes are marked **Late**. Staff must accept them. Check with your manager. |
+| **Quote time is over** | A late quote is marked **Late**. You can enter it as a late quote. The person who selects must confirm it. |
+| You cannot find **Select**, **Mark failed** or **New placement** | Your role does not have these. Ask your Branch Manager. |
+| A task is flagged for reassignment | A user was deactivated and their open tasks were flagged. A manager reassigns them. |
 | Task already late | Acknowledge it now and ask for help if blocked. |
 | You are on leave | Set a backup or delegate in your profile. |
 | Lost phone | Call the helpdesk. They sign out the phone. |

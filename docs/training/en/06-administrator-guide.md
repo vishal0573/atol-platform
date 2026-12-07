@@ -4,20 +4,22 @@ ATOL Transport Operations Platform. Training guide for the ATOL administrator. A
 
 ## 1. Who this guide is for
 
-The administrator looks after people, access, settings and templates. You use the **web portal** (left menu: **Administration**). The Management app also lets you read announcements and use Help.
+The administrator looks after people, access, settings and templates. You use the **web portal** (left menu: **Administration**). The Management app (phone) has **Users**, **Approvals**, announcements and Help. Use it when you are away from a computer.
 
 ## 2. What you can see and cannot do
 
-| You can                                                                                  | You cannot                                                                                   |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Create and edit zones, regions, branches, levels, employees                              | See business data such as client rates, margin or outstanding                                |
-| Create and edit masters: locations, routes, vehicle types, clients, reason codes         | See vendor (buy) rates on quotes                                                             |
-| Manage roles, permissions, and confidential field groups                                 | Change roles or field groups on your own. MD or a Director must approve. Every change is audited |
-| See users' devices, sign people out                                                      | Change **your own** roles. Another administrator must do it                                  |
-| Settings: timers, matching, quotes, working hours, app versions, email                   | Edit or delete the audit log. It can only be read                                            |
-| Templates, message log and cost, AI usage and limit                                      | Make any decision about a placement or enquiry                                               |
-| Read the audit log for system events                                                     | Send or read email on behalf of users                                                         |
-| Watch the integration with the existing software                                         |                                                                                              |
+| You can                                                                                                              | You cannot                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Create and edit zones, regions, branches, levels, employees                                                          | See business data such as client rates, margin or outstanding                                     |
+| Create and edit masters: locations, routes, vehicle types, clients, reason codes                                     | See vendor (buy) rates on quotes, or open enquiries, placements and quotes                        |
+| Add, approve and edit vendors, owners, vehicles and drivers                                                          | Reply to WhatsApp or email, or make any decision about a placement or enquiry                     |
+| Manage roles, permissions, and confidential field groups                                                             | Change roles or field groups on your own. MD or a Director must agree first. Every change is audited |
+| See users' devices, sign people out, deactivate or activate a user, reset a staff password                           | Change **your own** roles, reset **your own** password here, or deactivate the last administrator. Another administrator does it |
+| Settings: timers, matching, quotes, working hours, app versions, email, **escalation ladder**                        | Edit or delete the audit log. It can only be read                                                 |
+| Templates, message log and cost, AI usage and limit                                                                  |                                                                                                   |
+| Read the WhatsApp inbox and the blacklist register (read only), send announcements                                   |                                                                                                   |
+| Read the audit log for system events                                                                                 |                                                                                                   |
+| Watch the integration with the existing software, retry a failed sync                                                |                                                                                                   |
 
 You hold configuration, not business data. This is on purpose.
 
@@ -26,6 +28,7 @@ You hold configuration, not business data. This is on purpose.
 1. Open the ATOL web address. Type **User ID** and **Password**. Tap **Sign in**. Type the OTP if asked.
 2. Change language with the switch at the top. All screens work in English and Hindi.
 3. User menu, **My devices**, shows where you are signed in. Use **Sign out other devices** if a PC was left open.
+5. If you forget your password, you cannot use **Forgot password?**. Administrators use two-step login. Ask another administrator for a temporary password (section 4.3).
 4. After idle time the portal asks "Still there?".
 
 ## 4. Daily and weekly tasks, step by step
@@ -36,7 +39,7 @@ You hold configuration, not business data. This is on purpose.
 2. Add the employee with vertical, designation, area and reporting manager.
 3. Save. Then give access: **Administration**, **User access**.
 
-**When someone leaves:** open the employee and tap **Mark as exited**. Pick the person who takes over open work and direct reports. History stays. Then sign them out everywhere (4.3).
+**When someone leaves:** open the employee and tap **Mark as exited**. Pick the person who takes over open work and direct reports. History stays. The person is signed out on all devices. Open tasks are flagged for reassignment and the manager and Branch Manager are told. Nothing is moved by itself. The manager reassigns each task.
 
 **Leave cover:** open the employee, tab **Leave delegates**, set the delegate and dates.
 
@@ -48,11 +51,34 @@ You hold configuration, not business data. This is on purpose.
 4. You cannot edit your own roles.
 5. ATOL rule: role changes need the MD or a Director to agree first. Keep their message as proof.
 
-### 4.3 Sign a person or a phone out (lost phone)
+### 4.3 Sign out, deactivate and reset a password
+
+**Sign a person or a phone out (lost phone)**
 
 1. **User access**, find the person, tab **Devices**.
-2. Tap sign out for one device, or **Sign out this person from every device**. Confirm.
+2. Tap sign out for one device, or **Sign this person out from every device**. Confirm.
 3. If the person left ATOL, also use **Mark as exited** (4.1).
+
+**Reset a staff password (user forgot it, or uses two-step login)**
+
+1. **User access**, find the person, tab **Devices**. Tap **Reset password**.
+2. Read the question "Make a new temporary password for this person?" Confirm.
+3. A box **Temporary password** shows the password once. Tap **Copy**. Give it to the person in person or by phone. Do not send it in a group chat.
+4. Tap **I have noted it**. It cannot be shown again and is not saved.
+5. The person is signed out everywhere. At the next sign-in they must set a new password.
+
+This works for active staff only, not for partners, and not for your own account. Staff without two-step login can reset by themselves with **Forgot password?** (OTP to the registered mobile). MD, Directors, CMO, CFO, administrators and anyone with two-step login must come to you.
+
+**On the phone (Management app > Users)**
+
+1. Tap **Users**. Search by name, mobile or email. Tabs show Staff or Partner and Active or Deactivated.
+2. Tap a person. You can use:
+   - **Deactivate**: write a reason (at least 5 letters). The person is logged out everywhere. Open tasks are flagged for reassignment. The last active administrator cannot be deactivated.
+   - **Activate**: brings back a deactivated person.
+   - **Log out this phone**, under "Phones signed in".
+   - **Reset password**: gives a **Temporary password**. Tap **Copy password**, then **Done**.
+   - **Reset access** (logs out everywhere) and, for a partner, **Reset device** (the next OTP login registers the new phone).
+3. You need internet. Without it: "No internet. Nothing was changed."
 
 ### 4.4 Confidential fields (W-USR-03)
 
@@ -70,7 +96,7 @@ You hold configuration, not business data. This is on purpose.
 
 ### 4.6 Settings (W-RUL)
 
-1. **Administration**, then **Settings**. Tabs: **Timers**, **Matching**, **Quotes**, **Working hours**, **App versions**, **Email**.
+1. **Administration**, then **Settings**. Tabs: **Timers**, **Matching**, **Quotes**, **Working hours**, **App versions**, **Email**, **Escalation ladder**.
 2. At the top choose **Applies to**: company-wide or one branch. A branch value overrides the company value. **Reset** goes back.
 3. Timers: acknowledge, first quote and quote deadline for placements, immediate enquiries and large or contract enquiries. Acknowledge must come before first quote, and first quote before the deadline. Option: count working hours only.
 4. Matching: how many vendors a requirement goes to.
@@ -79,13 +105,27 @@ You hold configuration, not business data. This is on purpose.
 7. App versions: lowest app version allowed. Users on older versions are asked to update.
 8. Every change shows "Setting saved." and is written to the audit log.
 
-The escalation ladder timings follow the timers. A separate ladder editor is not yet on the portal; ask the project team for a change.
+### 4.6a Escalation ladder (tab in Settings)
+
+The ladder says who is told, when and how, when a task is not acknowledged.
+
+1. **Administration**, **Settings**, tab **Escalation ladder**.
+2. Choose **Ladder for**: All verticals and All priorities (the standard ladder), or add a ladder for one vertical and priority (Normal, Urgent, Critical) with **Add ladder**. The most specific ladder is used.
+3. Choose **How offsets are counted**: follow each requirement's timer setting, working minutes, or clock minutes (24 x 7).
+4. Set the offset in minutes for each step: **Reminder**, **Level 1**, **Level 2**, **Level 3**, **Critical**. Each must be later than the step before. Critical is at the deadline.
+5. For each step choose who is told (for example Branch Manager at Level 1, Regional Manager at Level 2, Zonal Head at Level 3) and how: **Push** and/or **WhatsApp**. Tap **Add a level** to add more people at one step, for example Directors or the MD at Critical.
+6. Under "Who this reaches in a branch" check the names. A level that is switched off or has no person is skipped. The next higher level is told.
+7. Write a reason (optional). Tap **Save ladder**. You see "Escalation ladder saved."
+8. **Restore standard ladder** goes back to the standard times. **Discard changes** drops your edits.
+
+Important: a change applies to **new tasks only**. A task that has started keeps the ladder it started with. For one urgent live task, use manual escalation. Every save makes a new version in the audit log. If someone else saved first, you see "Someone else changed the ladder." Tap **Reload** and edit again. Until you first save, the built-in standard ladder is used.
 
 ### 4.7 Templates, message log and cost
 
-1. **Communication**, then **Templates**: WhatsApp and SMS wording. Only approved templates go to people outside the 24-hour window.
+1. **Broker network**, then **Communication**, then **Templates**: WhatsApp and SMS wording. Only approved templates go to people outside the 24-hour window.
 2. **Message log and cost**: every message with status and cost. A rise in failures means check the channel.
-3. **WhatsApp inbox** shows replies from vendors.
+3. **WhatsApp inbox** shows replies from vendors. You can read it. Staff such as marketing, branch and regional managers reply.
+4. Phone notifications go first. For a requirement to a partner, WhatsApp follows after 5 minutes if the notification was not seen. For urgent or critical requirements both go at once. The 5 minutes is a setting.
 
 ### 4.8 AI settings and limit
 
@@ -108,13 +148,13 @@ The escalation ladder timings follow the timers. A separate ladder editor is not
 ### 4.11 Help videos and the tour
 
 1. **Help** (the "?" button), tab **Manage videos**, tap **Add video**.
-2. Fill the title, **Screen ID** (for example V-W-01), language, a video link or upload an MP4 (up to 100 MB). Tick **Active** to show it.
-3. Videos are only shown when active. Every language needs its own row.
+2. Fill the title, **Screen ID** (for example V-W-01), language, a video link or upload an MP4 (up to 100 MB). Tick **Active** to show it. All 15 help videos are listed in the apps. Until a video is recorded and linked, the list shows a placeholder and "This video cannot be played in the app yet."
+3. Videos are only shown when active. Every language needs its own row. The "?" button on each screen opens the video for that screen by its Screen ID. If there is none, it says "There is no video for this screen yet."
 4. Guided tours show once per person. A person can replay with **Show tour again**.
 
 ### 4.12 Announcements
 
-**Announcements**, **New announcement**. Write English and Hindi, choose audience, send. See read counts under **Sent by me**.
+**Announcements** (under **Broker network**, then **Communication**), **New announcement**. Write English and Hindi, choose audience, send. See read counts under **Sent by me**. The administrator can send announcements.
 
 ### 4.13 Weekly
 
@@ -127,7 +167,7 @@ The escalation ladder timings follow the timers. A separate ladder editor is not
 
 | Problem                          | What to do                                                                                                                                      |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A user forgot the password       | The portal has no reset button yet. Contact the ATOL project team with the person's name. Do not share passwords by message.                     |
+| A user forgot the password       | Staff without two-step login use **Forgot password?**. For MD, Directors, CMO, CFO, administrators and two-step users, reset the password (4.3) and give the temporary password. |
 | A partner says OTP not coming    | Ask them to wait for the timer and tap **Resend OTP**. Check their number in the vendor record. Try the other channel (WhatsApp or SMS). Escalate if it persists. |
 | Staff say "no permission"        | Open **User access**, check role and area. Fix after approval. They must sign in again.                                                         |
 | Wrong data in a master           | Edit it. Do not delete. The history shows the change.                                                                                           |
@@ -135,13 +175,13 @@ The escalation ladder timings follow the timers. A separate ladder editor is not
 | Messages not leaving             | Check Message log and cost. Messages are queued and sent when the channel recovers. Check template approval status.                             |
 | AI not working                   | Check AI usage and budget: switched off or limit reached. Work continues by hand.                                                               |
 | Lost or stolen phone             | Sign out every device of that person at once (4.3).                                                                                             |
-| Employee left                    | Mark as exited, hand over work, sign out everywhere.                                                                                            |
+| Employee left                    | Mark as exited (or Deactivate on the phone). Open tasks are flagged. Ask the manager to reassign them.                                         |
 | "Changed by another user"        | Refresh and try again.                                                                                                                          |
-| I cannot see Manage videos or New announcement | These need extra rights. Ask the MD or a Director to approve and grant them.                                                              |
+| I cannot see Manage videos        | This needs extra rights. Ask the MD or a Director to agree, then grant it.                                                                      |
 
 ## 6. Who to call
 
-- ATOL project team and helpdesk: Help, **Call helpdesk**.
+- ATOL helpdesk: Help, **Call helpdesk**.
 - MD or a Director: approval for roles and confidential fields.
 
 ## 7. Words you will see

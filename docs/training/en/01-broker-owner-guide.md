@@ -52,6 +52,7 @@ You need your mobile number. It must be the same number that ATOL has for you.
 
 Good to know:
 
+- You sign in with an OTP. You have no password, so there is nothing to forget.
 - You can use **one phone** at a time. If you sign in on a new phone, the old phone is signed out.
 - A tour (a few short steps) shows on your first visit. You can skip it. To see it again, go to **Help** and tap **Show the tour again**.
 
@@ -67,7 +68,7 @@ Good to know:
 
 ## 5. See a new requirement
 
-When ATOL sends a requirement, your phone makes a sound. You also get a WhatsApp message.
+When ATOL sends a requirement, your phone shows a notification and makes a sound. If you do not open it, you get the same message on WhatsApp after 5 minutes. For an urgent requirement, you get the notification and the WhatsApp message at the same time. If you open the notification first, no WhatsApp message is sent.
 
 1. Tap the alert. Or open the app. You see **Requirements for you**.
 2. A new one has a small **New** tag.
@@ -207,7 +208,7 @@ The Partner app has no screen for this yet. Call ATOL traffic and tell them your
 | New phone or new number | Install the app on the new phone. Sign in with OTP. The old phone is signed out. For a new number, ask ATOL to change your number first. |
 | Lost phone | Call the helpdesk. They can sign out the lost phone. |
 | It says **This vehicle is blacklisted** | ATOL cannot take this vehicle. Call ATOL traffic. |
-| No requirements are coming | Check the app is allowed to show notifications. Call the helpdesk if you still get nothing. |
+| No requirements are coming | Check the app is allowed to show notifications. Look at WhatsApp too: the message comes there after 5 minutes. Call the helpdesk if you still get nothing. |
 | App says **You will not receive new requirements** | Your account is paused or stopped. Call the helpdesk. |
 
 ---

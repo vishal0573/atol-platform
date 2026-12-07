@@ -15,7 +15,7 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 |                |                                                                                                    |
 | -------------- | -------------------------------------------------------------------------------------------------- |
 | Roles and apps | Marketing Executive (mkt.mumbai@atol.local), web portal                                            |
-| Stories        | US-M03-01, US-M03-05, US-M03-06, US-M03-07, US-M05-08, US-M14-01                                   |
+| Stories        | US-M03-01, US-M03-05, US-M03-06, US-M03-07, US-M03-09, US-M05-08, US-M14-01                                   |
 | Precondition   | Client DEMO-C1 has a contact. Route Mumbai to Pune exists. Vendors are mapped to the route.        |
 | Priority       | P1                                                                                                 |
 
@@ -26,7 +26,7 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 | 3   | Click **Save and choose who gets it**.                                                                                                                            | The page "Who gets this enquiry" shows **Branches and managers** and **Brokers and lorry owners**. Nothing has been sent yet.             |             |           |
 | 4   | Remove one broker from the list, then click **Undo**.                                                                                                             | The count line changes ("n will receive this. 1 removed."), then returns.                                                                 |             |           |
 | 5   | Click **Post now**.                                                                                                                                               | "Enquiry {number} posted." Write the number in Notes.                                                                                     |             |           |
-| 6   | Start a second enquiry with the same client, route, vehicle type and day, and post it.                                                                            | The warning "A similar enquiry already exists" lists the first one. You can continue or open the existing one.                            |             |           |
+| 6   | Open the posted enquiry and click **Copy**. Fill in a loading date, and post it.                                                                                  | A new draft is made. The warning "A similar enquiry already exists" lists the first one with its owner. **Post anyway** needs a reason. The owner of the first enquiry is told. |             |           |
 | 7   | Open the first enquiry, tab "Timeline". Sign in as the Administrator and open **Administration > Audit log** for this number.                                     | "Created" and "Posted" are listed. The audit log has both actions with who and when.                                                      |             |           |
 
 ## E2E-02 Vendor notification
@@ -44,7 +44,7 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 | 2   | On the broker phone, wait for the alert. Note the time from Post now to the alert.                | The first alert arrives within 10 seconds of posting. Tapping it opens the requirement.                                        |             |           |
 | 3   | Broker: open **Requirements for you**.                                                            | The requirement shows route, vehicle type, number of vehicles, loading time and "Quote by". No client rate is shown.           |             |           |
 | 4   | Check the message of a broker whose language is Hindi.                                            | The message is in Hindi. The responsible staff name and number are in it.                                                      |             |           |
-| 5   | Post a Large (RFQ) enquiry for DEMO-C1 (or open ENQ-DEMO-004). Check the broker phone.            | The broker never receives it. The recipients list has branches and managers only.                                              |             |           |
+| 5   | Post a Large (RFQ) enquiry for DEMO-C1 with the customer file attached (or open ENQ-DEMO-004). Check the broker phone. | The broker never receives it. The recipients list has branches and managers only.                                              |             |           |
 | 6   | Administrator: open **Communication > Message cost**.                                             | The messages of this post show in the figures, by branch and channel.                                                          |             |           |
 
 ## E2E-03 Broker sends a quote from the Partner app
@@ -102,7 +102,7 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 | 4   | Look at the quote summary and the variance column.                                                                                            | "Lowest quote", "Average quote" and the band (within benchmark, slightly high, high) show with words, not colour alone.               |             |           |
 | 5   | Look for "Client rate" and "Margin" as the Operations Executive.                                                                              | Neither is shown. A note says rates are hidden where the role does not allow them.                                                    |             |           |
 | 6   | Marketing Executive: on one quote click **Select**, choose the number of vehicles, click **Select broker**.                                   | "{broker} selected." The quote is locked. Other quotes show "Not selected". The lowest quote was not selected on its own.             |             |           |
-| 7   | Select the dearer broker for the remaining vehicle.                                                                                           | Allowed. Reliability is shown next to the price. If the approval rule is on, an approval request is created.                          |             |           |
+| 7   | Select the dearer broker for the remaining vehicle.                                                                                           | Allowed. Reliability is shown next to the price. If the costlier-quote check is on, remarks are needed and an approval request goes to the approver (see UAT-M6-08). |             |           |
 | 8   | Try to select more vehicles than were required.                                                                                               | Blocked with a clear message.                                                                                                         |             |           |
 
 ## E2E-06 Rate sent to client and rate not updated
@@ -126,7 +126,7 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 
 |                |                                                                                      |
 | -------------- | ------------------------------------------------------------------------------------ |
-| Roles and apps | Marketing Executive and Operations Executive (web portal)                            |
+| Roles and apps | Marketing Executive and Branch Manager (web portal)                                  |
 | Stories        | US-M03-14, US-M04-01, US-M04-02, US-M04-10, US-M04-11, US-M05-06, US-M05-08          |
 | Precondition   | E2E-06 step 1 done.                                                                  |
 | Priority       | P1                                                                                   |
@@ -135,7 +135,7 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------- |
 | 1   | On the enquiry click **Convert to placement**. Set the number of vehicles and confirm.                                        | A placement is created and linked to the enquiry. The enquiry shows "Converted". Write the placement number (PL-...) in Notes.              |             |           |
 | 2   | Open the placement.                                                                                                           | Header, "0 of 2 confirmed", separate "Quote by" and "Placement deadline", loading and unloading points.                                     |             |           |
-| 3   | Operations Executive: open **Placements > Post placement** and set the reporting time less than 1 hour from now.              | The form refuses: "At least 1 hour from now."                                                                                               |             |           |
+| 3   | Marketing Executive or Branch Manager (Operations has no Post placement): open **Placements > Post placement** and set the reporting time less than 1 hour from now. | The form refuses: "At least 1 hour from now."                                                                                               |             |           |
 | 4   | Set a valid time. Click **Next: choose who gets it**, check the list, then click **Send to these people**.                    | "Placement {number} sent." Free own vehicles near the loading place are offered first, and vendors are not held back while this is checked. |             |           |
 
 ## E2E-08 Allocate, confirm and vehicle details
@@ -162,14 +162,14 @@ Prepared logins, demo data and how to record results are in [README](README.md).
 
 |                |                                                                                                                                               |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Roles and apps | Operations Executive, Branch Manager, Regional Manager (web portal and Team / Management app)                                                 |
+| Roles and apps | Marketing Executive, Operations Executive, Branch Manager, Regional Manager (web portal and Team / Management app)                                                 |
 | Stories        | US-M07-01, US-M07-02, US-M07-03, US-M07-04, US-M07-05, US-M07-06, US-M07-07, US-M07-09, US-M07-10, US-M01-07, US-M01-08                       |
 | Precondition   | The coordinator has prepared a Regional Manager and a Zonal Head login. Timers on staging are set short for the test (Administration > Settings > Timers). |
 | Priority       | P1                                                                                                                                            |
 
 | #   | Step                                                                                                              | Expected result                                                                                                                         | Pass / Fail | Defect ID |
 | --- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------- | --------- |
-| 1   | Post a new placement. Do not open the task.                                                                       | A task "Acknowledge requirement" appears for the executive with "Time left" counting down. Red means late.                              |             |           |
+| 1   | Marketing Executive or Branch Manager: post a new placement. Do not open the task.                                                                       | A task "Acknowledge requirement" appears for the executive with "Time left" counting down. Red means late.                              |             |           |
 | 2   | Wait for the first timer (default 10 minutes).                                                                    | A reminder reaches the executive and the backup.                                                                                        |             |           |
 | 3   | Branch Manager: open **Escalations > Escalation board**.                                                          | The branch shows the task as escalated at level 1, "Sent to {name}", reason "Not acknowledged in time".                                 |             |           |
 | 4   | Wait for the next timers. Regional Manager and Zonal Head: check their lists.                                     | Each level that fires shows with its time. A level with nobody in it is skipped. The branch shows red.                                  |             |           |
@@ -231,3 +231,4 @@ A short check that each role can sign in, reach its home screen and find help. U
 | 5   | Managing Director, web portal   | Sign in and open **Announcements**. Send a test announcement in English and Hindi.  | It reaches the chosen audience. Read counts show.                                      |             |           |
 | 6   | Administrator, web portal       | Sign in. Open **Administration > Audit log** and filter on the E2E enquiry number.  | The whole life of the load is listed in order, with actor and time. No row can be edited. |          |           |
 | 7   | Any staff user                  | Leave the portal idle until the idle limit.                                         | A "Still there?" box with a countdown shows, then the user is signed out.              |             |           |
+| 8   | Any staff user (not MD, Director, CMO, CFO, administrator), web portal and Team app | On the sign-in page or screen click **Forgot password?**. | The reset page opens and asks for the email or mobile number. See UAT-M12-07 and UAT-M12-08. |             |           |

@@ -6,7 +6,7 @@ All Hindi files are **Draft — pending native Hindi review** (मसौदा �
 
 ## Guides per role
 
-Each guide is about 4 to 6 printed pages. It covers what the role can and cannot see, first sign-in, the daily tasks as numbered steps, and a "what to do when" table (not sent or no internet, forgot password or OTP, wrong data, who to call).
+Each guide is about 4 to 6 printed pages. It covers what the role can and cannot see, first sign-in, the daily tasks as numbered steps, and a "what to do when" table (not sent or no internet, forgot password or OTP, wrong data, who to call). What each role can do follows the permission matrix as it is set up now (reviewed December 2026).
 
 | Role                                                    | English                                                                | Hindi                                                                  | Apps                                |
 | ------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
@@ -21,7 +21,7 @@ Each guide is about 4 to 6 printed pages. It covers what the role can and cannot
 
 | File                                       | What it is                                                                                                     |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| [video-scripts.md](video-scripts.md)       | 15 help video scripts (English and Hindi narration, shot lists) and where each video is linked in the apps    |
+| [video-scripts.md](video-scripts.md)       | 15 help video scripts (English and Hindi narration, shot lists) and where each video is linked in the apps. The videos are listed in the apps now; each plays once it is recorded    |
 | [quick-cards.md](quick-cards.md)           | One-page cards per role, English and Hindi, to print for training sessions                                    |
 
 ## How the material is used

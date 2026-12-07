@@ -10,21 +10,34 @@ ATOL Transport Operations Platform. Training guide for managers who run a branch
 
 You use two things:
 
-- **The Management app** on your phone. It shows red items, key numbers, your tasks, announcements and help.
-- **The web portal** on a computer. This is where you do most of the work: tasks, escalations, vendor approval, blacklist, announcements and the branch dashboard.
+- **The Management app** on your phone. It shows red items, key numbers, your tasks, **Approvals**, announcements and help.
+- **The web portal** on a computer. This is where you do most of the work: tasks, escalations, approvals, vendors, blacklist, announcements and the branch dashboard.
 
 ## 2. What you can see and what you cannot
 
-| You can                                                                                    | You cannot                                                                      |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| See enquiries, placements, quotes and tasks of your own branch (BM), region (RM) or zone   | See other branches' performance outside your area                               |
-| See vendor (buy) rates and the benchmark beside each quote                                 | See the margin. BM, RM and Zonal Head never see margin                          |
-| Reassign tasks, pause a clock with a reason, and ask for help                              | Change the escalation timers or the ladder. Only the administrator does this    |
-| Approve a new broker or owner (BM, RM, Zonal Head)                                         | Approve your own request                                                        |
-| Ask for a blacklist or a suspension (BM, RM, Zonal Head)                                   | Approve a blacklist if you are a BM. The RM or Zonal Head decides               |
-| Send announcements to your own branch (BM) or your area (RM, Zonal Head)                   | Send to the whole company                                                       |
-| Update own-fleet availability                                                              | Change roles or permissions                                                     |
-| See the client rate only if ATOL has switched it on for your role. By default it is hidden | See client rates, margin or outstanding in an export unless your role allows it |
+What you can do depends on your role. The table follows the ATOL permission list. If your administrator has changed your role, your screens may differ.
+
+| Action                                                                    | BM  | RM  | Zonal Head |
+| ------------------------------------------------------------------------- | --- | --- | ---------- |
+| See enquiries, placements, quotes and tasks of your branch, region or zone | Yes | Yes | Yes        |
+| See vendor (buy) rates and the benchmark beside each quote                | Yes | Yes | Yes        |
+| Create or copy an enquiry                                                 | No  | No  | No         |
+| Create and post a placement                                               | Yes | No  | No         |
+| Allocate a vehicle, confirm or fail a placement                           | Yes | Yes | Yes        |
+| Select a vendor and lock quotes, enter an assisted quote                  | Yes | Yes | Yes        |
+| Add a new broker or owner (it waits for approval)                         | Yes | No  | No         |
+| Approve a new broker or owner, edit vendor details and routes             | Yes | Yes | Yes        |
+| Reassign tasks, pause a clock with a reason, ask for help                 | Yes | Yes | Yes        |
+| Ask for a blacklist or a suspension                                       | Yes | Yes | Yes        |
+| Approve or reject a blacklist, or approve reinstatement                   | No  | Yes | Yes        |
+| Approve a deadline extension (the requester must be below you)            | Yes | Yes | Yes        |
+| Send announcements                                                        | Own branch | Your area | Your area |
+| Update own-fleet availability                                             | Yes | Yes | Yes        |
+| League table                                                              | No  | Yes | Yes        |
+
+You never see the margin. You see the client rate only if ATOL has switched it on for your role. By default it is hidden. You cannot approve your own request. You cannot change roles, permissions, timers or the escalation ladder. Only the administrator does this.
+
+The BM does not create enquiries. Marketing creates them. The BM posts placements and allocates vehicles. The Regional Manager and Zonal Head allocate, select and confirm, but do not create placements.
 
 If you open a screen and see "You do not have permission", you are not allowed on that screen. See section 7.
 
@@ -44,6 +57,17 @@ If you stay idle, the portal asks "Still there?" and counts down. Tap **Stay sig
 1. Open the app. Type your ATOL email or mobile number and your password. Tap **Sign in**.
 2. The first time, a short guided tour opens. You can tap **Skip**. To see it again, go to Help and tap **Show the tour again**.
 3. Change language with the language switch on the home screen.
+
+**Forgot your password?** (BM, RM, Zonal Head, GM and VP can do this on their own, if two-step login is not switched on for them.)
+
+1. On the sign-in screen, tap **Forgot password?**. The Management app has the same link.
+2. Type your email or mobile number. Tap **Send OTP**.
+3. An OTP goes to the mobile number registered on your account. Type the 6 digits.
+4. Type a **New password** and **Confirm new password**. Use 10 or more characters with a capital letter, a small letter and a number.
+5. Tap **Change password** (in the app: **Save password**). You are signed out on all your devices. Sign in with the new password.
+6. If the OTP does not come, wait for the timer and tap **Send OTP again**.
+
+If you use two-step login, you cannot reset by OTP. Ask an administrator. They give you a one-time temporary password. You must change it when you sign in.
 
 **Your devices.** On the web, open the user menu and choose **My devices** to see where you are signed in. You can sign out any device you do not use. On the phone, open My profile and tap **My devices**.
 
@@ -89,21 +113,38 @@ Use this when an executive is on leave, or when another branch has to take over.
 
 ### 4.6 Watch escalations (W-ESC-02)
 
-Left menu: **Escalations**, then **Escalation board**. Each row shows the level and who is next. The usual ladder is: reminder to the executive and backup, then Branch Manager, then Regional Manager, then Zonal Head, then GM and VP at the deadline. Times can be changed by the administrator. A missed placement deadline is never closed by itself; it turns red and goes up.
+Left menu: **Escalations**, then **Escalation board**. Each row shows the level and who is next. The usual ladder is: reminder to the executive and backup, then Branch Manager, then Regional Manager, then Zonal Head, then GM and VP at the deadline. The administrator sets the times in **Settings**, tab **Escalation ladder**. A change applies to new tasks only. Tasks already running keep the ladder they started with. A missed placement deadline is never closed by itself; it turns red and goes up.
 
 1. Open an item to see who was told and when.
 2. Tap **Acknowledge** on an escalation you have seen ("मैंने देख लिया" on the phone).
 3. If your branch cannot act, reassign it to another branch or head office.
 
-### 4.7 Approve a new broker or owner (W-BRK-06)
+### 4.7 Approvals inbox (web: W-APR)
 
-New vendors added after go-live stay **Pending approval**. They receive nothing until you approve.
+All requests that wait for you are in one place.
 
-1. Left menu: **Broker network**.
-2. Open a vendor that shows "Waiting for approval".
-3. Check name, mobile number, routes and vehicles.
-4. Tap **Approve**. Confirm. The vendor becomes active.
-5. You cannot approve your own entry. Another approver does that.
+1. Left menu: **Escalations**, then **Approvals**. The page title is "Approvals waiting for you".
+2. Use **Filter by type** if you want only one kind: New vendor, Blacklist or suspension, Reinstatement, Deadline extension, Costlier quote.
+3. Open the row and read the details. For a deadline extension you see the new deadline.
+4. Tap **Approve** or **Reject**. A dialog opens. Write a reason if asked. A reason is required when you reject a costlier quote.
+5. You see "Request approved." or "Request rejected.". The person who asked is told.
+
+You can only decide on a request from someone below you. You cannot approve your own request.
+
+**What you decide, by role**
+
+- BM, RM, Zonal Head: new brokers and owners, and deadline extensions beyond the limit.
+- RM, Zonal Head: also blacklist, suspension and reinstatement.
+- A costlier quote (above the allowed difference) goes to a Director, the CMO, a VP or a GM. This check is off unless ATOL turns it on.
+
+**New brokers and owners (W-BRK-06).** Vendors added after go-live stay **Pending approval**. They receive nothing until approved. You can also open **Broker network**, open the vendor, check name, mobile number, routes and vehicles, then tap **Approve**.
+
+**On the phone.** In the Management app, tap **Approvals** on the home screen. A number shows how many are waiting.
+
+1. Tap a request. The screen "Decide" shows who asked, when, and the note.
+2. Tap **Approve**, then **Yes, approve**.
+3. Or tap **Reject**, write the reason (at least 5 letters), and confirm.
+4. You need internet. If there is none, you see "No internet. Nothing was sent. Try again when you are online."
 
 ### 4.8 Ask for a blacklist or suspension (W-BLK-02)
 
@@ -112,14 +153,16 @@ New vendors added after go-live stay **Pending approval**. They receive nothing 
 3. Write the reason. Add the details. A suspension can last at most the number of days shown on the screen.
 4. Tap **Send request**. Nothing is blocked until the approver decides.
 
-**RM or Zonal Head deciding:** open **Broker network**, then **Blacklist**. Use the filter **Waiting for me**. Open the request, read the reason and tap **Approve** or **Reject**. A note is required. Later, tap **Approve reinstatement** or **Keep blocked** when a reinstatement is asked.
+**RM or Zonal Head deciding:** open **Approvals** (see 4.7), or open **Broker network**, then **Blacklist**. Use the filter **Waiting for me**. Open the request, read the reason and tap **Approve** or **Reject**. A note is required when you reject. When a reinstatement is asked, tap **Approve reinstatement** or **Keep blocked**.
+
+A BM can ask but cannot decide. A request from a BM goes to the RM or higher. A request from an RM or Zonal Head goes to someone above.
 
 ### 4.9 Send an announcement
 
 1. Left menu or bell: **Announcements**. Tap **New announcement**.
 2. Write the title and message in English and in Hindi. If Hindi is empty, you are warned and it goes in English only.
 3. Choose who gets it: staff, partners or both, and the branch or area.
-4. Send. Under **Sent by me** you can see who has read it.
+4. Send. Under **Sent by me** you can see who has read it. A BM can send to the own branch only.
 5. To take it back, tap **Withdraw**. Read records are kept.
 
 On the phone you can read announcements and mark them read. Writing them is done on the web.
@@ -138,7 +181,9 @@ On the phone you can read announcements and mark them read. Writing them is done
 
 ## 5. What is not on the phone
 
-The Management app has Tasks, Announcements, Help, red items and numbers. It does **not** yet have an approvals screen or an email inbox. Do vendor approval, blacklist decisions and email on the web portal.
+The Management app has Tasks, **Approvals**, Announcements, Help, red items and numbers. It does **not** have the Blacklist register, vendor editing or reports. Use the web portal for these. The phone also shows an "Unanswered emails" card where email is connected.
+
+When a person leaves ATOL or is deactivated, their open tasks are flagged for reassignment. You and the branch manager are told. The tasks stay on the old name until you reassign them (see 4.3). Do this the same day.
 
 ## 6. If something does not go through
 
@@ -150,12 +195,12 @@ Sent but nothing happened? Look for the "Not sent" mark (cloud with a line, text
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "No internet" banner                 | You can still look at saved data. Actions wait in Unsent items and go by themselves. Do not enter them twice.                                              |
 | Item shows "Not sent"                | Wait for the network. If it stays, open Unsent items, tap **Send now**. If it says "Closed before it could be sent", the requirement is closed; call ATOL.  |
-| Forgot password                      | The portal has no "forgot password" button yet. Call the helpdesk. Ask an administrator to confirm your identity.                                          |
+| Forgot password                      | Tap **Forgot password?** on the sign-in screen (see section 3). With two-step login, ask an administrator for a temporary password.                       |
 | OTP not coming                       | Wait for the timer, then tap **Resend OTP**. Check your phone network. Still nothing: call the helpdesk.                                                   |
 | Wrong data on a record               | Do not delete. Open the record, tap **Edit**, correct it. Every change is saved in the record history with your name. If you cannot edit, ask the owner.   |
 | "Changed by another user. Refresh."  | Someone saved before you. Refresh the page and enter your change again.                                                                                    |
 | "You do not have permission"         | That screen is not part of your role. Ask your manager. If you think it is wrong, ask the administrator to check your role.                                 |
-| A person left or lost a phone        | Tell the administrator. They sign the person or device out. Mark the employee as exited so open work moves to someone you choose.                          |
+| A person left or lost a phone        | Tell the administrator. They sign the person or device out. Open tasks of a deactivated person are flagged: reassign them to someone you choose.                          |
 | A vendor says they got no message    | Open the requirement, look at the recipient list and delivery status. Call the broker. A vendor without WhatsApp consent gets phone or app instead.        |
 | A blacklisted vehicle is being added | The system blocks it with a reason. Choose another vehicle or ask the approver to reinstate.                                                               |
 

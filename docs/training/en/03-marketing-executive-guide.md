@@ -27,11 +27,30 @@ Your daily flow:
 - Your own enquiries and your team's (own and team).
 - Placements you own.
 - All quotes for your requirements, with vendor rates and the benchmark.
-- Eligible brokers and phone numbers for a live requirement.
+- Eligible brokers and phone numbers for a live requirement. Also the broker master (view).
+- The WhatsApp inbox and the email inbox (your own mailboxes), and the blacklist register (read only).
 - The client's target rate on your enquiry (client rate group).
 - Rate history and rate analysis.
-- The client master and your own clients.
+- The client master. You can add and edit your own clients.
 - Your score.
+
+**You can also do:**
+
+- Create, copy, post, schedule, extend, pause and cancel your enquiries.
+- Mark "Rate sent to client", close an enquiry, and convert it to a placement.
+- Create and post a placement.
+- Select a broker, and enter an assisted quote or a late quote.
+- Allocate vehicles, confirm and mark failed on placements you own or your team owns.
+- Add a new broker, owner, vehicle or driver. It waits for approval.
+- Raise a blacklist request.
+- Reply in the WhatsApp inbox.
+
+**You cannot do:**
+
+- Use own-fleet allocation or update own-fleet availability.
+- Approve a new broker, a blacklist, a deadline extension or a costlier selection.
+- Reopen a closed enquiry on your own. It needs the CMO or a Director.
+- Reassign a task, send an announcement, or open the league table.
 
 **You cannot see:**
 
@@ -59,6 +78,15 @@ If a button is missing, your role does not have that right.
 1. Open **ATOL Team**.
 2. Type **Email or mobile number** and **Password**. Tap **Sign in**.
 
+**Forgot your password?**
+
+1. On the sign-in screen, tap or click **Forgot password?**
+2. Type your email or mobile number. Tap **Send OTP**.
+3. An OTP (6 digits) comes to the mobile number registered for your account.
+4. Type the OTP. Type a **New password** and **Confirm new password**. The password needs 10 or more characters, with a capital letter, a small letter and a number.
+5. Tap **Save password** (phone) or **Change password** (web).
+6. You are signed out on all devices. Sign in with the new password.
+
 A short tour shows first. You can skip it. See it again in **Help** > **Show the tour again**.
 
 The web portal signs you out when idle. When **Still there?** shows, click **Stay signed in**.
@@ -73,8 +101,8 @@ The web portal signs you out when idle. When **Still there?** shows, click **Sta
 |---|---|---|
 | Single vehicle | One vehicle, needed now | Yes |
 | Multiple vehicles | Several vehicles or routes | Yes |
-| Large (RFQ) | Customer email or RFQ file | **No**, only ATOL branches |
-| Contract | Monthly volume for 3 to 12 months | **Never**, only ATOL branches |
+| Large (RFQ) | Customer email or RFQ file. A file must be attached. | **No**, only ATOL branches |
+| Contract | Monthly volume for 3 to 12 months. A file must be attached. | **Never**, only ATOL branches |
 
 **Step 2. Fill the form.**
 
@@ -92,13 +120,38 @@ The web portal signs you out when idle. When **Still there?** shows, click **Sta
 - Click **Save draft** to keep it for later.
 - Click **Save and choose who gets it** to go on.
 
-**Copy a previous enquiry:** open an old enquiry and copy it to save typing. The date is left empty.
+**Copy a previous enquiry (web):**
+
+1. Open **Enquiries**. Find the old enquiry.
+2. Click **Copy** on its row.
+3. A new draft opens. You see "Copied as draft" and the new number.
+4. Fill in the loading date and time. The date and the customer file are not copied.
+5. Check the other details. Then save and post as usual.
+
+**Copy a previous enquiry (phone):**
+
+1. Tap **New enquiry**. Tap **Copy previous**.
+2. Under **Choose a past enquiry**, tap the old one.
+3. Choose the loading date and time. Then **Post enquiry**.
 
 **On the phone:** tap **New enquiry**, pick **Client**, **From**, **To**, **Vehicle type**, **Number of vehicles** (use **One more** or **One less**), **Loading date and time**, then **Post enquiry**.
 
-**Duplicate warning.** If the box says **A similar enquiry already exists** (same client, route, vehicle and day), check the old one first. Continue only if it is really a new enquiry.
+**Duplicate warning.** If the box says **A similar enquiry already exists** (same client, route, vehicle and day), check the old one first. The box lists the similar enquiries and who owns them. Tap or click **Open existing** to look.
 
-**Large (RFQ) enquiry:** the file upload is not available yet. Until it is added, the enquiry stays as a draft. Ask your manager how to proceed.
+1. If it is a repeat by mistake, go back. Do not post.
+2. If it is really a new enquiry, write the reason under **Why post it again?**.
+3. Click **Post anyway**.
+
+The owner of the existing enquiry is told that you posted a similar one. You cannot post anyway without a reason.
+
+**Large (RFQ) and contract enquiry:** attach the customer email or RFQ file.
+
+1. Under **Customer email or RFQ**, click **Choose file** (phone: **Attach file**).
+2. Pick a PDF, Excel, Word, email or photo file. Web: up to the size shown on screen. Phone: up to 25 MB.
+3. Wait until it says **Attached**. If it says **Uploading...**, wait before you save.
+4. Save the enquiry.
+
+You cannot post without the file. To change the file, click **Remove** and attach another one. The file stays with the enquiry. Only ATOL staff can open it.
 
 ---
 
@@ -128,7 +181,9 @@ Check the list before you post. Wrong recipients cost money in messages.
 4. Check the lowest quote and the average. Do not choose only by the lowest rate. Look at the broker's reliability too.
 5. A **Late** tag means the quote came after the deadline.
 
-If nobody quotes in time, click **Extend deadline** (a limit applies; a bigger extension needs approval). You can also add a broker by hand.
+If nobody quotes in time, click **Extend deadline**. A limit applies. A bigger extension needs a reason. It is sent for approval to a Branch Manager or above. You see "Sent for approval. You will be told when it is decided." You are told in the app when they decide. You can also add a broker by hand, or enter a rate for a broker who phoned (**Enter rate**).
+
+**Choose a broker.** If you have the **Select** button, click it on the row you want, choose how many vehicles, and confirm. A late quote needs a reason. If your company has switched on the check for costlier quotes, a quote well above the cheapest needs remarks of at least 5 letters. It then goes for approval to a Director, the CMO, a VP or a GM. They decide. You are told the result.
 
 The status words you will see:
 
@@ -199,9 +254,12 @@ If it shows no history, the route is new. The screen says so clearly. It does no
 ## 11. Other tools
 
 - **Vendor finder** (menu **Reports**): find brokers by route and vehicle type and call them.
+- **Broker network**: view brokers. You can add a new one. It waits for approval and gets nothing until approved.
+- **Blacklist request**: raise one with a reason. You cannot approve it.
+- **Clients**: add or edit your own clients.
 - **Announcements**: read messages from ATOL. You can read but not send.
 - **Tasks**: your **Send rate to client** task shows with a timer. Tap **Seen, I will do it** (phone) or **Acknowledge** (web).
-- **Email inbox** and **WhatsApp**: shared inboxes. Open an email, check any AI suggestions, edit and send the reply yourself. AI suggestions never send anything on their own.
+- **Email inbox** and **WhatsApp**: shared inboxes. Open an email, check any AI suggestions, edit and send the reply yourself. AI suggestions never send anything on their own. After 24 hours from the broker's last WhatsApp message, reply only with an approved template.
 
 ---
 
@@ -211,8 +269,11 @@ If it shows no history, the route is new. The screen says so clearly. It does no
 |---|---|
 | **Not sent - will send when online** (phone) | No internet. Your enquiry is saved on the phone. It goes once when the network returns. Open **Unsent items** to check or tap **Send now**. |
 | **The enquiry is saved but not posted yet. Tap Post now.** | It is only a draft. Tap or click **Post now**. |
-| Forgot password | Ask your Branch Manager or the administrator to reset it, or call the helpdesk. There is no self-service reset yet. |
-| OTP not coming | Wait for the timer, tap **Resend OTP**, check your number, then call the helpdesk. |
+| Forgot password | Tap **Forgot password?** on the sign-in screen and use the OTP (section 3). If this does not work, ask an administrator. They give you a one-time temporary password. You must change it at your next sign-in. |
+| OTP not coming | Wait for the timer, tap **Send OTP again**, check your registered number, then call the helpdesk. |
+| **Attach the customer email or RFQ** | A large or contract enquiry needs a file. Attach it and save again. |
+| **A similar enquiry already exists** | Check the old one. Post again only with a reason. |
+| A broker you added is not getting requirements | It is pending approval. Ask your Branch Manager to approve it. |
 | Wrong data in a posted enquiry | Open it and click **Edit details**. Brokers are told and old quotes are marked as for the old version. If it cannot be edited, cancel and make a new one. |
 | Wrong client or route chosen | Same: **Edit details**. |
 | **No vendor matches this route** | The enquiry goes to branches only. Ask your manager or add the broker mapping through your Branch Manager. |
