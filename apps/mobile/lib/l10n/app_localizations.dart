@@ -1373,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @avail_empty_body.
   ///
   /// In en, this message translates to:
-  /// **'Vehicles added for you by ATOL show here. To add a vehicle, call ATOL traffic.'**
+  /// **'Tap Add a vehicle to add your first one. ATOL can then offer you loads.'**
   String get avail_empty_body;
 
   /// No description provided for @avail_none.
@@ -5302,6 +5302,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection: copied from this phone. Rates and other limits are checked when you send.'**
   String get enq_copy_offline_note;
+
+  /// No description provided for @avail_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle'**
+  String get avail_add;
+
+  /// No description provided for @addv_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a vehicle'**
+  String get addv_title;
+
+  /// No description provided for @addv_type_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of vehicle'**
+  String get addv_type_label;
+
+  /// No description provided for @addv_type_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the type of vehicle'**
+  String get addv_type_required;
+
+  /// No description provided for @addv_checked_note.
+  ///
+  /// In en, this message translates to:
+  /// **'ATOL checks a new vehicle number. You can use the vehicle after that.'**
+  String get addv_checked_note;
+
+  /// No description provided for @addv_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save vehicle'**
+  String get addv_save;
+
+  /// No description provided for @addv_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle added. ATOL will check the number.'**
+  String get addv_saved;
+
+  /// No description provided for @outbox_kind_vehicle_add.
+  ///
+  /// In en, this message translates to:
+  /// **'New vehicle'**
+  String get outbox_kind_vehicle_add;
+
+  /// No description provided for @apr_type_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change request'**
+  String get apr_type_change;
+
+  /// No description provided for @apr_kind_role_permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Role permissions'**
+  String get apr_kind_role_permissions;
+
+  /// No description provided for @apr_kind_role_field_groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Role data access'**
+  String get apr_kind_role_field_groups;
+
+  /// No description provided for @apr_kind_setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get apr_kind_setting;
+
+  /// No description provided for @apr_kind_ai.
+  ///
+  /// In en, this message translates to:
+  /// **'AI settings'**
+  String get apr_kind_ai;
+
+  /// No description provided for @apr_kind_targets.
+  ///
+  /// In en, this message translates to:
+  /// **'Funnel targets'**
+  String get apr_kind_targets;
+
+  /// No description provided for @apr_change_what.
+  ///
+  /// In en, this message translates to:
+  /// **'What is changing'**
+  String get apr_change_what;
+
+  /// No description provided for @apr_change_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason given'**
+  String get apr_change_reason;
+
+  /// No description provided for @apr_change_diff_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What will change'**
+  String get apr_change_diff_title;
+
+  /// No description provided for @apr_diff_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get apr_diff_now;
+
+  /// No description provided for @apr_diff_new.
+  ///
+  /// In en, this message translates to:
+  /// **'Will become'**
+  String get apr_diff_new;
+
+  /// No description provided for @apr_diff_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be added'**
+  String get apr_diff_added;
+
+  /// No description provided for @apr_diff_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed'**
+  String get apr_diff_removed;
+
+  /// No description provided for @apr_value_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get apr_value_empty;
+
+  /// No description provided for @apr_value_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get apr_value_yes;
+
+  /// No description provided for @apr_value_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get apr_value_no;
+
+  /// No description provided for @apr_stale_no_change.
+  ///
+  /// In en, this message translates to:
+  /// **'This change is already in place. Nothing is left to approve. You can reject it to close it.'**
+  String get apr_stale_no_change;
+
+  /// No description provided for @apr_stale_other.
+  ///
+  /// In en, this message translates to:
+  /// **'This change can no longer be applied. You can only reject it.'**
+  String get apr_stale_other;
+
+  /// No description provided for @hist_button.
+  ///
+  /// In en, this message translates to:
+  /// **'See change history'**
+  String get hist_button;
+
+  /// No description provided for @hist_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Change history'**
+  String get hist_title;
+
+  /// No description provided for @hist_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes recorded'**
+  String get hist_empty_title;
+
+  /// No description provided for @hist_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to this record will show here.'**
+  String get hist_empty_body;
+
+  /// No description provided for @hist_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older changes'**
+  String get hist_more;
+
+  /// No description provided for @hist_action_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get hist_action_create;
+
+  /// No description provided for @hist_action_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get hist_action_update;
+
+  /// No description provided for @hist_action_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get hist_action_delete;
+
+  /// No description provided for @hist_action_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get hist_action_other;
+
+  /// No description provided for @hist_by.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String hist_by(String name);
+
+  /// No description provided for @hist_from_to.
+  ///
+  /// In en, this message translates to:
+  /// **'{before} to {after}'**
+  String hist_from_to(String before, String after);
+
+  /// No description provided for @hist_set_to.
+  ///
+  /// In en, this message translates to:
+  /// **'set to {after}'**
+  String hist_set_to(String after);
+
+  /// No description provided for @hist_action_approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get hist_action_approve;
+
+  /// No description provided for @hist_action_reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get hist_action_reject;
+
+  /// No description provided for @avail_pending_note.
+  ///
+  /// In en, this message translates to:
+  /// **'ATOL will confirm this vehicle first. After that you can tell when it is free.'**
+  String get avail_pending_note;
+
+  /// No description provided for @err_vehicle_not_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle is waiting for ATOL to confirm it'**
+  String get err_vehicle_not_verified;
+
+  /// No description provided for @apr_kind_org_structure.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation structure'**
+  String get apr_kind_org_structure;
+
+  /// No description provided for @apr_kind_org_levels.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels and designations'**
+  String get apr_kind_org_levels;
+
+  /// No description provided for @apr_kind_employees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get apr_kind_employees;
+
+  /// No description provided for @apr_change_operation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get apr_change_operation;
+
+  /// No description provided for @apr_change_new_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be set to'**
+  String get apr_change_new_only;
+
+  /// No description provided for @apr_op_zone_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a zone'**
+  String get apr_op_zone_create;
+
+  /// No description provided for @apr_op_zone_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a zone'**
+  String get apr_op_zone_update;
+
+  /// No description provided for @apr_op_region_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a region'**
+  String get apr_op_region_create;
+
+  /// No description provided for @apr_op_region_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a region'**
+  String get apr_op_region_update;
+
+  /// No description provided for @apr_op_branch_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a branch'**
+  String get apr_op_branch_create;
+
+  /// No description provided for @apr_op_branch_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a branch'**
+  String get apr_op_branch_update;
+
+  /// No description provided for @apr_op_branch_working_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Change branch working hours'**
+  String get apr_op_branch_working_hours;
+
+  /// No description provided for @apr_op_branch_coverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change branch coverage'**
+  String get apr_op_branch_coverage;
+
+  /// No description provided for @apr_op_holiday_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a holiday'**
+  String get apr_op_holiday_create;
+
+  /// No description provided for @apr_op_holiday_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a holiday'**
+  String get apr_op_holiday_remove;
+
+  /// No description provided for @apr_op_level_rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename a level'**
+  String get apr_op_level_rename;
+
+  /// No description provided for @apr_op_vertical_levels.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the levels of a vertical'**
+  String get apr_op_vertical_levels;
+
+  /// No description provided for @apr_op_designation_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a designation'**
+  String get apr_op_designation_create;
+
+  /// No description provided for @apr_op_designation_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a designation'**
+  String get apr_op_designation_update;
+
+  /// No description provided for @apr_op_employee_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an employee'**
+  String get apr_op_employee_create;
+
+  /// No description provided for @apr_op_employee_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Change an employee'**
+  String get apr_op_employee_update;
+
+  /// No description provided for @apr_op_employee_deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate an employee'**
+  String get apr_op_employee_deactivate;
+
+  /// No description provided for @apr_op_employee_branches.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the branches of an employee'**
+  String get apr_op_employee_branches;
 }
 
 class _AppLocalizationsDelegate

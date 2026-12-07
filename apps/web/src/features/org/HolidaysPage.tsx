@@ -5,9 +5,7 @@ import { Button, DatePicker, Popconfirm, Radio, Select } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api/axios';
 import { handleApiError } from '@/api/errorHandler';
-import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
@@ -20,6 +18,7 @@ import { orgKeys, useBranches, useHolidays, useZones, type Holiday } from './api
 import { withFieldErrors } from './formUtils';
 import { holidaySchema, type HolidayValues } from './schemas';
 import { CancelButton, toOptions } from './ui';
+import { orgWrite, savedToast, ChangeNotice, useSubmitLabel, OrgChangeHost } from './orgWrite';
 
 const fmtDate = (d: string) => formatDate(d.slice(0, 10));
 const thisYear = dayjs().year();
@@ -38,9 +37,9 @@ export default function HolidaysPage() {
   });
   const [adding, setAdding] = useState(false);
   const remove = useIdempotentMutation<string>({
-    mutationFn: (id, config) => api.delete(`/holidays/${id}`, config),
+    mutationFn: (id, config) => orgWrite('delete', `/holidays/${id}`, config),
     invalidate: [orgKeys.all],
-    onSuccess: () => notify.success(t('org.toast.removed')),
+    onSuccess: () => savedToast(t('org.toast.removed')),
   });
 
   const years = [thisYear - 1, thisYear, thisYear + 1].map((y) => ({
@@ -135,6 +134,7 @@ export default function HolidaysPage() {
       <FormDrawer open={adding} title={t('org.holiday.add')} onClose={() => setAdding(false)}>
         <HolidayForm onDone={() => setAdding(false)} onCancel={() => setAdding(false)} />
       </FormDrawer>
+      <OrgChangeHost />
     </PageContainer>
   );
 }
@@ -153,7 +153,8 @@ function HolidayForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
   const scope = form.watch('scope');
   const save = useIdempotentMutation<HolidayValues>({
     mutationFn: (v, config) =>
-      api.post(
+      orgWrite(
+        'post',
         '/holidays',
         {
           date: v.date,
@@ -169,14 +170,15 @@ function HolidayForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
     <Form<HolidayValues>
       name="holiday"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         await save.mutateAsync(v);
-        notify.success(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'));
         onDone();
       })}
     >
+      <ChangeNotice />
       <FormField<HolidayValues>
         name="date"
         label={t('org.holiday.date')}

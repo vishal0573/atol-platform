@@ -1,6 +1,6 @@
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Alert, Button, Input, Select, Space, Tag, Typography } from 'antd';
+import { Button, Input, Select, Space, Tabs, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -11,7 +11,10 @@ import { FormField, vmsg } from '@/components/Form';
 import { RateCell } from '@/components/RateCell';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useAuthStore } from '@/stores/authStore';
 import { formatDateTime } from '@/lib/dates';
+import { ChangeDiff } from './ChangeDiff';
+import { MyRequests } from './MyRequests';
 import {
   APPROVAL_TYPES,
   approvalKeys,
@@ -22,8 +25,8 @@ import {
 
 type Decision = { item: PendingApproval; kind: 'approve' | 'reject' };
 
-/** W-APR-01: everything waiting for my decision in my scope, with Approve / Reject (reject reason mandatory where required). */
-export default function ApprovalsPage() {
+/** Everything waiting for my decision in my scope, with Approve / Reject (reject reason mandatory where required). */
+function DecideTab() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [type, setType] = useState<ApprovalType>();
@@ -105,9 +108,8 @@ export default function ApprovalsPage() {
   ];
 
   return (
-    <PageContainer
-      title={t('approvals.title')}
-      extra={[
+    <>
+      <div style={{ marginBottom: 16 }}>
         <Select
           key="type"
           allowClear
@@ -123,9 +125,8 @@ export default function ApprovalsPage() {
             value: v,
             label: t(`approvals.type.${v.toLowerCase()}`),
           }))}
-        />,
-      ]}
-    >
+        />
+      </div>
       <AdminTable
         query={query}
         columns={columns}
@@ -186,7 +187,7 @@ export default function ApprovalsPage() {
           />
         )}
       </ActionDialog>
-    </PageContainer>
+    </>
   );
 }
 
@@ -212,55 +213,30 @@ function Detail({ item }: { item: PendingApproval }) {
           )}
         </Typography.Text>
       )}
-      {item.type === 'CHANGE_REQUEST' && <ChangeDiff item={item} />}
+      {item.type === 'CHANGE_REQUEST' && <ChangeDiff detail={d} />}
       {item.note && <Typography.Text type="secondary">{item.note}</Typography.Text>}
     </Space>
   );
 }
 
-const show = (v: unknown, empty: string): string =>
-  v === undefined || v === null || v === ''
-    ? empty
-    : typeof v === 'object'
-      ? JSON.stringify(v)
-      : String(v);
-
-/** What an administrative change would do: codes added / removed, or the old and new value of each setting. */
-function ChangeDiff({ item }: { item: PendingApproval }) {
+/**
+ * W-APR-01: what waits for my decision (only for people who may decide something) and my own requests with their outcome
+ * (an MD / Director sees their change requests and whether they were applied, rejected or are still waiting).
+ */
+export default function ApprovalsPage() {
   const { t } = useTranslation();
-  const d = item.detail;
-  const empty = t('approvals.change.empty_value');
+  const canDecide = useAuthStore((s) => s.me?.canDecideApprovals);
+  // `undefined` = /me did not say (older server): show the decision tab, the server refuses with 403 if not allowed
+  const decide = canDecide !== false;
+  const items = [
+    ...(decide
+      ? [{ key: 'decide', label: t('approvals.tab.decide'), children: <DecideTab /> }]
+      : []),
+    { key: 'mine', label: t('approvals.tab.mine'), children: <MyRequests /> },
+  ];
   return (
-    <Space direction="vertical" size={4} style={{ maxWidth: 520 }}>
-      <Typography.Text>
-        {t(`approvals.change.kind.${d?.kind ?? ''}`, { defaultValue: d?.kind ?? '' })}
-      </Typography.Text>
-      {d?.stale && (
-        <Alert
-          type="warning"
-          showIcon
-          message={t(`approvals.change.stale.${d.stale}`, {
-            defaultValue: t('approvals.change.stale.INVALID'),
-          })}
-        />
-      )}
-      {(d?.diff ?? []).map((e) =>
-        e.field === 'added' || e.field === 'removed' ? (
-          <Space key={e.field} size={4} wrap>
-            <Typography.Text type="secondary">{t(`approvals.change.${e.field}`)}:</Typography.Text>
-            {((e.field === 'added' ? e.after : e.before) as string[]).map((c) => (
-              <Tag key={c} color={e.field === 'added' ? 'green' : 'red'}>
-                {c}
-              </Tag>
-            ))}
-          </Space>
-        ) : (
-          <Typography.Text key={e.field} style={{ overflowWrap: 'anywhere' }}>
-            <code>{e.field}</code>: {show(e.before, empty)} {'->'}{' '}
-            <strong>{show(e.after, empty)}</strong>
-          </Typography.Text>
-        ),
-      )}
-    </Space>
+    <PageContainer title={t(decide ? 'approvals.title' : 'approvals.title_mine')}>
+      <Tabs items={items} destroyOnHidden />
+    </PageContainer>
   );
 }

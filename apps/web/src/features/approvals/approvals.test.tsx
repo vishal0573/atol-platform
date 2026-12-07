@@ -13,6 +13,7 @@ vi.mock('@/api/axios', () => ({
   }),
 }));
 
+import { useAuthStore } from '@/stores/authStore';
 import ApprovalsPage from './ApprovalsPage';
 
 const item = (over: Record<string, unknown> = {}) => ({
@@ -169,5 +170,60 @@ describe('ApprovalsPage', () => {
     await userEvent.click(screen.getAllByRole('button', { name: /Reject/ })[0] as HTMLElement);
     await userEvent.click(await screen.findByRole('button', { name: /^Reject$/ }));
     await waitFor(() => expect(post).not.toHaveBeenCalled());
+  });
+
+  it('lists my own requests with their outcome and lets me withdraw a pending one', async () => {
+    get.mockImplementation((url: string) =>
+      Promise.resolve({
+        data:
+          url === '/approvals/mine'
+            ? [
+                {
+                  id: 'm1',
+                  type: 'CHANGE_REQUEST',
+                  entityType: 'ZONE_UPDATE',
+                  entityId: 'z1',
+                  status: 'PENDING',
+                  reason: 'Better name',
+                  decisionNote: null,
+                  requestedAt: '2026-12-05T04:00:00Z',
+                  decidedAt: null,
+                  title: 'North',
+                  detail: {
+                    kind: 'ORG_STRUCTURE',
+                    diff: [{ field: 'name', before: 'North', after: 'North One' }],
+                  },
+                },
+                {
+                  id: 'm2',
+                  type: 'CHANGE_REQUEST',
+                  entityType: 'LEVEL_RENAME',
+                  entityId: 'l1',
+                  status: 'REJECTED',
+                  reason: 'Rename',
+                  decisionNote: 'Keep the old name',
+                  requestedAt: '2026-12-04T04:00:00Z',
+                  decidedAt: '2026-12-05T04:00:00Z',
+                  title: 'Executive',
+                  detail: { kind: 'ORG_LEVELS', diff: [] },
+                },
+              ]
+            : { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 } },
+      }),
+    );
+    useAuthStore.setState({ me: { canDecideApprovals: false } as never });
+    renderScreen(<ApprovalsPage />);
+    expect(await screen.findByText('North One')).toBeInTheDocument();
+    expect(screen.getAllByText('Pending').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Rejected').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Keep the old name/)).toBeInTheDocument();
+    // a user who decides nothing gets no decision tab
+    expect(screen.queryByText('Waiting for my decision')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Withdraw/ }));
+    await userEvent.click((await screen.findAllByRole('button', { name: /Withdraw/ })).at(-1)!);
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith('/approvals/m1/cancel', {}, expect.anything()),
+    );
+    useAuthStore.setState({ me: null });
   });
 });

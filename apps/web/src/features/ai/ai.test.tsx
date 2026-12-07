@@ -112,6 +112,44 @@ describe('AI budget screen validation', () => {
   });
 });
 
+describe('settings for an MD / Director', () => {
+  it('sends the change for approval instead of saving it', async () => {
+    useAuthStore.setState({
+      me: {
+        id: 'u',
+        name: 'U',
+        permissions: [],
+        roles: [{ code: 'MD', name: 'MD', dataScope: 'COMPANY' }],
+      },
+      status: 'authenticated',
+    });
+    post.mockResolvedValue({ data: { id: 'c1', status: 'PENDING' } });
+    renderIn(<SettingsForm s={SETTINGS} />);
+    expect(screen.getByTestId('change-notice')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    const cap = screen.getByRole('spinbutton', { name: /Monthly limit/ });
+    await userEvent.clear(cap);
+    await userEvent.type(cap, '7500');
+    await userEvent.click(screen.getByRole('button', { name: 'Send for approval' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(dialog.querySelector('textarea')!, 'Raise the monthly limit');
+    await userEvent.click(
+      Array.from(dialog.querySelectorAll('button')).find((b) =>
+        /Send for approval/.test(b.textContent ?? ''),
+      )!,
+    );
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect(post.mock.calls[0]?.[0]).toBe('/change-requests');
+    expect(post.mock.calls[0]?.[1]).toEqual({
+      kind: 'AI_SETTINGS',
+      payload: { values: { monthlyBudgetPaise: 750_000 } },
+      reason: 'Raise the monthly limit',
+    });
+    expect(put).not.toHaveBeenCalled();
+    useAuthStore.setState({ me: null });
+  });
+});
+
 describe('translate action', () => {
   it('translates a message, keeps the original, labels it as a suggestion and records feedback', async () => {
     post.mockImplementation((url: string) =>

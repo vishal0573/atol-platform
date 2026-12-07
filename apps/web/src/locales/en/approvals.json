@@ -17,7 +17,9 @@
       "item": "Request",
       "detail": "Details",
       "requested_by": "Requested by",
-      "actions": "Actions"
+      "actions": "Actions",
+      "status": "Status",
+      "requested_at": "Requested"
     },
     "action": {
       "approve": "Approve",
@@ -54,7 +56,10 @@
         "ROLE_FIELD_GROUPS": "Role confidential fields",
         "SETTING": "System setting",
         "AI_SETTINGS": "AI settings",
-        "FUNNEL_TARGETS": "Funnel targets"
+        "FUNNEL_TARGETS": "Funnel targets",
+        "ORG_STRUCTURE": "Zones, regions, branches",
+        "ORG_LEVELS": "Levels and designations",
+        "EMPLOYEES": "Employees"
       },
       "added": "Added",
       "removed": "Removed",
@@ -67,6 +72,19 @@
       },
       "empty_value": "(empty)",
       "settings_reason": "Change made from the Settings screen"
+    },
+    "title_mine": "My requests",
+    "tab": {
+      "decide": "Waiting for my decision",
+      "mine": "My requests"
+    },
+    "mine": {
+      "empty": "You have not sent any request for approval.",
+      "note": "Reason given: {{note}}",
+      "decided": "Decided {{at}}",
+      "withdraw": "Withdraw",
+      "withdraw_confirm": "Withdraw this request? Nothing will be changed.",
+      "withdrawn": "Request withdrawn."
     }
   }
 }

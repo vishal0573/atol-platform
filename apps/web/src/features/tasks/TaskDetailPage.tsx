@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
+import { RecordHistoryButton } from '@/features/audit/RecordHistory';
 import { EscalationBadge } from '@/components/EscalationBadge';
 import { QueryState } from '@/components/QueryState';
 import { StatusChip } from '@/components/StatusChip';
@@ -42,6 +43,7 @@ export default function TaskDetailPage() {
   return (
     <PageContainer
       title={query.data ? t(`tasks.type.${query.data.type}`) : t('tasks.detail.title')}
+      extra={query.data ? <RecordHistoryButton entity="Task" id={query.data.id} /> : undefined}
       breadcrumb={{
         items: [
           { title: <Link to="/tasks">{t('tasks.title')}</Link> },

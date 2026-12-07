@@ -286,6 +286,7 @@ export const SPECS: Record<string, Spec> = {
   '/vendors/:id/suspend': sc({ id: 'vendorId' }),
   '/drivers/:id': sc({ id: 'driverId' }),
   '/vehicles/:id': sc({ id: 'vehicleId' }),
+  '/vehicles/:id/verify': sc({ id: 'vehicleId' }),
   '/fleet/own/:vehicleId/history': sc({ vehicleId: 'ownFleetVehicleId' }),
   '/fleet/own/:vehicleId/status': sc(
     { vehicleId: 'ownFleetVehicleId' },

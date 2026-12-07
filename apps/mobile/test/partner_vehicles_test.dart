@@ -12,6 +12,7 @@ import 'package:atol_mobile/core/storage/token_store.dart';
 import 'package:atol_mobile/features/fleet/data/partner_vehicle_providers.dart';
 import 'package:atol_mobile/features/fleet/data/partner_vehicles_repository.dart';
 import 'package:atol_mobile/features/fleet/domain/partner_vehicle.dart';
+import 'package:atol_mobile/features/fleet/presentation/add_my_vehicle_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/my_vehicles_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/vehicle_availability_screen.dart';
 import 'package:atol_mobile/features/geo/data/geo_providers.dart';
@@ -32,11 +33,13 @@ Map<String, dynamic> _vehicleJson(
   String regNo, {
   Map<String, dynamic>? availability,
   bool blacklisted = false,
+  bool verified = true,
 }) => {
   'id': id,
   'regNo': regNo,
   'vehicleType': {'id': 't1', 'name': '32 ft container'},
   'blacklisted': blacklisted,
+  'verified': verified,
   'availability': availability,
 };
 
@@ -360,6 +363,250 @@ void main() {
       // refused for good: nothing is left waiting in the outbox
       expect(await t.runAsync(e.outbox.pending), isEmpty);
     });
+  });
+
+  group('add a vehicle', () {
+    const types = [
+      {'id': 't1', 'category': 'TRUCK', 'name': '32 ft container'},
+      {'id': 't2', 'category': 'TRUCK', 'name': '20 ft open'},
+    ];
+
+    Future<S5Env> pumpAdd(
+      WidgetTester t, {
+      required Map<String, ResponseBody Function(RequestOptions)> routes,
+      String language = 'en',
+    }) async {
+      t.view
+        ..physicalSize = const Size(720, 2400)
+        ..devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      final e = S5Env(
+        routed({
+          'GET /vendor/vehicles/types': (o) => jsonResponse(200, types),
+          ...routes,
+        }),
+        flavor: 'partner',
+      );
+      await pumpApp(
+        t,
+        const AddMyVehicleScreen(),
+        language: language,
+        overrides: _overrides(e),
+      );
+      await _settle(t);
+      return e;
+    }
+
+    Future<void> fill(WidgetTester t, String reg) async {
+      await t.enterText(find.byType(TextFormField), reg);
+      await t.tap(find.text('Type of vehicle'));
+      await _settle(t);
+      await t.tap(find.text('32 ft container'));
+      await _settle(t);
+    }
+
+    testWidgets('sends the number and type; success says ATOL will check', (
+      t,
+    ) async {
+      Map<String, dynamic>? sent;
+      await pumpAdd(
+        t,
+        routes: {
+          'POST /vendor/vehicles': (o) {
+            sent = (o.data as Map).cast<String, dynamic>();
+            return jsonResponse(201, _vehicleJson('v9', 'MH12AB1234'));
+          },
+        },
+      );
+      expect(find.text('Add a vehicle'), findsOneWidget);
+      await fill(t, 'mh 12-ab 1234');
+      await t.tap(find.text('Save vehicle'));
+      await _settle(t);
+      expect(sent, {'regNo': 'MH12AB1234', 'vehicleTypeId': 't1'});
+      expectTouchTargets(t);
+    });
+
+    testWidgets('empty or wrong fields show messages and send nothing', (
+      t,
+    ) async {
+      var posts = 0;
+      await pumpAdd(
+        t,
+        routes: {
+          'POST /vendor/vehicles': (o) {
+            posts++;
+            return jsonResponse(201, _vehicleJson('v9', 'MH12AB1234'));
+          },
+        },
+      );
+      await t.tap(find.text('Save vehicle'));
+      await t.pump();
+      expect(find.text('Enter the vehicle number'), findsOneWidget);
+      expect(find.text('Choose the type of vehicle'), findsOneWidget);
+      await t.enterText(find.byType(TextFormField), 'HELLO');
+      await t.tap(find.text('Save vehicle'));
+      await t.pump();
+      expect(
+        find.text('Enter a valid number, for example MH04AB1234'),
+        findsOneWidget,
+      );
+      expect(posts, 0);
+    });
+
+    testWidgets('Hindi validation messages', (t) async {
+      await pumpAdd(t, language: 'hi', routes: const {});
+      await t.tap(find.text('गाड़ी सेव करें'));
+      await t.pump();
+      expect(find.text('गाड़ी नंबर डालें'), findsOneWidget);
+      expect(find.text('गाड़ी का प्रकार चुनें'), findsOneWidget);
+    });
+
+    testWidgets('a duplicate number is refused with a message', (t) async {
+      final e = await pumpAdd(
+        t,
+        routes: {
+          'POST /vendor/vehicles': (o) =>
+              jsonResponse(409, problem('DUPLICATE', 409)),
+        },
+      );
+      await fill(t, 'MH12AB1234');
+      await t.tap(find.text('Save vehicle'));
+      await _settle(t);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.textContaining('already'), findsWidgets);
+      expect(await t.runAsync(e.outbox.pending), isEmpty);
+    });
+
+    testWidgets('a blacklisted number is blocked', (t) async {
+      await pumpAdd(
+        t,
+        routes: {
+          'POST /vendor/vehicles': (o) =>
+              jsonResponse(422, problem('VEHICLE_BLACKLISTED', 422)),
+        },
+      );
+      await fill(t, 'MH12AB1234');
+      await t.tap(find.text('Save vehicle'));
+      await _settle(t);
+      expect(find.textContaining('This vehicle is blocked.'), findsOneWidget);
+    });
+
+    testWidgets('offline: kept in the outbox as an add', (t) async {
+      final e = await pumpAdd(
+        t,
+        routes: {'POST /vendor/vehicles': (o) => throw offline(o)},
+      );
+      await fill(t, 'MH12AB1234');
+      await t.tap(find.text('Save vehicle'));
+      await _settle(t);
+      final queued = (await t.runAsync(e.outbox.pending))!;
+      expect(queued, hasLength(1));
+      expect(
+        outboxKindOf(queued.single.method, queued.single.path),
+        OutboxKind.vehicleAdd,
+      );
+      expect(jsonDecode(queued.single.body!), {
+        'regNo': 'MH12AB1234',
+        'vehicleTypeId': 't1',
+      });
+    });
+
+    testWidgets('a second tap while sending does not send twice', (t) async {
+      var posts = 0;
+      await pumpAdd(
+        t,
+        routes: {
+          'POST /vendor/vehicles': (o) {
+            posts++;
+            return jsonResponse(201, _vehicleJson('v9', 'MH12AB1234'));
+          },
+        },
+      );
+      await fill(t, 'MH12AB1234');
+      await t.tap(find.text('Save vehicle'));
+      await t.tap(find.byType(FilledButton).last, warnIfMissed: false);
+      await _settle(t);
+      expect(posts, 1);
+    });
+  });
+
+  testWidgets(
+    'a vehicle waiting for ATOL shows the tag and offers no actions',
+    (
+      t,
+    ) async {
+      await pumpList(
+        t,
+        routes: {
+          'GET /vendor/vehicles': (o) => jsonResponse(
+            200,
+            _list([
+              _vehicleJson('v1', 'MH12AB1111', verified: false),
+              _vehicleJson('v2', 'MH12AB2222'),
+            ]),
+          ),
+        },
+      );
+      expect(find.text('Pending verification'), findsOneWidget);
+      expect(find.byIcon(Icons.hourglass_top), findsOneWidget);
+      expect(
+        find.textContaining('ATOL will confirm this vehicle'),
+        findsOneWidget,
+      );
+      // only the verified vehicle can be marked free or not available
+      expect(find.text('Tell when it is free'), findsOneWidget);
+      expect(find.text('Not available'), findsWidgets);
+      expectTouchTargets(t);
+    },
+  );
+
+  testWidgets('Hindi: the pending tag', (t) async {
+    await pumpList(
+      t,
+      language: 'hi',
+      routes: {
+        'GET /vendor/vehicles': (o) => jsonResponse(
+          200,
+          _list([_vehicleJson('v1', 'MH12AB1111', verified: false)]),
+        ),
+      },
+    );
+    expect(find.text('ATOL की जाँच बाकी'), findsOneWidget);
+    expect(find.text('खाली होने का समय बताएँ'), findsNothing);
+  });
+
+  test('PartnerVehicle.verified defaults to true and reads the flag', () {
+    expect(PartnerVehicle.fromJson(_vehicleJson('v', 'X')).verified, isTrue);
+    expect(
+      PartnerVehicle.fromJson(_vehicleJson('v', 'X', verified: false)).verified,
+      isFalse,
+    );
+  });
+
+  testWidgets('My vehicles offers Add a vehicle and shows an unsent add', (
+    t,
+  ) async {
+    await pumpList(
+      t,
+      routes: {'GET /vendor/vehicles': (o) => jsonResponse(200, _list([]))},
+    );
+    expect(find.text('Add a vehicle'), findsWidgets);
+    expect(find.text('No vehicles yet'), findsOneWidget);
+    expect(
+      queuedAdds([
+        OutboxEntry(
+          id: 'o1',
+          method: 'POST',
+          path: '/vendor/vehicles',
+          body: jsonEncode({'regNo': 'MH12AB1234', 'vehicleTypeId': 't1'}),
+          idempotencyKey: 'k',
+          status: OutboxStatus.pending,
+          attempts: 0,
+          createdAt: DateTime(2026, 12, 7),
+        ),
+      ]),
+      [(regNo: 'MH12AB1234', failed: false)],
+    );
   });
 
   test('queuedAvailability reads the waiting entry of one vehicle only', () {

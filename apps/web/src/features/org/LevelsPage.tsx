@@ -4,10 +4,8 @@ import { PageContainer } from '@ant-design/pro-components';
 import { Alert, App, Button, Card, Flex, Input, Select, Space, Switch, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api/axios';
 import { errorMessage, handleApiError } from '@/api/errorHandler';
 import { isAppError, toAppError } from '@/api/problem';
-import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
@@ -28,6 +26,7 @@ import { withFieldErrors } from './formUtils';
 import { designationSchema, type DesignationValues } from './schemas';
 import { ActiveChip, CancelButton, toOptions } from './ui';
 import { z } from 'zod';
+import { orgWrite, savedToast, ChangeNotice, useSubmitLabel, OrgChangeHost } from './orgWrite';
 
 /** W-ORG-03: verticals, levels and designations (US-M01-03, -04, -06). */
 export default function LevelsPage() {
@@ -38,6 +37,7 @@ export default function LevelsPage() {
         <LevelMatrix />
         <Designations />
       </Flex>
+      <OrgChangeHost />
     </PageContainer>
   );
 }
@@ -54,9 +54,10 @@ function LevelMatrix() {
   const [error, setError] = useState<string | null>(null);
   const [rename, setRename] = useState<LevelRow | null>(null);
 
+  const saveLabel = useSubmitLabel(t('common.button.save'));
   const save = useIdempotentMutation<{ verticalId: string; levelId: string; isEnabled: boolean }[]>(
     {
-      mutationFn: (items, config) => api.put('/vertical-levels', { items }, config),
+      mutationFn: (items, config) => orgWrite('put', '/vertical-levels', { items }, config),
       invalidate: [orgKeys.levels, orgKeys.verticalLevels],
     },
   );
@@ -126,7 +127,7 @@ function LevelMatrix() {
     try {
       await save.mutateAsync(items);
       setChanges({});
-      notify.success(t('org.toast.saved'));
+      savedToast(t('org.toast.saved'));
     } catch (e) {
       setError(errorMessage(toAppError(e)));
     }
@@ -152,7 +153,7 @@ function LevelMatrix() {
             loading={save.isPending}
             onClick={() => void onSave()}
           >
-            {t('common.button.save')}
+            {saveLabel}
           </Button>
           {pending.length > 0 && (
             <Button onClick={() => setChanges({})}>{t('common.button.reset')}</Button>
@@ -197,18 +198,18 @@ function RenameLevelForm({
   const { t } = useTranslation();
   const form = useZodForm(renameSchema, { name: level.name });
   const save = useIdempotentMutation<{ name: string }>({
-    mutationFn: (v, config) => api.patch(`/levels/${level.id}`, v, config),
+    mutationFn: (v, config) => orgWrite('patch', `/levels/${level.id}`, v, config),
     invalidate: [orgKeys.all],
   });
   return (
     <Form<{ name: string }>
       name="rename-level"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         await save.mutateAsync(v);
-        notify.success(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'));
         onDone();
       })}
     >
@@ -230,9 +231,10 @@ function Designations() {
   const query = useDesignations(lp.params);
   const [edit, setEdit] = useState<Designation | 'new' | null>(null);
   const toggle = useIdempotentMutation<{ id: string; isActive: boolean }>({
-    mutationFn: (v, config) => api.patch(`/designations/${v.id}`, { isActive: v.isActive }, config),
+    mutationFn: (v, config) =>
+      orgWrite('patch', `/designations/${v.id}`, { isActive: v.isActive }, config),
     invalidate: [orgKeys.all],
-    onSuccess: () => notify.success(t('org.toast.saved')),
+    onSuccess: () => savedToast(t('org.toast.saved')),
   });
 
   const columns: AdminColumn<Designation>[] = [
@@ -366,12 +368,13 @@ function DesignationForm({
   const save = useIdempotentMutation<DesignationValues & { confirm?: boolean }>({
     mutationFn: ({ confirm, ...v }, config) =>
       item
-        ? api.patch(
+        ? orgWrite(
+            'patch',
             `/designations/${item.id}`,
             { name: v.name, levelId: v.levelId, ...(confirm ? { confirm: true } : {}) },
             config,
           )
-        : api.post('/designations', v, config),
+        : orgWrite('post', '/designations', v, config),
     invalidate: [orgKeys.all],
   });
   const askConfirm = () =>
@@ -390,7 +393,7 @@ function DesignationForm({
     <Form<DesignationValues>
       name="designation"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         try {
@@ -402,10 +405,11 @@ function DesignationForm({
             await save.mutateAsync({ ...v, confirm: true });
           } else throw e;
         }
-        notify.success(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'));
         onDone();
       })}
     >
+      <ChangeNotice />
       <FormField<DesignationValues> name="name" label={t('org.field.name')} />
       <FormField<DesignationValues>
         name="verticalId"

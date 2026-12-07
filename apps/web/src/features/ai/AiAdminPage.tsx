@@ -20,7 +20,7 @@ import { GridComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { formatInr, formatIndianNumber } from '@atol/shared';
@@ -28,6 +28,7 @@ import { api } from '@/api/axios';
 import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
+import { useNeedsChangeApproval, useSendForApproval } from '@/features/approvals/changeRequest';
 import { QueryState } from '@/components/QueryState';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { formatDate, formatMonthYear } from '@/lib/dates';
@@ -288,236 +289,264 @@ export function SettingsForm({ s }: { s: AiSettings }) {
   const budget = form.watch('budgetRupees');
   const enabled = form.watch('enabled');
   const sources = form.watch('sources');
+  // MD / Director: the change is sent for approval, not saved (G1, doc 03 "A" cell of config.ai)
+  const viaApproval = useNeedsChangeApproval();
+  const [sent, setSent] = useState(false);
+  const proposal = useSendForApproval(() => setSent(true));
 
   return (
-    <Form
-      form={form}
-      name="ai-settings"
-      guardUnsaved={false}
-      submitLabel={t('common.button.save')}
-      submittingLabel={t('settings.saving')}
-      onSubmit={async (v) => {
-        const payload = toPayload(v, s);
-        if (Object.keys(payload).filter((k) => k !== 'reason').length === 0) {
-          notify.info(t('ai.settings.no_change'));
-          return;
-        }
-        try {
-          await api.put('/ai/settings', payload);
-        } catch (e) {
-          const err = toAppError(e);
-          if (err.status === 422 && err.fieldErrors.length) {
-            err.fieldErrors.forEach((fe) => {
-              const name = SERVER_FIELD[fe.field];
-              if (name)
-                form.setError(name, {
-                  type: 'server',
-                  message: vmsg(`val.${fe.code.toLowerCase()}`, fe.params),
-                });
-            });
-            if (err.fieldErrors.some((fe) => SERVER_FIELD[fe.field])) return;
+    <>
+      {viaApproval && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={sent ? t('approvals.change.sent_notice') : t('ai.settings.approval_notice')}
+          data-testid="change-notice"
+        />
+      )}
+      <Form
+        form={form}
+        name="ai-settings"
+        guardUnsaved={false}
+        submitLabel={viaApproval ? t('approvals.change.send') : t('common.button.save')}
+        submittingLabel={t('settings.saving')}
+        onSubmit={async (v) => {
+          const payload = toPayload(v, s);
+          if (Object.keys(payload).filter((k) => k !== 'reason').length === 0) {
+            notify.info(t('ai.settings.no_change'));
+            return;
           }
-          throw e;
-        }
-        await Promise.all([
-          qc.invalidateQueries({ queryKey: aiKeys.settings }),
-          qc.invalidateQueries({ queryKey: aiKeys.usage }),
-        ]);
-        notify.success(t('settings.toast.saved'));
-      }}
-    >
-      <Card size="small" title={t('ai.settings.general')} style={{ marginBottom: 16 }}>
-        <FormField<AiSettingsValues>
-          name="enabled"
-          label=""
-          render={(f) => (
-            <Space>
-              <Switch
-                checked={!!f.value}
-                onChange={f.onChange}
-                aria-label={t('ai.settings.enabled')}
-              />
-              {t('ai.settings.enabled')}
-            </Space>
-          )}
-        />
-        {enabled && !s.enabled && (
-          <Alert
-            type="warning"
-            showIcon
-            style={{ marginBottom: 12 }}
-            message={t('ai.settings.enable_note')}
-          />
-        )}
-        <div className="ai-grid">
-          <FormField<AiSettingsValues>
-            name="provider"
-            label={t('ai.settings.provider')}
-            render={(f, _i, id) => (
-              <Select
-                id={id}
-                value={f.value as string}
-                onChange={f.onChange}
-                options={AI_PROVIDERS.map((p) => ({
-                  value: p,
-                  label: `${t(`ai.provider.${p}`)}${s.providersConfigured[p] ? '' : ` (${t('ai.settings.no_key')})`}`,
-                }))}
-              />
-            )}
-          />
-          <FormField<AiSettingsValues>
-            name="fallbackProvider"
-            label={t('ai.settings.fallback')}
-            render={(f, _i, id) => (
-              <Select
-                id={id}
-                allowClear
-                value={(f.value as string | null) ?? undefined}
-                onChange={(v) => f.onChange(v ?? null)}
-                placeholder={t('ai.settings.fallback_none')}
-                options={AI_PROVIDERS.map((p) => ({ value: p, label: t(`ai.provider.${p}`) }))}
-              />
-            )}
-          />
-        </div>
-      </Card>
-
-      <Card size="small" title={t('ai.settings.budget')} style={{ marginBottom: 16 }}>
-        <div className="ai-grid">
-          <FormField<AiSettingsValues>
-            name="budgetRupees"
-            label={t('ai.settings.monthly_cap')}
-            extra={
-              typeof budget === 'number'
-                ? t('ai.settings.cap_preview', { amount: formatInr(Math.round(budget * 100)) })
-                : t('settings.range_money', {
-                    min: formatInr(BUDGET_RUPEES.min * 100),
-                    max: formatInr(BUDGET_RUPEES.max * 100),
-                  })
+          if (viaApproval) {
+            const values = Object.fromEntries(
+              Object.entries(payload).filter(([k]) => k !== 'reason'),
+            );
+            proposal.ask('AI_SETTINGS', { values });
+            return;
+          }
+          try {
+            await api.put('/ai/settings', payload);
+          } catch (e) {
+            const err = toAppError(e);
+            if (err.status === 422 && err.fieldErrors.length) {
+              err.fieldErrors.forEach((fe) => {
+                const name = SERVER_FIELD[fe.field];
+                if (name)
+                  form.setError(name, {
+                    type: 'server',
+                    message: vmsg(`val.${fe.code.toLowerCase()}`, fe.params),
+                  });
+              });
+              if (err.fieldErrors.some((fe) => SERVER_FIELD[fe.field])) return;
             }
-            render={(f, inv, id) => (
-              <UnitInputNumber
-                id={id}
-                value={f.value as number | null}
-                onChange={f.onChange}
-                onBlur={f.onBlur}
-                status={inv ? 'error' : undefined}
-                addonBefore={'₹'}
-                inputMode="numeric"
-              />
-            )}
-          />
+            throw e;
+          }
+          await Promise.all([
+            qc.invalidateQueries({ queryKey: aiKeys.settings }),
+            qc.invalidateQueries({ queryKey: aiKeys.usage }),
+          ]);
+          notify.success(t('settings.toast.saved'));
+        }}
+      >
+        <Card size="small" title={t('ai.settings.general')} style={{ marginBottom: 16 }}>
           <FormField<AiSettingsValues>
-            name="alertPercent"
-            label={t('ai.settings.alert_percent')}
-            extra={t('settings.range', { min: 10, max: 99 })}
-            render={(f, inv, id) => (
-              <UnitInputNumber
-                id={id}
-                value={f.value as number | null}
-                onChange={f.onChange}
-                onBlur={f.onBlur}
-                status={inv ? 'error' : undefined}
-                unit="%"
-                precision={0}
-                inputMode="numeric"
-              />
+            name="enabled"
+            label=""
+            render={(f) => (
+              <Space>
+                <Switch
+                  checked={!!f.value}
+                  onChange={f.onChange}
+                  aria-label={t('ai.settings.enabled')}
+                />
+                {t('ai.settings.enabled')}
+              </Space>
             )}
           />
-          <FormField<AiSettingsValues>
-            name="dailyQuotaPerFeature"
-            label={t('ai.settings.daily_quota')}
-            extra={t('ai.settings.daily_quota_hint')}
-            render={(f, inv, id) => (
-              <UnitInputNumber
-                id={id}
-                value={f.value as number | null}
-                onChange={f.onChange}
-                onBlur={f.onBlur}
-                status={inv ? 'error' : undefined}
-                precision={0}
-                inputMode="numeric"
-              />
-            )}
-          />
-        </div>
-      </Card>
-
-      <Card size="small" title={t('ai.settings.features')} style={{ marginBottom: 16 }}>
-        <Descriptions column={{ xs: 1, md: 2 }} size="small" bordered={false}>
-          {AI_FEATURES.map((k) => (
-            <Descriptions.Item key={k} label={t(`ai.feature.${k.replace('.', '_')}`)}>
-              <Switch
-                checked={features?.[k] ?? false}
-                onChange={(v) =>
-                  form.setValue('features', { ...features, [k]: v }, { shouldDirty: true })
-                }
-                aria-label={t(`ai.feature.${k.replace('.', '_')}`)}
-              />
-            </Descriptions.Item>
-          ))}
-        </Descriptions>
-      </Card>
-
-      <Card size="small" title={t('ai.settings.sources')} style={{ marginBottom: 16 }}>
-        <Typography.Paragraph type="secondary">
-          {t('ai.settings.sources_note')}
-        </Typography.Paragraph>
-        {(['email', 'whatsapp'] as const).map((k) => (
-          <div key={k} style={{ marginBottom: 8 }}>
-            <Space>
-              <Switch
-                checked={sources[k]}
-                onChange={(v) =>
-                  form.setValue('sources', { ...sources, [k]: v }, { shouldDirty: true })
-                }
-                aria-label={t(`ai.settings.source_${k}`)}
-              />
-              {t(`ai.settings.source_${k}`)}
-            </Space>
-          </div>
-        ))}
-      </Card>
-
-      <Card size="small" title={t('ai.settings.briefing')} style={{ marginBottom: 16 }}>
-        <FormField<AiSettingsValues>
-          name="briefingEnabled"
-          label=""
-          render={(f) => (
-            <Space>
-              <Switch
-                checked={!!f.value}
-                onChange={f.onChange}
-                aria-label={t('ai.settings.briefing_on')}
-              />
-              {t('ai.settings.briefing_on')}
-            </Space>
+          {enabled && !s.enabled && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message={t('ai.settings.enable_note')}
+            />
           )}
-        />
+          <div className="ai-grid">
+            <FormField<AiSettingsValues>
+              name="provider"
+              label={t('ai.settings.provider')}
+              render={(f, _i, id) => (
+                <Select
+                  id={id}
+                  value={f.value as string}
+                  onChange={f.onChange}
+                  options={AI_PROVIDERS.map((p) => ({
+                    value: p,
+                    label: `${t(`ai.provider.${p}`)}${s.providersConfigured[p] ? '' : ` (${t('ai.settings.no_key')})`}`,
+                  }))}
+                />
+              )}
+            />
+            <FormField<AiSettingsValues>
+              name="fallbackProvider"
+              label={t('ai.settings.fallback')}
+              render={(f, _i, id) => (
+                <Select
+                  id={id}
+                  allowClear
+                  value={(f.value as string | null) ?? undefined}
+                  onChange={(v) => f.onChange(v ?? null)}
+                  placeholder={t('ai.settings.fallback_none')}
+                  options={AI_PROVIDERS.map((p) => ({ value: p, label: t(`ai.provider.${p}`) }))}
+                />
+              )}
+            />
+          </div>
+        </Card>
+
+        <Card size="small" title={t('ai.settings.budget')} style={{ marginBottom: 16 }}>
+          <div className="ai-grid">
+            <FormField<AiSettingsValues>
+              name="budgetRupees"
+              label={t('ai.settings.monthly_cap')}
+              extra={
+                typeof budget === 'number'
+                  ? t('ai.settings.cap_preview', { amount: formatInr(Math.round(budget * 100)) })
+                  : t('settings.range_money', {
+                      min: formatInr(BUDGET_RUPEES.min * 100),
+                      max: formatInr(BUDGET_RUPEES.max * 100),
+                    })
+              }
+              render={(f, inv, id) => (
+                <UnitInputNumber
+                  id={id}
+                  value={f.value as number | null}
+                  onChange={f.onChange}
+                  onBlur={f.onBlur}
+                  status={inv ? 'error' : undefined}
+                  addonBefore={'₹'}
+                  inputMode="numeric"
+                />
+              )}
+            />
+            <FormField<AiSettingsValues>
+              name="alertPercent"
+              label={t('ai.settings.alert_percent')}
+              extra={t('settings.range', { min: 10, max: 99 })}
+              render={(f, inv, id) => (
+                <UnitInputNumber
+                  id={id}
+                  value={f.value as number | null}
+                  onChange={f.onChange}
+                  onBlur={f.onBlur}
+                  status={inv ? 'error' : undefined}
+                  unit="%"
+                  precision={0}
+                  inputMode="numeric"
+                />
+              )}
+            />
+            <FormField<AiSettingsValues>
+              name="dailyQuotaPerFeature"
+              label={t('ai.settings.daily_quota')}
+              extra={t('ai.settings.daily_quota_hint')}
+              render={(f, inv, id) => (
+                <UnitInputNumber
+                  id={id}
+                  value={f.value as number | null}
+                  onChange={f.onChange}
+                  onBlur={f.onBlur}
+                  status={inv ? 'error' : undefined}
+                  precision={0}
+                  inputMode="numeric"
+                />
+              )}
+            />
+          </div>
+        </Card>
+
+        <Card size="small" title={t('ai.settings.features')} style={{ marginBottom: 16 }}>
+          <Descriptions column={{ xs: 1, md: 2 }} size="small" bordered={false}>
+            {AI_FEATURES.map((k) => (
+              <Descriptions.Item key={k} label={t(`ai.feature.${k.replace('.', '_')}`)}>
+                <Switch
+                  checked={features?.[k] ?? false}
+                  onChange={(v) =>
+                    form.setValue('features', { ...features, [k]: v }, { shouldDirty: true })
+                  }
+                  aria-label={t(`ai.feature.${k.replace('.', '_')}`)}
+                />
+              </Descriptions.Item>
+            ))}
+          </Descriptions>
+        </Card>
+
+        <Card size="small" title={t('ai.settings.sources')} style={{ marginBottom: 16 }}>
+          <Typography.Paragraph type="secondary">
+            {t('ai.settings.sources_note')}
+          </Typography.Paragraph>
+          {(['email', 'whatsapp'] as const).map((k) => (
+            <div key={k} style={{ marginBottom: 8 }}>
+              <Space>
+                <Switch
+                  checked={sources[k]}
+                  onChange={(v) =>
+                    form.setValue('sources', { ...sources, [k]: v }, { shouldDirty: true })
+                  }
+                  aria-label={t(`ai.settings.source_${k}`)}
+                />
+                {t(`ai.settings.source_${k}`)}
+              </Space>
+            </div>
+          ))}
+        </Card>
+
+        <Card size="small" title={t('ai.settings.briefing')} style={{ marginBottom: 16 }}>
+          <FormField<AiSettingsValues>
+            name="briefingEnabled"
+            label=""
+            render={(f) => (
+              <Space>
+                <Switch
+                  checked={!!f.value}
+                  onChange={f.onChange}
+                  aria-label={t('ai.settings.briefing_on')}
+                />
+                {t('ai.settings.briefing_on')}
+              </Space>
+            )}
+          />
+          <FormField<AiSettingsValues>
+            name="briefingTime"
+            label={t('ai.settings.briefing_time')}
+            render={(f, inv, id) => (
+              <Input
+                id={id}
+                {...f}
+                value={f.value as string}
+                status={inv ? 'error' : undefined}
+                placeholder="07:30"
+                style={{ maxWidth: 140 }}
+              />
+            )}
+          />
+        </Card>
+
         <FormField<AiSettingsValues>
-          name="briefingTime"
-          label={t('ai.settings.briefing_time')}
-          render={(f, inv, id) => (
+          name="reason"
+          label={t('ai.settings.reason')}
+          render={(f, _i, id) => (
             <Input
               id={id}
-              {...f}
-              value={f.value as string}
-              status={inv ? 'error' : undefined}
-              placeholder="07:30"
-              style={{ maxWidth: 140 }}
+              maxLength={300}
+              value={(f.value as string) ?? ''}
+              onChange={f.onChange}
             />
           )}
         />
-      </Card>
-
-      <FormField<AiSettingsValues>
-        name="reason"
-        label={t('ai.settings.reason')}
-        render={(f, _i, id) => (
-          <Input id={id} maxLength={300} value={(f.value as string) ?? ''} onChange={f.onChange} />
-        )}
-      />
-    </Form>
+      </Form>
+      {proposal.dialog}
+    </>
   );
 }
 

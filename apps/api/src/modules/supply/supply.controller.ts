@@ -193,6 +193,17 @@ export class VehiclesController {
   update(@UuidParam() id: string, @Body() dto: UpdateVehicleDto, @CurrentUser() user: AuthUser) {
     return this.svc.update(id, dto, user);
   }
+
+  @Post(':id/verify')
+  @HttpCode(200)
+  @RequirePermissions('vendors.manage')
+  @ApiOperation({
+    summary:
+      'Confirm a vehicle a partner added (D-93); verifying a verified vehicle changes nothing; audited',
+  })
+  verify(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
+    return this.svc.verify(id, user);
+  }
 }
 
 @ApiTags('drivers')

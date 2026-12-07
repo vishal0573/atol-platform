@@ -76,7 +76,8 @@
     },
     "partner_vehicle": {
       "free": "खाली है",
-      "not_available": "खाली नहीं"
+      "not_available": "खाली नहीं",
+      "pending_verification": "ATOL की जाँच बाकी"
     },
     "task": {
       "open": "नया",

@@ -82,6 +82,7 @@
     "too_many_lines": "Too many lines. Use a large (RFQ) enquiry instead.",
     "unknown_field": "This field is not allowed here.",
     "vehicle_not_available": "This vehicle is not available now.",
+    "vehicle_not_verified": "This vehicle is waiting for ATOL to confirm it.",
     "level_off": "This level is switched off for this vertical.",
     "overlap": "This overlaps an existing entry.",
     "duplicate_reason": "Give a reason to post a duplicate.",

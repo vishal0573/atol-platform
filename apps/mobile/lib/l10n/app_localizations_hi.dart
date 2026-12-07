@@ -754,7 +754,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get avail_empty_body =>
-      'ATOL ने आपके लिए जो गाड़ियाँ जोड़ी हैं वे यहाँ दिखेंगी। नई गाड़ी जोड़ने के लिए ATOL ट्रैफिक को कॉल करें।';
+      'अपनी पहली गाड़ी जोड़ने के लिए \'गाड़ी जोड़ें\' दबाएँ। फिर ATOL आपको माल दे सकता है।';
 
   @override
   String get avail_none => 'इस गाड़ी के बारे में आपने ATOL को अभी नहीं बताया।';
@@ -3018,4 +3018,210 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get enq_copy_offline_note =>
       'नेटवर्क नहीं है: इस फ़ोन से कॉपी किया। भेजते समय रेट और बाकी नियम जाँचे जाएँगे।';
+
+  @override
+  String get avail_add => 'गाड़ी जोड़ें';
+
+  @override
+  String get addv_title => 'गाड़ी जोड़ें';
+
+  @override
+  String get addv_type_label => 'गाड़ी का प्रकार';
+
+  @override
+  String get addv_type_required => 'गाड़ी का प्रकार चुनें';
+
+  @override
+  String get addv_checked_note =>
+      'नई गाड़ी का नंबर ATOL जाँचता है। उसके बाद आप गाड़ी का इस्तेमाल कर सकते हैं।';
+
+  @override
+  String get addv_save => 'गाड़ी सेव करें';
+
+  @override
+  String get addv_saved => 'गाड़ी जुड़ गई। ATOL नंबर की जाँच करेगा।';
+
+  @override
+  String get outbox_kind_vehicle_add => 'नई गाड़ी';
+
+  @override
+  String get apr_type_change => 'बदलाव का अनुरोध';
+
+  @override
+  String get apr_kind_role_permissions => 'भूमिका की अनुमतियाँ';
+
+  @override
+  String get apr_kind_role_field_groups => 'भूमिका की डेटा पहुँच';
+
+  @override
+  String get apr_kind_setting => 'सेटिंग';
+
+  @override
+  String get apr_kind_ai => 'AI सेटिंग';
+
+  @override
+  String get apr_kind_targets => 'फ़नल के लक्ष्य';
+
+  @override
+  String get apr_change_what => 'क्या बदल रहा है';
+
+  @override
+  String get apr_change_reason => 'बताया गया कारण';
+
+  @override
+  String get apr_change_diff_title => 'क्या बदलेगा';
+
+  @override
+  String get apr_diff_now => 'अभी';
+
+  @override
+  String get apr_diff_new => 'बदलकर होगा';
+
+  @override
+  String get apr_diff_added => 'जोड़ा जाएगा';
+
+  @override
+  String get apr_diff_removed => 'हटाया जाएगा';
+
+  @override
+  String get apr_value_empty => 'खाली';
+
+  @override
+  String get apr_value_yes => 'हाँ';
+
+  @override
+  String get apr_value_no => 'नहीं';
+
+  @override
+  String get apr_stale_no_change =>
+      'यह बदलाव पहले से लागू है। मंज़ूर करने को कुछ नहीं बचा। बंद करने के लिए इसे अस्वीकार करें।';
+
+  @override
+  String get apr_stale_other =>
+      'यह बदलाव अब लागू नहीं हो सकता। आप इसे सिर्फ़ अस्वीकार कर सकते हैं।';
+
+  @override
+  String get hist_button => 'बदलाव का इतिहास देखें';
+
+  @override
+  String get hist_title => 'बदलाव का इतिहास';
+
+  @override
+  String get hist_empty_title => 'कोई बदलाव दर्ज नहीं';
+
+  @override
+  String get hist_empty_body => 'इस रिकॉर्ड के बदलाव यहाँ दिखेंगे।';
+
+  @override
+  String get hist_more => 'पुराने बदलाव दिखाएँ';
+
+  @override
+  String get hist_action_create => 'बनाया गया';
+
+  @override
+  String get hist_action_update => 'बदला गया';
+
+  @override
+  String get hist_action_delete => 'हटाया गया';
+
+  @override
+  String get hist_action_other => 'अपडेट हुआ';
+
+  @override
+  String hist_by(String name) {
+    return '$name द्वारा';
+  }
+
+  @override
+  String hist_from_to(String before, String after) {
+    return '$before से $after';
+  }
+
+  @override
+  String hist_set_to(String after) {
+    return '$after किया गया';
+  }
+
+  @override
+  String get hist_action_approve => 'मंज़ूर किया गया';
+
+  @override
+  String get hist_action_reject => 'अस्वीकार किया गया';
+
+  @override
+  String get avail_pending_note =>
+      'पहले ATOL इस गाड़ी की पुष्टि करेगा। उसके बाद आप बता सकेंगे कि यह कब खाली है।';
+
+  @override
+  String get err_vehicle_not_verified =>
+      'इस गाड़ी की ATOL से पुष्टि होना बाकी है';
+
+  @override
+  String get apr_kind_org_structure => 'संगठन की संरचना';
+
+  @override
+  String get apr_kind_org_levels => 'स्तर और पदनाम';
+
+  @override
+  String get apr_kind_employees => 'कर्मचारी';
+
+  @override
+  String get apr_change_operation => 'क्या किया जाएगा';
+
+  @override
+  String get apr_change_new_only => 'यह रखा जाएगा';
+
+  @override
+  String get apr_op_zone_create => 'ज़ोन जोड़ें';
+
+  @override
+  String get apr_op_zone_update => 'ज़ोन बदलें';
+
+  @override
+  String get apr_op_region_create => 'रीजन जोड़ें';
+
+  @override
+  String get apr_op_region_update => 'रीजन बदलें';
+
+  @override
+  String get apr_op_branch_create => 'ब्रांच जोड़ें';
+
+  @override
+  String get apr_op_branch_update => 'ब्रांच बदलें';
+
+  @override
+  String get apr_op_branch_working_hours => 'ब्रांच के काम के घंटे बदलें';
+
+  @override
+  String get apr_op_branch_coverage => 'ब्रांच का कवरेज बदलें';
+
+  @override
+  String get apr_op_holiday_create => 'छुट्टी जोड़ें';
+
+  @override
+  String get apr_op_holiday_remove => 'छुट्टी हटाएँ';
+
+  @override
+  String get apr_op_level_rename => 'स्तर का नाम बदलें';
+
+  @override
+  String get apr_op_vertical_levels => 'वर्टिकल के स्तर बदलें';
+
+  @override
+  String get apr_op_designation_create => 'पदनाम जोड़ें';
+
+  @override
+  String get apr_op_designation_update => 'पदनाम बदलें';
+
+  @override
+  String get apr_op_employee_create => 'कर्मचारी जोड़ें';
+
+  @override
+  String get apr_op_employee_update => 'कर्मचारी की जानकारी बदलें';
+
+  @override
+  String get apr_op_employee_deactivate => 'कर्मचारी को निष्क्रिय करें';
+
+  @override
+  String get apr_op_employee_branches => 'कर्मचारी की ब्रांच बदलें';
 }

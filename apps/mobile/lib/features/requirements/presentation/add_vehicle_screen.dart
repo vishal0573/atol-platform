@@ -30,6 +30,13 @@ class AddVehicleScreen extends ConsumerStatefulWidget {
 /// Registration like MH04AB1234 (spaces and dashes are ignored).
 final RegExp _regNo = RegExp(r'^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$');
 
+/// Bharat series like 22BH1234AA (same rule as the server).
+final RegExp _bhSeries = RegExp(r'^\d{2}BH\d{4}[A-Z]{1,2}$');
+
+/// True when [normalised] (see [normaliseRegNo]) is a valid registration.
+bool isValidRegNo(String normalised) =>
+    _regNo.hasMatch(normalised) || _bhSeries.hasMatch(normalised);
+
 String normaliseRegNo(String input) =>
     input.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
 
@@ -132,7 +139,7 @@ class _AddVehicleScreenState extends ConsumerState<AddVehicleScreen> {
                     validator: (v) {
                       final n = normaliseRegNo(v ?? '');
                       if (n.isEmpty) return l.req_vehicle_number_required;
-                      return _regNo.hasMatch(n)
+                      return isValidRegNo(n)
                           ? null
                           : l.req_vehicle_number_invalid;
                     },

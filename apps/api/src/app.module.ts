@@ -33,6 +33,7 @@ import { AuditQueryModule } from './modules/audit/audit-query.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { RegistersModule } from './modules/registers/registers.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { ScorecardsModule } from './modules/scorecards/scorecards.module';
 import { RateAnalysisModule } from './modules/rate-analysis/rate-analysis.module';
 import { DrilldownModule } from './modules/drilldown/drilldown.module';
@@ -191,6 +192,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     AnalyticsModule,
     DashboardsModule,
     RegistersModule,
+    ReportsModule,
     VendorFinderModule,
     AiExtrasModule,
     RateReadingModule,

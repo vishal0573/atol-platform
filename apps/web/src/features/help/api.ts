@@ -131,6 +131,8 @@ const SCREEN_KEYS: [prefix: string, key: (typeof HELP_VIDEO_KEYS)[number]][] = [
   ['/quotes', 'V-T-02'],
   ['/rates', 'V-T-07'],
   ['/dashboards', 'V-M-03'],
+  // The SLA breach report is the manager's escalation view.
+  ['/reports/sla', 'V-M-01'],
   ['/reports', 'V-M-03'],
   ['/briefing', 'V-M-02'],
   ['/admin', 'V-W-03'],

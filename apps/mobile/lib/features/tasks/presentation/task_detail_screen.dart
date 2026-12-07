@@ -4,6 +4,7 @@ import 'package:atol_mobile/core/data/outbox_submitter.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
 import 'package:atol_mobile/core/launch/contact_launcher.dart';
+import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/widgets/atol_app_bar.dart';
 import 'package:atol_mobile/core/widgets/big_button.dart';
@@ -13,6 +14,7 @@ import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
+import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/features/quotes/presentation/quote_form_widgets.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_detail_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_widgets.dart';
@@ -23,6 +25,7 @@ import 'package:atol_mobile/features/tasks/presentation/task_widgets.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Task detail (ATOL-418): countdown, who and where, the escalation steps
 /// that have fired, one-tap acknowledge and "need help". Opened from the
@@ -205,6 +208,19 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                       onNeedHelp: _needHelp,
                       onReassign: _reassign,
                       onCall: () => _call(cached.value.assigneeMobile),
+                      onHistory:
+                          flavor == Flavor.management &&
+                              (ref
+                                      .watch(meProvider)
+                                      .value
+                                      ?.can(
+                                        'audit.record_history',
+                                      ) ??
+                                  false)
+                          ? () => context.push(
+                              Routes.recordHistory('Task', widget.id),
+                            )
+                          : null,
                       onAckEscalation: (level) => _run(
                         () => ref
                             .read(tasksRepositoryProvider)
@@ -233,6 +249,7 @@ class TaskDetailBody extends StatelessWidget {
     required this.onAckEscalation,
     this.onReassign,
     this.onCall,
+    this.onHistory,
     this.busy = false,
     this.management = false,
     super.key,
@@ -249,6 +266,9 @@ class TaskDetailBody extends StatelessWidget {
   /// Management: hand the task to someone else, or call who has it.
   final VoidCallback? onReassign;
   final VoidCallback? onCall;
+
+  /// Opens the change history; null hides the button (no permission).
+  final VoidCallback? onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -336,6 +356,15 @@ class TaskDetailBody extends StatelessWidget {
             icon: Icons.swap_horiz,
             outlined: true,
             onPressed: busy ? null : onReassign,
+          ),
+        ],
+        if (onHistory != null) ...[
+          const SizedBox(height: 12),
+          BigButton(
+            label: l.hist_button,
+            icon: Icons.history,
+            outlined: true,
+            onPressed: onHistory,
           ),
         ],
         if (task.canEscalate) ...[

@@ -1,6 +1,7 @@
 import 'package:atol_mobile/core/data/api_support.dart';
 import 'package:atol_mobile/core/data/json_cache.dart';
 import 'package:atol_mobile/core/data/outbox_submitter.dart';
+import 'package:atol_mobile/features/enquiries/domain/pick_option.dart';
 import 'package:atol_mobile/features/fleet/domain/partner_vehicle.dart';
 import 'package:dio/dio.dart';
 
@@ -17,6 +18,9 @@ class PartnerVehiclesRepository {
   final Dio dio;
   final JsonCacheStore cache;
   final OutboxSubmitter submitter;
+
+  /// `POST` here adds a vehicle; the same path in the outbox is an add.
+  static const addPath = '/vendor/vehicles';
 
   static String availabilityPath(String vehicleId) =>
       '/vendor/vehicles/$vehicleId/availability';
@@ -58,5 +62,44 @@ class PartnerVehiclesRepository {
     method: 'POST',
     path: availabilityPath(vehicleId),
     body: {'available': false},
+  );
+}
+
+extension PartnerVehicleAdd on PartnerVehiclesRepository {
+  /// Vehicle types for the picker. Saved on the phone, so the picker works
+  /// offline with the last list.
+  Future<List<PickOption>> vehicleTypes(String q) async {
+    final all = await cache.fetch(
+      key: 'vendor:vehicle-types',
+      load: () => guardApi(
+        () async => (await dio.get<dynamic>('/vendor/vehicles/types')).data,
+      ),
+      parse: (j) => [
+        for (final m in asJsonList(j))
+          PickOption(
+            id: m['id'] as String,
+            label: asString(m['name']) ?? '',
+            subtitle: asString(m['category']),
+          ),
+      ],
+    );
+    final needle = q.trim().toLowerCase();
+    return needle.isEmpty
+        ? all.value
+        : [
+            for (final o in all.value)
+              if (o.label.toLowerCase().contains(needle)) o,
+          ];
+  }
+
+  /// Add a vehicle I own. The number is sent as typed; the server removes
+  /// spaces and hyphens and makes it upper case.
+  Future<SubmitResult> addVehicle({
+    required String regNo,
+    required String vehicleTypeId,
+  }) => submitter.submit(
+    method: 'POST',
+    path: PartnerVehiclesRepository.addPath,
+    body: {'regNo': regNo, 'vehicleTypeId': vehicleTypeId},
   );
 }

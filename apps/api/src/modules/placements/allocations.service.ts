@@ -87,7 +87,9 @@ export class AllocationsService {
       else {
         out.vehicleRegNo = reg;
         const v = await tx.vehicle.findFirst({ where: { regNo: reg, deletedAt: null } });
-        if (v) out.vehicleId = v.id;
+        // a vehicle a partner added is not usable until ATOL staff verify it (D-93)
+        if (v && !v.verifiedAt) errs.push({ field: 'vehicleRegNo', code: 'VEHICLE_NOT_VERIFIED' });
+        else if (v) out.vehicleId = v.id;
       }
     }
     if (input.driverMobile) {
@@ -325,7 +327,13 @@ export class AllocationsService {
 
       if (own) {
         const v = await tx.vehicle.findFirst({
-          where: { id: dto.vehicleId, deletedAt: null, isActive: true, isOwnFleet: true },
+          where: {
+            id: dto.vehicleId,
+            deletedAt: null,
+            isActive: true,
+            isOwnFleet: true,
+            verifiedAt: { not: null },
+          },
         });
         if (!v) throw fieldError('vehicleId', 'REF_NOT_FOUND');
         if (v.status !== 'AVAILABLE')

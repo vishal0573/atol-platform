@@ -1,5 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsDateString, IsOptional, Matches } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Matches,
+} from 'class-validator';
+import { Trim } from '../../../common/validation/decorators';
 import { PageQueryDto } from '../../../common/dto/pagination.dto';
 
 /** Partner app: mark one of my vehicles free from a place and date, or not available (US-M21-04). */
@@ -21,3 +30,14 @@ export class SetVehicleAvailabilityDto {
 }
 
 export class VendorVehicleListQueryDto extends PageQueryDto {}
+
+/** Partner app: add a vehicle I own (US-M21-04 AC1). The owner is always the signed-in vendor. */
+export class CreateVendorVehicleDto {
+  @Trim()
+  @IsString()
+  @MaxLength(20)
+  regNo: string;
+
+  @IsUUID()
+  vehicleTypeId: string;
+}

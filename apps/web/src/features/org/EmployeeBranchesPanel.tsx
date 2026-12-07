@@ -1,13 +1,12 @@
 import { Alert, Button, Card, Flex, Radio, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api/axios';
 import { errorMessage } from '@/api/errorHandler';
 import { toAppError } from '@/api/problem';
-import { notify } from '@/app/notify';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { orgKeys, useBranches, type Employee } from './api';
 import { toOptions } from './ui';
+import { orgWrite, savedToast, useSubmitLabel } from './orgWrite';
 
 interface Item {
   branchId: string;
@@ -21,9 +20,10 @@ export function BranchesPanel({ employee }: { employee: Employee }) {
   const [items, setItems] = useState<Item[]>(employee.employeeBranches);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  const saveLabel = useSubmitLabel(t('common.button.save'));
   const save = useIdempotentMutation<Item[]>({
     mutationFn: (v, config) =>
-      api.put(`/employees/${employee.id}/branches`, { branches: v }, config),
+      orgWrite('put', `/employees/${employee.id}/branches`, { branches: v }, config),
     invalidate: [orgKeys.employee(employee.id), orgKeys.employees()],
   });
 
@@ -44,7 +44,7 @@ export function BranchesPanel({ employee }: { employee: Employee }) {
     if (noPrimary) return;
     try {
       await save.mutateAsync(items);
-      notify.success(t('org.toast.saved'));
+      savedToast(t('org.toast.saved'));
       setTouched(false);
     } catch (e) {
       setError(errorMessage(toAppError(e)));
@@ -94,7 +94,7 @@ export function BranchesPanel({ employee }: { employee: Employee }) {
         )}
         <div>
           <Button type="primary" loading={save.isPending} onClick={() => void onSave()}>
-            {t('common.button.save')}
+            {saveLabel}
           </Button>
         </div>
       </Flex>

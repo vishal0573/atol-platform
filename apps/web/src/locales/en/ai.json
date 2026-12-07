@@ -1,6 +1,8 @@
 {
   "ai": {
-    "nav": { "admin": "AI usage and budget" },
+    "nav": {
+      "admin": "AI usage and budget"
+    },
     "suggestion": {
       "label": "AI suggestion",
       "check": "Check it before you use it."
@@ -51,7 +53,11 @@
       "text_translate": "Translate messages",
       "summary_daily": "Daily briefing"
     },
-    "provider": { "gemini": "Gemini", "openai": "OpenAI", "grok": "Grok" },
+    "provider": {
+      "gemini": "Gemini",
+      "openai": "OpenAI",
+      "grok": "Grok"
+    },
     "admin": {
       "title": "AI usage and budget",
       "subtitle": "What AI has cost this month, the monthly limit and the switches",
@@ -102,7 +108,8 @@
       "briefing_on": "Make a briefing every morning",
       "briefing_time": "Ready by (24-hour time)",
       "reason": "Reason for the change (optional)",
-      "no_change": "Nothing was changed."
+      "no_change": "Nothing was changed.",
+      "approval_notice": "As MD or Director you do not save these settings directly. They are sent for approval and the current settings stay in force until it is approved."
     }
   }
 }

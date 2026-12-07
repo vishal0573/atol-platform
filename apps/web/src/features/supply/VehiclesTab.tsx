@@ -1,7 +1,13 @@
-import { PlusOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Select, Space, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+import { api } from '@/api/axios';
+import { notify } from '@/app/notify';
+import { StatusChip } from '@/components/StatusChip';
+import { ActionDialog } from '@/features/enquiries/ActionDialog';
+import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { QueryState } from '@/components/QueryState';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDate, formatDateTime } from '@/lib/dates';
@@ -13,10 +19,13 @@ import {
   useListParams,
   type MasterColumn,
 } from '../masters/shared';
-import { FLEET_STATUSES, useSupplyList, type VehicleRow } from './api';
+import { FLEET_STATUSES, supplyKey, useSupplyList, type VehicleRow } from './api';
 import { BlacklistBadge } from '@/features/blacklist/BlacklistBadge';
 import { BlacklistTag, FleetStatusChip, VehicleTypeSelect } from './ui';
 import { VehicleForm } from './VehicleForm';
+
+const NO_FIELDS = z.object({});
+export const isPendingVerification = (v: VehicleRow) => v.verifiedAt === null;
 
 export default function VehiclesTab() {
   const { t } = useTranslation();
@@ -29,6 +38,15 @@ export default function VehiclesTab() {
     ...list.values,
   });
   const [drawer, setDrawer] = useState<{ editing: VehicleRow | null } | null>(null);
+  // The API has no verification filter, so "pending only" filters the loaded page here
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [confirming, setConfirming] = useState<VehicleRow | null>(null);
+  const verify = useIdempotentMutation<string, unknown>({
+    mutationFn: async (id, config) => (await api.post(`/vehicles/${id}/verify`, {}, config)).data,
+    invalidate: [supplyKey('/vehicles') as unknown as string[]],
+  });
+
+  const shown = (rows: VehicleRow[]) => (onlyPending ? rows.filter(isPendingVerification) : rows);
 
   const owner = (v: VehicleRow) =>
     v.isOwnFleet ? t('supply.vehicle.own_fleet') : (v.ownerVendor?.firm ?? t('common.dash'));
@@ -62,12 +80,18 @@ export default function VehiclesTab() {
       key: 'status',
       title: t('supply.field.status'),
       priority: 1,
-      render: (v) =>
-        v.isActive ? (
-          <FleetStatusChip status={v.status} />
-        ) : (
-          <Typography.Text type="secondary">{t('supply.inactive')}</Typography.Text>
-        ),
+      render: (v) => (
+        <Space direction="vertical" size={4}>
+          {v.isActive ? (
+            <FleetStatusChip status={v.status} />
+          ) : (
+            <Typography.Text type="secondary">{t('supply.inactive')}</Typography.Text>
+          )}
+          {isPendingVerification(v) && (
+            <StatusChip entity="partner_vehicle" status="pending_verification" />
+          )}
+        </Space>
+      ),
     },
     {
       key: 'loc',
@@ -140,13 +164,25 @@ export default function VehiclesTab() {
             label: t(`status.fleet_vehicle.${s.toLowerCase()}`),
           }))}
         />
+        <Select
+          allowClear
+          value={onlyPending ? 'pending' : undefined}
+          onChange={(v) => setOnlyPending(v === 'pending')}
+          placeholder={t('supply.vehicle.verification.filter')}
+          aria-label={t('supply.vehicle.verification.filter')}
+          style={{ width: 210, maxWidth: '100%' }}
+          options={[{ value: 'pending', label: t('status.partner_vehicle.pending_verification') }]}
+        />
       </Toolbar>
       <QueryState
         query={query}
-        isEmpty={(d) => d.data.length === 0}
+        isEmpty={(d) => shown(d.data).length === 0}
         empty={{
-          filtered: list.filtered,
-          onClearFilters: list.clear,
+          filtered: list.filtered || onlyPending,
+          onClearFilters: () => {
+            list.clear();
+            setOnlyPending(false);
+          },
           action: canCreate && !list.filtered && (
             <Button type="primary" onClick={() => setDrawer({ editing: null })}>
               {t('supply.vehicle.add')}
@@ -156,7 +192,7 @@ export default function VehiclesTab() {
       >
         {(d) => (
           <MasterTable
-            rows={d.data}
+            rows={shown(d.data)}
             total={d.meta.total}
             page={list.page}
             pageSize={list.pageSize}
@@ -166,9 +202,21 @@ export default function VehiclesTab() {
             actionsTitle={t('supply.field.actions')}
             actions={(v) =>
               canManage && (
-                <Button size="small" onClick={() => setDrawer({ editing: v })}>
-                  {t('supply.action.edit')}
-                </Button>
+                <Space wrap>
+                  {isPendingVerification(v) && (
+                    <Button
+                      size="small"
+                      type="primary"
+                      icon={<CheckCircleOutlined />}
+                      onClick={() => setConfirming(v)}
+                    >
+                      {t('supply.vehicle.verification.confirm')}
+                    </Button>
+                  )}
+                  <Button size="small" onClick={() => setDrawer({ editing: v })}>
+                    {t('supply.action.edit')}
+                  </Button>
+                </Space>
               )
             }
             renderCard={(v) => (
@@ -177,6 +225,9 @@ export default function VehiclesTab() {
                   <Typography.Text strong>{v.regNo}</Typography.Text>
                   <FleetStatusChip status={v.status} />
                 </Space>
+                {isPendingVerification(v) && (
+                  <StatusChip entity="partner_vehicle" status="pending_verification" />
+                )}
                 <Typography.Text type="secondary" style={{ overflowWrap: 'anywhere' }}>
                   {[v.vehicleType.name, owner(v)].join(' · ')}
                 </Typography.Text>
@@ -191,6 +242,23 @@ export default function VehiclesTab() {
           />
         )}
       </QueryState>
+      <ActionDialog
+        open={!!confirming}
+        title={t('supply.vehicle.verification.title', { reg: confirming?.regNo ?? '' })}
+        intro={t('supply.vehicle.verification.intro')}
+        okText={t('supply.vehicle.verification.confirm')}
+        schema={NO_FIELDS}
+        defaults={{}}
+        onClose={() => setConfirming(null)}
+        onConflict={() => setConfirming(null)}
+        onSubmit={async () => {
+          if (!confirming) return;
+          await verify.mutateAsync(confirming.id);
+          notify.success(t('supply.vehicle.verification.done', { reg: confirming.regNo }));
+        }}
+      >
+        {() => null}
+      </ActionDialog>
       <FormDrawer
         open={!!drawer}
         title={t(drawer?.editing ? 'supply.vehicle.edit' : 'supply.vehicle.add')}

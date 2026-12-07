@@ -10,6 +10,7 @@ import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/features/approvals/data/approvals_providers.dart';
 import 'package:atol_mobile/features/approvals/domain/approval_models.dart';
 import 'package:atol_mobile/features/approvals/presentation/approval_widgets.dart';
+import 'package:atol_mobile/features/quotes/presentation/quote_form_widgets.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_widgets.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -133,12 +134,40 @@ class _State extends ConsumerState<ApprovalDetailScreen> {
                       a.variancePct!.toStringAsFixed(1),
                     ),
                   ),
+                if (a.isChangeRequest)
+                  InfoRow(
+                    icon: Icons.tune,
+                    label: l.apr_change_what,
+                    value: changeKindLabel(l, a.subtype),
+                  ),
+                if (a.isChangeRequest && changeOpLabel(l, a.op) != null)
+                  InfoRow(
+                    icon: Icons.build_outlined,
+                    label: l.apr_change_operation,
+                    value: changeOpLabel(l, a.op)!,
+                  ),
                 if (a.note != null)
                   InfoRow(
                     icon: Icons.notes,
-                    label: l.apr_note_label,
+                    label: a.isChangeRequest
+                        ? l.apr_change_reason
+                        : l.apr_note_label,
                     value: a.note!,
                   ),
+                if (a.isChangeRequest) ...[
+                  const SizedBox(height: 8),
+                  Text(l.apr_change_diff_title, style: t.titleMedium),
+                  const SizedBox(height: 8),
+                  ChangeDiffView(changes: a.changes),
+                  if (a.stale != null)
+                    InlineNotice(
+                      text: a.stale == 'NO_CHANGE'
+                          ? l.apr_stale_no_change
+                          : l.apr_stale_other,
+                      icon: Icons.warning_amber_rounded,
+                      warning: true,
+                    ),
+                ],
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Semantics(
@@ -168,7 +197,7 @@ class _State extends ConsumerState<ApprovalDetailScreen> {
                   label: l.apr_approve,
                   icon: Icons.check_circle_outline,
                   loading: _busy,
-                  onPressed: () => _decide(approve: true),
+                  onPressed: a.canApprove ? () => _decide(approve: true) : null,
                 ),
                 const SizedBox(height: 12),
                 BigButton(

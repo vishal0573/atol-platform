@@ -30,6 +30,7 @@ class PartnerVehicle {
     required this.regNo,
     required this.vehicleType,
     this.blacklisted = false,
+    this.verified = true,
     this.state,
     this.availableFrom,
     this.pin,
@@ -43,6 +44,7 @@ class PartnerVehicle {
       regNo: asString(j['regNo']) ?? '',
       vehicleType: asString((j['vehicleType'] as Map?)?['name']) ?? '',
       blacklisted: j['blacklisted'] == true,
+      verified: j['verified'] != false,
       state: PartnerAvailabilityState.parse(a?['state']),
       availableFrom: asDate(a?['availableFrom']),
       pin: asString(a?['pin']),
@@ -56,6 +58,10 @@ class PartnerVehicle {
 
   /// Blocked by ATOL: it cannot be marked free.
   final bool blacklisted;
+
+  /// False while ATOL staff have not confirmed a vehicle the partner added:
+  /// it cannot be marked free or not available yet.
+  final bool verified;
 
   /// Null = the partner never said anything about this vehicle.
   final PartnerAvailabilityState? state;

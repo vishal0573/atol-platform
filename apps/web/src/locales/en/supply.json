@@ -160,6 +160,13 @@
       "avail": {
         "free": "Free from {{at}} at {{place}}",
         "not": "Not available"
+      },
+      "verification": {
+        "filter": "Verification",
+        "confirm": "Confirm vehicle",
+        "title": "Confirm vehicle {{reg}}",
+        "intro": "The partner added this vehicle. Confirm it only after you have checked it. It can be used for placements once confirmed.",
+        "done": "Vehicle {{reg}} confirmed."
       }
     },
     "driver": {

@@ -6,6 +6,8 @@ export const APPROVAL_PERMISSIONS = [
   'vendors.approve' as const,
   'blacklist.approve' as const,
   'quotes.approve_variance' as const,
+  // MD / Director / administrator: decide admin change requests, and see their own (G1, D-91)
+  'access.approvals' as const,
 ];
 
 /** Work group: approvals next to tasks. */

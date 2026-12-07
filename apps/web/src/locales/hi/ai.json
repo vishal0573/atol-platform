@@ -1,6 +1,8 @@
 {
   "ai": {
-    "nav": { "admin": "AI उपयोग और बजट" },
+    "nav": {
+      "admin": "AI उपयोग और बजट"
+    },
     "suggestion": {
       "label": "AI का सुझाव",
       "check": "इस्तेमाल से पहले जाँच लें।"
@@ -51,7 +53,11 @@
       "text_translate": "संदेशों का अनुवाद",
       "summary_daily": "रोज़ की ब्रीफिंग"
     },
-    "provider": { "gemini": "Gemini", "openai": "OpenAI", "grok": "Grok" },
+    "provider": {
+      "gemini": "Gemini",
+      "openai": "OpenAI",
+      "grok": "Grok"
+    },
     "admin": {
       "title": "AI उपयोग और बजट",
       "subtitle": "इस महीने AI पर कितना खर्च हुआ, महीने की सीमा और स्विच",
@@ -102,7 +108,8 @@
       "briefing_on": "हर सुबह ब्रीफिंग बनाएँ",
       "briefing_time": "इस समय तक तैयार (24 घंटे का समय)",
       "reason": "बदलाव का कारण (वैकल्पिक)",
-      "no_change": "कुछ बदला नहीं गया।"
+      "no_change": "कुछ बदला नहीं गया।",
+      "approval_notice": "MD या Director के रूप में आप ये सेटिंग सीधे सेव नहीं कर सकते। ये मंज़ूरी के लिए भेजी जाएंगी और मंज़ूर होने तक मौजूदा सेटिंग लागू रहेंगी।"
     }
   }
 }

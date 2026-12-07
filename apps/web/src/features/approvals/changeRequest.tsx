@@ -10,7 +10,27 @@ import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { useAuthStore } from '@/stores/authStore';
 
 export type ChangeKind =
-  'ROLE_PERMISSIONS' | 'ROLE_FIELD_GROUPS' | 'SETTING' | 'AI_SETTINGS' | 'FUNNEL_TARGETS';
+  | 'ROLE_PERMISSIONS'
+  | 'ROLE_FIELD_GROUPS'
+  | 'SETTING'
+  | 'AI_SETTINGS'
+  | 'FUNNEL_TARGETS'
+  | 'ORG_STRUCTURE'
+  | 'ORG_LEVELS'
+  | 'EMPLOYEES';
+
+/**
+ * Operations of the three org / employee kinds (payload `{ op, id?, body }`, body = the body of the direct route).
+ * ORG_STRUCTURE: ZONE_CREATE, ZONE_UPDATE, REGION_CREATE, REGION_UPDATE, BRANCH_CREATE, BRANCH_UPDATE,
+ * BRANCH_WORKING_HOURS, BRANCH_COVERAGE, HOLIDAY_CREATE, HOLIDAY_REMOVE (id, empty body).
+ * ORG_LEVELS: LEVEL_RENAME, VERTICAL_LEVELS, DESIGNATION_CREATE, DESIGNATION_UPDATE.
+ * EMPLOYEES: EMPLOYEE_CREATE, EMPLOYEE_UPDATE, EMPLOYEE_DEACTIVATE, EMPLOYEE_BRANCHES.
+ */
+export interface OpPayload {
+  op: string;
+  id?: string;
+  body: object;
+}
 
 /** An MD / Director sends administrative changes for approval instead of saving them (doc 03 "A" cells, G1). */
 export function useNeedsChangeApproval(): boolean {

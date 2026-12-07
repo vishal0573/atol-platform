@@ -34,6 +34,7 @@ import { SCORECARD_MENU_CHILDREN } from '@/features/scorecards/menu';
 import { ANALYSIS_MENU_CHILDREN } from '@/features/analysis/menu';
 import { DRILLDOWN_MENU_CHILDREN } from '@/features/drilldown/menu';
 import { SCHEDULE_MENU_CHILDREN } from '@/features/schedules/menu';
+import { SLA_MENU_CHILDREN } from '@/features/sla/menu';
 
 export interface MenuEntry {
   key: string;
@@ -144,6 +145,7 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'analytics.advanced',
       'reports.schedule',
       'feedback.view',
+      'tasks.sla_report',
     ],
     children: [
       ...REGISTER_MENU_CHILDREN,
@@ -152,6 +154,7 @@ export const MENU_ENTRIES: MenuEntry[] = [
       ...DRILLDOWN_MENU_CHILDREN,
       ...ANALYSIS_MENU_CHILDREN,
       ...SCHEDULE_MENU_CHILDREN,
+      ...SLA_MENU_CHILDREN,
       ...FINDER_MENU_CHILDREN,
       ...FEEDBACK_MENU_CHILDREN,
     ],

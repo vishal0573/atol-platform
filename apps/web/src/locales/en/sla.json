@@ -1,0 +1,49 @@
+{
+  "sla": {
+    "nav": "SLA report",
+    "title": "SLA breach report",
+    "intro": "Escalation levels that fired in the period, per branch and level, with the average delay. Time a task was paused is not counted.",
+    "level": "Level {{n}}",
+    "minutes": "{{n}} min",
+    "own_only": "You see only the tasks assigned to you or backed up by you.",
+    "period": "Period shown: {{from}} to {{to}}",
+    "filter": {
+      "period": "Period",
+      "zone": "Zone",
+      "all_zones": "All zones",
+      "branch": "Branch",
+      "all_branches": "All branches",
+      "level": "Escalation level",
+      "all_levels": "All levels"
+    },
+    "kpi": {
+      "count": "Breaches",
+      "branches": "Branches affected",
+      "worst_delay": "Longest average delay",
+      "worst_hint": "One branch and level",
+      "top_level": "Highest level reached"
+    },
+    "chart": {
+      "title": "Breaches per branch, by escalation level"
+    },
+    "table": {
+      "groups": "By branch and level",
+      "items": "Latest breaches"
+    },
+    "col": {
+      "branch": "Branch",
+      "level": "Level",
+      "count": "Breaches",
+      "avg_delay": "Average delay",
+      "paused": "Paused time",
+      "task": "Task",
+      "fired_at": "Fired at",
+      "reason": "Reason",
+      "delay": "Delay"
+    },
+    "empty": {
+      "title": "No breaches in this period",
+      "body": "No escalation level fired for these filters. Try a longer period."
+    }
+  }
+}

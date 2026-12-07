@@ -9,6 +9,7 @@ enum OutboxKind {
   taskEscalate,
   fleetStatus,
   vehicleAvailability,
+  vehicleAdd,
   waReply,
   enquiry,
   language,
@@ -40,6 +41,7 @@ OutboxKind outboxKindOf(String method, String path) {
   if (RegExp(r'^/vendor/vehicles/[^/]+/availability$').hasMatch(path)) {
     return OutboxKind.vehicleAvailability;
   }
+  if (path == '/vendor/vehicles' && m == 'POST') return OutboxKind.vehicleAdd;
   if (RegExp(r'^/wa/conversations/[^/]+/messages$').hasMatch(path)) {
     return OutboxKind.waReply;
   }

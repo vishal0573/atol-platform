@@ -11,6 +11,8 @@ export interface Me {
   mobile?: string | null;
   roles?: { code: string; name: string; dataScope: string }[];
   permissions: string[];
+  /** Holds a permission that decides at least one kind of approval (GET /me). */
+  canDecideApprovals?: boolean;
   /** Confidential field groups the user may see (client_rate, outstanding...). */
   fieldGroups?: string[];
   language?: Language;

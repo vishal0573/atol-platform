@@ -76,7 +76,8 @@
     },
     "partner_vehicle": {
       "free": "Free",
-      "not_available": "Not available"
+      "not_available": "Not available",
+      "pending_verification": "Pending verification"
     },
     "task": {
       "open": "Open (not acknowledged)",

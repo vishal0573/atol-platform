@@ -21,10 +21,18 @@ export function ExportButton({
   name,
   filters,
   disabled,
+  run: download,
+  formats = ['xlsx', 'csv'],
 }: {
-  name: RegisterName;
-  filters: Record<string, string>;
+  name?: RegisterName;
+  filters?: Record<string, string>;
   disabled?: boolean;
+  /** Another report's download (the SLA report); defaults to the register export. */
+  run?: (
+    format: 'xlsx' | 'csv',
+    onProgress: (pct: number | null) => void,
+  ) => Promise<{ rows: number | null; file: string }>;
+  formats?: ('xlsx' | 'csv')[];
 }) {
   const { t } = useTranslation();
   const online = useOnline();
@@ -32,9 +40,10 @@ export function ExportButton({
   const run = async (format: 'xlsx' | 'csv') => {
     setSt({ s: 'running', pct: null });
     try {
-      const r = await downloadRegister(name, filters, format, (pct) =>
-        setSt({ s: 'running', pct }),
-      );
+      const onProgress = (pct: number | null) => setSt({ s: 'running', pct });
+      const r = download
+        ? await download(format, onProgress)
+        : await downloadRegister(name as RegisterName, filters ?? {}, format, onProgress);
       setSt({ s: 'done', ...r });
     } catch (e) {
       setSt({ s: 'error', err: e as AppError, format });
@@ -47,10 +56,7 @@ export function ExportButton({
         disabled={disabled || running || !online}
         trigger={['click']}
         menu={{
-          items: [
-            { key: 'xlsx', label: t('registers.export.xlsx') },
-            { key: 'csv', label: t('registers.export.csv') },
-          ],
+          items: formats.map((f) => ({ key: f, label: t(`registers.export.${f}`) })),
           onClick: ({ key }) => void run(key as 'xlsx' | 'csv'),
         }}
       >

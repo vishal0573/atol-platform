@@ -61,6 +61,11 @@ abstract final class Routes {
   /// `PartnerVehicle` as `extra`.
   static const myVehicles = '/my-vehicles';
   static const vehicleAvailability = '/my-vehicles/availability';
+  static const addMyVehicle = '/my-vehicles/add';
+
+  /// Change history of one record (`entity` is the API name, e.g. `Task`).
+  static String recordHistory(String entity, String id) =>
+      '/history/$entity/$id';
 
   /// Team and management: tasks.
   static const tasks = '/tasks';

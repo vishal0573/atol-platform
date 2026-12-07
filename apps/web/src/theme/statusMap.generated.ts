@@ -264,6 +264,10 @@ export const STATUS_MAP = {
       colour: 'grey',
       icon: 'MinusCircleOutlined',
     },
+    pending_verification: {
+      colour: 'amber',
+      icon: 'ClockCircleOutlined',
+    },
   },
   task: {
     open: {

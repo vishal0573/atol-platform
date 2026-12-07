@@ -223,6 +223,7 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Fleet vehicle | `maintenance` | Under maintenance | मरम्मत में | Amber | `#E39B2D` | `#FFF1D6` | `ToolOutlined` | `build` |
 | Partner vehicle | `free` | Free | खाली है | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
 | Partner vehicle | `not_available` | Not available | खाली नहीं | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
+| Partner vehicle | `pending_verification` | Pending verification | ATOL की जाँच बाकी | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `hourglass_top` |
 | Task | `open` | Open (not acknowledged) | नया | Blue | `#0078B4` | `#E1F1FA` | `BellOutlined` | `notifications_active` |
 | Task | `acknowledged` | Acknowledged / in progress | देख लिया, काम चालू | Indigo | `#5B4BC4` | `#ECE9FB` | `SyncOutlined` | `autorenew` |
 | Task | `paused` | Paused | रुका हुआ | Grey | `#5B6B7F` | `#EEF2F6` | `PauseCircleOutlined` | `pause_circle` |

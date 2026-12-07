@@ -3,14 +3,13 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { api } from '@/api/axios';
 import { errorMessage } from '@/api/errorHandler';
 import { toAppError } from '@/api/problem';
-import { notify } from '@/app/notify';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { pickerDateFormat } from '@/lib/dates';
 import { orgKeys, type Employee } from './api';
 import { EmployeeSelect } from './ui';
+import { orgWrite, savedToast, useSubmitLabel } from './orgWrite';
 
 /** Mark an employee as exited and hand open work to another person (US-M01-11). */
 export function DeactivateButton({ employee }: { employee: Employee }) {
@@ -21,15 +20,17 @@ export function DeactivateButton({ employee }: { employee: Employee }) {
   const [exitedOn, setExitedOn] = useState<string>(dayjs().format('YYYY-MM-DD'));
   const [error, setError] = useState<string | null>(null);
   const save = useIdempotentMutation<{ reassignToEmployeeId?: string; exitedOn: string }>({
-    mutationFn: (v, config) => api.post(`/employees/${employee.id}/deactivate`, v, config),
+    mutationFn: (v, config) => orgWrite('post', `/employees/${employee.id}/deactivate`, v, config),
     invalidate: [orgKeys.all],
   });
+
+  const okLabel = useSubmitLabel(t('org.employee.deactivate'));
 
   const submit = async () => {
     setError(null);
     try {
       await save.mutateAsync({ ...(receiver ? { reassignToEmployeeId: receiver } : {}), exitedOn });
-      notify.success(t('org.toast.saved'));
+      savedToast(t('org.toast.saved'));
       setOpen(false);
       navigate('/admin/employees');
     } catch (e) {
@@ -47,7 +48,7 @@ export function DeactivateButton({ employee }: { employee: Employee }) {
         title={t('org.employee.deactivate_title', { name: employee.name })}
         onCancel={() => setOpen(false)}
         onOk={() => void submit()}
-        okText={t('org.employee.deactivate')}
+        okText={okLabel}
         okButtonProps={{ danger: true, loading: save.isPending }}
         cancelText={t('common.button.cancel')}
         destroyOnClose

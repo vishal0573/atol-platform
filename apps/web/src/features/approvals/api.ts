@@ -56,3 +56,25 @@ export const usePendingApprovals = (page: number, type?: ApprovalType) =>
         })
       ).data,
   });
+
+/** One row of `GET /approvals/mine`: my own request and what became of it. */
+export interface MyRequest {
+  id: string;
+  type: ApprovalType;
+  entityType: string;
+  entityId: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+  reason: string | null;
+  decisionNote: string | null;
+  requestedAt: string;
+  decidedAt: string | null;
+  /** Change requests: the record and the proposed change as sent. */
+  title: string | null;
+  detail: { kind: string; diff: { field: string; before?: unknown; after?: unknown }[] } | null;
+}
+
+export const useMyRequests = () =>
+  useQuery({
+    queryKey: [...approvalKeys.all, 'mine'],
+    queryFn: async () => ({ data: (await api.get<MyRequest[]>('/approvals/mine')).data }),
+  });

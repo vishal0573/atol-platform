@@ -188,6 +188,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_not_own_fleet;
     case 'LOADING_TIME_PASSED':
       return l.err_loading_time_passed;
+    case 'VEHICLE_NOT_VERIFIED':
+      return l.err_vehicle_not_verified;
     case 'QTY_EXCEEDS_REQUIRED':
       return l.err_qty_exceeds_required;
     case 'VENDOR_NOT_RECIPIENT':

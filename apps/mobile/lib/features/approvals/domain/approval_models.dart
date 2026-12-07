@@ -7,7 +7,8 @@ enum ApprovalType {
   blacklist('BLACKLIST'),
   blacklistLift('BLACKLIST_LIFT'),
   deadlineExtension('DEADLINE_EXTENSION'),
-  costlierSelection('COSTLIER_SELECTION');
+  costlierSelection('COSTLIER_SELECTION'),
+  changeRequest('CHANGE_REQUEST');
 
   const ApprovalType(this.code);
 
@@ -19,6 +20,26 @@ enum ApprovalType {
     }
     return null;
   }
+}
+
+/// One field of an administrative change request: what it is now and what it
+/// would become (either may be absent, for example a permission only added).
+@immutable
+class ChangeDiffLine {
+  const ChangeDiffLine({required this.field, this.before, this.after});
+
+  factory ChangeDiffLine.fromJson(Map<String, dynamic> j) => ChangeDiffLine(
+    field: asString(j['field']) ?? '-',
+    before: j['before'],
+    after: j['after'],
+  );
+
+  final String field;
+  final Object? before;
+  final Object? after;
+
+  bool get hasBefore => before != null;
+  bool get hasAfter => after != null;
 }
 
 /// One pending approval in my scope. The decision goes to [approvePath] or
@@ -39,6 +60,9 @@ class PendingApproval {
     this.reasonRequiredOnReject = true,
     this.variancePct,
     this.requestedDeadlineAt,
+    this.changes = const [],
+    this.stale,
+    this.op,
   });
 
   /// Null when the API sends a type this app does not know yet.
@@ -69,6 +93,13 @@ class PendingApproval {
           ? (detail!['variancePct'] as num).toDouble()
           : null,
       requestedDeadlineAt: asDate(detail?['requestedDeadlineAt'])?.toLocal(),
+      changes: [
+        if (detail?['diff'] is List)
+          for (final d in detail!['diff'] as List)
+            if (d is Map) ChangeDiffLine.fromJson(d.cast<String, dynamic>()),
+      ],
+      stale: asString(detail?['stale']),
+      op: asString(detail?['op']),
     );
   }
 
@@ -92,6 +123,21 @@ class PendingApproval {
 
   /// Deadline extension: the deadline that was asked for.
   final DateTime? requestedDeadlineAt;
+
+  /// Change request: the fields that would change, from the live comparison.
+  final List<ChangeDiffLine> changes;
+
+  /// Change request that can no longer be applied (`NO_CHANGE`, `UNKNOWN_KIND`
+  /// or the reason the check failed): it can only be rejected.
+  final String? stale;
+
+  /// Organisation and employee change requests: the operation (for example
+  /// `BRANCH_CREATE`). Absent when the server does not send it.
+  final String? op;
+
+  bool get isChangeRequest => type == ApprovalType.changeRequest;
+
+  bool get canApprove => stale == null;
 
   bool get isSuspension => subtype == 'SUSPENSION';
 

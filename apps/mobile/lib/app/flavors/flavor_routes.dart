@@ -12,12 +12,14 @@ import 'package:atol_mobile/features/email/presentation/email_list_screen.dart';
 import 'package:atol_mobile/features/email/presentation/email_thread_screen.dart';
 import 'package:atol_mobile/features/enquiries/presentation/enquiry_quick_post_screen.dart';
 import 'package:atol_mobile/features/fleet/domain/partner_vehicle.dart';
+import 'package:atol_mobile/features/fleet/presentation/add_my_vehicle_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/fleet_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/my_vehicles_screen.dart';
 import 'package:atol_mobile/features/fleet/presentation/vehicle_availability_screen.dart';
 import 'package:atol_mobile/features/geo/domain/map_points.dart';
 import 'package:atol_mobile/features/geo/presentation/map_screen.dart';
 import 'package:atol_mobile/features/geo/presentation/nearby_screen.dart';
+import 'package:atol_mobile/features/history/presentation/record_history_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/devices_screen.dart';
 import 'package:atol_mobile/features/quotes/presentation/assisted_quote_screen.dart';
 import 'package:atol_mobile/features/quotes/presentation/my_quotes_screen.dart';
@@ -55,6 +57,10 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     GoRoute(
       path: Routes.myVehicles,
       builder: (_, _) => const MyVehiclesScreen(),
+    ),
+    GoRoute(
+      path: Routes.addMyVehicle,
+      builder: (_, _) => const AddMyVehicleScreen(),
     ),
     GoRoute(
       path: Routes.vehicleAvailability,
@@ -183,6 +189,13 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     GoRoute(
       path: '/task/:id',
       builder: (_, s) => TaskDetailScreen(id: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/history/:entity/:id',
+      builder: (_, s) => RecordHistoryScreen(
+        entity: s.pathParameters['entity']!,
+        id: s.pathParameters['id']!,
+      ),
     ),
     GoRoute(path: Routes.emails, builder: (_, _) => const EmailListScreen()),
     GoRoute(

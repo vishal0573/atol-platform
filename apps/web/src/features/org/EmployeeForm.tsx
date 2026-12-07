@@ -1,11 +1,9 @@
 import { App, Input, Radio, Select } from 'antd';
 import { idValue, selectProps, textProps } from './fields';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api/axios';
 import { AppError, isAppError } from '@/api/problem';
-import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import {
@@ -20,6 +18,7 @@ import {
 import { formatPhone, withFieldErrors } from './formUtils';
 import { employeeSchema, type EmployeeValues } from './schemas';
 import { CancelButton, EmployeeSelect, toOptions } from './ui';
+import { orgWrite, savedToast, ChangeNotice, useSubmitLabel } from './orgWrite';
 
 const SCOPES = ['COMPANY', 'ZONE', 'REGION', 'BRANCH'] as const;
 
@@ -27,10 +26,13 @@ const SCOPES = ['COMPANY', 'ZONE', 'REGION', 'BRANCH'] as const;
 export function EmployeeForm({
   item,
   onSaved,
+  onSent,
   onCancel,
 }: {
   item?: Employee;
   onSaved: (e: Employee) => void;
+  /** A change request for a new employee was sent (MD / Director): nothing was created, close the form. */
+  onSent?: () => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
@@ -70,13 +72,15 @@ export function EmployeeForm({
     [designations.data],
   );
 
+  const sentRef = useRef(false);
   const save = useIdempotentMutation<EmployeeValues & { confirmWarnings?: boolean }, Employee>({
     mutationFn: async ({ confirmWarnings, ...v }, config) => {
       const national = parsePhoneNumberFromString(v.mobile, 'IN')?.nationalNumber ?? v.mobile;
       const scopeId = v.scopeType === 'COMPANY' ? null : (v.scopeId ?? null);
       const warn = confirmWarnings ? { confirmWarnings: true } : {};
       if (item) {
-        const { data } = await api.patch<Employee>(
+        const { data } = await orgWrite<Employee>(
+          'patch',
           `/employees/${item.id}`,
           {
             name: v.name,
@@ -96,7 +100,9 @@ export function EmployeeForm({
         );
         return data;
       }
-      const { data } = await api.post<Employee>(
+      sentRef.current = false;
+      const { data, sent } = await orgWrite<Employee>(
+        'post',
         '/employees',
         {
           ...(v.code ? { code: v.code } : {}),
@@ -115,6 +121,7 @@ export function EmployeeForm({
         },
         config,
       );
+      sentRef.current = !!sent;
       return data;
     },
     invalidate: [orgKeys.all],
@@ -136,7 +143,7 @@ export function EmployeeForm({
     <Form<EmployeeValues>
       name="employee"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         let saved: Employee;
@@ -157,10 +164,15 @@ export function EmployeeForm({
             saved = await save.mutateAsync({ ...v, confirmWarnings: true });
           } else throw e;
         }
-        notify.success(t('org.toast.saved'));
-        onSaved(saved);
+        savedToast(t('org.toast.saved'));
+        if (saved) onSaved(saved);
+        else if (sentRef.current) {
+          form.reset();
+          onSent?.();
+        }
       })}
     >
+      <ChangeNotice />
       <FormField<EmployeeValues> name="name" label={t('org.field.name')} />
       <FormField<EmployeeValues>
         name="mobile"

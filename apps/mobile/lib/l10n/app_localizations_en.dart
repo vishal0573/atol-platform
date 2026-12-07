@@ -748,7 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avail_empty_body =>
-      'Vehicles added for you by ATOL show here. To add a vehicle, call ATOL traffic.';
+      'Tap Add a vehicle to add your first one. ATOL can then offer you loads.';
 
   @override
   String get avail_none => 'You have not told ATOL about this vehicle yet.';
@@ -3013,4 +3013,210 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get enq_copy_offline_note =>
       'No connection: copied from this phone. Rates and other limits are checked when you send.';
+
+  @override
+  String get avail_add => 'Add a vehicle';
+
+  @override
+  String get addv_title => 'Add a vehicle';
+
+  @override
+  String get addv_type_label => 'Type of vehicle';
+
+  @override
+  String get addv_type_required => 'Choose the type of vehicle';
+
+  @override
+  String get addv_checked_note =>
+      'ATOL checks a new vehicle number. You can use the vehicle after that.';
+
+  @override
+  String get addv_save => 'Save vehicle';
+
+  @override
+  String get addv_saved => 'Vehicle added. ATOL will check the number.';
+
+  @override
+  String get outbox_kind_vehicle_add => 'New vehicle';
+
+  @override
+  String get apr_type_change => 'Change request';
+
+  @override
+  String get apr_kind_role_permissions => 'Role permissions';
+
+  @override
+  String get apr_kind_role_field_groups => 'Role data access';
+
+  @override
+  String get apr_kind_setting => 'Setting';
+
+  @override
+  String get apr_kind_ai => 'AI settings';
+
+  @override
+  String get apr_kind_targets => 'Funnel targets';
+
+  @override
+  String get apr_change_what => 'What is changing';
+
+  @override
+  String get apr_change_reason => 'Reason given';
+
+  @override
+  String get apr_change_diff_title => 'What will change';
+
+  @override
+  String get apr_diff_now => 'Now';
+
+  @override
+  String get apr_diff_new => 'Will become';
+
+  @override
+  String get apr_diff_added => 'Will be added';
+
+  @override
+  String get apr_diff_removed => 'Will be removed';
+
+  @override
+  String get apr_value_empty => 'empty';
+
+  @override
+  String get apr_value_yes => 'Yes';
+
+  @override
+  String get apr_value_no => 'No';
+
+  @override
+  String get apr_stale_no_change =>
+      'This change is already in place. Nothing is left to approve. You can reject it to close it.';
+
+  @override
+  String get apr_stale_other =>
+      'This change can no longer be applied. You can only reject it.';
+
+  @override
+  String get hist_button => 'See change history';
+
+  @override
+  String get hist_title => 'Change history';
+
+  @override
+  String get hist_empty_title => 'No changes recorded';
+
+  @override
+  String get hist_empty_body => 'Changes to this record will show here.';
+
+  @override
+  String get hist_more => 'Show older changes';
+
+  @override
+  String get hist_action_create => 'Created';
+
+  @override
+  String get hist_action_update => 'Changed';
+
+  @override
+  String get hist_action_delete => 'Removed';
+
+  @override
+  String get hist_action_other => 'Updated';
+
+  @override
+  String hist_by(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String hist_from_to(String before, String after) {
+    return '$before to $after';
+  }
+
+  @override
+  String hist_set_to(String after) {
+    return 'set to $after';
+  }
+
+  @override
+  String get hist_action_approve => 'Approved';
+
+  @override
+  String get hist_action_reject => 'Rejected';
+
+  @override
+  String get avail_pending_note =>
+      'ATOL will confirm this vehicle first. After that you can tell when it is free.';
+
+  @override
+  String get err_vehicle_not_verified =>
+      'This vehicle is waiting for ATOL to confirm it';
+
+  @override
+  String get apr_kind_org_structure => 'Organisation structure';
+
+  @override
+  String get apr_kind_org_levels => 'Levels and designations';
+
+  @override
+  String get apr_kind_employees => 'Employees';
+
+  @override
+  String get apr_change_operation => 'Operation';
+
+  @override
+  String get apr_change_new_only => 'Will be set to';
+
+  @override
+  String get apr_op_zone_create => 'Add a zone';
+
+  @override
+  String get apr_op_zone_update => 'Change a zone';
+
+  @override
+  String get apr_op_region_create => 'Add a region';
+
+  @override
+  String get apr_op_region_update => 'Change a region';
+
+  @override
+  String get apr_op_branch_create => 'Add a branch';
+
+  @override
+  String get apr_op_branch_update => 'Change a branch';
+
+  @override
+  String get apr_op_branch_working_hours => 'Change branch working hours';
+
+  @override
+  String get apr_op_branch_coverage => 'Change branch coverage';
+
+  @override
+  String get apr_op_holiday_create => 'Add a holiday';
+
+  @override
+  String get apr_op_holiday_remove => 'Remove a holiday';
+
+  @override
+  String get apr_op_level_rename => 'Rename a level';
+
+  @override
+  String get apr_op_vertical_levels => 'Change the levels of a vertical';
+
+  @override
+  String get apr_op_designation_create => 'Add a designation';
+
+  @override
+  String get apr_op_designation_update => 'Change a designation';
+
+  @override
+  String get apr_op_employee_create => 'Add an employee';
+
+  @override
+  String get apr_op_employee_update => 'Change an employee';
+
+  @override
+  String get apr_op_employee_deactivate => 'Deactivate an employee';
+
+  @override
+  String get apr_op_employee_branches => 'Change the branches of an employee';
 }

@@ -7,6 +7,7 @@ import { BlacklistModule } from '../blacklist/blacklist.module';
 import { SupplyModule } from '../supply/supply.module';
 import { AccessAdminModule } from '../access/access-admin.module';
 import { ConfigAdminModule } from '../config/config-admin.module';
+import { OrgModule } from '../org/org.module';
 import { ApprovalsController } from './approvals.controller';
 import { ApprovalsService } from './approvals.service';
 import {
@@ -17,6 +18,7 @@ import {
   RolePermissionsKind,
   SettingChangeKind,
 } from './change-requests/change-kinds';
+import { EmployeesKind, OrgLevelsKind, OrgStructureKind } from './change-requests/change-kinds-org';
 import { ChangeRequestsController } from './change-requests/change-requests.controller';
 import { ChangeRequestService } from './change-requests/change-requests.service';
 
@@ -31,6 +33,7 @@ import { ChangeRequestService } from './change-requests/change-requests.service'
     QuotesModule,
     AccessAdminModule,
     ConfigAdminModule,
+    OrgModule,
   ],
   controllers: [ApprovalsController, ChangeRequestsController],
   providers: [
@@ -41,6 +44,9 @@ import { ChangeRequestService } from './change-requests/change-requests.service'
     SettingChangeKind,
     AiSettingsKind,
     FunnelTargetsKind,
+    OrgStructureKind,
+    OrgLevelsKind,
+    EmployeesKind,
     // One registration per kind of administrative change; add the next kind here (G1)
     {
       provide: CHANGE_KINDS,
@@ -51,6 +57,9 @@ import { ChangeRequestService } from './change-requests/change-requests.service'
         SettingChangeKind,
         AiSettingsKind,
         FunnelTargetsKind,
+        OrgStructureKind,
+        OrgLevelsKind,
+        EmployeesKind,
       ],
     },
   ],

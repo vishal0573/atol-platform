@@ -117,6 +117,7 @@ export class MatchingService {
         isOwnFleet: true,
         isActive: true,
         deletedAt: null,
+        verifiedAt: { not: null },
         vehicleTypeId: input.vehicleTypeId,
         OR: [
           { homeBranchId: input.branchId },

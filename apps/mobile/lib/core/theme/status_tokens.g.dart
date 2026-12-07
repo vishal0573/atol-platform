@@ -366,6 +366,12 @@ const Map<String, StatusToken> statusTokens = {
     color: StatusColor.grey,
     icon: Icons.remove_circle_outline,
   ),
+  'partner_vehicle.pending_verification': StatusToken(
+    en: 'Pending verification',
+    hi: 'ATOL की जाँच बाकी',
+    color: StatusColor.amber,
+    icon: Icons.hourglass_top,
+  ),
   'task.open': StatusToken(
     en: 'Open (not acknowledged)',
     hi: 'नया',

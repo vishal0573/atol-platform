@@ -19,10 +19,8 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api } from '@/api/axios';
 import { errorMessage } from '@/api/errorHandler';
 import { toAppError } from '@/api/problem';
-import { notify } from '@/app/notify';
 import { FormDrawer } from '@/components/FormDrawer';
 import { QueryState } from '@/components/QueryState';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
@@ -40,6 +38,7 @@ import { formatPhone } from './formUtils';
 import { LocationSelect } from './LocationSelect';
 import { BranchForm } from './StructureForms';
 import { ActiveChip, VacantTag } from './ui';
+import { orgWrite, savedToast, useSubmitLabel, OrgChangeHost } from './orgWrite';
 
 /** Monday first (week starts Monday, design 04 s2.2); the API uses 0 = Sunday. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -138,6 +137,7 @@ export default function BranchDetailPage() {
           </Flex>
         )}
       </QueryState>
+      <OrgChangeHost />
     </PageContainer>
   );
 }
@@ -185,9 +185,11 @@ function HoursEditor({
   );
   const [error, setError] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  const saveLabel = useSubmitLabel(t('common.button.save'));
   const save = useIdempotentMutation<WorkingDay[]>({
     mutationFn: (v, config) =>
-      api.put(
+      orgWrite(
+        'put',
         `/branches/${branchId}/working-hours`,
         {
           days: v.map((d) =>
@@ -212,7 +214,7 @@ function HoursEditor({
     if (days.some(invalid)) return;
     try {
       await save.mutateAsync(days);
-      notify.success(t('org.toast.saved'));
+      savedToast(t('org.toast.saved'));
       setShowErrors(false);
     } catch (e) {
       setError(errorMessage(toAppError(e)));
@@ -269,7 +271,7 @@ function HoursEditor({
       {canManage && (
         <div>
           <Button type="primary" onClick={() => void onSave()} loading={save.isPending}>
-            {t('common.button.save')}
+            {saveLabel}
           </Button>
         </div>
       )}
@@ -312,9 +314,11 @@ function CoverageEditor({
   const [pickLabel, setPickLabel] = useState<string>('');
   const [role, setRole] = useState<CoverageRole>('SERVICE');
   const [error, setError] = useState<string | null>(null);
+  const saveLabel = useSubmitLabel(t('common.button.save'));
   const save = useIdempotentMutation<CoverageRow[]>({
     mutationFn: (v, config) =>
-      api.put(
+      orgWrite(
+        'put',
         `/branches/${branchId}/coverage`,
         { items: v.map((i) => ({ locationId: i.locationId, role: i.role })) },
         config,
@@ -337,7 +341,7 @@ function CoverageEditor({
     setError(null);
     try {
       await save.mutateAsync(items);
-      notify.success(t('org.toast.saved'));
+      savedToast(t('org.toast.saved'));
     } catch (e) {
       setError(errorMessage(toAppError(e)));
     }
@@ -417,7 +421,7 @@ function CoverageEditor({
             loading={save.isPending}
             onClick={() => void onSave()}
           >
-            {t('common.button.save')}
+            {saveLabel}
           </Button>
         </div>
       )}

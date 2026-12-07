@@ -5,7 +5,8 @@ import { Trim } from '../../../common/validation/decorators';
 export class SubmitChangeRequestDto {
   @ApiProperty({
     example: 'ROLE_PERMISSIONS',
-    description: 'ROLE_PERMISSIONS | ROLE_FIELD_GROUPS | SETTING | AI_SETTINGS | FUNNEL_TARGETS',
+    description:
+      'ROLE_PERMISSIONS | ROLE_FIELD_GROUPS | SETTING | AI_SETTINGS | FUNNEL_TARGETS | ORG_STRUCTURE | ORG_LEVELS | EMPLOYEES (the last three: payload { op, id?, body })',
   })
   @IsString()
   @MaxLength(40)

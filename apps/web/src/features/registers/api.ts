@@ -77,7 +77,7 @@ export const useRegister = (
   });
 
 /** Problem body of a failed blob download (the server answers JSON even when we asked for a file). */
-async function readProblem(e: unknown): Promise<AppError> {
+export async function readProblem(e: unknown): Promise<AppError> {
   if (e instanceof AxiosError && e.response?.data instanceof Blob) {
     try {
       e.response.data = JSON.parse(await e.response.data.text());

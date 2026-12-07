@@ -4,9 +4,7 @@ import { Button, Input, Popconfirm, Select, Space, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '@/api/axios';
 import { handleApiError } from '@/api/errorHandler';
-import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { FormDrawer } from '@/components/FormDrawer';
 import { usePermission } from '@/hooks/usePermission';
@@ -24,6 +22,7 @@ import {
 } from './api';
 import { BranchForm, RegionForm, ZoneForm } from './StructureForms';
 import { ActiveChip, VacantTag, toOptions } from './ui';
+import { orgWrite, savedToast, OrgChangeHost } from './orgWrite';
 
 type TabKey = 'zones' | 'regions' | 'branches';
 const TABS: TabKey[] = ['zones', 'regions', 'branches'];
@@ -45,6 +44,7 @@ export default function OrgStructurePage() {
       {tab === 'zones' && <ZonesTab />}
       {tab === 'regions' && <RegionsTab />}
       {tab === 'branches' && <BranchesTab />}
+      <OrgChangeHost />
     </PageContainer>
   );
 }
@@ -52,9 +52,10 @@ export default function OrgStructurePage() {
 function useActiveToggle(path: string) {
   const { t } = useTranslation();
   return useIdempotentMutation<{ id: string; isActive: boolean }>({
-    mutationFn: (v, config) => api.patch(`${path}/${v.id}`, { isActive: v.isActive }, config),
+    mutationFn: (v, config) =>
+      orgWrite('patch', `${path}/${v.id}`, { isActive: v.isActive }, config),
     invalidate: [orgKeys.all],
-    onSuccess: () => notify.success(t('org.toast.saved')),
+    onSuccess: () => savedToast(t('org.toast.saved')),
   });
 }
 

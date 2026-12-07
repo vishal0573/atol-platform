@@ -56,6 +56,12 @@ const DECIDABLE: ApprovalType[] = ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION', '
  * Deadline-extension and costlier-selection requests are ApprovalRequest rows raised by the enquiry / placement /
  * quote services; they are decided through `POST /approvals/:id/approve|reject` (rank, self and scope rules here).
  */
+/** The operation of an org / employee change request (`ZONE_CREATE`, ...), so the inbox can name it. */
+function opOf(data: unknown): { op?: string } {
+  const op = (data as { op?: unknown } | null | undefined)?.op;
+  return typeof op === 'string' ? { op } : {};
+}
+
 @Injectable()
 export class ApprovalsService {
   constructor(
@@ -209,7 +215,12 @@ export class ApprovalsService {
         approvePath: `/approvals/${r.id}/approve`,
         rejectPath: `/approvals/${r.id}/reject`,
         reasonRequiredOnReject: true,
-        detail: { kind: d.kind, diff: d.diff, ...(d.stale ? { stale: d.stale } : {}) },
+        detail: {
+          kind: d.kind,
+          ...opOf(this.changes.payloadOf(r)?.data),
+          diff: d.diff,
+          ...(d.stale ? { stale: d.stale } : {}),
+        },
       });
     }
     return out;
@@ -342,17 +353,23 @@ export class ApprovalsService {
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
-    return rows.map((r) => ({
-      id: r.id,
-      type: r.type,
-      entityType: r.entityType,
-      entityId: r.entityId,
-      status: r.status,
-      reason: r.reason,
-      decisionNote: r.decisionNote,
-      requestedAt: r.createdAt.toISOString(),
-      decidedAt: r.decidedAt?.toISOString() ?? null,
-    }));
+    return rows.map((r) => {
+      const change = r.type === 'CHANGE_REQUEST' ? this.changes.payloadOf(r) : null;
+      return {
+        id: r.id,
+        type: r.type,
+        // a change request names the record and shows what was proposed (diff at the time it was sent)
+        title: change?.label ?? null,
+        detail: change ? { kind: change.kind, ...opOf(change.data), diff: change.diff } : null,
+        entityType: r.entityType,
+        entityId: r.entityId,
+        status: r.status,
+        reason: r.reason,
+        decisionNote: r.decisionNote,
+        requestedAt: r.createdAt.toISOString(),
+        decidedAt: r.decidedAt?.toISOString() ?? null,
+      };
+    });
   }
 
   private async vendorItems(user: AuthUser): Promise<PendingApproval[]> {

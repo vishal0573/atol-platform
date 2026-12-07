@@ -1,0 +1,21 @@
+{
+  "export": {
+    "sheet": {
+      "summary": "SLA by branch and level",
+      "breaches": "Latest breaches"
+    },
+    "col": {
+      "branch": "Branch",
+      "level": "Escalation level",
+      "count": "Breaches",
+      "avg_delay": "Average delay (min)",
+      "paused": "Paused time (min)",
+      "fired_at": "Fired at",
+      "reason": "Reason",
+      "task_type": "Task type",
+      "delay": "Delay (min)"
+    },
+    "period": "Period",
+    "scope_own": "Own tasks only"
+  }
+}

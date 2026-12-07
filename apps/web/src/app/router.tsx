@@ -32,6 +32,7 @@ import { scorecardRoutes } from '@/features/scorecards/routes';
 import { analysisRoutes } from '@/features/analysis/routes';
 import { drilldownRoutes } from '@/features/drilldown/routes';
 import { scheduleRoutes } from '@/features/schedules/routes';
+import { slaRoutes } from '@/features/sla/routes';
 import { announcementRoutes } from '@/features/announcements/routes';
 import { helpRoutes } from '@/features/help/routes';
 import { documentRoutes } from '@/features/documents/routes';
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
       ...analysisRoutes,
       ...drilldownRoutes,
       ...scheduleRoutes,
+      ...slaRoutes,
       ...finderRoutes,
       ...placementRoutes,
       ...quoteRoutes,

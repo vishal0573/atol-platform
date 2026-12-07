@@ -119,6 +119,8 @@ export class ChangeRequestService {
     const p = this.payloadOf(r);
     if (!p) throw new AppException('INVALID_STATE_TRANSITION', { entity: 'ApprovalRequest' });
     const kind = this.kindOf(p.kind);
+    // the approver applies it, so they must hold the kind's permission themselves (admin, MD and Director do)
+    if (!approver.permissions.has(kind.permission)) throw new AppException('APPROVER_NOT_ELIGIBLE');
     await kind.validate(approver, p.data);
     await this.claim(r.id, approverEmployeeId);
     try {

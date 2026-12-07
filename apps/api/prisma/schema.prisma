@@ -1534,6 +1534,9 @@ model Vehicle {
   currentLocationId    String?               @map("current_location_id") @db.Uuid
   status               FleetStatus           @default(AVAILABLE)
   rcExpiry             DateTime?             @map("rc_expiry") @db.Date
+  /// Set when ATOL staff confirm the vehicle. Staff-created and imported vehicles are verified on creation (default now()); a vehicle a partner adds is created with NULL until staff verify it (D-93).
+  verifiedAt           DateTime?             @default(now()) @map("verified_at") @db.Timestamptz(3)
+  verifiedById         String?               @map("verified_by_id") @db.Uuid
   createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy            String?               @map("created_by") @db.Uuid

@@ -13,6 +13,7 @@ import { useEmployee, type Employee } from './api';
 import { BranchesPanel } from './EmployeeBranchesPanel';
 import { DelegationsPanel } from './DelegationsPanel';
 import { DeactivateButton } from './DeactivateEmployee';
+import { OrgChangeHost } from './orgWrite';
 import { EmployeeForm } from './EmployeeForm';
 
 /** Employee detail / create form (ATOL-204): details, branches (many-to-many) and leave delegates. */
@@ -37,9 +38,11 @@ export default function EmployeePage() {
         <Card style={{ maxWidth: 720 }}>
           <EmployeeForm
             onSaved={(e) => navigate(`/admin/employees/${e.id}`, { replace: true })}
+            onSent={() => navigate('/admin/employees')}
             onCancel={() => navigate('/admin/employees')}
           />
         </Card>
+        <OrgChangeHost />
       </PageContainer>
     );
   }
@@ -99,6 +102,7 @@ export default function EmployeePage() {
               },
             ]}
           />
+          <OrgChangeHost />
         </PageContainer>
       )}
     </QueryState>

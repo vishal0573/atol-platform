@@ -125,6 +125,9 @@ export const CHANGE_APPROVAL_CODES: readonly PermissionCode[] = [
   'config.manage',
   'config.ai',
   'analytics.config',
+  'org.manage',
+  'org.levels',
+  'employees.manage',
 ];
 
 /** A user whose roles include MD or Director and not the administrator sends admin changes for approval. */

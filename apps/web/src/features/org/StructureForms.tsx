@@ -1,8 +1,6 @@
 import { Input, Select } from 'antd';
 import { idValue, selectProps, textProps } from './fields';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api/axios';
-import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { orgKeys, useRegions, useZones, type Branch, type Region, type Zone } from './api';
@@ -17,6 +15,7 @@ import {
   type ZoneValues,
 } from './schemas';
 import { CancelButton, EmployeeSelect, toOptions } from './ui';
+import { orgWrite, savedToast, ChangeNotice, useSubmitLabel } from './orgWrite';
 
 const compact = <T extends Record<string, unknown>>(o: T): Partial<T> =>
   Object.fromEntries(
@@ -39,12 +38,14 @@ export function ZoneForm({ item, onDone, onCancel }: FormProps<Zone>) {
   const save = useIdempotentMutation<ZoneValues>({
     mutationFn: async (v, config) =>
       item
-        ? api.patch(
+        ? orgWrite(
+            'patch',
             `/zones/${item.id}`,
             { name: v.name, headEmployeeId: v.headEmployeeId ?? null },
             config,
           )
-        : api.post(
+        : orgWrite(
+            'post',
             '/zones',
             compact({ ...v, headEmployeeId: v.headEmployeeId ?? undefined }),
             config,
@@ -55,14 +56,15 @@ export function ZoneForm({ item, onDone, onCancel }: FormProps<Zone>) {
     <Form<ZoneValues>
       name="zone"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         await save.mutateAsync(v);
-        notify.success(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'));
         onDone();
       })}
     >
+      <ChangeNotice />
       <FormField<ZoneValues>
         name="code"
         label={t('org.field.code')}
@@ -109,12 +111,14 @@ export function RegionForm({ item, onDone, onCancel }: FormProps<Region>) {
   const save = useIdempotentMutation<RegionValues>({
     mutationFn: async (v, config) =>
       item
-        ? api.patch(
+        ? orgWrite(
+            'patch',
             `/regions/${item.id}`,
             { name: v.name, zoneId: v.zoneId, managerEmployeeId: v.managerEmployeeId ?? null },
             config,
           )
-        : api.post(
+        : orgWrite(
+            'post',
             '/regions',
             compact({ ...v, managerEmployeeId: v.managerEmployeeId ?? undefined }),
             config,
@@ -125,14 +129,15 @@ export function RegionForm({ item, onDone, onCancel }: FormProps<Region>) {
     <Form<RegionValues>
       name="region"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         await save.mutateAsync(v);
-        notify.success(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'));
         onDone();
       })}
     >
+      <ChangeNotice />
       <FormField<RegionValues>
         name="code"
         label={t('org.field.code')}
@@ -206,8 +211,9 @@ export function BranchForm({ item, onDone, onCancel }: FormProps<Branch>) {
         managerEmployeeId: v.managerEmployeeId ?? null,
       };
       return item
-        ? api.patch(`/branches/${item.id}`, body, config)
-        : api.post(
+        ? orgWrite('patch', `/branches/${item.id}`, body, config)
+        : orgWrite(
+            'post',
             '/branches',
             compact({
               ...body,
@@ -225,14 +231,15 @@ export function BranchForm({ item, onDone, onCancel }: FormProps<Branch>) {
     <Form<BranchValues>
       name="branch"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         await save.mutateAsync(v);
-        notify.success(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'));
         onDone();
       })}
     >
+      <ChangeNotice />
       <FormField<BranchValues>
         name="code"
         label={t('org.field.code')}

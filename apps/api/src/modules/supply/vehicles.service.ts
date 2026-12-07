@@ -100,7 +100,7 @@ export class VehiclesService {
     return { ...v, blacklisted: await this.blacklist.isVehicleBlocked(id) };
   }
 
-  private async assertVehicleType(id: string): Promise<void> {
+  async assertVehicleType(id: string): Promise<void> {
     const t = await this.prisma.vehicleType.findUnique({
       where: { id },
       select: { isActive: true },
@@ -175,6 +175,17 @@ export class VehiclesService {
       },
     });
     return this.get(row.id, user);
+  }
+
+  /** Staff confirm a partner-added vehicle. Already verified: nothing changes and nothing is audited. */
+  async verify(id: string, user: AuthUser) {
+    const v = await this.visible(id, user);
+    if (!v.verifiedAt)
+      await this.prisma.audited.vehicle.update({
+        where: { id },
+        data: { verifiedAt: new Date(), verifiedById: user.id },
+      });
+    return this.get(id, user);
   }
 
   private async assertLocation(id: string, field: string): Promise<void> {

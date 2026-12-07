@@ -62,6 +62,9 @@ export interface VendorLinkRef {
   type: VendorType;
   status: VendorStatus;
   blacklisted?: boolean;
+  /** Staff confirmation of a partner-added vehicle; null = still pending (undefined on older servers). */
+  verifiedAt?: string | null;
+  verifiedById?: string | null;
 }
 
 export interface VendorDetail extends VendorSummary {
@@ -114,6 +117,9 @@ export interface VehicleRow {
     placeName: string | null;
     updatedAt: string;
   } | null;
+  /** Staff confirmation of a partner-added vehicle; null = still pending (undefined on older servers). */
+  verifiedAt?: string | null;
+  verifiedById?: string | null;
   blacklisted?: boolean;
 }
 

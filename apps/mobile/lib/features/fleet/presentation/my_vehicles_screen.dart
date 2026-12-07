@@ -71,6 +71,11 @@ class _MyVehiclesScreenState extends ConsumerState<MyVehiclesScreen> {
     final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
     return Scaffold(
       appBar: AtolAppBar(title: l.avail_title),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(Routes.addMyVehicle),
+        icon: const Icon(Icons.add),
+        label: Text(l.avail_add),
+      ),
       body: Column(
         children: [
           const OfflineBanner(),
@@ -108,6 +113,7 @@ class _MyVehiclesScreenState extends ConsumerState<MyVehiclesScreen> {
                   updatedAt: cached.updatedAt,
                   unsent: unsent,
                   busy: _busy,
+                  onAdd: () => context.push(Routes.addMyVehicle),
                   onFree: (v) =>
                       context.push(Routes.vehicleAvailability, extra: v),
                   onNotAvailable: _notAvailable,
@@ -140,6 +146,53 @@ class _MyVehiclesScreenState extends ConsumerState<MyVehiclesScreen> {
   return (free: free, failed: e.status == OutboxStatus.failed);
 }
 
+/// A vehicle added on this phone that has not reached the server yet.
+typedef QueuedAdd = ({String regNo, bool failed});
+
+/// Adds waiting in the outbox, oldest first (shown as "Not sent").
+List<QueuedAdd> queuedAdds(List<OutboxEntry> unsent) {
+  final out = <QueuedAdd>[];
+  for (final e in unsent) {
+    if (e.method.toUpperCase() != 'POST' ||
+        e.path != PartnerVehiclesRepository.addPath) {
+      continue;
+    }
+    try {
+      final reg = (jsonDecode(e.body ?? '{}') as Map)['regNo'];
+      if (reg is String) {
+        out.add((regNo: reg, failed: e.status == OutboxStatus.failed));
+      }
+    } on Object {
+      // Unreadable body: the Unsent screen still lists the entry.
+    }
+  }
+  return out;
+}
+
+class _QueuedAddCard extends StatelessWidget {
+  const _QueuedAddCard({required this.add});
+
+  final QueuedAdd add;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(add.regNo, style: t.titleLarge),
+            const SizedBox(height: 12),
+            NotSentChip(failed: add.failed),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// List body (also pumped directly in tests).
 class MyVehiclesList extends StatelessWidget {
   const MyVehiclesList({
@@ -147,6 +200,7 @@ class MyVehiclesList extends StatelessWidget {
     required this.unsent,
     required this.onFree,
     required this.onNotAvailable,
+    this.onAdd,
     this.fromCache = false,
     this.updatedAt,
     this.busy = const {},
@@ -161,10 +215,14 @@ class MyVehiclesList extends StatelessWidget {
   final void Function(PartnerVehicle) onFree;
   final void Function(PartnerVehicle) onNotAvailable;
 
+  /// Opens "Add a vehicle"; shown in the empty state.
+  final VoidCallback? onAdd;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    if (vehicles.isEmpty) {
+    final adds = queuedAdds(unsent);
+    if (vehicles.isEmpty && adds.isEmpty) {
       return LayoutBuilder(
         builder: (context, c) => SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -174,6 +232,8 @@ class MyVehiclesList extends StatelessWidget {
               title: l.avail_empty_title,
               body: l.avail_empty_body,
               icon: Icons.local_shipping_outlined,
+              actionLabel: onAdd == null ? null : l.avail_add,
+              onAction: onAdd,
             ),
           ),
         ),
@@ -181,9 +241,14 @@ class MyVehiclesList extends StatelessWidget {
     }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
         if (fromCache) LastUpdatedNote(updatedAt: updatedAt),
+        for (final a in adds)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: _QueuedAddCard(add: a),
+          ),
         for (final v in vehicles)
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -249,12 +314,27 @@ class _VehicleCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (shown != null)
+                if (!v.verified)
+                  const StatusChip(
+                    entity: 'partner_vehicle',
+                    status: 'pending_verification',
+                  )
+                else if (shown != null)
                   StatusChip(entity: 'partner_vehicle', status: shown.key),
                 if (queued != null) NotSentChip(failed: queued!.failed),
               ],
             ),
-            if (shown == null)
+            if (!v.verified)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l.avail_pending_note,
+                  style: t.bodyMedium?.copyWith(
+                    color: AtolColors.textSecondary,
+                  ),
+                ),
+              )
+            else if (shown == null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -291,24 +371,26 @@ class _VehicleCard extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (!v.blacklisted)
+            if (v.verified) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (!v.blacklisted)
+                    _Action(
+                      icon: Icons.check_circle_outline,
+                      label: l.avail_set_free,
+                      onPressed: busy ? null : () => onFree(v),
+                    ),
                   _Action(
-                    icon: Icons.check_circle_outline,
-                    label: l.avail_set_free,
-                    onPressed: busy ? null : () => onFree(v),
+                    icon: Icons.remove_circle_outline,
+                    label: l.avail_set_not,
+                    onPressed: busy ? null : () => onNotAvailable(v),
                   ),
-                _Action(
-                  icon: Icons.remove_circle_outline,
-                  label: l.avail_set_not,
-                  onPressed: busy ? null : () => onNotAvailable(v),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

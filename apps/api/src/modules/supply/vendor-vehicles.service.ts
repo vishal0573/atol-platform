@@ -6,7 +6,13 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { PincodesService } from '../masters/pincodes.service';
 import { BlacklistLookupService } from './blacklist-lookup.service';
-import { SetVehicleAvailabilityDto, VendorVehicleListQueryDto } from './dto/vendor-vehicles.dto';
+import {
+  CreateVendorVehicleDto,
+  SetVehicleAvailabilityDto,
+  VendorVehicleListQueryDto,
+} from './dto/vendor-vehicles.dto';
+import { isValidRegNo, normalizeRegNo } from './domain/vehicle-reg';
+import { VehiclesService } from './vehicles.service';
 
 /** A vehicle may be declared free up to this long ahead, and a late (queued) request may start this long ago. */
 const MAX_AHEAD_DAYS = 60;
@@ -28,6 +34,7 @@ export class VendorVehiclesService {
     private readonly prisma: PrismaService,
     private readonly blacklist: BlacklistLookupService,
     private readonly pins: PincodesService,
+    private readonly vehicles: VehiclesService,
   ) {}
 
   private vendorOf(user: AuthUser): string {
@@ -58,12 +65,61 @@ export class VendorVehiclesService {
     );
   }
 
+  types() {
+    return this.prisma.vehicleType.findMany({
+      where: { isActive: true },
+      orderBy: [{ category: 'asc' }, { name: 'asc' }],
+      select: { id: true, category: true, name: true },
+    });
+  }
+
+  /**
+   * Add a vehicle owned by the signed-in vendor. Same rules as staff create (number format, active type, one row per
+   * number). A number that exists already is refused without saying whose it is. A blacklisted number or owner is
+   * blocked. The owner is the caller, never the body.
+   */
+  async create(dto: CreateVendorVehicleDto, user: AuthUser) {
+    const vendorId = this.vendorOf(user);
+    const regNo = normalizeRegNo(dto.regNo);
+    const bad = (field: string, code: string) =>
+      new AppException('VALIDATION_FAILED', undefined, { errors: [{ field, code }] });
+    if (!isValidRegNo(regNo)) throw bad('regNo', 'INVALID_REG_NO');
+    await this.vehicles.assertVehicleType(dto.vehicleTypeId);
+    const vendor = await this.prisma.vendor.findFirst({
+      where: { id: vendorId, deletedAt: null },
+      select: { type: true },
+    });
+    if (!vendor || vendor.type === 'BROKER') throw bad('vendor', 'INVALID_OWNER_TYPE');
+    await this.blacklist.assertNotBlacklisted({ vendorId });
+    const dup = await this.prisma.vehicle.findUnique({ where: { regNo }, select: { id: true } });
+    if (dup) {
+      if (await this.blacklist.isVehicleBlocked(dup.id))
+        throw new AppException('VEHICLE_BLACKLISTED');
+      throw new AppException('DUPLICATE', undefined, {
+        errors: [{ field: 'regNo', code: 'UNIQUE' }],
+      });
+    }
+    const row = await this.prisma.audited.vehicle.create({
+      data: {
+        regNo,
+        vehicleTypeId: dto.vehicleTypeId,
+        ownerVendorId: vendorId,
+        createdBy: user.id,
+        // stays NULL: the vehicle waits for ATOL staff to verify it (D-93)
+        verifiedAt: null,
+      },
+      include,
+    });
+    return this.present(row, false);
+  }
+
   private present(v: Prisma.VehicleGetPayload<{ include: typeof include }>, blacklisted: boolean) {
     return {
       id: v.id,
       regNo: v.regNo,
       vehicleType: v.vehicleType,
       blacklisted,
+      verified: v.verifiedAt != null,
       availability: v.availability
         ? {
             state: v.availability.state,
@@ -80,9 +136,13 @@ export class VendorVehiclesService {
     const vendorId = this.vendorOf(user);
     const vehicle = await this.prisma.vehicle.findFirst({
       where: { id: vehicleId, ownerVendorId: vendorId, deletedAt: null, isActive: true },
-      select: { id: true },
+      select: { id: true, verifiedAt: true },
     });
     if (!vehicle) throw new AppException('NOT_FOUND');
+    if (!vehicle.verifiedAt)
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'vehicle', code: 'VEHICLE_NOT_VERIFIED' }],
+      });
 
     const now = new Date();
     let data: Prisma.VehicleAvailabilityUncheckedCreateInput;

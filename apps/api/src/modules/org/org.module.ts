@@ -37,6 +37,13 @@ import { WorkingCalendarService } from './working-calendar.service';
     OrgTreeService,
     WorkingCalendarService,
   ],
-  exports: [WorkingCalendarService, OrgTreeService],
+  exports: [
+    WorkingCalendarService,
+    OrgTreeService,
+    // used by the change-request kinds ORG_STRUCTURE / ORG_LEVELS / EMPLOYEES (G1, D-92)
+    OrgStructureService,
+    LevelsService,
+    EmployeesService,
+  ],
 })
 export class OrgModule {}

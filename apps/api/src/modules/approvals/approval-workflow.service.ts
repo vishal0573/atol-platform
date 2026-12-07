@@ -1,3 +1,4 @@
+import { needsChangeApproval } from '@atol/shared';
 import { Injectable } from '@nestjs/common';
 import { ApprovalRequest, ApprovalType, Prisma } from '@prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
@@ -90,7 +91,11 @@ export class ApprovalWorkflow {
     if (type === 'CHANGE_REQUEST') {
       // administrator, MD or Director (`access.approvals`): any of them except the requester, no rank rule (G1)
       if (!user.permissions.has('access.approvals') || !user.employeeId) return 'NOT_ELIGIBLE';
-      return user.employeeId === requesterEmployeeId ? 'SELF' : 'OK';
+      if (user.employeeId === requesterEmployeeId) return 'SELF';
+      // D-92 (doc 03 section 6, "ADM -> MD or Director"): what the administrator sends is decided by MD / Director only
+      if (!needsChangeApproval(user.roles) && (await this.sentByProposer(requesterEmployeeId)))
+        return 'NOT_ELIGIBLE';
+      return 'OK';
     }
     const { rank, verticalId } = await this.requesterInfo(requesterEmployeeId);
     return checkApprover({
@@ -108,8 +113,23 @@ export class ApprovalWorkflow {
     if (r === 'NOT_ELIGIBLE') throw new AppException('APPROVER_NOT_ELIGIBLE');
   }
 
+  /** Role codes of the active user behind an employee (empty when the employee has no login). */
+  private async roleCodesOf(employeeId: string): Promise<string[]> {
+    const users = await this.prisma.user.findMany({
+      where: { employeeId },
+      select: { userRoles: { select: { role: { select: { code: true } } } } },
+    });
+    return users.flatMap((u) => u.userRoles.map((r) => r.role.code));
+  }
+
+  /** True when the requester is not an MD / Director, i.e. the administrator (or another non-proposing role) sent it. */
+  private async sentByProposer(requesterEmployeeId: string): Promise<boolean> {
+    return !needsChangeApproval(await this.roleCodesOf(requesterEmployeeId));
+  }
+
   /** Everyone who may decide a change request: holders of `access.approvals` with an employee record, never the requester. */
   async changeApprovers(requesterId: string): Promise<string[]> {
+    const onlyMdDirector = await this.sentByProposer(requesterId);
     const users = await this.prisma.user.findMany({
       where: {
         type: 'STAFF',
@@ -124,9 +144,12 @@ export class ApprovalWorkflow {
           },
         },
       },
-      select: { employeeId: true },
+      select: { employeeId: true, userRoles: { select: { role: { select: { code: true } } } } },
     });
-    return users.map((u) => u.employeeId as string).filter((id) => id !== requesterId);
+    return users
+      .filter((u) => !onlyMdDirector || needsChangeApproval(u.userRoles.map((r) => r.role.code)))
+      .map((u) => u.employeeId as string)
+      .filter((id) => id !== requesterId);
   }
 
   /** First person on the requester's reporting chain who may decide it. */

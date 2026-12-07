@@ -194,7 +194,18 @@ Tip: quote quickly and send the vehicle on time. Your rank goes up.
 5. If the vehicle is not free, tap **Not available** under it.
 6. With no network, the change shows **Not sent** and goes by itself when the network returns.
 
-A vehicle that shows **This vehicle is blocked** cannot be marked free. Call ATOL traffic. To add a new vehicle, call ATOL traffic.
+A vehicle that shows **This vehicle is blocked** cannot be marked free. Call ATOL traffic.
+
+### Add a new vehicle (owners)
+
+1. Open **My vehicles** and tap **Add a vehicle**.
+2. Type the **Vehicle number**, for example MH12AB1234. Spaces and small letters are fine.
+3. Tap **Type of vehicle** and choose the type from the list.
+4. Tap **Save vehicle**. It says **Vehicle added. ATOL will check the number.** The vehicle shows in **My vehicles** with the mark **Pending verification**.
+5. While it shows **Pending verification**, you cannot tell when it is free, and ATOL does not offer it for loads. When ATOL staff confirm the number, the mark goes away the next time you open or pull down **My vehicles**. Then it works like your other vehicles.
+6. With no network, the new vehicle shows **Not sent** and goes by itself when the network returns.
+
+If it says the vehicle number is already with ATOL, check the number. If it is right and the vehicle is yours, call ATOL traffic. If it says **This vehicle is blocked**, call ATOL traffic.
 
 ---
 
