@@ -109,6 +109,27 @@ describe('MessagingService.deliver', () => {
     expect(update.mock.calls[0][0].data.errorCode).toBe('SEND_ERROR');
   });
 
+  it('a database error after the provider accepted the message never sends it again', async () => {
+    const { svc, send, update, executeRaw } = make({});
+    executeRaw.mockRejectedValueOnce(new Error("Can't reach database server"));
+    let saved: unknown;
+    const save = jest.fn(async (x: unknown) => {
+      saved = x;
+    });
+    // first attempt: sent, checkpointed on the job, then recording SENT fails -> the job is retried
+    await expect(svc.deliver('m1', { made: 0, max: 5 }, { save })).rejects.toThrow("Can't reach");
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1', providerMsgId: 'p1' }));
+    // it is not treated as a send failure: no error code, never FAILED
+    expect(update).not.toHaveBeenCalled();
+    // retry: the checkpoint is recorded, the provider is not called a second time
+    await expect(
+      svc.deliver('m1', { made: 1, max: 5 }, { sent: saved as never, save }),
+    ).resolves.toBe('SENT');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(executeRaw).toHaveBeenCalledTimes(2);
+  });
+
   it('marks FAILED on the last attempt', async () => {
     const { svc, update } = make({ send: jest.fn().mockRejectedValue(new Error('timeout')) });
     await expect(svc.deliver('m1', { made: 4, max: 5 })).rejects.toThrow('timeout');

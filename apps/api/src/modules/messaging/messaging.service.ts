@@ -578,6 +578,7 @@ export class MessagingService {
   async deliver(
     messageId: string,
     attempt: { made: number; max: number } = { made: 0, max: this.maxAttempts },
+    checkpoint?: DeliveryCheckpoint,
   ): Promise<DeliverOutcome> {
     const [msg] = await this.prisma.$queryRaw<DeliverRow[]>`
       SELECT m.id, m.channel::text AS channel, m.status::text AS status,
@@ -590,6 +591,12 @@ export class MessagingService {
         LEFT JOIN vendor_contacts c ON c.id = m.recipient_vendor_contact_id
        WHERE m.id = ${messageId}::uuid`;
     if (!msg || msg.status !== 'QUEUED') return 'SKIPPED';
+    // An earlier attempt already handed this message to the provider but could not record it (database error after
+    // the send): record it now and never send again.
+    if (checkpoint?.sent) {
+      await this.markSent(checkpoint.sent);
+      return 'SENT';
+    }
 
     const channel = msg.channel as MessageChannel;
     if (NEEDS_CONSENT.has(channel) && msg.recipientVendorContactId) {
@@ -620,6 +627,7 @@ export class MessagingService {
         return 'SUPPRESSED';
       }
     }
+    let sent: SentUpdate;
     try {
       const res = await this.providers.for(channel).send({
         id: msg.id,
@@ -631,7 +639,7 @@ export class MessagingService {
         payload,
         idempotencyKey: msg.idempotencyKey,
       });
-      await this.markSent({
+      sent = {
         id: msg.id,
         providerMsgId: res.providerMsgId,
         costCategory: res.costCategory ?? null,
@@ -643,8 +651,7 @@ export class MessagingService {
         payload: res.languageUsed
           ? JSON.stringify({ ...payload, languageUsed: res.languageUsed })
           : null,
-      });
-      return 'SENT';
+      };
     } catch (e) {
       const pe = e instanceof ProviderError ? e : undefined;
       const retryable = pe ? pe.retryable : true;
@@ -667,6 +674,15 @@ export class MessagingService {
       if (!retryable) throw new UnrecoverableError((e as Error).message);
       throw e;
     }
+    // The provider has the message. From here a failure is a bookkeeping failure, never a reason to send again: the
+    // result is saved on the job first, so a retry (after a database error below) only records it.
+    await checkpoint
+      ?.save(sent)
+      .catch((e: unknown) =>
+        this.logger.warn(`could not checkpoint the send of ${msg.id}: ${String(e)}`),
+      );
+    await this.markSent(sent);
+    return 'SENT';
   }
 
   // ------------------------------------------------------------------ batched SENT updates
@@ -724,7 +740,16 @@ export class MessagingService {
   }
 }
 
-interface SentUpdate {
+/**
+ * Where the worker keeps the provider's answer between attempts of one job (the BullMQ job data): with it, a job that
+ * failed after the provider accepted the message is recorded on retry instead of being sent twice.
+ */
+export interface DeliveryCheckpoint {
+  sent?: SentUpdate;
+  save(sent: SentUpdate): Promise<void>;
+}
+
+export interface SentUpdate {
   id: string;
   providerMsgId: string;
   costCategory: string | null;

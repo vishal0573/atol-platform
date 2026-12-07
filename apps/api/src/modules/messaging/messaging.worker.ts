@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Worker } from 'bullmq';
 import { bullConnection } from '../../common/queue/queue.module';
 import type { Env } from '../../config/env.schema';
-import { MessagingService } from './messaging.service';
+import { MessagingService, type SentUpdate } from './messaging.service';
 import { MESSAGING_QUEUE } from './messaging.types';
 
 /**
@@ -33,11 +33,14 @@ export class MessagingWorker implements OnApplicationBootstrap, OnModuleDestroy 
     const cfg = <K extends keyof Env>(k: K) => this.config.get(k, { infer: true });
     this.worker = new Worker(
       MESSAGING_QUEUE,
-      async (job) =>
-        this.messaging.deliver((job.data as { messageId: string }).messageId, {
-          made: job.attemptsMade,
-          max: job.opts.attempts ?? this.messaging.maxAttempts,
-        }),
+      async (job) => {
+        const data = job.data as { messageId: string; sent?: SentUpdate };
+        return this.messaging.deliver(
+          data.messageId,
+          { made: job.attemptsMade, max: job.opts.attempts ?? this.messaging.maxAttempts },
+          { sent: data.sent, save: (sent) => job.updateData({ ...data, sent }) },
+        );
+      },
       {
         connection: bullConnection(cfg('REDIS_URL')),
         prefix: cfg('BULL_PREFIX'),
