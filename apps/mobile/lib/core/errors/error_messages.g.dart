@@ -58,6 +58,8 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_already_acknowledged;
     case 'BLACKLIST_ENTRY_OPEN':
       return l.err_blacklist_entry_open;
+    case 'APPROVAL_PENDING':
+      return l.err_approval_pending;
     case 'ROLE_IN_USE':
       return l.err_role_in_use;
     case 'SYSTEM_ROLE_PROTECTED':

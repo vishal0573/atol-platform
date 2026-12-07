@@ -189,9 +189,10 @@ describe('Blacklist (e2e)', () => {
     // an executive may raise a request but not approve
     await X.post(`/blacklist/${req.body.id}/approve`).send({}).expect(403);
     // the requester is a Branch Manager: BM level is not enough, and never one's own request
+    // doc 03: the Branch Manager holds blacklist.request only, not blacklist.approve (D-32)
     const own = await B.post(`/blacklist/${req.body.id}/approve`).send({});
     expect(own.status).toBe(403);
-    expect(own.body.code).toBe('SELF_APPROVAL_FORBIDDEN');
+    expect(own.body.code).toBe('FORBIDDEN');
     // a second request for the same entity is blocked while one is open
     const dup = await B.post('/blacklist').send({
       entityType: 'DRIVER',
@@ -274,7 +275,7 @@ describe('Blacklist (e2e)', () => {
     made.entries.push(req.body.id);
     const self = await B.post(`/blacklist/${req.body.id}/approve`).send({});
     expect(self.status).toBe(403);
-    expect(self.body.code).toBe('SELF_APPROVAL_FORBIDDEN');
+    expect(self.body.code).toBe('FORBIDDEN'); // no blacklist.approve for the Branch Manager (doc 03)
     await Z.post(`/blacklist/${req.body.id}/reject`).send({}).expect(422);
     const rej = await Z.post(`/blacklist/${req.body.id}/reject`)
       .send({ note: 'Not enough evidence' })
@@ -294,11 +295,11 @@ describe('Blacklist (e2e)', () => {
     expect(
       (await R.post(`/blacklist/${bmReq.body.id}/approve`).send({}).expect(200)).body.status,
     ).toBe('ACTIVE');
-    // the RM role approves only: raising a request is the Branch Manager's job
+    // doc 03: the RM holds blacklist.request too, so the permission gate passes; the e2e RM has no scope over this driver (404)
     const d3 = await newDriver();
     await R.post('/blacklist')
       .send({ entityType: 'DRIVER', entityId: d3.id, reasonCodeId: reasonId, remarks: 'x' })
-      .expect(403);
+      .expect(404);
   });
 
   it('suspension needs an end date inside 180 days; a future start is APPROVED_SCHEDULED and activates by job', async () => {
@@ -356,7 +357,7 @@ describe('Blacklist (e2e)', () => {
   it('reinstatement needs approval: it still blocks while pending, then the history is kept', async () => {
     const d = await newDriver();
     const entry = await blacklistDriver(d.id);
-    await B.post(`/blacklist/${entry.id}/reinstate`).send({}).expect(422); // nothing requested yet
+    await Z.post(`/blacklist/${entry.id}/reinstate`).send({}).expect(422); // nothing requested yet
     const lift = await B.post(`/blacklist/${entry.id}/request-reinstatement`)
       .send({ reason: 'Retrained' })
       .expect(200);
@@ -364,8 +365,10 @@ describe('Blacklist (e2e)', () => {
     expect((await X.get(`/blacklist/check?entityType=DRIVER&entityId=${d.id}`)).body.blocked).toBe(
       true,
     );
+    // the Branch Manager holds no blacklist.approve (doc 03), so cannot decide the reinstatement either
     const self = await B.post(`/blacklist/${entry.id}/reinstate`).send({});
-    expect(self.body.code).toBe('SELF_APPROVAL_FORBIDDEN');
+    expect(self.status).toBe(403);
+    expect(self.body.code).toBe('FORBIDDEN');
     // rejecting returns the entry to ACTIVE
     await Z.post(`/blacklist/${entry.id}/reinstate/reject`).send({ note: 'Too soon' }).expect(200);
     expect(
@@ -459,14 +462,14 @@ describe('Blacklist (e2e)', () => {
 
   describe('hooks', () => {
     const post = async (clientId: string, routeId: string, typeId: string) => {
-      const res = await X.post('/placements')
+      const res = await B.post('/placements')
         .send({ clientId, routeId, vehicleTypeId: typeId, qtyRequired: 2, loadingAt: hours(72) })
         .expect(201);
       made.placements.push(res.body.id);
       return res.body.id as string;
     };
     const postIt = (id: string) =>
-      X.post(`/placements/${id}/post`)
+      B.post(`/placements/${id}/post`)
         .send({
           confirm: ['NO_VENDOR_MATCH', 'REPORTING_BEFORE_QUOTE_DEADLINE', 'DUPLICATE'],
           duplicateReason: 'x',
@@ -551,7 +554,7 @@ describe('Blacklist (e2e)', () => {
       ).id;
 
       const p = await post(clientId, routeId, typeId);
-      const dry = await X.post(`/placements/${p}/post?dryRun=true`).send({}).expect(200);
+      const dry = await B.post(`/placements/${p}/post?dryRun=true`).send({}).expect(200);
       const open = new Set(
         (
           await prisma.blacklistEntry.findMany({
@@ -600,7 +603,7 @@ describe('Blacklist (e2e)', () => {
         (await prisma.vendor.findUniqueOrThrow({ where: { id: target.vendorId } })).status,
       ).toBe('BLACKLISTED');
       const p2 = await post(clientId, routeId, typeId);
-      const dry2 = await X.post(`/placements/${p2}/post?dryRun=true`).send({}).expect(200);
+      const dry2 = await B.post(`/placements/${p2}/post?dryRun=true`).send({}).expect(200);
       expect(
         dry2.body.recipients.some((r: { vendorId?: string }) => r.vendorId === target.vendorId),
       ).toBe(false);

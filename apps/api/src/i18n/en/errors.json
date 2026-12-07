@@ -23,6 +23,7 @@
   "SELF_APPROVAL_FORBIDDEN": "You cannot approve your own request",
   "APPROVER_NOT_ELIGIBLE": "Your level is not allowed to approve this request",
   "BLACKLIST_ENTRY_OPEN": "This record already has an active entry or an open request",
+  "APPROVAL_PENDING": "An approval request for this is already waiting for a decision",
   "EXPORT_LIMIT_REACHED": "Too many exports are running. Wait for one to finish and try again",
   "EXPORT_TOO_LARGE": "This export has more rows than can be produced at once. Narrow the filters or the date range",
   "ESCALATION_LIMIT_REACHED": "Too many manual escalations on this task. Try again later",

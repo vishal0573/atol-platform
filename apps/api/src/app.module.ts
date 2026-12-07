@@ -37,6 +37,7 @@ import { ScorecardsModule } from './modules/scorecards/scorecards.module';
 import { RateAnalysisModule } from './modules/rate-analysis/rate-analysis.module';
 import { DrilldownModule } from './modules/drilldown/drilldown.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
+import { OrphanUploadsModule } from './modules/files/orphan-uploads.module';
 import { ReportsSchedulerModule } from './modules/reports-scheduler/reports-scheduler.module';
 import { VendorFinderModule } from './modules/vendor-finder/vendor-finder.module';
 import { ImportsModule } from './modules/imports/imports.module';
@@ -204,6 +205,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     DrilldownModule,
     FeedbackModule,
     ReportsSchedulerModule,
+    OrphanUploadsModule,
   ],
   providers: [
     // Order matters: throttle -> authenticate -> authorise (doc 09 section 4).

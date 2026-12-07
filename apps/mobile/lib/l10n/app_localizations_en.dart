@@ -2804,4 +2804,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get task_call_failed => 'Could not open the phone dialler';
+
+  @override
+  String get apr_type_extension => 'Deadline extension';
+
+  @override
+  String get apr_type_costlier => 'Costlier quote';
+
+  @override
+  String get apr_new_deadline_label => 'New deadline';
+
+  @override
+  String get apr_variance_label => 'Above the cheapest quote';
+
+  @override
+  String apr_variance_value(String pct) {
+    return '$pct% more';
+  }
+
+  @override
+  String get err_approval_pending =>
+      'A request for this is already waiting for a decision.';
+
+  @override
+  String get notif_approval_approved_title => 'Request approved';
+
+  @override
+  String get notif_approval_rejected_title => 'Request rejected';
+
+  @override
+  String notif_approval_requested_extension(String label) {
+    return 'Deadline extension for $label is waiting for your decision.';
+  }
+
+  @override
+  String notif_approval_requested_costlier(String label) {
+    return 'Costlier quote for $label is waiting for your decision.';
+  }
+
+  @override
+  String notif_approval_decided_extension(String label) {
+    return 'Deadline extension for $label.';
+  }
+
+  @override
+  String notif_approval_decided_costlier(String label) {
+    return 'Costlier quote selection for $label.';
+  }
+
+  @override
+  String get notif_vendor_approved_title => 'New vendor approved';
+
+  @override
+  String get notif_vendor_rejected_title => 'New vendor rejected';
+
+  @override
+  String notif_vendor_decided_body(String firm, String note) {
+    return '$firm. $note';
+  }
+
+  @override
+  String get notif_task_reassign_title => 'Tasks need a new owner';
+
+  @override
+  String notif_task_reassign_body(String name, int count) {
+    return '$name was deactivated. $count open task(s) need to be reassigned.';
+  }
+
+  @override
+  String get notif_enquiry_duplicate_title =>
+      'Possible duplicate of your enquiry';
+
+  @override
+  String notif_enquiry_duplicate_body(
+    String who,
+    String number,
+    String existing,
+  ) {
+    return '$who posted $number although it looks like your enquiry $existing.';
+  }
+
+  @override
+  String get notif_type_task_reassign_flagged => 'Tasks need reassigning';
+
+  @override
+  String get notif_type_enquiry_duplicate_override =>
+      'Duplicate enquiry posted';
+
+  @override
+  String get usr_reset_password => 'Reset password';
+
+  @override
+  String get usr_reset_confirm_title => 'Reset password?';
+
+  @override
+  String usr_reset_confirm_body(String name) {
+    return '$name will be signed out everywhere and must set a new password at the next sign-in.';
+  }
+
+  @override
+  String get usr_reset_done_title => 'Temporary password';
+
+  @override
+  String usr_reset_done_body(String name) {
+    return 'Give this password to $name now. It is shown only once.';
+  }
+
+  @override
+  String get usr_reset_copy => 'Copy password';
+
+  @override
+  String get usr_reset_copied => 'Password copied.';
+
+  @override
+  String get usr_reset_done => 'Done';
+
+  @override
+  String get enq_copy_offline_note =>
+      'No connection: copied from this phone. Rates and other limits are checked when you send.';
 }

@@ -12,6 +12,7 @@ import 'package:atol_mobile/features/users/domain/user_models.dart';
 import 'package:atol_mobile/features/users/presentation/users_screen.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const minDeactivateReason = 5;
@@ -134,6 +135,47 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     );
   }
 
+  /// Staff only: set a temporary password and show it once.
+  Future<void> _resetPassword() async {
+    final l = AppLocalizations.of(context);
+    if (!await _confirm(
+      l.usr_reset_confirm_title,
+      l.usr_reset_confirm_body(widget.user.name),
+      l.usr_reset_password,
+    )) {
+      return;
+    }
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    String? temp;
+    try {
+      temp = await ref
+          .read(usersRepositoryProvider)
+          .resetPassword(widget.user.id);
+      ref.invalidate(userDevicesProvider(widget.user.id));
+    } on Failure catch (f) {
+      if (mounted) {
+        setState(
+          () => _error = f is NetworkFailure
+              ? l.usr_needs_connection
+              : failureMessage(l, f),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (temp == null || temp.isEmpty || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          _TempPasswordDialog(name: widget.user.name, password: temp!),
+    );
+  }
+
   Future<void> _logoutDevice(UserDevice d) async {
     final l = AppLocalizations.of(context);
     if (!await _confirm(
@@ -238,6 +280,15 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                   outlined: true,
                   onPressed: _busy ? null : _logoutEverywhere,
                 ),
+                if (!u.isPartner && _active) ...[
+                  const SizedBox(height: 12),
+                  BigButton(
+                    label: l.usr_reset_password,
+                    icon: Icons.password,
+                    outlined: true,
+                    onPressed: _busy ? null : _resetPassword,
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Text(l.usr_devices_title, style: t.titleLarge),
                 const SizedBox(height: 8),
@@ -390,6 +441,54 @@ class _ReasonDialogState extends State<_ReasonDialog> {
             Navigator.pop(context, text);
           },
           child: Text(l.usr_deactivate),
+        ),
+      ],
+    );
+  }
+}
+
+/// The temporary password, shown once. Nothing here is saved or logged.
+class _TempPasswordDialog extends StatelessWidget {
+  const _TempPasswordDialog({required this.name, required this.password});
+
+  final String name;
+  final String password;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    return AlertDialog(
+      icon: const Icon(Icons.password, color: AtolColors.blue),
+      title: Text(l.usr_reset_done_title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.usr_reset_done_body(name)),
+          const SizedBox(height: 16),
+          SelectableText(
+            password,
+            key: const Key('tempPassword'),
+            style: t.headlineSmall?.copyWith(letterSpacing: 2),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton.icon(
+          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+          icon: const Icon(Icons.copy),
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await Clipboard.setData(ClipboardData(text: password));
+            messenger.showSnackBar(SnackBar(content: Text(l.usr_reset_copied)));
+          },
+          label: Text(l.usr_reset_copy),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.usr_reset_done),
         ),
       ],
     );

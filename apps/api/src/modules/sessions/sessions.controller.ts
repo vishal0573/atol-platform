@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Param,
   ParseUUIDPipe,
@@ -16,6 +17,7 @@ import {
   CurrentUser,
   RequirePermissions,
 } from '../../common/decorators/auth.decorators';
+import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators';
 import { AppException } from '../../common/exceptions/app.exception';
 import { ScopeService } from '../../common/scope/scope.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -134,5 +136,22 @@ export class UserSessionsController {
   ) {
     await this.requireTarget(actor, userId);
     return this.sessions.setUserActive(actor, userId, true, dto.reason);
+  }
+
+  @Post('reset-password')
+  @RequirePermissions('access.sessions')
+  @SkipIdempotency() // the response carries the temporary password: it must never be stored for replay
+  @Header('Cache-Control', 'no-store')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Administrator reset: one-time temporary password for a staff login (shown once, change forced, all sessions ended)',
+  })
+  async resetPassword(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ) {
+    await this.requireTarget(actor, userId);
+    return this.sessions.adminResetPassword(actor, userId);
   }
 }

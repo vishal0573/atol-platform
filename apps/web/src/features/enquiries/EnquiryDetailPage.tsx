@@ -488,14 +488,15 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
         onClose={close}
         onConflict={conflict}
         onSubmit={async (v) => {
-          await act.mutateAsync({
+          const res = (await act.mutateAsync({
             path: 'extend-deadline',
             body: {
               quoteDeadlineAt: dayjs(v.quoteDeadlineAt).toISOString(),
               reason: v.reason || undefined,
             },
-          });
-          done('enq.msg.extended');
+          })) as { approvalPending?: boolean };
+          // beyond the limit the server raises an approval request instead of moving the deadline
+          done(res?.approvalPending ? 'approvals.msg.requested' : 'enq.msg.extended');
         }}
         intro={
           e.quoteDeadlineAt ? (

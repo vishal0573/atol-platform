@@ -78,7 +78,9 @@
       "doc.expiring": "Document expiring",
       "wa.rate_draft": "Rate read from WhatsApp",
       "maps.alert": "Maps usage alert",
-      "password.changed": "Password changed"
+      "password.changed": "Password changed",
+      "task.reassign_flagged": "Tasks need reassigning",
+      "enquiry.duplicate_override": "Duplicate enquiry posted"
     },
     "persistent": {
       "open": "Open",
@@ -273,6 +275,44 @@
       "changed": {
         "title": "Your password was changed",
         "body": "Your ATOL password was just reset using an OTP. If this was not you, contact your administrator now."
+      }
+    },
+    "approval": {
+      "requested": {
+        "title": "Approval needed",
+        "extension": "Deadline extension for {{label}} is waiting for your decision.",
+        "costlier": "Costlier quote for {{label}} is waiting for your decision."
+      },
+      "approved": {
+        "title": "Request approved"
+      },
+      "rejected": {
+        "title": "Request rejected"
+      },
+      "decided": {
+        "extension": "Deadline extension for {{label}}.",
+        "costlier": "Costlier quote selection for {{label}}."
+      }
+    },
+    "vendor": {
+      "approved": {
+        "title": "New vendor approved"
+      },
+      "rejected": {
+        "title": "New vendor rejected"
+      },
+      "decided": {
+        "body": "{{firm}}. {{note}}"
+      }
+    },
+    "task_reassign": {
+      "title": "Tasks need a new owner",
+      "body": "{{name}} was deactivated. {{count}} open task(s) need to be reassigned."
+    },
+    "enquiry": {
+      "duplicate_override": {
+        "title": "Possible duplicate of your enquiry",
+        "body": "{{who}} posted {{number}} although it looks like your enquiry {{existing}}."
       }
     }
   }

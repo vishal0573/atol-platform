@@ -317,6 +317,7 @@ export class TaskActions {
         data: {
           assigneeId: assignee.id,
           backupId: backup?.id ?? null,
+          reassignFlaggedAt: null,
           timerVersion: { increment: 1 },
         },
       });

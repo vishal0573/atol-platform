@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { ReassignFlagModule } from '../tasks/reassign-flag.module';
 import { DelegationsService } from './delegations.service';
 import { EmployeesService } from './employees.service';
 import { LevelsService } from './levels.service';
@@ -18,7 +19,7 @@ import { WorkingCalendarService } from './working-calendar.service';
 
 /** M01 organisation: zones, regions, branches, levels, designations, employees, delegations, org tree, calendar. */
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, ReassignFlagModule],
   controllers: [
     ZonesController,
     RegionsController,

@@ -27,6 +27,7 @@ import { ANNOUNCEMENT_MENU_CHILDREN } from '@/features/announcements/menu';
 import { DOCUMENT_MENU_CHILDREN } from '@/features/documents/menu';
 import { FOLLOWUP_MENU_CHILDREN } from '@/features/followups/menu';
 import { MAP_MENU_CHILDREN } from '@/features/maps/menu';
+import { APPROVAL_MENU_CHILDREN, APPROVAL_PERMISSIONS } from '@/features/approvals/menu';
 import { FEEDBACK_MENU_CHILDREN } from '@/features/feedback/menu';
 import { COST_MENU_CHILDREN, REGISTER_MENU_CHILDREN } from '@/features/registers/menu';
 import { SCORECARD_MENU_CHILDREN } from '@/features/scorecards/menu';
@@ -127,8 +128,8 @@ export const MENU_ENTRIES: MenuEntry[] = [
     path: '/work', // group only: its children hold the real routes
     labelKey: 'nav.escalations',
     icon: <AlertOutlined />,
-    perm: ['tasks.view'],
-    children: [...TASKS_MENU_CHILDREN, ...FOLLOWUP_MENU_CHILDREN],
+    perm: ['tasks.view', ...APPROVAL_PERMISSIONS],
+    children: [...TASKS_MENU_CHILDREN, ...FOLLOWUP_MENU_CHILDREN, ...APPROVAL_MENU_CHILDREN],
   },
   {
     key: 'reports',

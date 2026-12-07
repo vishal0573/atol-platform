@@ -148,6 +148,62 @@ void main() {
     expect(d.attachments, isEmpty);
   });
 
+  testWidgets('Copy previous online uses the server copy', (t) async {
+    final (env, container) = await open(
+      t,
+      handler: (o) => o.method == 'POST' && o.path.endsWith('/copy')
+          ? jsonResponse(200, {
+              'data': {
+                'id': 'e10',
+                'number': 'ENQ-2026-000010',
+                'status': 'DRAFT',
+                'type': 'SINGLE',
+                'client': {'id': 'c1', 'name': 'Shree Ganesh Traders'},
+                'remarks': 'From the server',
+                'enquiryLines': <Object>[],
+              },
+            })
+          : jsonResponse(200, {'data': <Object>[]}),
+      past: [_template()],
+    );
+    await t.tap(find.text('Copy previous'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Shree Ganesh Traders'));
+    await t.pumpAndSettle();
+    final call = env.adapter.requests.singleWhere(
+      (r) => r.path.endsWith('/enquiries/e9/copy'),
+    );
+    expect(call.method, 'POST');
+    expect(call.headers['Idempotency-Key'], isNotNull);
+    expect(find.text('From the server'), findsOneWidget);
+    expect(saved(container)!.copiedFrom, 'ENQ-2026-000009');
+    expect(find.textContaining('copied from this phone'), findsNothing);
+  });
+
+  testWidgets('Copy previous offline falls back to the phone with a note', (
+    t,
+  ) async {
+    await open(
+      t,
+      handler: (o) {
+        if (o.path.endsWith('/copy')) {
+          throw DioException(
+            requestOptions: o,
+            type: DioExceptionType.connectionError,
+          );
+        }
+        return jsonResponse(200, {'data': <Object>[]});
+      },
+      past: [_template()],
+    );
+    await t.tap(find.text('Copy previous'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Shree Ganesh Traders'));
+    await t.pumpAndSettle();
+    expect(find.text('Handle with care'), findsOneWidget);
+    expect(find.textContaining('copied from this phone'), findsOneWidget);
+  });
+
   testWidgets('Copy previous with nothing to copy shows the empty state', (
     t,
   ) async {

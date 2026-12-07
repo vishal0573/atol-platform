@@ -219,6 +219,15 @@ const DEFS: SettingDef[] = [
     scopes: ['GLOBAL'],
   },
   {
+    key: 'quote.costlierSelectionVariancePct',
+    group: 'quote',
+    description:
+      'Selecting a quote costlier than the cheapest live quote by more than this percent needs approval (0 = off, Q-06)',
+    schema: int(0, 500),
+    default: 0,
+    scopes: ['GLOBAL'],
+  },
+  {
     key: 'quote.maxRatePaise',
     group: 'quote',
     description: 'Highest quote accepted, in paise (default Rs 5,00,000)',
@@ -383,6 +392,7 @@ export type SettingValues = {
   'matching.includeLinkedOwners': boolean;
   'push.firstForAppUsers': boolean;
   'quote.lateQuotePolicy': 'REJECT' | 'ACCEPT_FLAGGED' | 'ACCEPT_UNTIL_SELECTION';
+  'quote.costlierSelectionVariancePct': number;
   'quote.maxRatePaise': number;
   'workingHours.default': { days: number[]; start: string; end: string };
   'timers.rateNotUpdated.immediate': { limitMin: number; respectWorkingHours: boolean };

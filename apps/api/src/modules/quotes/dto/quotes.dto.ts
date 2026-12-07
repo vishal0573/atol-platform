@@ -144,6 +144,15 @@ export class SelectQuoteDto {
   @IsOptional()
   @IsUUID()
   reasonCodeId?: string;
+  @ApiPropertyOptional({
+    description:
+      'Why a costlier quote is chosen (at least 5 characters); required when the quote is above the cheapest by more than the configured variance',
+  })
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(300)
+  remarks?: string;
 }
 
 export class GridQueryDto {

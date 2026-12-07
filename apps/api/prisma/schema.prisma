@@ -2017,46 +2017,49 @@ model PlacementToken {
 
 /// Owned unit of work with a clock
 model Task {
-  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  type             TaskType
-  enquiryId        String?          @map("enquiry_id") @db.Uuid
-  placementId      String?          @map("placement_id") @db.Uuid
-  emailThreadId    String?          @map("email_thread_id") @db.Uuid
-  assigneeId       String           @map("assignee_id") @db.Uuid
-  backupId         String?          @map("backup_id") @db.Uuid
-  branchId         String           @map("branch_id") @db.Uuid
-  priority         Priority         @default(NORMAL)
-  status           TaskStatus       @default(OPEN)
-  ackDueAt         DateTime?        @map("ack_due_at") @db.Timestamptz(3)
-  dueAt            DateTime         @map("due_at") @db.Timestamptz(3)
-  acknowledgedAt   DateTime?        @map("acknowledged_at") @db.Timestamptz(3)
-  acknowledgedById String?          @map("acknowledged_by_id") @db.Uuid
-  completedAt      DateTime?        @map("completed_at") @db.Timestamptz(3)
-  escalationLevel  Int              @default(0) @map("escalation_level")
-  overdue          Boolean          @default(false)
-  pausedAt         DateTime?        @map("paused_at") @db.Timestamptz(3)
-  pausedTotalSec   Int              @default(0) @map("paused_total_sec")
-  pauseReasonId    String?          @map("pause_reason_id") @db.Uuid
-  policy           Json
-  timerVersion     Int              @default(1) @map("timer_version")
-  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy        String?          @map("created_by") @db.Uuid
-  enquiry          Enquiry?         @relation("Task_enquiry", fields: [enquiryId], references: [id])
-  placement        Placement?       @relation("Task_placement", fields: [placementId], references: [id])
-  emailThread      EmailThread?     @relation("Task_emailThread", fields: [emailThreadId], references: [id])
-  assignee         Employee         @relation("Task_assignee", fields: [assigneeId], references: [id])
-  backup           Employee?        @relation("Task_backup", fields: [backupId], references: [id])
-  branch           Branch           @relation("Task_branch", fields: [branchId], references: [id])
-  acknowledgedBy   Employee?        @relation("Task_acknowledgedBy", fields: [acknowledgedById], references: [id])
-  pauseReason      ReasonCode?      @relation("Task_pauseReason", fields: [pauseReasonId], references: [id])
-  taskEscalations  TaskEscalation[] @relation("TaskEscalation_task")
-  taskEvents       TaskEvent[]      @relation("TaskEvent_task")
-  emailPromises    EmailPromise[]   @relation("EmailPromise_task")
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type              TaskType
+  enquiryId         String?          @map("enquiry_id") @db.Uuid
+  placementId       String?          @map("placement_id") @db.Uuid
+  emailThreadId     String?          @map("email_thread_id") @db.Uuid
+  assigneeId        String           @map("assignee_id") @db.Uuid
+  backupId          String?          @map("backup_id") @db.Uuid
+  branchId          String           @map("branch_id") @db.Uuid
+  priority          Priority         @default(NORMAL)
+  status            TaskStatus       @default(OPEN)
+  ackDueAt          DateTime?        @map("ack_due_at") @db.Timestamptz(3)
+  dueAt             DateTime         @map("due_at") @db.Timestamptz(3)
+  acknowledgedAt    DateTime?        @map("acknowledged_at") @db.Timestamptz(3)
+  acknowledgedById  String?          @map("acknowledged_by_id") @db.Uuid
+  completedAt       DateTime?        @map("completed_at") @db.Timestamptz(3)
+  escalationLevel   Int              @default(0) @map("escalation_level")
+  overdue           Boolean          @default(false)
+  pausedAt          DateTime?        @map("paused_at") @db.Timestamptz(3)
+  pausedTotalSec    Int              @default(0) @map("paused_total_sec")
+  pauseReasonId     String?          @map("pause_reason_id") @db.Uuid
+  policy            Json
+  timerVersion      Int              @default(1) @map("timer_version")
+  /// Set when the assignee was deactivated or left: the task waits for a manager to give it to someone else (ATOL-413)
+  reassignFlaggedAt DateTime?        @map("reassign_flagged_at") @db.Timestamptz(3)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  enquiry           Enquiry?         @relation("Task_enquiry", fields: [enquiryId], references: [id])
+  placement         Placement?       @relation("Task_placement", fields: [placementId], references: [id])
+  emailThread       EmailThread?     @relation("Task_emailThread", fields: [emailThreadId], references: [id])
+  assignee          Employee         @relation("Task_assignee", fields: [assigneeId], references: [id])
+  backup            Employee?        @relation("Task_backup", fields: [backupId], references: [id])
+  branch            Branch           @relation("Task_branch", fields: [branchId], references: [id])
+  acknowledgedBy    Employee?        @relation("Task_acknowledgedBy", fields: [acknowledgedById], references: [id])
+  pauseReason       ReasonCode?      @relation("Task_pauseReason", fields: [pauseReasonId], references: [id])
+  taskEscalations   TaskEscalation[] @relation("TaskEscalation_task")
+  taskEvents        TaskEvent[]      @relation("TaskEvent_task")
+  emailPromises     EmailPromise[]   @relation("EmailPromise_task")
 
   @@index([assigneeId, status, dueAt])
   @@index([status, dueAt])
   @@index([branchId, status])
+  @@index([reassignFlaggedAt])
   @@index([enquiryId])
   @@index([placementId])
   @@index([emailThreadId])

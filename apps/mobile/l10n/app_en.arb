@@ -1628,5 +1628,117 @@
   },
   "task_reassign_needs_connection": "No internet. Nothing was sent.",
   "task_call_owner": "Call the person responsible",
-  "task_call_failed": "Could not open the phone dialler"
+  "task_call_failed": "Could not open the phone dialler",
+  "apr_type_extension": "Deadline extension",
+  "apr_type_costlier": "Costlier quote",
+  "apr_new_deadline_label": "New deadline",
+  "apr_variance_label": "Above the cheapest quote",
+  "apr_variance_value": "{pct}% more",
+  "@apr_variance_value": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "err_approval_pending": "A request for this is already waiting for a decision.",
+  "notif_approval_approved_title": "Request approved",
+  "notif_approval_rejected_title": "Request rejected",
+  "notif_approval_requested_extension": "Deadline extension for {label} is waiting for your decision.",
+  "@notif_approval_requested_extension": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_approval_requested_costlier": "Costlier quote for {label} is waiting for your decision.",
+  "@notif_approval_requested_costlier": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_approval_decided_extension": "Deadline extension for {label}.",
+  "@notif_approval_decided_extension": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_approval_decided_costlier": "Costlier quote selection for {label}.",
+  "@notif_approval_decided_costlier": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_vendor_approved_title": "New vendor approved",
+  "notif_vendor_rejected_title": "New vendor rejected",
+  "notif_vendor_decided_body": "{firm}. {note}",
+  "@notif_vendor_decided_body": {
+    "placeholders": {
+      "firm": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_task_reassign_title": "Tasks need a new owner",
+  "notif_task_reassign_body": "{name} was deactivated. {count} open task(s) need to be reassigned.",
+  "@notif_task_reassign_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_enquiry_duplicate_title": "Possible duplicate of your enquiry",
+  "notif_enquiry_duplicate_body": "{who} posted {number} although it looks like your enquiry {existing}.",
+  "@notif_enquiry_duplicate_body": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "existing": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_type_task_reassign_flagged": "Tasks need reassigning",
+  "notif_type_enquiry_duplicate_override": "Duplicate enquiry posted",
+  "usr_reset_password": "Reset password",
+  "usr_reset_confirm_title": "Reset password?",
+  "usr_reset_confirm_body": "{name} will be signed out everywhere and must set a new password at the next sign-in.",
+  "@usr_reset_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_reset_done_title": "Temporary password",
+  "usr_reset_done_body": "Give this password to {name} now. It is shown only once.",
+  "@usr_reset_done_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_reset_copy": "Copy password",
+  "usr_reset_copied": "Password copied.",
+  "usr_reset_done": "Done",
+  "enq_copy_offline_note": "No connection: copied from this phone. Rates and other limits are checked when you send."
 }

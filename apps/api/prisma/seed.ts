@@ -9,8 +9,14 @@ import { seedSupply } from './seed-supply';
 import { seedWhatsAppDemo, seedWhatsAppReference } from './seed-whatsapp';
 import { seedTasks } from './seed-tasks';
 import { seedEmail } from './seed-email';
-import { S6_GRANTS, seedS6 } from './seed-s6';
+import { seedS6 } from './seed-s6';
 import { PERMISSIONS } from '@atol/shared';
+import {
+  GRANT_REVOKES,
+  ROLE_GRANTS,
+  SYSTEM_ROLE_CODES,
+  type SystemRoleCode,
+} from './seed/role-grants';
 
 try {
   process.loadEnvFile('.env');
@@ -25,18 +31,6 @@ const ARGON: argon2.Options = {
   timeCost: 3,
   parallelism: 1,
 };
-
-const known = new Set<string>(PERMISSIONS);
-const only = (...codes: string[]): string[] => {
-  const bad = codes.filter((c) => !known.has(c));
-  if (bad.length) throw new Error(`Seed references unknown permission codes: ${bad.join(', ')}`);
-  return codes;
-};
-const withPrefix = (...prefixes: string[]): string[] =>
-  PERMISSIONS.filter((c) => prefixes.some((p) => c.startsWith(p)));
-// audit.view is not a general view right: only MD, Director, CFO and the administrator hold it (doc 03 matrix)
-const views = PERMISSIONS.filter((c) => c.endsWith('.view') && c !== 'audit.view');
-const uniq = (...lists: string[][]): string[] => [...new Set(lists.flat())];
 
 // ---------------------------------------------------------------- hierarchy (docs/product/03 section 1)
 const LEVELS = [
@@ -67,7 +61,6 @@ interface RoleDef {
   code: string;
   name: string;
   scope: DataScope;
-  permissions: string[];
   fieldGroups: string[];
   description: string;
 }
@@ -77,35 +70,6 @@ const ROLES: RoleDef[] = [
     name: 'System Administrator',
     scope: 'COMPANY',
     description: 'IT administration: configuration and access, not business-data edits',
-    permissions: uniq(
-      withPrefix(
-        'access.',
-        'org.',
-        'masters.',
-        'config.',
-        'employees.',
-        'comms.',
-        'import.',
-        'audit.',
-        'integration.',
-        'maps.',
-        'docs.',
-      ),
-      only(
-        'vendors.view',
-        'vendors.create',
-        'vendors.manage',
-        'vendors.approve',
-        'email.connect',
-        'clients.view',
-        'clients.manage',
-        'export.run',
-        'announce.read',
-        'announce.send',
-        'dashboards.view',
-        'wa.report',
-      ),
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -113,29 +77,6 @@ const ROLES: RoleDef[] = [
     name: 'Managing Director',
     scope: 'COMPANY',
     description: 'Company-wide read, approvals, advanced analytics',
-    permissions: uniq(
-      views,
-      only(
-        'access.approvals',
-        'analytics.advanced',
-        'analytics.funnels',
-        'reports.export',
-        'reports.registers',
-        'audit.view',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-        'scores.league',
-        'ai.use',
-        'ai.ask',
-        'ai.briefing',
-        'rates.analysis',
-        'quotes.view_all',
-        'comms.cost',
-        'wa.report',
-      ),
-    ),
     fieldGroups: ['client_rate', 'margin', 'outstanding', 'other_branch_perf'],
   },
   {
@@ -143,27 +84,6 @@ const ROLES: RoleDef[] = [
     name: 'Director',
     scope: 'COMPANY',
     description: 'Company-wide read, approvals, advanced analytics',
-    permissions: uniq(
-      views,
-      only(
-        'audit.view',
-        'access.approvals',
-        'analytics.advanced',
-        'analytics.funnels',
-        'reports.export',
-        'reports.registers',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-        'scores.league',
-        'ai.use',
-        'ai.ask',
-        'ai.briefing',
-        'rates.analysis',
-        'quotes.view_all',
-      ),
-    ),
     fieldGroups: ['client_rate', 'margin', 'outstanding', 'other_branch_perf'],
   },
   {
@@ -171,20 +91,6 @@ const ROLES: RoleDef[] = [
     name: 'Chief Marketing Officer',
     scope: 'COMPANY',
     description: 'Marketing vertical lead with company-wide operational read',
-    permissions: uniq(
-      views,
-      withPrefix('enquiries.', 'clients.', 'reports.'),
-      only(
-        'analytics.advanced',
-        'scores.view',
-        'email.inbox',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-        'quotes.view_all',
-      ),
-    ),
     fieldGroups: ['client_rate', 'margin', 'outstanding', 'other_branch_perf'],
   },
   {
@@ -192,18 +98,6 @@ const ROLES: RoleDef[] = [
     name: 'Chief Finance Officer',
     scope: 'COMPANY',
     description: 'Commercial and financial fields; no operational edits',
-    permissions: uniq(
-      views,
-      only(
-        'audit.view',
-        'reports.export',
-        'reports.registers',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'analytics.advanced',
-      ),
-    ),
     fieldGroups: ['client_rate', 'margin', 'outstanding'],
   },
   {
@@ -211,17 +105,6 @@ const ROLES: RoleDef[] = [
     name: 'Vice President',
     scope: 'VERTICAL',
     description: 'Vertical oversight',
-    permissions: uniq(
-      views,
-      only(
-        'access.approvals',
-        'tasks.reassign',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-      ),
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -229,17 +112,6 @@ const ROLES: RoleDef[] = [
     name: 'General Manager',
     scope: 'ZONE',
     description: 'Assigned zones',
-    permissions: uniq(
-      views,
-      only(
-        'access.approvals',
-        'tasks.reassign',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-      ),
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -247,19 +119,6 @@ const ROLES: RoleDef[] = [
     name: 'Zonal Operational Head',
     scope: 'ZONE',
     description: 'Zone operations',
-    permissions: uniq(
-      views,
-      only(
-        'tasks.reassign',
-        'vendors.approve',
-        'blacklist.approve',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-        'ownfleet.update',
-      ),
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -267,20 +126,6 @@ const ROLES: RoleDef[] = [
     name: 'Regional Manager',
     scope: 'REGION',
     description: 'Region operations',
-    permissions: uniq(
-      views,
-      only(
-        'tasks.reassign',
-        'vendors.approve',
-        'blacklist.approve',
-        'quotes.approve_variance',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-        'ownfleet.update',
-      ),
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -288,41 +133,6 @@ const ROLES: RoleDef[] = [
     name: 'Branch Manager',
     scope: 'BRANCH',
     description: 'Branch operations and first-step approvals',
-    permissions: uniq(
-      views,
-      only(
-        'enquiries.create',
-        'placements.create',
-        'placements.allocate',
-        'placements.confirm',
-        'placements.fail',
-        'placements.own_fleet',
-        'quotes.assist',
-        'quotes.select',
-        'quotes.view_all',
-        'tasks.reassign',
-        'tasks.ack',
-        'vendors.create',
-        'vendors.manage',
-        'vendors.approve',
-        'blacklist.request',
-        'blacklist.approve',
-        'ownfleet.update',
-        'access.approvals',
-        'access.sessions',
-        'masters.manage',
-        'employees.manage',
-        'import.run',
-        'export.run',
-        'employees.delegate',
-        'announce.read',
-        'supply.view_eligible_vendors',
-        'wa.inbox',
-        'wa.reply',
-        'wa.report',
-        'email.inbox',
-      ),
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -330,36 +140,6 @@ const ROLES: RoleDef[] = [
     name: 'Operations Executive',
     scope: 'BRANCH',
     description: 'Daily placement and quote work in the branch',
-    permissions: only(
-      'org.view',
-      'masters.view',
-      'clients.view',
-      'enquiries.view',
-      'placements.view',
-      'placements.create',
-      'placements.allocate',
-      'placements.confirm',
-      'placements.fail',
-      'placements.own_fleet',
-      'quotes.assist',
-      'quotes.view_all',
-      'vendors.view',
-      'vendors.create',
-      'ownfleet.update',
-      'tasks.view',
-      'tasks.ack',
-      'wa.inbox',
-      'wa.reply',
-      'email.inbox',
-      'supply.view_eligible_vendors',
-      'finder.view',
-      'blacklist.view',
-      'blacklist.request',
-      'employees.delegate',
-      'announce.read',
-      'export.run',
-      'dashboards.view',
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -367,31 +147,6 @@ const ROLES: RoleDef[] = [
     name: 'Marketing Executive',
     scope: 'TEAM',
     description: 'Client enquiries and rate follow-up (own and team)',
-    permissions: only(
-      'org.view',
-      'masters.view',
-      'clients.view',
-      'enquiries.view',
-      'enquiries.create',
-      'enquiries.post',
-      'enquiries.rate_sent',
-      'enquiries.close',
-      'enquiries.convert',
-      'enquiries.client_rate',
-      'placements.view',
-      'placements.create',
-      'quotes.select',
-      'quotes.view_all',
-      'feedback.view',
-      'tasks.view',
-      'tasks.ack',
-      'supply.view_eligible_vendors',
-      'finder.view',
-      'employees.delegate',
-      'announce.read',
-      'export.run',
-      'dashboards.view',
-    ),
     fieldGroups: ['client_rate', 'outstanding', 'other_branch_perf'],
   },
   {
@@ -399,18 +154,6 @@ const ROLES: RoleDef[] = [
     name: 'Finance Executive',
     scope: 'BRANCH',
     description: 'Registers and outstanding view',
-    permissions: only(
-      'org.view',
-      'masters.view',
-      'clients.view',
-      'enquiries.view',
-      'placements.view',
-      'reports.registers',
-      'dashboards.view',
-      'employees.delegate',
-      'announce.read',
-      'export.run',
-    ),
     fieldGroups: ['outstanding'],
   },
   {
@@ -419,84 +162,9 @@ const ROLES: RoleDef[] = [
     scope: 'OWN',
     description:
       'Partner app user; guarded by @VendorOnly and ownership, holds no permission codes',
-    permissions: [],
     fieldGroups: [],
   },
 ];
-
-/** Sprint 6 analytics grants (doc 03 section 4.5; decision D-57): scorecards, league, rate analysis and import, scheduled reports, feedback. */
-const S6_ANALYTICS_GRANTS: Record<string, string[]> = (() => {
-  const exec = ['MD', 'DIRECTOR', 'CMO', 'VP', 'GM', 'ZONAL_HEAD', 'RM'];
-  const g: Record<string, string[]> = {};
-  const give = (roles: string[], ...codes: string[]) => {
-    for (const r of roles) g[r] = [...(g[r] ?? []), ...codes];
-  };
-  give([...exec, 'BRANCH_MANAGER', 'OPS_EXEC', 'MKT_EXEC'], 'scores.view');
-  give(exec, 'scores.league');
-  give([...exec, 'BRANCH_MANAGER', 'MKT_EXEC', 'FIN_EXEC', 'CFO'], 'rates.analysis');
-  give([...exec, 'CFO'], 'reports.schedule', 'analytics.advanced');
-  give(['ADMIN'], 'scores.config', 'rates.import', 'reports.schedule');
-  give([...exec, 'BRANCH_MANAGER', 'MKT_EXEC'], 'feedback.view');
-  return g;
-})();
-
-/** Sprint 5 additions per role (doc 03 section 4.4): registers, exports, funnels, analytics, finder contact, cost report. */
-const SPRINT5_GRANTS: Record<string, string[]> = {
-  ADMIN: ['analytics.config'],
-  MD: ['finder.contact'],
-  DIRECTOR: ['comms.cost', 'finder.contact'],
-  CMO: ['analytics.funnels', 'analytics.config', 'comms.cost', 'finder.contact'],
-  CFO: ['analytics.funnels', 'comms.cost'],
-  VP: [
-    'reports.registers',
-    'reports.export',
-    'analytics.funnels',
-    'analytics.advanced',
-    'comms.cost',
-    'finder.contact',
-  ],
-  GM: [
-    'reports.registers',
-    'reports.export',
-    'analytics.funnels',
-    'analytics.advanced',
-    'finder.contact',
-  ],
-  ZONAL_HEAD: [
-    'reports.registers',
-    'reports.export',
-    'analytics.funnels',
-    'analytics.advanced',
-    'finder.contact',
-  ],
-  RM: [
-    'reports.registers',
-    'reports.export',
-    'analytics.funnels',
-    'analytics.advanced',
-    'finder.contact',
-  ],
-  BRANCH_MANAGER: ['reports.registers', 'reports.export', 'analytics.funnels', 'finder.contact'],
-  OPS_EXEC: ['reports.registers', 'reports.export', 'finder.contact'],
-  MKT_EXEC: ['reports.registers', 'reports.export', 'analytics.funnels', 'finder.contact'],
-  FIN_EXEC: ['reports.export'],
-};
-
-/** Email and AI grants per role (doc 03 sections 4.3 and 4.4; D-47): inbox, reply, scorecard, AI use, briefing, ask. */
-const EMAIL_AI_GRANTS: Record<string, string[]> = {
-  ADMIN: ['email.inbox', 'email.connect', 'config.ai'],
-  MD: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  DIRECTOR: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  CMO: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  CFO: ['ai.use', 'ai.briefing', 'ai.ask'],
-  VP: ['email.inbox', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  GM: ['email.inbox', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  ZONAL_HEAD: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  RM: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing', 'ai.ask'],
-  BRANCH_MANAGER: ['email.inbox', 'email.reply', 'email.report', 'ai.use', 'ai.briefing'],
-  OPS_EXEC: ['email.inbox', 'email.reply', 'ai.use'],
-  MKT_EXEC: ['email.inbox', 'email.reply', 'ai.use', 'ai.ask'],
-};
 
 const FIELD_GROUPS = [
   { code: 'client_rate', name: 'Client rate' },
@@ -521,6 +189,34 @@ async function seedPermissions(): Promise<Map<string, string>> {
   return ids;
 }
 
+/**
+ * Seeds are additive, so a grant that the reconciliation removed is revoked here, once per revoke id (marker in
+ * `settings`), only on system roles. Custom roles an administrator created, and later edits of the system roles,
+ * are never touched again.
+ */
+async function applyGrantRevokes(): Promise<void> {
+  const key = 'seed.grant_revokes';
+  const marker = await prisma.setting.findFirst({ where: { key, scope: 'GLOBAL', scopeId: null } });
+  const applied: string[] = Array.isArray(marker?.value) ? (marker.value as string[]) : [];
+  const done = new Set(applied);
+  for (const revoke of GRANT_REVOKES) {
+    if (done.has(revoke.id)) continue;
+    for (const [roleCode, codes] of Object.entries(revoke.grants)) {
+      await prisma.rolePermission.deleteMany({
+        where: {
+          role: { code: roleCode, isSystem: true },
+          permission: { code: { in: [...codes] } },
+        },
+      });
+    }
+    done.add(revoke.id);
+  }
+  if (done.size === applied.length) return;
+  const value = [...done];
+  if (marker) await prisma.setting.update({ where: { id: marker.id }, data: { value } });
+  else await prisma.setting.create({ data: { key, scope: 'GLOBAL', value } });
+}
+
 async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string, string>> {
   const groupIds = new Map<string, string>();
   for (const g of FIELD_GROUPS) {
@@ -532,20 +228,12 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
     groupIds.set(g.code, row.id);
   }
   const roleIds = new Map<string, string>();
-  // doc 03 section 4.4: rate benchmarks / vendor rates (rates.view) for every staff role except System Admin and the partner
-  for (const r of ROLES) {
-    if (r.code !== 'ADMIN' && r.code !== 'VENDOR' && !r.permissions.includes('rates.view'))
-      r.permissions = [...r.permissions, 'rates.view'];
-  }
-  // doc 03 section 4.4 (Sprint 5): dashboards, registers, exports, funnels, finder and cost report grants that were not seeded yet
-  for (const r of ROLES) {
-    const extra = [
-      ...(SPRINT5_GRANTS[r.code] ?? []),
-      ...(EMAIL_AI_GRANTS[r.code] ?? []),
-      ...(S6_GRANTS[r.code] ?? []),
-      ...(S6_ANALYTICS_GRANTS[r.code] ?? []),
-    ];
-    r.permissions = [...new Set([...r.permissions, ...extra])];
+  // Grants come from one file (prisma/seed/role-grants.ts), reconciled with doc 03; see docs/process/13-permission-reconciliation.md.
+  const known = new Set<string>(PERMISSIONS);
+  for (const code of SYSTEM_ROLE_CODES) {
+    const bad = ROLE_GRANTS[code].filter((c) => !known.has(c));
+    if (bad.length)
+      throw new Error(`Role ${code} grants unknown permission codes: ${bad.join(', ')}`);
   }
   for (const r of ROLES) {
     const role = await prisma.role.upsert({
@@ -560,7 +248,9 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
       update: { name: r.name, description: r.description },
     });
     roleIds.set(r.code, role.id);
-    for (const code of r.permissions) {
+    const grants = ROLE_GRANTS[r.code as SystemRoleCode];
+    if (!grants) throw new Error(`No grants defined for role ${r.code}`);
+    for (const code of grants) {
       const permissionId = permissionIds.get(code) as string;
       await prisma.rolePermission.upsert({
         where: { roleId_permissionId: { roleId: role.id, permissionId } },
@@ -568,7 +258,7 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
         update: {},
       });
     }
-    if (!r.permissions.includes('audit.view'))
+    if (!grants.includes('audit.view'))
       await prisma.rolePermission.deleteMany({
         where: { roleId: role.id, permission: { code: 'audit.view' } },
       });
@@ -581,6 +271,7 @@ async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string
       });
     }
   }
+  await applyGrantRevokes();
   return roleIds;
 }
 

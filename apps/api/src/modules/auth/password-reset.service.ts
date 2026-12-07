@@ -10,7 +10,8 @@ import { AccessService } from './access.service';
 import type { ClientContext } from './auth.service';
 import { parseIdentifier } from './domain/identifier';
 import { isLocked } from './domain/lockout';
-import { PasswordForgotDto, PasswordResetDto } from './dto/auth.dto';
+import type { AuthUser } from '../../common/auth-user';
+import { ChangePasswordDto, PasswordForgotDto, PasswordResetDto } from './dto/auth.dto';
 import { OtpRequestResult, OtpService } from './otp.service';
 import { PasswordService } from './password.service';
 import { SmsSender } from './sms-sender';
@@ -249,5 +250,55 @@ export class PasswordResetService {
         dedupeKey: `pwd:${user.id}`,
       },
     );
+  }
+
+  /**
+   * Signed-in change of the own password (also replaces an administrator's temporary password). The current password
+   * must match, `mustChangePassword` clears, every other device is signed out; the calling device stays.
+   */
+  async change(user: AuthUser, dto: ChangePasswordDto): Promise<void> {
+    const row = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { id: true, passwordHash: true, status: true },
+    });
+    if (!row || row.status !== 'ACTIVE' || !row.passwordHash) throw new AppException('FORBIDDEN');
+    if (!(await this.passwords.verify(row.passwordHash, dto.currentPassword)))
+      throw new AppException('INVALID_CREDENTIALS');
+    if (dto.newPassword === dto.currentPassword)
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'newPassword', code: 'SAME_VALUE' }],
+      });
+    const passwordHash = await this.passwords.hash(dto.newPassword);
+    const now = new Date();
+    const others = await this.prisma.device.findMany({
+      where: { userId: user.id, revokedAt: null, id: { not: user.deviceId } },
+      select: { id: true },
+    });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: { passwordHash, mustChangePassword: false },
+      });
+      await tx.device.updateMany({
+        where: { id: { in: others.map((d) => d.id) } },
+        data: { revokedAt: now },
+      });
+      await tx.refreshToken.updateMany({
+        where: { userId: user.id, revokedAt: null, deviceId: { in: others.map((d) => d.id) } },
+        data: { revokedAt: now },
+      });
+      await this.audit.record(
+        {
+          action: 'UPDATE',
+          entity: 'User',
+          entityId: user.id,
+          actorId: user.id,
+          reason: 'PASSWORD_CHANGED',
+          after: { otherSessionsRevoked: others.length },
+        },
+        tx,
+      );
+    });
+    await Promise.all(others.map((d) => this.access.markDeviceRevoked(d.id)));
   }
 }

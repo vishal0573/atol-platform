@@ -137,11 +137,11 @@ describe('Tasks, timers and escalation (e2e)', () => {
   /** A posted placement from Mumbai; returns the Mumbai branch task. */
   const postPlacement = async () => {
     await parkOthers();
-    const res = await X.post('/placements')
+    const res = await B.post('/placements')
       .send({ clientId, routeId, vehicleTypeId: typeId, qtyRequired: 2, loadingAt: hours(72) })
       .expect(201);
     made.placements.push(res.body.id);
-    await X.post(`/placements/${res.body.id}/post`)
+    await B.post(`/placements/${res.body.id}/post`)
       .send({
         confirm: ['NO_VENDOR_MATCH', 'REPORTING_BEFORE_QUOTE_DEADLINE', 'DUPLICATE'],
         duplicateReason: 'x',

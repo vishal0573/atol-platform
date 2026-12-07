@@ -418,6 +418,7 @@ export class TasksService {
     if (q.placementId) and.push({ placementId: q.placementId });
     if (q.enquiryId) and.push({ enquiryId: q.enquiryId });
     if (q.minLevel !== undefined) and.push({ escalationLevel: { gte: q.minLevel } });
+    if (q.flagged) and.push({ reassignFlaggedAt: { not: null } });
     if (q.overdue) {
       and.push({
         OR: [{ overdue: true }, { status: { in: [...RUNNING_TASK] }, dueAt: { lte: new Date() } }],

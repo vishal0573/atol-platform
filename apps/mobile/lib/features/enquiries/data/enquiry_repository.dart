@@ -40,6 +40,17 @@ class EnquiryRepository {
     return cache.fetch(key: 'team:copy-previous', load: load, parse: parse);
   }
 
+  /// `POST /enquiries/:id/copy`: the server copies what the caller may see
+  /// (it drops the target rate without the permission and never copies dates).
+  Future<EnquiryTemplate> copyOnServer(String id, String idempotencyKey) =>
+      guardApi(() async {
+        final res = await dio.post<dynamic>(
+          '/enquiries/$id/copy',
+          options: Options(headers: {'Idempotency-Key': idempotencyKey}),
+        );
+        return EnquiryTemplate.fromJson(asJsonMap(res.data));
+      });
+
   /// `POST /enquiries/attachments`: stores the customer's email / RFQ file
   /// and returns its id for `attachmentFileIds`.
   Future<String> uploadAttachment({

@@ -4944,6 +4944,190 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the phone dialler'**
   String get task_call_failed;
+
+  /// No description provided for @apr_type_extension.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline extension'**
+  String get apr_type_extension;
+
+  /// No description provided for @apr_type_costlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Costlier quote'**
+  String get apr_type_costlier;
+
+  /// No description provided for @apr_new_deadline_label.
+  ///
+  /// In en, this message translates to:
+  /// **'New deadline'**
+  String get apr_new_deadline_label;
+
+  /// No description provided for @apr_variance_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the cheapest quote'**
+  String get apr_variance_label;
+
+  /// No description provided for @apr_variance_value.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% more'**
+  String apr_variance_value(String pct);
+
+  /// No description provided for @err_approval_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'A request for this is already waiting for a decision.'**
+  String get err_approval_pending;
+
+  /// No description provided for @notif_approval_approved_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved'**
+  String get notif_approval_approved_title;
+
+  /// No description provided for @notif_approval_rejected_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get notif_approval_rejected_title;
+
+  /// No description provided for @notif_approval_requested_extension.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline extension for {label} is waiting for your decision.'**
+  String notif_approval_requested_extension(String label);
+
+  /// No description provided for @notif_approval_requested_costlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Costlier quote for {label} is waiting for your decision.'**
+  String notif_approval_requested_costlier(String label);
+
+  /// No description provided for @notif_approval_decided_extension.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline extension for {label}.'**
+  String notif_approval_decided_extension(String label);
+
+  /// No description provided for @notif_approval_decided_costlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Costlier quote selection for {label}.'**
+  String notif_approval_decided_costlier(String label);
+
+  /// No description provided for @notif_vendor_approved_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New vendor approved'**
+  String get notif_vendor_approved_title;
+
+  /// No description provided for @notif_vendor_rejected_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New vendor rejected'**
+  String get notif_vendor_rejected_title;
+
+  /// No description provided for @notif_vendor_decided_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{firm}. {note}'**
+  String notif_vendor_decided_body(String firm, String note);
+
+  /// No description provided for @notif_task_reassign_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks need a new owner'**
+  String get notif_task_reassign_title;
+
+  /// No description provided for @notif_task_reassign_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was deactivated. {count} open task(s) need to be reassigned.'**
+  String notif_task_reassign_body(String name, int count);
+
+  /// No description provided for @notif_enquiry_duplicate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicate of your enquiry'**
+  String get notif_enquiry_duplicate_title;
+
+  /// No description provided for @notif_enquiry_duplicate_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} posted {number} although it looks like your enquiry {existing}.'**
+  String notif_enquiry_duplicate_body(
+    String who,
+    String number,
+    String existing,
+  );
+
+  /// No description provided for @notif_type_task_reassign_flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks need reassigning'**
+  String get notif_type_task_reassign_flagged;
+
+  /// No description provided for @notif_type_enquiry_duplicate_override.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate enquiry posted'**
+  String get notif_type_enquiry_duplicate_override;
+
+  /// No description provided for @usr_reset_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get usr_reset_password;
+
+  /// No description provided for @usr_reset_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password?'**
+  String get usr_reset_confirm_title;
+
+  /// No description provided for @usr_reset_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out everywhere and must set a new password at the next sign-in.'**
+  String usr_reset_confirm_body(String name);
+
+  /// No description provided for @usr_reset_done_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password'**
+  String get usr_reset_done_title;
+
+  /// No description provided for @usr_reset_done_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this password to {name} now. It is shown only once.'**
+  String usr_reset_done_body(String name);
+
+  /// No description provided for @usr_reset_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get usr_reset_copy;
+
+  /// No description provided for @usr_reset_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Password copied.'**
+  String get usr_reset_copied;
+
+  /// No description provided for @usr_reset_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get usr_reset_done;
+
+  /// No description provided for @enq_copy_offline_note.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection: copied from this phone. Rates and other limits are checked when you send.'**
+  String get enq_copy_offline_note;
 }
 
 class _AppLocalizationsDelegate

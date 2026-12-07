@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -77,6 +77,18 @@ export class FileStoreService {
       return { buffer: await readFile(full), fileName: f.fileName, mime: f.mime };
     } catch {
       throw new AppException('NOT_FOUND');
+    }
+  }
+
+  /** Removes the stored bytes of a file (never the row). A missing file is fine, so a retry is harmless. */
+  async removeBytes(storageKey: string): Promise<boolean> {
+    const full = resolve(this.root, storageKey);
+    if (!full.startsWith(this.root + sep)) return false; // path traversal guard
+    try {
+      await rm(full, { force: true });
+      return true;
+    } catch {
+      return false;
     }
   }
 }

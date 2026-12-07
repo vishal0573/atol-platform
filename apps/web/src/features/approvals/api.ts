@@ -1,0 +1,53 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { api } from '@/api/axios';
+import type { Paged } from '@/components/AdminTable';
+
+export const APPROVAL_TYPES = [
+  'VENDOR_ONBOARD',
+  'BLACKLIST',
+  'BLACKLIST_LIFT',
+  'DEADLINE_EXTENSION',
+  'COSTLIER_SELECTION',
+] as const;
+export type ApprovalType = (typeof APPROVAL_TYPES)[number];
+
+/** One item of `GET /approvals/pending`: the decision endpoints come from the server (relative to /api/v1). */
+export interface PendingApproval {
+  key: string;
+  type: ApprovalType;
+  entityId: string;
+  title: string;
+  subtype: string | null;
+  requestedByName: string | null;
+  requestedAt: string;
+  note: string | null;
+  approvePath: string;
+  rejectPath: string;
+  reasonRequiredOnReject: boolean;
+  detail?: {
+    requirementNumber?: string;
+    variancePct?: number;
+    totalPaise?: number;
+    lowestPaise?: number;
+    requestedDeadlineAt?: string;
+    previousDeadlineAt?: string;
+    extraMin?: number;
+  };
+}
+
+export const approvalKeys = {
+  all: ['approvals'] as const,
+  pending: (page: number, type?: ApprovalType) => ['approvals', 'pending', page, type] as const,
+};
+
+export const usePendingApprovals = (page: number, type?: ApprovalType) =>
+  useQuery({
+    queryKey: approvalKeys.pending(page, type),
+    placeholderData: keepPreviousData,
+    queryFn: async () =>
+      (
+        await api.get<Paged<PendingApproval>>('/approvals/pending', {
+          params: { page, pageSize: 25, type },
+        })
+      ).data,
+  });

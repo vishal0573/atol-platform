@@ -1,8 +1,9 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
 import { Authenticated, CurrentUser } from '../../common/decorators/auth.decorators';
-import { ApprovalListQueryDto } from './approvals.dto';
+import { UuidParam } from '../../common/decorators/uuid-param';
+import { ApprovalDecisionDto, ApprovalListQueryDto } from './approvals.dto';
 import { ApprovalsService } from './approvals.service';
 
 @ApiTags('approvals')
@@ -18,5 +19,44 @@ export class ApprovalsController {
   })
   pending(@Query() q: ApprovalListQueryDto, @CurrentUser() user: AuthUser) {
     return this.svc.pending(q, user);
+  }
+
+  @Get('mine')
+  @Authenticated()
+  @ApiOperation({
+    summary: 'My deadline-extension and costlier-selection requests and their decisions',
+  })
+  mine(@CurrentUser() user: AuthUser) {
+    return this.svc.mine(user);
+  }
+
+  @Post(':id/approve')
+  @HttpCode(200)
+  @Authenticated() // rank, self and scope rules in the service
+  @ApiOperation({ summary: 'Approve a deadline extension or costlier selection (applies it)' })
+  approve(
+    @UuidParam() id: string,
+    @Body() dto: ApprovalDecisionDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.svc.approve(id, dto, user);
+  }
+
+  @Post(':id/reject')
+  @HttpCode(200)
+  @Authenticated()
+  @ApiOperation({
+    summary: 'Reject a deadline extension or costlier selection (reason mandatory for costlier)',
+  })
+  reject(@UuidParam() id: string, @Body() dto: ApprovalDecisionDto, @CurrentUser() user: AuthUser) {
+    return this.svc.reject(id, dto, user);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  @Authenticated()
+  @ApiOperation({ summary: 'Withdraw my own open request' })
+  cancel(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
+    return this.svc.cancel(id, user);
   }
 }

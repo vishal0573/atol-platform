@@ -31,6 +31,7 @@ abstract final class ErrorCodes {
   static const String quoteLocked = 'QUOTE_LOCKED';
   static const String alreadyAcknowledged = 'ALREADY_ACKNOWLEDGED';
   static const String blacklistEntryOpen = 'BLACKLIST_ENTRY_OPEN';
+  static const String approvalPending = 'APPROVAL_PENDING';
   static const String roleInUse = 'ROLE_IN_USE';
   static const String systemRoleProtected = 'SYSTEM_ROLE_PROTECTED';
   static const String confirmationRequired = 'CONFIRMATION_REQUIRED';
@@ -117,6 +118,7 @@ abstract final class ErrorCodes {
     'QUOTE_LOCKED': 409,
     'ALREADY_ACKNOWLEDGED': 409,
     'BLACKLIST_ENTRY_OPEN': 409,
+    'APPROVAL_PENDING': 409,
     'ROLE_IN_USE': 409,
     'SYSTEM_ROLE_PROTECTED': 409,
     'CONFIRMATION_REQUIRED': 409,

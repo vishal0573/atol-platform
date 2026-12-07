@@ -86,8 +86,9 @@ describe('Sprint 6 (e2e)', () => {
     return { ...ver.body, deviceId: device };
   };
 
+  // placements are created by the Branch Manager: doc 03 gives the operations executive no `placements.create`
   const newPlacement = async (deadlineHours = 6) => {
-    let res = await X.post('/placements').send({
+    let res = await B.post('/placements').send({
       clientId,
       routeId,
       vehicleTypeId: typeId,
@@ -97,7 +98,7 @@ describe('Sprint 6 (e2e)', () => {
     // the local database relay sometimes drops a connection
     for (let i = 0; i < 8 && res.status === 500; i++) {
       await new Promise((r) => setTimeout(r, 3000));
-      res = await X.post('/placements').send({
+      res = await B.post('/placements').send({
         clientId,
         routeId,
         vehicleTypeId: typeId,
@@ -433,7 +434,8 @@ describe('Sprint 6 (e2e)', () => {
   describe('one-time quote link (ATOL-623)', () => {
     it('issues, shows the load only, accepts one quote, then refuses', async () => {
       const pid = await newPlacement();
-      await M.post('/quote-links').send({ vendorId: demoVendorId, placementId: pid }).expect(403);
+      // the CFO holds no `quotes.assist` (marketing does, doc 03)
+      await C.post('/quote-links').send({ vendorId: demoVendorId, placementId: pid }).expect(403);
       // a vendor that was not sent the requirement cannot get a link
       await X.post('/quote-links').send({ vendorId: brokerId, placementId: pid }).expect(404);
 
@@ -532,7 +534,7 @@ describe('Sprint 6 (e2e)', () => {
         ratePaise: 1_850_000,
       });
       expect([200, 201, 400, 404, 422]).toContain(direct.status);
-      await M.post('/quotes/from-whatsapp')
+      await C.post('/quotes/from-whatsapp')
         .send({ vendorId: demoVendorId, placementId: pid, ratePaise: 1_850_000 })
         .expect(403);
     });

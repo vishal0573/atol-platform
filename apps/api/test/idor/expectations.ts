@@ -110,6 +110,8 @@ export const SPECS: Record<string, Spec> = {
     { userId: 'userId' },
     { body: () => ({ reason: 'idor probe' }), alsoOk: [403], positive: false },
   ),
+  // ADMIN role is checked before the lookup; no positive control: it would replace a fixture user's password
+  '/users/:userId/reset-password': sc({ userId: 'userId' }, { alsoOk: [403], positive: false }),
   '/users/:userId/activate': sc({ userId: 'userId' }, { alsoOk: [403], positive: false }),
   '/settings/:key': sh(ADMIN_CFG, { key: '=idor.unknown' }),
   '/me/devices/:id': sc({ id: 'deviceRowId' }),
@@ -293,6 +295,10 @@ export const SPECS: Record<string, Spec> = {
     { vendorId: 'vendorId' },
   ),
   '/blacklist/:id': sc({ id: 'blacklistId' }),
+  // deadline-extension / costlier-selection requests: invisible requirement = 404; the decision would change the fixture
+  '/approvals/:id/approve': sc({ id: 'approvalId' }, { positive: false }),
+  '/approvals/:id/reject': sc({ id: 'approvalId' }, { positive: false }),
+  '/approvals/:id/cancel': sc({ id: 'approvalId' }, { positive: false }),
   '/blacklist/:id/approve': sc({ id: 'blacklistId' }),
   '/blacklist/:id/reinstate': sc({ id: 'blacklistId' }),
   '/blacklist/:id/reinstate/reject': sc(

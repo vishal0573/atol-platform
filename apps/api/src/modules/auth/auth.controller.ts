@@ -8,6 +8,7 @@ import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators
 import { throttleLimits } from '../../config/throttle-limits';
 import { AuthService, ClientContext } from './auth.service';
 import {
+  ChangePasswordDto,
   LoginDto,
   LogoutDto,
   OtpRequestDto,
@@ -103,9 +104,24 @@ export class AuthController {
 
 @ApiTags('me')
 @ApiBearerAuth()
+@SkipIdempotency() // the body carries passwords: never stored
 @Controller('me')
 export class MeController {
-  constructor(private readonly me: MeService) {}
+  constructor(
+    private readonly me: MeService,
+    private readonly reset: PasswordResetService,
+  ) {}
+
+  @Post('password')
+  @Authenticated()
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Change my password (current + new); other devices are signed out' })
+  async changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
+    await this.reset.change(user, dto);
+  }
 
   @Get()
   @Authenticated()

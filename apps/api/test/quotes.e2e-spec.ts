@@ -50,7 +50,7 @@ describe('Quotes and rates (e2e)', () => {
 
   /** A POSTED placement of 3 vehicles sent to the demo vendor and the broker (not to the owner vendor). */
   const newPlacement = async (opts: { quoteDeadlineAt?: string; recipients?: string[] } = {}) => {
-    const res = await X.post('/placements')
+    const res = await B.post('/placements')
       .send({ clientId, routeId, vehicleTypeId: typeId, qtyRequired: 3, loadingAt: hours(72) })
       .expect(201);
     const id = res.body.id as string;
@@ -426,11 +426,10 @@ describe('Quotes and rates (e2e)', () => {
         .send({ placementId: p.id, ratePaise: rup(17000) })
         .expect(422);
       expect(res.body.code).toBe('QUOTE_DEADLINE_PASSED');
-      // staff without quotes.late are held to the same policy
-      const staff = await X.post('/quotes/assisted')
+      // staff holding quotes.late (doc 03: RM, BM, Ops, Marketing; the Ops executive here) may still enter a late quote
+      await X.post('/quotes/assisted')
         .send({ placementId: p.id, vendorId: brokerId, ratePaise: rup(17000), source: 'PHONE' })
-        .expect(422);
-      expect(staff.body.code).toBe('QUOTE_DEADLINE_PASSED');
+        .expect(201);
     });
 
     it('ACCEPT_FLAGGED (default): stored with isLate, shown late in the grid, never auto-selected; selecting needs a LATE_QUOTE reason', async () => {

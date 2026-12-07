@@ -53,4 +53,15 @@ class UsersRepository {
       data: const <String, dynamic>{},
     ),
   );
+
+  /// Administrator reset for staff (D-86): the server sets a one-time
+  /// temporary password, ends every session and returns the password once.
+  /// The caller shows it and must not keep it.
+  Future<String> resetPassword(String userId) => guardApi(() async {
+    final res = await dio.post<dynamic>(
+      '/users/$userId/reset-password',
+      data: const <String, dynamic>{},
+    );
+    return asString(asJsonMap(res.data)['temporaryPassword']) ?? '';
+  });
 }

@@ -2806,4 +2806,122 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get task_call_failed => 'फोन डायलर नहीं खुल सका';
+
+  @override
+  String get apr_type_extension => 'समय बढ़ाना';
+
+  @override
+  String get apr_type_costlier => 'महँगा कोटेशन';
+
+  @override
+  String get apr_new_deadline_label => 'नया आख़िरी समय';
+
+  @override
+  String get apr_variance_label => 'सबसे सस्ते कोटेशन से ज़्यादा';
+
+  @override
+  String apr_variance_value(String pct) {
+    return '$pct% ज़्यादा';
+  }
+
+  @override
+  String get err_approval_pending =>
+      'इसके लिए मंज़ूरी का अनुरोध पहले से फ़ैसले का इंतज़ार कर रहा है।';
+
+  @override
+  String get notif_approval_approved_title => 'अनुरोध मंज़ूर हुआ';
+
+  @override
+  String get notif_approval_rejected_title => 'अनुरोध मना किया गया';
+
+  @override
+  String notif_approval_requested_extension(String label) {
+    return '$label का समय बढ़ाने का अनुरोध आपके फ़ैसले का इंतज़ार कर रहा है।';
+  }
+
+  @override
+  String notif_approval_requested_costlier(String label) {
+    return '$label का महँगा कोटेशन चुनने का अनुरोध आपके फ़ैसले का इंतज़ार कर रहा है।';
+  }
+
+  @override
+  String notif_approval_decided_extension(String label) {
+    return '$label का समय बढ़ाने का अनुरोध।';
+  }
+
+  @override
+  String notif_approval_decided_costlier(String label) {
+    return '$label का महँगा कोटेशन चुनने का अनुरोध।';
+  }
+
+  @override
+  String get notif_vendor_approved_title => 'नया वेंडर मंज़ूर हुआ';
+
+  @override
+  String get notif_vendor_rejected_title => 'नया वेंडर मना किया गया';
+
+  @override
+  String notif_vendor_decided_body(String firm, String note) {
+    return '$firm। $note';
+  }
+
+  @override
+  String get notif_task_reassign_title => 'काम किसी और को देने हैं';
+
+  @override
+  String notif_task_reassign_body(String name, int count) {
+    return '$name को बंद कर दिया गया है। $count खुले काम किसी और को देने हैं।';
+  }
+
+  @override
+  String get notif_enquiry_duplicate_title =>
+      'आपकी इन्क्वायरी जैसी दोबारा इन्क्वायरी';
+
+  @override
+  String notif_enquiry_duplicate_body(
+    String who,
+    String number,
+    String existing,
+  ) {
+    return '$who ने $number डाली, जबकि यह आपकी इन्क्वायरी $existing जैसी लगती है।';
+  }
+
+  @override
+  String get notif_type_task_reassign_flagged => 'काम किसी और को देने हैं';
+
+  @override
+  String get notif_type_enquiry_duplicate_override =>
+      'दोबारा इन्क्वायरी डाली गई';
+
+  @override
+  String get usr_reset_password => 'पासवर्ड रीसेट करें';
+
+  @override
+  String get usr_reset_confirm_title => 'पासवर्ड रीसेट करें?';
+
+  @override
+  String usr_reset_confirm_body(String name) {
+    return '$name हर जगह से साइन-आउट हो जाएँगे और अगली बार साइन-इन पर नया पासवर्ड बनाना होगा।';
+  }
+
+  @override
+  String get usr_reset_done_title => 'अस्थायी पासवर्ड';
+
+  @override
+  String usr_reset_done_body(String name) {
+    return 'यह पासवर्ड अभी $name को दें। यह सिर्फ़ एक बार दिखता है।';
+  }
+
+  @override
+  String get usr_reset_copy => 'पासवर्ड कॉपी करें';
+
+  @override
+  String get usr_reset_copied => 'पासवर्ड कॉपी हो गया।';
+
+  @override
+  String get usr_reset_done => 'हो गया';
+
+  @override
+  String get enq_copy_offline_note =>
+      'नेटवर्क नहीं है: इस फ़ोन से कॉपी किया। भेजते समय रेट और बाकी नियम जाँचे जाएँगे।';
 }

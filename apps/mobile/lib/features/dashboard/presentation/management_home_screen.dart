@@ -52,7 +52,8 @@ class ManagementHomeScreen extends ConsumerWidget {
     // Users menu is for administrators only.
     final me = ref.watch(meProvider).value;
     final canApprove =
-        me != null && (me.can('vendors.approve') || me.can('blacklist.approve'));
+        me != null &&
+        (me.can('vendors.approve') || me.can('blacklist.approve'));
     final isAdmin = me?.isAdmin ?? false;
     final waiting = canApprove
         ? ref.watch(pendingApprovalsProvider).value?.value.length ?? 0
@@ -125,7 +126,9 @@ class ManagementHomeScreen extends ConsumerWidget {
                           ShortcutTile(
                             label: l.apr_title,
                             icon: Icons.fact_check_outlined,
-                            badge: waiting > 0 ? l.apr_waiting_badge(waiting) : null,
+                            badge: waiting > 0
+                                ? l.apr_waiting_badge(waiting)
+                                : null,
                             onTap: () => context.push(Routes.approvals),
                           ),
                         if (isAdmin)

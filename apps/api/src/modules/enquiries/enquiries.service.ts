@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { EnquiryStatus, Prisma } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import type { AuthUser } from '../../common/auth-user';
@@ -23,6 +23,8 @@ import {
 } from '../requirements/domain/distribution-rules';
 import { dueAfter, jobIds, shiftDueForPause } from '../requirements/domain/timer-math';
 import { checkVersion, fieldError, requireReason } from '../requirements/guards';
+import { NotificationsService } from '../notifications/notifications.service';
+import { ApprovalWorkflow } from '../approvals/approval-workflow.service';
 import { NumberingService } from '../requirements/numbering.service';
 import { plain } from '../requirements/plain';
 import { RequirementAccess, isApprover } from '../requirements/requirement-access.service';
@@ -92,6 +94,8 @@ interface MoveOptions {
 /** Enquiries (M03): create, edit, post/schedule, pause/extend, rate sent, close/reopen, convert, timers. */
 @Injectable()
 export class EnquiriesService implements OnModuleInit {
+  private readonly logger = new Logger(EnquiriesService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly scope: ScopeService,
@@ -107,6 +111,8 @@ export class EnquiriesService implements OnModuleInit {
     private readonly cls: ClsService,
     private readonly tasks: TasksService,
     private readonly attachments: EnquiryAttachmentsService,
+    private readonly approvals: ApprovalWorkflow,
+    private readonly notifications: NotificationsService,
   ) {}
 
   onModuleInit(): void {
@@ -805,9 +811,9 @@ export class EnquiriesService implements OnModuleInit {
     clientId: string,
     lines: DupLine[],
     excludeId?: string,
-  ): Promise<{ items: DuplicateItem[]; hidden: number }> {
+  ): Promise<{ items: DuplicateItem[]; hidden: number; ownerIds: string[] }> {
     const probes = duplicateProbes(lines);
-    if (!probes.length) return { items: [], hidden: 0 };
+    if (!probes.length) return { items: [], hidden: 0, ownerIds: [] };
     const rows = await this.prisma.enquiry.findMany({
       where: {
         deletedAt: null,
@@ -828,7 +834,7 @@ export class EnquiriesService implements OnModuleInit {
       orderBy: { createdAt: 'desc' },
       take: 20,
     });
-    if (!rows.length) return { items: [], hidden: 0 };
+    if (!rows.length) return { items: [], hidden: 0, ownerIds: [] };
     const visible = await this.prisma.enquiry.findMany({
       where: (await this.access.visible(user, 'Enquiry', {
         id: { in: rows.map((r) => r.id) },
@@ -837,7 +843,56 @@ export class EnquiriesService implements OnModuleInit {
     });
     const seen = new Set(visible.map((v) => v.id));
     const items = rows.filter((r) => seen.has(r.id)).slice(0, 10);
-    return { items, hidden: rows.length - seen.size };
+    return {
+      items,
+      hidden: rows.length - seen.size,
+      ownerIds: [...new Set(rows.map((r) => r.owner.id))],
+    };
+  }
+
+  /**
+   * Posting despite a duplicate warning tells the owner of each existing enquiry (US-M03-09 AC3). In-app, one item per
+   * owner and new enquiry (dedupe key), never blocks or fails the post; the poster is not told about themselves.
+   */
+  private async tellDuplicateOwners(
+    e: EnquiryRow,
+    existing: DuplicateItem[],
+    ownerIds: string[],
+  ): Promise<void> {
+    try {
+      const targets = ownerIds.filter((o) => o !== e.ownerId);
+      if (!targets.length) return;
+      const [users, poster] = await Promise.all([
+        this.prisma.user.findMany({
+          where: { employeeId: { in: targets }, status: 'ACTIVE' },
+          select: { id: true, employeeId: true },
+        }),
+        this.prisma.employee.findUnique({ where: { id: e.ownerId }, select: { name: true } }),
+      ]);
+      for (const u of users) {
+        const mine = existing.find((d) => d.owner.id === u.employeeId);
+        await this.notifications.notify(
+          { userIds: [u.id] },
+          {
+            type: 'enquiry.duplicate_override',
+            titleKey: 'notif.enquiry.duplicate_override.title',
+            bodyKey: 'notif.enquiry.duplicate_override.body',
+            params: {
+              who: poster?.name ?? '',
+              number: e.number,
+              existing: mine?.number ?? existing[0]?.number ?? '',
+            },
+            severity: 'WARN',
+            entityType: 'Enquiry',
+            entityId: e.id,
+            deepLink: `/enquiries/${e.id}`,
+            dedupeKey: `dup:${e.id}:${u.id}`,
+          },
+        );
+      }
+    } catch (err) {
+      this.logger.warn(`duplicate-override notice for ${e.number} failed: ${String(err)}`);
+    }
   }
 
   async copy(id: string, user: AuthUser) {
@@ -954,6 +1009,8 @@ export class EnquiriesService implements OnModuleInit {
       false,
       warnings.includes('DUPLICATE') ? dupes.items.map((d) => d.number) : undefined,
     );
+    if (warnings.includes('DUPLICATE'))
+      await this.tellDuplicateOwners(e, dupes.items, dupes.ownerIds);
     return presentEnquiry(next);
   }
 
@@ -1169,14 +1226,62 @@ export class EnquiriesService implements OnModuleInit {
     });
     const extraMin = (next.getTime() - current.getTime()) / 60_000;
     if (extraMin > limit && !isApprover(user)) {
-      throw new AppException('FORBIDDEN', { reason: 'EXTENSION_LIMIT', limitMin: limit });
+      // beyond the limit a non-approver raises a request for a manager (doc 04 section 5, doc 03 section 6)
+      const reason = dto.reason?.trim();
+      if (!reason || reason.length < 5) throw fieldError('reason', 'REQUIRED');
+      const req = await this.approvals.raise({
+        type: 'DEADLINE_EXTENSION',
+        entityType: 'Enquiry',
+        entityId: e.id,
+        branchId: e.branchId,
+        user,
+        reason,
+        label: e.number,
+        payload: {
+          quoteDeadlineAt: next.toISOString(),
+          previousDeadlineAt: current.toISOString(),
+          extraMin: Math.round(extraMin),
+          limitMin: limit,
+        },
+      });
+      return {
+        ...presentEnquiry(await this.load(id)),
+        approvalPending: true as const,
+        approvalId: req.id,
+      };
     }
-    // extending is not a status change: the machine is bypassed, the old deadline jobs go stale by payload
-    await this.cancelClocks({ ...e, rateDueAt: null, scheduledFor: null });
-    return this.extendTail(e, next, dto.reason);
+    return this.extendNow(e, next, dto.reason);
   }
 
-  private async extendTail(e: EnquiryRow, next: Date, reason?: string) {
+  /** Applies an approved extension as the approver (no limit check; the request already passed the rank rule). */
+  async extendApproved(
+    id: string,
+    nextIso: string,
+    user: AuthUser,
+    reason: string | undefined,
+    approvalId: string,
+  ) {
+    const e = await this.loadWritable(user, id);
+    if (!['POSTED', 'QUOTING'].includes(e.status)) {
+      throw new AppException('INVALID_STATE_TRANSITION', {
+        entity: 'Enquiry',
+        from: e.status,
+        action: 'extend',
+      });
+    }
+    const next = new Date(nextIso);
+    if (next <= (e.quoteDeadlineAt ?? new Date()) || next <= new Date())
+      throw fieldError('quoteDeadlineAt', 'DEADLINE_IN_PAST');
+    await this.extendNow(e, next, reason, approvalId);
+  }
+
+  private async extendNow(e: EnquiryRow, next: Date, reason?: string, approvalId?: string) {
+    // extending is not a status change: the machine is bypassed, the old deadline jobs go stale by payload
+    await this.cancelClocks({ ...e, rateDueAt: null, scheduledFor: null });
+    return this.extendTail(e, next, reason, approvalId);
+  }
+
+  private async extendTail(e: EnquiryRow, next: Date, reason?: string, approvalId?: string) {
     const updated = await this.prisma.$transaction(async (tx) => {
       const r = await tx.enquiry.updateMany({
         where: { id: e.id, version: e.version },
@@ -1191,7 +1296,7 @@ export class EnquiriesService implements OnModuleInit {
         to: e.status,
         action: 'extend_deadline',
         reason,
-        data: { quoteDeadlineAt: next, previous: e.quoteDeadlineAt },
+        data: { quoteDeadlineAt: next, previous: e.quoteDeadlineAt, approvalId },
       });
       return tx.enquiry.findUniqueOrThrow({ where: { id: e.id } });
     });

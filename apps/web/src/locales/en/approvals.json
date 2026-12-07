@@ -1,0 +1,47 @@
+{
+  "approvals": {
+    "nav": "Approvals",
+    "title": "Approvals waiting for you",
+    "filter": {
+      "type": "Filter by type"
+    },
+    "type": {
+      "vendor_onboard": "New vendor",
+      "blacklist": "Blacklist or suspension",
+      "blacklist_lift": "Reinstatement",
+      "deadline_extension": "Deadline extension",
+      "costlier_selection": "Costlier quote"
+    },
+    "col": {
+      "item": "Request",
+      "detail": "Details",
+      "requested_by": "Requested by",
+      "actions": "Actions"
+    },
+    "action": {
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "dialog": {
+      "approve": "Approve: {{title}}",
+      "reject": "Reject: {{title}}"
+    },
+    "field": {
+      "reason": "Reason (optional)",
+      "reason_required": "Reason (required)"
+    },
+    "detail": {
+      "new_deadline": "New deadline: {{at}}",
+      "variance": "{{pct}}% above the cheapest quote"
+    },
+    "empty": {
+      "title": "Nothing is waiting for your decision",
+      "body": "New requests in your area appear here."
+    },
+    "msg": {
+      "approved": "Request approved.",
+      "rejected": "Request rejected.",
+      "requested": "Sent for approval. You will be told when it is decided."
+    }
+  }
+}

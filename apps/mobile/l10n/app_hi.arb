@@ -1323,5 +1323,117 @@
   },
   "task_reassign_needs_connection": "इंटरनेट नहीं है। कुछ भेजा नहीं गया।",
   "task_call_owner": "ज़िम्मेदार व्यक्ति को कॉल करें",
-  "task_call_failed": "फोन डायलर नहीं खुल सका"
+  "task_call_failed": "फोन डायलर नहीं खुल सका",
+  "apr_type_extension": "समय बढ़ाना",
+  "apr_type_costlier": "महँगा कोटेशन",
+  "apr_new_deadline_label": "नया आख़िरी समय",
+  "apr_variance_label": "सबसे सस्ते कोटेशन से ज़्यादा",
+  "apr_variance_value": "{pct}% ज़्यादा",
+  "@apr_variance_value": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "err_approval_pending": "इसके लिए मंज़ूरी का अनुरोध पहले से फ़ैसले का इंतज़ार कर रहा है।",
+  "notif_approval_approved_title": "अनुरोध मंज़ूर हुआ",
+  "notif_approval_rejected_title": "अनुरोध मना किया गया",
+  "notif_approval_requested_extension": "{label} का समय बढ़ाने का अनुरोध आपके फ़ैसले का इंतज़ार कर रहा है।",
+  "@notif_approval_requested_extension": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_approval_requested_costlier": "{label} का महँगा कोटेशन चुनने का अनुरोध आपके फ़ैसले का इंतज़ार कर रहा है।",
+  "@notif_approval_requested_costlier": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_approval_decided_extension": "{label} का समय बढ़ाने का अनुरोध।",
+  "@notif_approval_decided_extension": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_approval_decided_costlier": "{label} का महँगा कोटेशन चुनने का अनुरोध।",
+  "@notif_approval_decided_costlier": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_vendor_approved_title": "नया वेंडर मंज़ूर हुआ",
+  "notif_vendor_rejected_title": "नया वेंडर मना किया गया",
+  "notif_vendor_decided_body": "{firm}। {note}",
+  "@notif_vendor_decided_body": {
+    "placeholders": {
+      "firm": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_task_reassign_title": "काम किसी और को देने हैं",
+  "notif_task_reassign_body": "{name} को बंद कर दिया गया है। {count} खुले काम किसी और को देने हैं।",
+  "@notif_task_reassign_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notif_enquiry_duplicate_title": "आपकी इन्क्वायरी जैसी दोबारा इन्क्वायरी",
+  "notif_enquiry_duplicate_body": "{who} ने {number} डाली, जबकि यह आपकी इन्क्वायरी {existing} जैसी लगती है।",
+  "@notif_enquiry_duplicate_body": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "existing": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_type_task_reassign_flagged": "काम किसी और को देने हैं",
+  "notif_type_enquiry_duplicate_override": "दोबारा इन्क्वायरी डाली गई",
+  "usr_reset_password": "पासवर्ड रीसेट करें",
+  "usr_reset_confirm_title": "पासवर्ड रीसेट करें?",
+  "usr_reset_confirm_body": "{name} हर जगह से साइन-आउट हो जाएँगे और अगली बार साइन-इन पर नया पासवर्ड बनाना होगा।",
+  "@usr_reset_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_reset_done_title": "अस्थायी पासवर्ड",
+  "usr_reset_done_body": "यह पासवर्ड अभी {name} को दें। यह सिर्फ़ एक बार दिखता है।",
+  "@usr_reset_done_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usr_reset_copy": "पासवर्ड कॉपी करें",
+  "usr_reset_copied": "पासवर्ड कॉपी हो गया।",
+  "usr_reset_done": "हो गया",
+  "enq_copy_offline_note": "नेटवर्क नहीं है: इस फ़ोन से कॉपी किया। भेजते समय रेट और बाकी नियम जाँचे जाएँगे।"
 }

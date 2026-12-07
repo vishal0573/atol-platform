@@ -119,6 +119,20 @@ class _State extends ConsumerState<ApprovalDetailScreen> {
                       '${dateTimeText(context, a.requestedAt)} '
                       '(${approvalAgeLabel(l, a, DateTime.now())})',
                 ),
+                if (a.requestedDeadlineAt != null)
+                  InfoRow(
+                    icon: Icons.update,
+                    label: l.apr_new_deadline_label,
+                    value: dateTimeText(context, a.requestedDeadlineAt!),
+                  ),
+                if (a.variancePct != null)
+                  InfoRow(
+                    icon: Icons.trending_up,
+                    label: l.apr_variance_label,
+                    value: l.apr_variance_value(
+                      a.variancePct!.toStringAsFixed(1),
+                    ),
+                  ),
                 if (a.note != null)
                   InfoRow(
                     icon: Icons.notes,

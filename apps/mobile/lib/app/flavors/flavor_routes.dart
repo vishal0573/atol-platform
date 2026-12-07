@@ -103,8 +103,7 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     GoRoute(
       path: Routes.resetPassword,
       builder: (_, s) => ResetPasswordScreen(args: s.extra! as ResetArgs),
-      redirect: (_, s) =>
-          s.extra is ResetArgs ? null : Routes.forgotPassword,
+      redirect: (_, s) => s.extra is ResetArgs ? null : Routes.forgotPassword,
     ),
     GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     GoRoute(
@@ -164,8 +163,7 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     GoRoute(
       path: Routes.resetPassword,
       builder: (_, s) => ResetPasswordScreen(args: s.extra! as ResetArgs),
-      redirect: (_, s) =>
-          s.extra is ResetArgs ? null : Routes.forgotPassword,
+      redirect: (_, s) => s.extra is ResetArgs ? null : Routes.forgotPassword,
     ),
     GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     GoRoute(path: Routes.tasks, builder: (_, _) => const TasksScreen()),

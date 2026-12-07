@@ -1,27 +1,9 @@
 import { PrismaClient } from '@prisma/client';
 
 /**
- * Sprint 6 reference data (idempotent): permission grants added to the seed matrix (docs/product/03 sections 4.1 and
- * 4.4), the SMS DLT template rows (docs/design/05 section 5), the guided tours and help-video catalogue
+ * Sprint 6 reference data (idempotent): the SMS DLT template rows (docs/design/05 section 5), the guided tours and help-video catalogue
  * (docs/design/07). Nothing here is demo data, so it also runs in production.
  */
-
-/** Grants per role code (no new permission codes; D-72). `docs.manage` for the partner is by ownership, not a code. */
-export const S6_GRANTS: Record<string, string[]> = {
-  ADMIN: ['announce.send'],
-  MD: ['announce.send', 'docs.manage'],
-  DIRECTOR: ['announce.send', 'docs.manage'],
-  CMO: ['announce.send', 'docs.manage'],
-  CFO: ['docs.manage'],
-  VP: ['announce.send', 'docs.manage'],
-  GM: ['announce.send', 'docs.manage'],
-  ZONAL_HEAD: ['announce.send', 'docs.manage'],
-  RM: ['announce.send', 'docs.manage'],
-  BRANCH_MANAGER: ['announce.send', 'docs.manage'],
-  OPS_EXEC: ['docs.manage', 'maps.view', 'quotes.assist'],
-  MKT_EXEC: ['docs.manage', 'maps.view'],
-  FIN_EXEC: ['docs.manage'],
-};
 
 interface SmsSeed {
   code: string;

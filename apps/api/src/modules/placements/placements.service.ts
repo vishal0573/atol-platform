@@ -17,6 +17,7 @@ import {
 } from '../requirements/distribution.service';
 import { jobIds } from '../requirements/domain/timer-math';
 import { checkVersion, fieldError, requireReason } from '../requirements/guards';
+import { ApprovalWorkflow } from '../approvals/approval-workflow.service';
 import { NumberingService } from '../requirements/numbering.service';
 import { plain } from '../requirements/plain';
 import { RequirementAccess, isApprover } from '../requirements/requirement-access.service';
@@ -80,6 +81,7 @@ export class PlacementsService implements OnModuleInit {
     private readonly tasks: TasksService,
     private readonly rates: RatesService,
     private readonly legacyTokens: LegacyTokensService,
+    private readonly approvals: ApprovalWorkflow,
   ) {}
 
   onModuleInit(): void {
@@ -784,8 +786,68 @@ export class PlacementsService implements OnModuleInit {
     });
     const extraMin = (deadlineAt.getTime() - p.deadlineAt.getTime()) / 60_000;
     if (extraMin > limit && !isApprover(user)) {
-      throw new AppException('FORBIDDEN', { reason: 'EXTENSION_LIMIT', limitMin: limit });
+      // beyond the limit a non-approver raises a request for a manager (doc 04 section 5, doc 03 section 6)
+      const reason = dto.reason?.trim();
+      if (!reason || reason.length < 5) throw fieldError('reason', 'REQUIRED');
+      const req = await this.approvals.raise({
+        type: 'DEADLINE_EXTENSION',
+        entityType: 'Placement',
+        entityId: p.id,
+        branchId: p.branchId,
+        user,
+        reason,
+        label: p.number,
+        payload: {
+          deadlineAt: deadlineAt.toISOString(),
+          quoteDeadlineAt: quoteDeadlineAt?.toISOString() ?? null,
+          previousDeadlineAt: p.deadlineAt.toISOString(),
+          extraMin: Math.round(extraMin),
+          limitMin: limit,
+        },
+      });
+      return {
+        ...presentPlacement(await this.load(id), user),
+        approvalPending: true as const,
+        approvalId: req.id,
+      };
     }
+    return this.extendNow(p, deadlineAt, quoteDeadlineAt, dto.reason, user);
+  }
+
+  /** Applies an approved extension as the approver (the request already passed the rank rule). */
+  async extendApproved(
+    id: string,
+    payload: { deadlineAt?: string; quoteDeadlineAt?: string | null },
+    user: AuthUser,
+    reason: string | undefined,
+    approvalId: string,
+  ) {
+    const p = await this.loadWritable(user, id);
+    if (!ACTIVE_PLACEMENT.includes(p.status)) {
+      throw new AppException('INVALID_STATE_TRANSITION', {
+        entity: 'Placement',
+        from: p.status,
+        action: 'extend',
+      });
+    }
+    const deadlineAt = payload.deadlineAt ? new Date(payload.deadlineAt) : p.deadlineAt;
+    const quoteDeadlineAt = payload.quoteDeadlineAt
+      ? new Date(payload.quoteDeadlineAt)
+      : p.quoteDeadlineAt;
+    if (deadlineAt <= new Date() || deadlineAt <= p.deadlineAt)
+      throw fieldError('deadlineAt', 'DEADLINE_IN_PAST');
+    await this.extendNow(p, deadlineAt, quoteDeadlineAt, reason, user, approvalId);
+  }
+
+  private async extendNow(
+    p: PlacementRow,
+    deadlineAt: Date,
+    quoteDeadlineAt: Date | null,
+    reason: string | undefined,
+    user: AuthUser,
+    approvalId?: string,
+  ) {
+    const id = p.id;
     const updated = await this.prisma.$transaction(async (tx) => {
       const r = await tx.placement.updateMany({
         where: { id, version: p.version },
@@ -799,8 +861,8 @@ export class PlacementsService implements OnModuleInit {
         from: p.status,
         to: p.status,
         action: 'extend_deadline',
-        reason: dto.reason,
-        data: { deadlineAt, quoteDeadlineAt, previousDeadlineAt: p.deadlineAt },
+        reason,
+        data: { deadlineAt, quoteDeadlineAt, previousDeadlineAt: p.deadlineAt, approvalId },
       });
       return tx.placement.findUniqueOrThrow({ where: { id } });
     });

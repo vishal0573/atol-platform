@@ -1,5 +1,5 @@
 import { PageContainer } from '@ant-design/pro-components';
-import { Alert, Button, Card, Flex, Popconfirm, Select, Tabs, Typography } from 'antd';
+import { Alert, Button, Card, Flex, Modal, Popconfirm, Select, Tabs, Typography } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -252,6 +252,7 @@ function UserDevices({ userId }: { userId: string }) {
   });
   return (
     <Flex vertical gap={12}>
+      <ResetPassword userId={userId} />
       <Typography.Text type="secondary">{t('access.user.devices_hint')}</Typography.Text>
       {(query.data?.data.length ?? 0) > 0 && (
         <div>
@@ -287,5 +288,59 @@ function UserDevices({ userId }: { userId: string }) {
         }}
       />
     </Flex>
+  );
+}
+
+// ------------------------------------------------------------------------------ password
+/** Admin-only temporary password; the server shows it once and never stores it. */
+function ResetPassword({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const [password, setPassword] = useState<string | null>(null);
+  const reset = useIdempotentMutation<void, { temporaryPassword: string }>({
+    mutationFn: async (_v, config) =>
+      (await api.post<{ temporaryPassword: string }>(`/users/${userId}/reset-password`, {}, config))
+        .data,
+    invalidate: [accessKeys.userDevices(userId)],
+    onSuccess: (res) => setPassword(res.temporaryPassword),
+  });
+  const copy = async () => {
+    if (!password) return;
+    await navigator.clipboard?.writeText(password);
+    notify.success(t('access.user.reset_copied'));
+  };
+  return (
+    <div>
+      <Popconfirm
+        title={t('access.user.reset_confirm')}
+        okText={t('access.user.reset_password')}
+        cancelText={t('common.button.cancel')}
+        onConfirm={() => reset.mutateAsync().catch((e) => handleApiError(e))}
+      >
+        <Button loading={reset.isPending}>{t('access.user.reset_password')}</Button>
+      </Popconfirm>
+      {password !== null && (
+        <Modal
+          open
+          title={t('access.user.reset_done_title')}
+          closable={false}
+          maskClosable={false}
+          keyboard={false}
+          onCancel={() => setPassword(null)}
+          footer={[
+            <Button key="copy" onClick={copy}>
+              {t('access.user.reset_copy')}
+            </Button>,
+            <Button key="close" type="primary" onClick={() => setPassword(null)}>
+              {t('access.user.reset_close')}
+            </Button>,
+          ]}
+        >
+          <Typography.Paragraph>{t('access.user.reset_done_hint')}</Typography.Paragraph>
+          <Typography.Text code copyable={false} style={{ fontSize: 20 }}>
+            {password}
+          </Typography.Text>
+        </Modal>
+      )}
+    </div>
   );
 }

@@ -107,6 +107,20 @@ String notificationTitle(AppLocalizations l, AppNotification n) {
       return l.notif_wa_conversation_assigned_title;
     case 'notif.message.failed.title':
       return l.notif_message_failed_title;
+    case 'notif.approval.requested.title':
+      return l.notif_type_approval_requested;
+    case 'notif.approval.approved.title':
+      return l.notif_approval_approved_title;
+    case 'notif.approval.rejected.title':
+      return l.notif_approval_rejected_title;
+    case 'notif.vendor.approved.title':
+      return l.notif_vendor_approved_title;
+    case 'notif.vendor.rejected.title':
+      return l.notif_vendor_rejected_title;
+    case 'notif.task_reassign.title':
+      return l.notif_task_reassign_title;
+    case 'notif.enquiry.duplicate_override.title':
+      return l.notif_enquiry_duplicate_title;
   }
   return switch (n.type) {
     'requirement.posted' => l.notif_type_requirement_posted,
@@ -125,6 +139,8 @@ String notificationTitle(AppLocalizations l, AppNotification n) {
     'escalation.acknowledged' => l.notif_type_escalation_acknowledged,
     'approval.requested' => l.notif_type_approval_requested,
     'approval.decided' => l.notif_type_approval_decided,
+    'task.reassign_flagged' => l.notif_type_task_reassign_flagged,
+    'enquiry.duplicate_override' => l.notif_type_enquiry_duplicate_override,
     'wa.message_assigned' => l.notif_wa_message_assigned_title,
     'wa.reply_overdue' => l.notif_type_wa_reply_overdue,
     'email.assigned' => l.notif_type_email_assigned,
@@ -169,6 +185,27 @@ String? notificationBody(AppLocalizations l, AppNotification n) {
       return l.notif_wa_conversation_assigned_body;
     case 'notif.message.failed.body':
       return l.notif_message_failed_body(p('code'));
+    case 'notif.approval.requested.extension':
+      return l.notif_approval_requested_extension(p('label'));
+    case 'notif.approval.requested.costlier':
+      return l.notif_approval_requested_costlier(p('label'));
+    case 'notif.approval.decided.extension':
+      return l.notif_approval_decided_extension(p('label'));
+    case 'notif.approval.decided.costlier':
+      return l.notif_approval_decided_costlier(p('label'));
+    case 'notif.vendor.decided.body':
+      return l.notif_vendor_decided_body(p('firm'), p('note'));
+    case 'notif.task_reassign.body':
+      return l.notif_task_reassign_body(
+        p('name'),
+        int.tryParse(p('count')) ?? 0,
+      );
+    case 'notif.enquiry.duplicate_override.body':
+      return l.notif_enquiry_duplicate_body(
+        p('who'),
+        p('number'),
+        p('existing'),
+      );
   }
   return null;
 }

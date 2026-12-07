@@ -13,6 +13,7 @@ export const PERMISSIONS = [
   'analytics.funnels',
   'announce.read',
   'announce.send',
+  'audit.record_history',
   'audit.view',
   'blacklist.approve',
   'blacklist.request',

@@ -1,4 +1,4 @@
-import { Alert, Descriptions, InputNumber } from 'antd';
+import { Alert, Descriptions, Input, InputNumber } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { api } from '@/api/axios';
@@ -36,6 +36,11 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
         .max(maxQty, vmsg('val.max', { max: maxQty }))
         .optional(),
       reasonCodeId: z.string().optional(),
+      remarks: z
+        .string()
+        .trim()
+        .max(300, vmsg('val.max_length', { n: 300 }))
+        .optional(),
     })
     .superRefine((v, ctx) => {
       if (late && !v.reasonCodeId)
@@ -58,18 +63,28 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
       title={t('quotes.select.title')}
       okText={t('quotes.select.confirm')}
       schema={schema}
-      defaults={{ qty: needsQty ? Math.min(1, maxQty) : undefined, reasonCodeId: undefined }}
+      defaults={{
+        qty: needsQty ? Math.min(1, maxQty) : undefined,
+        reasonCodeId: undefined,
+        remarks: '',
+      }}
       onClose={onClose}
       onSubmit={async (v) => {
         if (!row) return;
-        await select.mutateAsync({
+        const res = (await select.mutateAsync({
           id: row.id,
           body: {
             ...(needsQty && v.qty ? { qty: v.qty } : {}),
             ...(late && v.reasonCodeId ? { reasonCodeId: v.reasonCodeId } : {}),
+            ...(v.remarks ? { remarks: v.remarks } : {}),
           },
-        });
-        notify.success(t('quotes.select.done', { vendor: row.vendor.firm }));
+        })) as { approvalPending?: boolean };
+        // a costlier pick above the configured variance waits for a manager (US-M06-10 AC3)
+        notify.success(
+          res?.approvalPending
+            ? t('approvals.msg.requested')
+            : t('quotes.select.done', { vendor: row.vendor.firm }),
+        );
       }}
       intro={
         row && (
@@ -132,6 +147,19 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
               )}
             />
           )}
+          <FormField<{ remarks?: string }>
+            name="remarks"
+            label={t('quotes.select.remarks')}
+            render={(f, invalid, id) => (
+              <Input
+                id={id}
+                maxLength={300}
+                value={f.value ?? ''}
+                onChange={f.onChange}
+                status={invalid ? 'error' : undefined}
+              />
+            )}
+          />
           {late && (
             <FormField<{ reasonCodeId?: string }>
               name="reasonCodeId"

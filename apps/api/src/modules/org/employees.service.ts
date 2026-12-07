@@ -17,6 +17,7 @@ import {
 } from './dto/org.dto';
 import { MAX_REPORTING_DEPTH, reportingDepth, wouldCreateLoop } from './domain/reporting-line';
 import { ScopeService } from '../../common/scope';
+import { ReassignFlagService } from '../tasks/reassign-flag.service';
 import { assertBranchWritable, canSeeBranch } from './org-scope';
 
 const employeeInclude = {
@@ -50,6 +51,7 @@ export class EmployeesService {
     private readonly audit: AuditService,
     private readonly access: AccessService,
     private readonly scope: ScopeService,
+    private readonly reassignFlags: ReassignFlagService,
   ) {}
 
   private invalid(...errors: RawFieldError[]): AppException {
@@ -347,7 +349,7 @@ export class EmployeesService {
       if (dto.delegateId) await this.assertPerson(dto.delegateId, 'delegateId', id);
       data.delegateId = dto.delegateId;
     }
-    // TODO(ATOL-413): a manager/backup/branch change enqueues the task-reassignment job (M07).
+    // TODO(ATOL-413): a manager/backup/branch change enqueues the task-reassignment job (M07); only exit and deactivation flag open tasks so far.
     const updated = await this.prisma.audited.employee.update({
       where: { id },
       data,
@@ -441,7 +443,8 @@ export class EmployeesService {
       }
     });
     if (emp.users) this.access.invalidate(emp.users.id);
-    // TODO(ATOL-413): enqueue the task/enquiry reassignment job to `reassignToEmployeeId` (M07).
+    // open tasks wait for a manager to give them to someone else; the managers are told (ATOL-413, US-M01-11)
+    await this.reassignFlags.flagForEmployee(id, 'EMPLOYEE_EXITED');
     return this.get(id, user);
   }
 
@@ -497,7 +500,7 @@ export class EmployeesService {
       );
       return after;
     });
-    // TODO(ATOL-413): removing a mapping reassigns that branch's open tasks (US-M01-12).
+    // TODO(ATOL-413): removing a mapping reassigns that branch's open tasks (US-M01-12); only exit and deactivation flag open tasks so far.
     return result;
   }
 

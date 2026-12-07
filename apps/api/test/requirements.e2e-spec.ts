@@ -72,7 +72,7 @@ describe('Enquiries and placements (e2e)', () => {
     return res.body;
   };
   const newPlacement = async (over: Record<string, unknown> = {}) => {
-    const res = await X.post('/placements')
+    const res = await B.post('/placements')
       .send({
         clientId,
         routeId,
@@ -548,6 +548,18 @@ describe('Enquiries and placements (e2e)', () => {
         },
       });
       const role = await prisma.role.findFirstOrThrow({ where: { code: 'BRANCH_MANAGER' } });
+      // doc 03: the Branch Manager does not hold enquiries.create; this custom role lets the test reach the owner-only scope rule
+      const enqRole = await prisma.role.upsert({
+        where: { code: 'T_PUNE_ENQ' },
+        update: {},
+        create: {
+          code: 'T_PUNE_ENQ',
+          name: 'e2e enquiry writer',
+          dataScope: 'BRANCH',
+          isSystem: false,
+          rolePermissions: { create: [{ permission: { connect: { code: 'enquiries.create' } } }] },
+        },
+      });
       const u = await prisma.user.create({
         data: {
           type: 'STAFF',
@@ -555,7 +567,7 @@ describe('Enquiries and placements (e2e)', () => {
           email: emp.email,
           mobile: emp.mobile,
           passwordHash: await app.get(PasswordService).hash(TEST_PASSWORD),
-          userRoles: { create: [{ roleId: role.id }] },
+          userRoles: { create: [{ roleId: role.id }, { roleId: enqRole.id }] },
         },
       });
       makeIds.users.push(u.id);
@@ -563,7 +575,7 @@ describe('Enquiries and placements (e2e)', () => {
       puneBm = api(await login(app, { identifier: emp.email as string, password: TEST_PASSWORD }));
     });
     const postIt = async (id: string) =>
-      X.post(`/placements/${id}/post`, false)
+      B.post(`/placements/${id}/post`, false)
         .send({
           confirm: ['NO_VENDOR_MATCH', 'REPORTING_BEFORE_QUOTE_DEADLINE', 'DUPLICATE'],
           duplicateReason: 'x',
@@ -625,7 +637,7 @@ describe('Enquiries and placements (e2e)', () => {
       expect(hiddenTl.body.data.length).toBeGreaterThan(0);
       expect(JSON.stringify(hiddenTl.body)).not.toContain('ratePaise');
       // the owner branch can still act
-      await X.post(`/placements/${p.id}/cancel`)
+      await B.post(`/placements/${p.id}/cancel`)
         .send({ reasonCodeId: await reason('CANCEL'), confirm: true })
         .expect(200);
     });
@@ -676,9 +688,9 @@ describe('Enquiries and placements (e2e)', () => {
       const prev = await X.get(`/placements/${p.id}/recipients`).expect(200);
       expect(prev.body.preview).toBe(true);
       const drop = prev.body.recipients.find((r: { kind: string }) => r.kind === 'VENDOR');
-      const dry = await X.post(`/placements/${p.id}/post?dryRun=true`, false).send({}).expect(200);
+      const dry = await B.post(`/placements/${p.id}/post?dryRun=true`, false).send({}).expect(200);
       expect(dry.body.dryRun).toBe(true);
-      const posted = await X.post(`/placements/${p.id}/post`, false)
+      const posted = await B.post(`/placements/${p.id}/post`, false)
         .send({
           removeRecipientKeys: drop ? [drop.key] : [],
           addVendorIds: [demoVendorId],
@@ -716,13 +728,13 @@ describe('Enquiries and placements (e2e)', () => {
       const mine = asAdminLike.body.data.find(
         (r: { vendorId?: string }) => r.vendorId === demoVendorId,
       );
-      await X.del(`/placements/${p.id}/recipients/${mine.id}`).expect(200);
+      await B.del(`/placements/${p.id}/recipients/${mine.id}`).expect(200);
       const kept = await prisma.requirementRecipient.findUniqueOrThrow({ where: { id: mine.id } });
       expect(kept.deliveryStatus).toBe('SUPPRESSED');
     });
 
     const postIt = async (id: string, vendors: string[] = []) =>
-      X.post(`/placements/${id}/post`, false)
+      B.post(`/placements/${id}/post`, false)
         .send({
           addVendorIds: vendors,
           confirm: ['NO_VENDOR_MATCH', 'REPORTING_BEFORE_QUOTE_DEADLINE', 'DUPLICATE'],
@@ -792,16 +804,16 @@ describe('Enquiries and placements (e2e)', () => {
       expect(bo.body.quantities.confirmed).toBe(2);
 
       // fail needs a reason of the right type
-      await X.post(`/placements/${p.id}/fail`).send({}).expect(422);
-      const bad = await X.post(`/placements/${p.id}/fail`).send({
+      await B.post(`/placements/${p.id}/fail`).send({}).expect(422);
+      const bad = await B.post(`/placements/${p.id}/fail`).send({
         reasonCodeId: await reason('PAUSE'),
       });
       expect(bad.status).toBe(422);
-      const failed = await X.post(`/placements/${p.id}/fail`)
+      const failed = await B.post(`/placements/${p.id}/fail`)
         .send({ reasonCodeId: await reason('FAIL') })
         .expect(200);
       expect(failed.body.status).toBe('FAILED');
-      const illegal = await X.post(`/placements/${p.id}/fail`).send({
+      const illegal = await B.post(`/placements/${p.id}/fail`).send({
         reasonCodeId: await reason('FAIL'),
       });
       expect(illegal.status).toBe(422);
@@ -840,7 +852,7 @@ describe('Enquiries and placements (e2e)', () => {
         ratePaise: 1000000,
       });
       expect([404, 422]).toContain(bad.status);
-      const lost = await X.post(`/placements/${p.id}/cancel`)
+      const lost = await B.post(`/placements/${p.id}/cancel`)
         .send({ reasonCodeId: await reason('LOST', 'COMPETITOR') })
         .expect(200);
       expect(lost.body.status).toBe('CANCELLED');

@@ -41,6 +41,7 @@ export interface Side {
   waMessageId: string;
   rateDraftId: string;
   blacklistId: string;
+  approvalId: string;
   messageId: string;
   announcementId: string;
   documentId: string;
@@ -528,6 +529,18 @@ export async function buildFixtures(app: INestApplication): Promise<Fixtures> {
       },
     });
 
+    // pending deadline-extension approval on this side's enquiry (follows the requirement's branch)
+    const approval = await prisma.approvalRequest.create({
+      data: {
+        type: 'DEADLINE_EXTENSION',
+        entityType: 'Enquiry',
+        entityId: enquiry.id,
+        requestedById: s.employeeId,
+        reason: 'idor probe request',
+        payload: { quoteDeadlineAt: new Date(Date.now() + 86_400_000 * 3).toISOString() },
+      },
+    });
+
     // messaging log, announcements, documents, notifications, devices
     const message = await prisma.message.create({
       data: {
@@ -720,6 +733,7 @@ export async function buildFixtures(app: INestApplication): Promise<Fixtures> {
       waMessageId: waMessage.id,
       rateDraftId: rateDraft.id,
       blacklistId: blacklist.id,
+      approvalId: approval.id,
       messageId: message.id,
       announcementId: announcement.id,
       documentId: document.id,
@@ -766,6 +780,7 @@ export async function buildFixtures(app: INestApplication): Promise<Fixtures> {
       ['waMessage', waMessage.id],
       ['quoteDraft', rateDraft.id],
       ['blacklistEntry', blacklist.id],
+      ['approvalRequest', approval.id],
       ['message', message.id],
       ['announcement', announcement.id],
       ['document', document.id],
@@ -943,6 +958,10 @@ export async function cleanupFixtures(app: INestApplication, fx: Fixtures): Prom
         await prisma.placement.deleteMany({ where: { id: { in: pick('placementId') } } });
         await prisma.enquiry.deleteMany({ where: { id: { in: pick('enquiryId') } } });
       },
+    ],
+    [
+      'approvals',
+      () => prisma.approvalRequest.deleteMany({ where: { id: { in: pick('approvalId') } } }),
     ],
     [
       'blacklist',

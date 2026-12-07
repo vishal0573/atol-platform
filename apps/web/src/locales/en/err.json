@@ -24,6 +24,7 @@
     "self_approval_forbidden": "You cannot approve your own request.",
     "approver_not_eligible": "Your level cannot approve this request.",
     "blacklist_entry_open": "This already has an active entry or an open request.",
+    "approval_pending": "An approval request for this is already waiting for a decision.",
     "export_limit_reached": "Too many exports are running. Try again shortly.",
     "export_too_large": "Too many rows to export at once. Narrow the filters.",
     "escalation_limit_reached": "Too many manual escalations. Try again later.",

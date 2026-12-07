@@ -27,6 +27,18 @@ class ApprovalTypeStyle {
       AtolColors.warningTint,
       AtolColors.warningText,
     ),
+    ApprovalType.deadlineExtension => const ApprovalTypeStyle(
+      Icons.update,
+      AtolColors.blue,
+      AtolColors.blue50,
+      AtolColors.blueDark,
+    ),
+    ApprovalType.costlierSelection => const ApprovalTypeStyle(
+      Icons.trending_up,
+      AtolColors.warning,
+      AtolColors.warningTint,
+      AtolColors.warningText,
+    ),
   };
 
   final IconData icon;
@@ -41,6 +53,8 @@ String approvalTypeLabel(AppLocalizations l, PendingApproval a) =>
       ApprovalType.blacklist =>
         a.isSuspension ? l.apr_type_suspension : l.apr_type_blacklist,
       ApprovalType.blacklistLift => l.apr_type_lift,
+      ApprovalType.deadlineExtension => l.apr_type_extension,
+      ApprovalType.costlierSelection => l.apr_type_costlier,
     };
 
 String approvalAgeLabel(AppLocalizations l, PendingApproval a, DateTime now) {

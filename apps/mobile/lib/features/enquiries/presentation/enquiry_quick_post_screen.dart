@@ -142,10 +142,25 @@ class _EnquiryQuickPostScreenState
 
   /// "Copy previous": everything except the date (US-M21-07.2).
   Future<void> _copyPrevious() async {
-    final t = await pickPreviousEnquiry(context);
-    if (t == null || !mounted) return;
+    final picked = await pickPreviousEnquiry(context);
+    if (picked == null || !mounted) return;
     final l = AppLocalizations.of(context);
-    final copy = EnquiryDraft.fromTemplate(t);
+    var t = picked;
+    var offline = false;
+    try {
+      // Online: the server decides what may be copied.
+      t = await ref
+          .read(enquiryRepositoryProvider)
+          .copyOnServer(picked.id, const Uuid().v4());
+    } on NetworkFailure {
+      offline = true; // fall back to the copy saved on this phone
+    } on Object {
+      t = picked; // not reachable for this one: use the saved copy
+    }
+    if (!mounted) return;
+    final copy = EnquiryDraft.fromTemplate(
+      t,
+    ).copyWith(copiedFrom: picked.number);
     _remarks.text = copy.remarks;
     _idempotencyKey = const Uuid().v4(); // a copy is a new enquiry
     setState(() {
@@ -158,7 +173,15 @@ class _EnquiryQuickPostScreenState
     _persist();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.enq_copy_done(t.number))));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            offline
+                ? '${l.enq_copy_done(picked.number)}\n${l.enq_copy_offline_note}'
+                : l.enq_copy_done(picked.number),
+          ),
+        ),
+      );
   }
 
   Future<void> _attach() async {

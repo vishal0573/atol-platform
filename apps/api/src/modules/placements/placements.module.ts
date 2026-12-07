@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ApprovalCoreModule } from '../approvals/approval-core.module';
 import { LegacyCoreModule } from '../legacy/legacy.module';
 import { RatesModule } from '../rates/rates.module';
 import { RequirementsModule } from '../requirements/requirements.module';
@@ -10,7 +11,7 @@ import { VendorRequirementsService } from './vendor-requirements.service';
 
 /** M04 placements: lifecycle, allocation lines, vehicle/driver capture and the partner read model. */
 @Module({
-  imports: [RequirementsModule, RatesModule, TasksModule, LegacyCoreModule],
+  imports: [ApprovalCoreModule, RequirementsModule, RatesModule, TasksModule, LegacyCoreModule],
   controllers: [PlacementsController, VendorRequirementsController],
   providers: [PlacementsService, AllocationsService, VendorRequirementsService],
   exports: [PlacementsService, AllocationsService],

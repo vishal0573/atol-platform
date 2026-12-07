@@ -4,6 +4,7 @@ import type { AuthUser } from '../../common/auth-user';
 import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { ApprovalWorkflow } from '../approvals/approval-workflow.service';
 import { SettingsService } from '../config/settings.service';
 import { EnquiriesService } from '../enquiries/enquiries.service';
 import { AllocationsService } from '../placements/allocations.service';
@@ -123,6 +124,7 @@ export class QuotesService {
     private readonly placements: PlacementsService,
     private readonly enquiries: EnquiriesService,
     private readonly allocations: AllocationsService,
+    private readonly approvals: ApprovalWorkflow,
     @Optional() @Inject(QUOTE_NOTIFIER) private readonly notifier?: QuoteNotifier,
   ) {}
 
@@ -907,6 +909,36 @@ export class QuotesService {
     });
   }
 
+  /** Variance of this quote over the cheapest live on-time quote of the same line, when it exceeds the setting. */
+  private async costlierThanCheapest(
+    q: { id: string; placementId: string | null; enquiryLineId: string | null },
+    target: QuoteTarget,
+    total: number,
+  ): Promise<{ lowestPaise: number; variancePct: number; thresholdPct: number } | null> {
+    const thresholdPct = await this.settings.get('quote.costlierSelectionVariancePct', {
+      branchId: target.branchId,
+    });
+    if (!thresholdPct) return null;
+    const rows = await this.prisma.quote.findMany({
+      where: {
+        status: 'SUBMITTED',
+        isLate: false,
+        ...(target.kind === 'placement'
+          ? { placementId: target.id }
+          : { enquiryLineId: target.lineId }),
+      },
+      select: { ratePaise: true, rate2Paise: true },
+    });
+    const totals = rows.map((r) =>
+      totalPaise(Number(r.ratePaise), r.rate2Paise === null ? null : Number(r.rate2Paise)),
+    );
+    if (!totals.length) return null;
+    const lowestPaise = Math.min(...totals);
+    if (lowestPaise <= 0) return null;
+    const variancePct = Math.round(((total - lowestPaise) / lowestPaise) * 1000) / 10;
+    return variancePct > thresholdPct ? { lowestPaise, variancePct, thresholdPct } : null;
+  }
+
   // ------------------------------------------------------------------ select (confirm) a quote
 
   /**
@@ -914,7 +946,7 @@ export class QuotesService {
    * service (rate, vendor, source, quote link); enquiry quotes are marked SELECTED. The quote locks, the other quotes
    * of the line close once every vehicle is taken, and a late quote needs a LATE_QUOTE reason code.
    */
-  async select(id: string, dto: SelectQuoteDto, user: AuthUser) {
+  async select(id: string, dto: SelectQuoteDto, user: AuthUser, approvalId?: string) {
     const q = await this.prisma.quote.findUnique({
       where: { id },
       include: { vendor: { select: { id: true, type: true, firm: true } } },
@@ -946,6 +978,58 @@ export class QuotesService {
       Number(q.ratePaise),
       q.rate2Paise === null ? null : Number(q.rate2Paise),
     );
+
+    // Costlier-vendor selection above the configured variance (doc 03 section 6, M06 US-10 AC3, Q-06; off by default):
+    // holders of `quotes.approve_variance` proceed with a reason, everyone else raises an approval request.
+    const costlier = approvalId ? null : await this.costlierThanCheapest(q, target, total);
+    let costlierAudit: Record<string, unknown> | null = null;
+    if (costlier) {
+      const remarks = dto.remarks?.trim();
+      if (!remarks || remarks.length < 5) throw fieldError('remarks', 'REQUIRED');
+      if (!user.permissions.has('quotes.approve_variance')) {
+        const req = await this.approvals.raise({
+          type: 'COSTLIER_SELECTION',
+          entityType: 'Quote',
+          entityId: q.id,
+          branchId: target.branchId,
+          user,
+          reason: remarks,
+          label: `${q.vendor.firm} / ${target.number}`,
+          payload: {
+            qty: dto.qty ?? null,
+            reasonCodeId: dto.reasonCodeId ?? null,
+            requirementKind: target.kind,
+            requirementId: target.id,
+            totalPaise: total,
+            lowestPaise: costlier.lowestPaise,
+            variancePct: costlier.variancePct,
+          },
+        });
+        return {
+          quote: presentVendorQuote(q),
+          placement: null,
+          approvalPending: true as const,
+          approvalId: req.id,
+        };
+      }
+      costlierAudit = { ...costlier, remarks };
+    }
+    if (approvalId) costlierAudit = { approvalId, remarks: dto.remarks };
+    if (costlierAudit) {
+      const note = String(costlierAudit['remarks'] ?? '');
+      await this.prisma.$transaction((tx) =>
+        this.audit.transition(tx, {
+          entity: 'Quote',
+          id: q.id,
+          branchId: target.branchId,
+          from: q.status,
+          to: q.status,
+          action: 'select_costlier',
+          reason: note || undefined,
+          data: costlierAudit as Record<string, unknown>,
+        }),
+      );
+    }
 
     if (target.kind === 'placement') {
       const placement = await this.allocations.allocate(

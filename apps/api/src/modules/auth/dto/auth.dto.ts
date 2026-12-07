@@ -185,3 +185,19 @@ export class PasswordResetDto {
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/)
   newPassword: string;
 }
+
+/** Signed-in password change; also how a temporary password from an administrator is replaced. */
+export class ChangePasswordDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  currentPassword: string;
+
+  @ApiProperty({ minLength: 10 })
+  @IsString()
+  @MinLength(10)
+  @MaxLength(128)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$/)
+  newPassword: string;
+}

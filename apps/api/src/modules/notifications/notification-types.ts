@@ -14,6 +14,7 @@ export const NOTIFICATION_TYPES = {
   'placement.failed': { mutable: false },
   'task.assigned': { mutable: false },
   'task.reassigned': { mutable: true },
+  'task.reassign_flagged': { mutable: false },
   'task.ack_overdue': { mutable: false },
   'escalation.raised': { mutable: false },
   'escalation.acknowledged': { mutable: true },
@@ -45,6 +46,7 @@ export const NOTIFICATION_TYPES = {
   'doc.expiring': { mutable: true },
   'wa.rate_draft': { mutable: true },
   'maps.alert': { mutable: false },
+  'enquiry.duplicate_override': { mutable: true },
   // D-86
   'password.changed': { mutable: false },
 } as const;

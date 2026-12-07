@@ -1,4 +1,5 @@
 import { Module, OnModuleInit } from '@nestjs/common';
+import { ApprovalCoreModule } from '../approvals/approval-core.module';
 import { SettingsService } from '../config/settings.service';
 import { EnquiriesModule } from '../enquiries/enquiries.module';
 import { ImportsModule } from '../imports/imports.module';
@@ -18,7 +19,14 @@ import { QuotesService } from './quotes.service';
 
 /** M06 quotation collection: submit/revise/withdraw, assisted entry, Excel import, comparison grid, select. */
 @Module({
-  imports: [RequirementsModule, PlacementsModule, EnquiriesModule, RatesModule, ImportsModule],
+  imports: [
+    ApprovalCoreModule,
+    RequirementsModule,
+    PlacementsModule,
+    EnquiriesModule,
+    RatesModule,
+    ImportsModule,
+  ],
   controllers: [
     VendorQuotesController,
     QuotesController,

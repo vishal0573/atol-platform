@@ -76,11 +76,11 @@ describe('Sprint 3 follow-ups (e2e)', () => {
 
   it('routes/resolve creates a missing route with its return route, then finds it', async () => {
     const [a, b] = locs;
-    const first = await api(exec).post('/routes/resolve').send({ originId: a, destinationId: b });
+    const first = await api(bm).post('/routes/resolve').send({ originId: a, destinationId: b });
     expect(first.status).toBe(200);
     expect(first.body.created).toBe(true);
     expect(first.body.returnRoute).toBeTruthy();
-    const again = await api(exec).post('/routes/resolve').send({ originId: a, destinationId: b });
+    const again = await api(bm).post('/routes/resolve').send({ originId: a, destinationId: b });
     expect(again.body.created).toBe(false);
     expect(again.body.id).toBe(first.body.id);
     const audit = await prisma.auditLog.count({
@@ -92,7 +92,7 @@ describe('Sprint 3 follow-ups (e2e)', () => {
   it('routes/resolve is refused without a create permission and validates the places', async () => {
     const [a, b] = locs;
     await api(cfo).post('/routes/resolve').send({ originId: a, destinationId: b }).expect(403);
-    const same = await api(exec).post('/routes/resolve').send({ originId: a, destinationId: a });
+    const same = await api(bm).post('/routes/resolve').send({ originId: a, destinationId: a });
     expect(same.status).toBe(422);
   });
 

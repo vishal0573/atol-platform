@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 enum ApprovalType {
   vendorOnboard('VENDOR_ONBOARD'),
   blacklist('BLACKLIST'),
-  blacklistLift('BLACKLIST_LIFT');
+  blacklistLift('BLACKLIST_LIFT'),
+  deadlineExtension('DEADLINE_EXTENSION'),
+  costlierSelection('COSTLIER_SELECTION');
 
   const ApprovalType(this.code);
 
@@ -35,6 +37,8 @@ class PendingApproval {
     this.requestedByName,
     this.note,
     this.reasonRequiredOnReject = true,
+    this.variancePct,
+    this.requestedDeadlineAt,
   });
 
   /// Null when the API sends a type this app does not know yet.
@@ -46,6 +50,9 @@ class PendingApproval {
     if (type == null || id == null || approve == null || reject == null) {
       return null;
     }
+    final detail = j['detail'] is Map
+        ? Map<String, dynamic>.from(j['detail'] as Map)
+        : null;
     return PendingApproval(
       key: asString(j['key']) ?? '${type.code}:$id',
       type: type,
@@ -58,6 +65,10 @@ class PendingApproval {
       approvePath: approve,
       rejectPath: reject,
       reasonRequiredOnReject: j['reasonRequiredOnReject'] != false,
+      variancePct: detail?['variancePct'] is num
+          ? (detail!['variancePct'] as num).toDouble()
+          : null,
+      requestedDeadlineAt: asDate(detail?['requestedDeadlineAt'])?.toLocal(),
     );
   }
 
@@ -75,6 +86,12 @@ class PendingApproval {
   final String approvePath;
   final String rejectPath;
   final bool reasonRequiredOnReject;
+
+  /// Costlier selection: percent above the cheapest live quote.
+  final double? variancePct;
+
+  /// Deadline extension: the deadline that was asked for.
+  final DateTime? requestedDeadlineAt;
 
   bool get isSuspension => subtype == 'SUSPENSION';
 

@@ -52,7 +52,7 @@ describe('Escalation ladder editor (e2e, US-M16-05)', () => {
       await prisma.employee.update({ where: { id: o.id }, data: { isActive: false } });
     }
     const X = (p: string) =>
-      http().post(`/api/v1${p}`).set(bearer(exec)).set('Idempotency-Key', randomUUID());
+      http().post(`/api/v1${p}`).set(bearer(bm)).set('Idempotency-Key', randomUUID());
     const res = await X('/placements')
       .send({ clientId, routeId, vehicleTypeId: typeId, qtyRequired: 2, loadingAt: hours(72) })
       .expect(201);

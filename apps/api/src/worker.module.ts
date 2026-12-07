@@ -9,6 +9,7 @@ import { ScopeModule } from './common/scope/scope.module';
 import { AppConfigModule } from './config/config.module';
 import { AnalyticsRefreshModule } from './modules/analytics/analytics-refresh.module';
 import { ConfigAdminModule } from './modules/config/config-admin.module';
+import { OrphanUploadsModule } from './modules/files/orphan-uploads.module';
 import { MessagingModule } from './modules/messaging/messaging.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsSchedulerModule } from './modules/reports-scheduler/reports-scheduler.module';
@@ -41,6 +42,7 @@ import { WorkerRealtimeModule } from './worker-realtime.module';
     WhatsAppModule, // `webhooks` queue consumer (WebhookProcessor); its controllers are not mounted here
     AnalyticsRefreshModule, // `analytics` queue: materialized-view refresh
     ReportsSchedulerModule, // `analytics-jobs` queue: scheduled reports, nightly scores, trend check
+    OrphanUploadsModule, // `files-maintenance` queue: orphan upload cleanup
   ],
 })
 export class WorkerModule {}

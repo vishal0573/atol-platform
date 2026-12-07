@@ -6,6 +6,7 @@ import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { registerScopeRule, ScopeService } from '../../common/scope';
 import { normalizeGstin, normalizeMobile } from '../../common/validation/indian-formats';
 import { BlacklistLookupService } from './blacklist-lookup.service';
@@ -56,6 +57,7 @@ export class VendorsService {
     private readonly audit: AuditService,
     private readonly scope: ScopeService,
     private readonly blacklist: BlacklistLookupService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private invalid(...errors: RawFieldError[]): AppException {
@@ -354,6 +356,23 @@ export class VendorsService {
         tx,
       );
     });
+    // the person who added the vendor hears the decision (US-M21-09 / M05-10); never blocks the decision itself
+    if ((action === 'approve' || action === 'reject') && v.createdBy && v.createdBy !== user.id) {
+      await this.notifications.notify(
+        { userIds: [v.createdBy] },
+        {
+          type: 'approval.decided',
+          titleKey: `notif.vendor.${action === 'approve' ? 'approved' : 'rejected'}.title`,
+          bodyKey: 'notif.vendor.decided.body',
+          params: { firm: v.firm, note: reason ?? '' },
+          severity: action === 'approve' ? 'INFO' : 'WARN',
+          entityType: 'Vendor',
+          entityId: id,
+          deepLink: `/vendors/${id}`,
+          dedupeKey: `vendor:${id}:${action}`,
+        },
+      );
+    }
     return this.get(id, user);
   }
 

@@ -259,6 +259,32 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
       expect(JSON.stringify(audit?.after)).toContain(first.number);
     });
 
+    it('tells the owner of the earlier enquiry when someone else posts a duplicate (US-M03-09 AC3)', async () => {
+      const when = slot();
+      const first = await newEnquiry({}, when);
+      await M.post(`/enquiries/${first.id}/post`, false)
+        .send({ confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'], duplicateReason: 'e2e setup' })
+        .expect(200);
+      // the earlier enquiry belongs to the branch manager; the executive posts a duplicate of it
+      const owner = await prisma.user.findFirstOrThrow({
+        where: { email: BM.identifier },
+        select: { id: true, employeeId: true },
+      });
+      await prisma.enquiry.update({
+        where: { id: first.id },
+        data: { ownerId: owner.employeeId! },
+      });
+      const second = await newEnquiry({}, new Date(when.getTime() + 3_600_000));
+      await M.post(`/enquiries/${second.id}/post`, false)
+        .send({ confirm: ['NO_VENDOR_MATCH', 'DUPLICATE'], duplicateReason: 'Second truck' })
+        .expect(200);
+      const told = await prisma.notification.findFirst({
+        where: { type: 'enquiry.duplicate_override', entityId: second.id, userId: owner.id },
+      });
+      expect(told?.titleKey).toBe('notif.enquiry.duplicate_override.title');
+      expect(told?.bodyKey).toBe('notif.enquiry.duplicate_override.body');
+    });
+
     it('the duplicate check lists in-scope duplicates and only counts the ones outside the scope', async () => {
       const when = slot();
       const a = await newEnquiry({}, when);

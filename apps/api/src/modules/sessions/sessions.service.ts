@@ -4,6 +4,9 @@ import { AuditService } from '../../common/audit/audit.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AccessService } from '../auth/access.service';
+import { generateTempPassword } from '../auth/domain/temp-password';
+import { PasswordService } from '../auth/password.service';
+import { ReassignFlagService } from '../tasks/reassign-flag.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import type { RegisterDeviceDto } from './dto/sessions.dto';
 
@@ -27,6 +30,8 @@ export class SessionsService {
     private readonly access: AccessService,
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
+    private readonly passwords: PasswordService,
+    private readonly reassignFlags: ReassignFlagService,
   ) {}
 
   /** Active devices of a user, most recently seen first. `currentRowId` flags the caller's own device. */
@@ -186,9 +191,58 @@ export class SessionsService {
       );
       return { changed: true, status: to };
     });
-    if (!active && result.changed)
+    if (!active && result.changed) {
       await this.revokeAllSessions(actor, targetUserId, 'USER_DEACTIVATED');
-    else this.access.invalidate(targetUserId);
+      // open tasks wait for a manager to reassign them and the managers are told (US-M21-09 AC1, ATOL-413)
+      const employeeId = await this.reassignFlags.employeeOfUser(targetUserId);
+      if (employeeId) await this.reassignFlags.flagForEmployee(employeeId, 'USER_DEACTIVATED');
+    } else this.access.invalidate(targetUserId);
     return { id: targetUserId, status: result.status };
+  }
+
+  /**
+   * Administrator password reset for staff who cannot use the OTP self-reset (senior roles, D-86 item 5). Sets a
+   * one-time temporary password (CSPRNG, returned once, never logged or stored in clear), forces a change at next
+   * sign-in and signs the user out everywhere. Administrators only, never your own account, staff logins only.
+   */
+  async adminResetPassword(actor: AuthUser, targetUserId: string) {
+    if (!actor.roles.includes('ADMIN')) throw new AppException('FORBIDDEN');
+    if (actor.id === targetUserId) throw new AppException('FORBIDDEN');
+    const user = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: { id: true, type: true, status: true },
+    });
+    if (!user) throw new AppException('NOT_FOUND');
+    if (user.type !== 'STAFF' || user.status !== 'ACTIVE')
+      throw new AppException('INVALID_STATE_TRANSITION', {
+        entity: 'User',
+        action: 'reset_password',
+        reason: user.type !== 'STAFF' ? 'NOT_STAFF' : 'NOT_ACTIVE',
+      });
+    const temporaryPassword = generateTempPassword();
+    const passwordHash = await this.passwords.hash(temporaryPassword);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: targetUserId },
+        data: { passwordHash, mustChangePassword: true, failedLogins: 0, lockedUntil: null },
+      });
+      await this.audit.record(
+        {
+          action: 'UPDATE',
+          entity: 'User',
+          entityId: targetUserId,
+          actorId: actor.id,
+          reason: 'ADMIN_PASSWORD_RESET',
+          after: { mustChangePassword: true },
+        },
+        tx,
+      );
+    });
+    const revokedDevices = await this.revokeAllSessions(
+      actor,
+      targetUserId,
+      'ADMIN_PASSWORD_RESET',
+    );
+    return { temporaryPassword, mustChangePassword: true as const, revokedDevices };
   }
 }

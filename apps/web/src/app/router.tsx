@@ -15,6 +15,7 @@ import { enquiryRoutes } from '@/features/enquiries/routes';
 import { fleetRoutes } from '@/features/fleet/routes';
 import { mastersRoutes } from '@/features/masters/routes';
 import { orgRoutes } from '@/features/org/routes';
+import { approvalRoutes } from '@/features/approvals/routes';
 import { blacklistRoutes } from '@/features/blacklist/routes';
 import { placementRoutes } from '@/features/placements/routes';
 import { quoteRoutes } from '@/features/quotes/routes';
@@ -97,6 +98,7 @@ export const routes: RouteObject[] = [
       ...placementRoutes,
       ...quoteRoutes,
       ...rateRoutes,
+      ...approvalRoutes,
       ...blacklistRoutes,
       ...taskRoutes,
       ...rateDraftRoutes,

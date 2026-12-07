@@ -446,7 +446,8 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
         .expect(200);
       const row = list.body.data.find((m: { id: string }) => m.id === messageId);
       expect(row).toBeDefined();
-      expect(row.recipientAddress).toContain('x'); // masked for a report-only role
+      // the administrator also holds wa.inbox (doc 03, reconciliation 13): privileged, so the number shows
+      expect(row.recipientAddress).not.toContain('x');
       expect(row.template.code).toBe(tplApproved);
       const sum = await http().get(`${api}/messages/cost-summary`).set(bearer(admin)).expect(200);
       expect(sum.body.totals.costPaise).toBeGreaterThanOrEqual(12);
@@ -655,7 +656,8 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
         where: { phoneNumberId: `other-${sfx}` },
       });
       await http().get(`${api}/wa/conversations/${other.id}`).set(bearer(bm)).expect(404);
-      await http().get(`${api}/wa/conversations`).set(bearer(admin)).expect(403); // admin has no inbox right
+      // doc 03: the administrator holds wa.inbox (reconciliation 13); branch scope still applies
+      await http().get(`${api}/wa/conversations`).set(bearer(admin)).expect(200);
     });
 
     it('replies with free text inside the 24 h window (sent on the Graph API, logged with cost 0)', async () => {

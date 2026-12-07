@@ -105,7 +105,8 @@
       "done": "{{vendor}} selected.",
       "late_notice": "This quote came after the quote deadline. Choose a reason to select it.",
       "qty": "Vehicles to take (up to {{max}})",
-      "late_reason": "Reason for accepting a late quote"
+      "late_reason": "Reason for accepting a late quote",
+      "remarks": "Reason for a costlier quote (needed when it is well above the cheapest)"
     },
     "assisted": {
       "title": "Enter a rate for a broker",

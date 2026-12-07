@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ApprovalCoreModule } from '../approvals/approval-core.module';
 import { FilesModule } from '../files/files.module';
 import { PlacementsModule } from '../placements/placements.module';
 import { RequirementsModule } from '../requirements/requirements.module';
@@ -9,7 +10,7 @@ import { EnquiriesService } from './enquiries.service';
 
 /** M03 enquiries: lifecycle, distribution, rate-sent tracking, conversion to placements. */
 @Module({
-  imports: [FilesModule, RequirementsModule, PlacementsModule, TasksModule],
+  imports: [ApprovalCoreModule, FilesModule, RequirementsModule, PlacementsModule, TasksModule],
   controllers: [EnquiriesController],
   providers: [EnquiriesService, EnquiryAttachmentsService],
   exports: [EnquiriesService],

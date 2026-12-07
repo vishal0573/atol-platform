@@ -54,6 +54,14 @@ export class TaskListQueryDto extends PageQueryDto {
   @IsBoolean()
   overdue?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'Only tasks flagged for reassignment (assignee left or deactivated)',
+  })
+  @IsOptional()
+  @Transform(bool)
+  @IsBoolean()
+  flagged?: boolean;
+
   @ApiPropertyOptional({ description: 'Escalation level at least this' })
   @IsOptional()
   @Transform(({ value }) => (value === undefined ? value : Number(value)))

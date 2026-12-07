@@ -528,11 +528,12 @@ function Detail({ p, refetch }: { p: Placement; refetch: () => void }) {
           </Typography.Paragraph>
         }
         onSubmit={async (v) => {
-          await act.mutateAsync({
+          const res = (await act.mutateAsync({
             path: 'extend-deadline',
             body: { deadlineAt: dayjs(v.deadlineAt).toISOString(), reason: v.reason },
-          });
-          notify.success(t('plc.msg.extended'));
+          })) as { approvalPending?: boolean };
+          // beyond the limit the server raises an approval request instead of moving the deadline
+          notify.success(t(res?.approvalPending ? 'approvals.msg.requested' : 'plc.msg.extended'));
         }}
       >
         {() => (

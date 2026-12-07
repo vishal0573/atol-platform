@@ -2,14 +2,22 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth-user';
 import { toPage, type Page } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
+import { fieldError } from '../requirements/guards';
+import { isApprover } from '../requirements/requirement-access.service';
+import { EnquiriesService } from '../enquiries/enquiries.service';
+import { PlacementsService } from '../placements/placements.service';
+import { QuotesService } from '../quotes/quotes.service';
+import { ApprovalWorkflow } from './approval-workflow.service';
+import type { ApprovalRequest } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { BlacklistService } from '../blacklist/blacklist.service';
 import { BlacklistListQueryDto } from '../blacklist/dto/blacklist.dto';
 import { VendorsService } from '../supply/vendors.service';
 import { VendorListQueryDto } from '../supply/dto/supply.dto';
-import type { ApprovalListQueryDto } from './approvals.dto';
+import type { ApprovalDecisionDto, ApprovalListQueryDto } from './approvals.dto';
 
-export type PendingApprovalType = 'VENDOR_ONBOARD' | 'BLACKLIST' | 'BLACKLIST_LIFT';
+export type PendingApprovalType =
+  'VENDOR_ONBOARD' | 'BLACKLIST' | 'BLACKLIST_LIFT' | 'DEADLINE_EXTENSION' | 'COSTLIER_SELECTION';
 
 export interface PendingApproval {
   /** `<type>:<entityId>`, stable list key. */
@@ -28,6 +36,8 @@ export interface PendingApproval {
   approvePath: string;
   rejectPath: string;
   reasonRequiredOnReject: boolean;
+  /** Type-specific facts for the decision (deadlines, variance); rates only for people who may see quote rates. */
+  detail?: Record<string, unknown>;
 }
 
 const SOURCE_CAP = 100;
@@ -36,8 +46,8 @@ const SOURCE_CAP = 100;
  * "Pending approvals in my scope" (US-M21-08). Aggregates the existing approval sources and reuses their services, so
  * scope filtering, approver-rank rules and the permission checks stay in one place. Decisions go through the source
  * endpoints (`POST /vendors/:id/approve|reject`, `POST /blacklist/:id/approve|reject|reinstate`).
- * Deadline-extension and costlier-selection approvals have no approval workflow in the API yet (extension beyond the
- * limit is refused for non-approvers, a costlier selection is a reason-mandatory audited action), so they are not listed.
+ * Deadline-extension and costlier-selection requests are ApprovalRequest rows raised by the enquiry / placement /
+ * quote services; they are decided through `POST /approvals/:id/approve|reject` (rank, self and scope rules here).
  */
 @Injectable()
 export class ApprovalsService {
@@ -45,12 +55,18 @@ export class ApprovalsService {
     private readonly vendors: VendorsService,
     private readonly blacklist: BlacklistService,
     private readonly prisma: PrismaService,
+    private readonly enquiries: EnquiriesService,
+    private readonly placements: PlacementsService,
+    private readonly quotes: QuotesService,
+    private readonly workflow: ApprovalWorkflow,
   ) {}
 
   async pending(q: ApprovalListQueryDto, user: AuthUser): Promise<Page<PendingApproval>> {
     const canVendors = user.permissions.has('vendors.approve');
     const canBlacklist = user.permissions.has('blacklist.approve');
-    if (user.type !== 'STAFF' || (!canVendors && !canBlacklist))
+    const canExtension = !!user.employeeId && isApprover(user);
+    const canCostlier = !!user.employeeId && user.permissions.has('quotes.approve_variance');
+    if (user.type !== 'STAFF' || !(canVendors || canBlacklist || canExtension || canCostlier))
       throw new AppException('FORBIDDEN');
 
     const items: PendingApproval[] = [];
@@ -60,9 +76,218 @@ export class ApprovalsService {
       const all = await this.blacklistItems(user);
       items.push(...all.filter((i) => !q.type || i.type === q.type));
     }
+    if (canExtension && (!q.type || q.type === 'DEADLINE_EXTENSION'))
+      items.push(...(await this.requestItems('DEADLINE_EXTENSION', user)));
+    if (canCostlier && (!q.type || q.type === 'COSTLIER_SELECTION'))
+      items.push(...(await this.requestItems('COSTLIER_SELECTION', user)));
     items.sort((a, b) => b.requestedAt.localeCompare(a.requestedAt) || a.key.localeCompare(b.key));
     const start = (q.page - 1) * q.pageSize;
     return toPage(items.slice(start, start + q.pageSize), items.length, q);
+  }
+
+  // ------------------------------------------------------------------ deadline extension / costlier selection
+
+  /** The requirement behind a request, inside the viewer's scope; `null` when not visible (never an error). */
+  private async requirementOf(
+    r: ApprovalRequest,
+    user: AuthUser,
+  ): Promise<{ number: string; kind: 'ENQUIRY' | 'PLACEMENT'; branchId: string | null } | null> {
+    const payload = (r.payload ?? {}) as Record<string, unknown>;
+    try {
+      const isQuote = r.type === 'COSTLIER_SELECTION';
+      const kind = isQuote
+        ? payload['requirementKind'] === 'placement'
+          ? 'PLACEMENT'
+          : 'ENQUIRY'
+        : r.entityType === 'Placement'
+          ? 'PLACEMENT'
+          : 'ENQUIRY';
+      const id = isQuote ? String(payload['requirementId']) : r.entityId;
+      const row =
+        kind === 'PLACEMENT'
+          ? await this.placements.loadVisible(user, id)
+          : await this.enquiries.loadVisible(user, id);
+      return { number: row.number, kind, branchId: row.branchId };
+    } catch {
+      return null;
+    }
+  }
+
+  private async requestItems(
+    type: 'DEADLINE_EXTENSION' | 'COSTLIER_SELECTION',
+    user: AuthUser,
+  ): Promise<PendingApproval[]> {
+    const rows = await this.prisma.approvalRequest.findMany({
+      where: { type, status: 'PENDING' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: SOURCE_CAP * 3,
+      include: { requestedBy: { select: { name: true } } },
+    });
+    const canRates = user.permissions.has('quotes.view_all');
+    const out: PendingApproval[] = [];
+    for (const r of rows) {
+      if ((await this.workflow.check(user, type, r.requestedById)) !== 'OK') continue;
+      const req = await this.requirementOf(r, user);
+      if (!req) continue;
+      const p = (r.payload ?? {}) as Record<string, unknown>;
+      let title = req.number;
+      let detail: Record<string, unknown>;
+      if (type === 'COSTLIER_SELECTION') {
+        const quote = await this.prisma.quote.findUnique({
+          where: { id: r.entityId },
+          select: { vendor: { select: { firm: true } } },
+        });
+        title = `${quote?.vendor.firm ?? '-'} / ${req.number}`;
+        detail = {
+          requirementNumber: req.number,
+          variancePct: p['variancePct'],
+          ...(canRates ? { totalPaise: p['totalPaise'], lowestPaise: p['lowestPaise'] } : {}),
+        };
+      } else {
+        detail = {
+          requirementNumber: req.number,
+          requestedDeadlineAt: p['deadlineAt'] ?? p['quoteDeadlineAt'],
+          previousDeadlineAt: p['previousDeadlineAt'],
+          extraMin: p['extraMin'],
+        };
+      }
+      out.push({
+        key: `${type}:${r.id}`,
+        type,
+        entityId: r.id,
+        title,
+        subtype: req.kind,
+        requestedByName: r.requestedBy.name,
+        requestedAt: r.createdAt.toISOString(),
+        note: r.reason,
+        approvePath: `/approvals/${r.id}/approve`,
+        rejectPath: `/approvals/${r.id}/reject`,
+        reasonRequiredOnReject: type === 'COSTLIER_SELECTION',
+        detail,
+      });
+      if (out.length >= SOURCE_CAP) break;
+    }
+    return out;
+  }
+
+  private async loadPending(id: string, user: AuthUser) {
+    if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
+    const r = await this.prisma.approvalRequest.findFirst({
+      where: { id, type: { in: ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION'] } },
+    });
+    // not visible in the caller's scope = 404, same as an unknown id
+    if (!r || !(await this.requirementOf(r, user))) throw new AppException('NOT_FOUND');
+    if (r.status !== 'PENDING')
+      throw new AppException('INVALID_STATE_TRANSITION', {
+        entity: 'ApprovalRequest',
+        from: r.status,
+        action: 'decide',
+      });
+    return r;
+  }
+
+  async approve(id: string, dto: ApprovalDecisionDto, user: AuthUser) {
+    const r = await this.loadPending(id, user);
+    const approver = this.workflow.employeeOf(user);
+    await this.workflow.assertMayDecide(user, r.type, r.requestedById);
+    const req = (await this.requirementOf(r, user))!;
+    const p = (r.payload ?? {}) as Record<string, unknown>;
+    if (r.type === 'DEADLINE_EXTENSION') {
+      if (r.entityType === 'Placement')
+        await this.placements.extendApproved(
+          r.entityId,
+          p as { deadlineAt?: string; quoteDeadlineAt?: string | null },
+          user,
+          r.reason ?? undefined,
+          r.id,
+        );
+      else
+        await this.enquiries.extendApproved(
+          r.entityId,
+          String(p['quoteDeadlineAt']),
+          user,
+          r.reason ?? undefined,
+          r.id,
+        );
+    } else {
+      await this.quotes.select(
+        r.entityId,
+        {
+          qty: (p['qty'] as number | null) ?? undefined,
+          reasonCodeId: (p['reasonCodeId'] as string | null) ?? undefined,
+          remarks: r.reason ?? undefined,
+        },
+        user,
+        r.id,
+      );
+    }
+    await this.prisma.$transaction((tx) =>
+      this.workflow.close(tx, r, approver, 'APPROVED', dto.note, req.branchId),
+    );
+    await this.workflow.tellRequester(r, 'APPROVED', req.number);
+    return { id: r.id, status: 'APPROVED' as const };
+  }
+
+  async reject(id: string, dto: ApprovalDecisionDto, user: AuthUser) {
+    const r = await this.loadPending(id, user);
+    const approver = this.workflow.employeeOf(user);
+    await this.workflow.assertMayDecide(user, r.type, r.requestedById);
+    const note = dto.note?.trim();
+    if (r.type === 'COSTLIER_SELECTION' && (!note || note.length < 5))
+      throw fieldError('note', 'REASON_REQUIRED');
+    const req = (await this.requirementOf(r, user))!;
+    await this.prisma.$transaction((tx) =>
+      this.workflow.close(tx, r, approver, 'REJECTED', note, req.branchId),
+    );
+    await this.workflow.tellRequester(r, 'REJECTED', req.number);
+    return { id: r.id, status: 'REJECTED' as const };
+  }
+
+  /** The requester withdraws their own open request. */
+  async cancel(id: string, user: AuthUser) {
+    if (user.type !== 'STAFF' || !user.employeeId) throw new AppException('FORBIDDEN');
+    const r = await this.prisma.approvalRequest.findFirst({
+      where: {
+        id,
+        requestedById: user.employeeId,
+        type: { in: ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION'] },
+      },
+    });
+    if (!r) throw new AppException('NOT_FOUND');
+    if (r.status !== 'PENDING')
+      throw new AppException('INVALID_STATE_TRANSITION', {
+        entity: 'ApprovalRequest',
+        from: r.status,
+        action: 'cancel',
+      });
+    await this.prisma.$transaction((tx) =>
+      this.workflow.close(tx, r, user.employeeId as string, 'CANCELLED', undefined, null),
+    );
+    return { id: r.id, status: 'CANCELLED' as const };
+  }
+
+  /** My own deadline-extension / costlier-selection requests, newest first, so the requester sees the decision. */
+  async mine(user: AuthUser) {
+    if (user.type !== 'STAFF' || !user.employeeId) throw new AppException('FORBIDDEN');
+    const rows = await this.prisma.approvalRequest.findMany({
+      where: {
+        requestedById: user.employeeId,
+        type: { in: ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION'] },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      type: r.type,
+      entityType: r.entityType,
+      entityId: r.entityId,
+      status: r.status,
+      reason: r.reason,
+      decisionNote: r.decisionNote,
+      requestedAt: r.createdAt.toISOString(),
+      decidedAt: r.decidedAt?.toISOString() ?? null,
+    }));
   }
 
   private async vendorItems(user: AuthUser): Promise<PendingApproval[]> {
