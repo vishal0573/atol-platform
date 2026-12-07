@@ -99,3 +99,35 @@ export type PermissionCode = (typeof PERMISSIONS)[number];
 export function isPermissionCode(value: string): value is PermissionCode {
   return (PERMISSIONS as readonly string[]).includes(value);
 }
+
+/**
+ * Doc 03 gives `employees.manage` to the CMO and CFO as "S" (own record only): they may correct their own contact
+ * details, never create, transfer or deactivate employees. A user who also holds one of the full-manager roles
+ * (administrator, branch manager within the branch) is not limited. The API enforces it; the web hides the actions.
+ */
+export const EMPLOYEE_OWN_RECORD_ROLES: readonly string[] = ['CMO', 'CFO'];
+const EMPLOYEE_FULL_MANAGER_ROLES: readonly string[] = ['ADMIN', 'BRANCH_MANAGER'];
+
+export function employeesOwnRecordOnly(roleCodes: readonly string[]): boolean {
+  return (
+    roleCodes.some((r) => EMPLOYEE_OWN_RECORD_ROLES.includes(r)) &&
+    !roleCodes.some((r) => EMPLOYEE_FULL_MANAGER_ROLES.includes(r))
+  );
+}
+
+/**
+ * Doc 03 "A" cells: the MD and Director hold these codes only to propose a change; the change is applied after another
+ * approver (administrator, or the other of MD / Director) decides it (G1, D-91). Direct writes by such a user are refused.
+ */
+export const CHANGE_APPROVAL_CODES: readonly PermissionCode[] = [
+  'access.roles',
+  'access.field_groups',
+  'config.manage',
+  'config.ai',
+  'analytics.config',
+];
+
+/** A user whose roles include MD or Director and not the administrator sends admin changes for approval. */
+export function needsChangeApproval(roleCodes: readonly string[]): boolean {
+  return roleCodes.some((r) => r === 'MD' || r === 'DIRECTOR') && !roleCodes.includes('ADMIN');
+}

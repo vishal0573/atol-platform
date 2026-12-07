@@ -9,6 +9,7 @@ export const APPROVAL_TYPES = [
   'BLACKLIST_LIFT',
   'DEADLINE_EXTENSION',
   'COSTLIER_SELECTION',
+  'CHANGE_REQUEST',
 ] as const;
 
 export class ApprovalListQueryDto extends PageQueryDto {

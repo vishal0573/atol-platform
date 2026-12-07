@@ -27,7 +27,7 @@ Status: draft v0.1. Owner: backend lead. Source of truth for entity names: techd
 | org | zones, regions, branches, branch_working_hours, holidays, branch_coverages, verticals, levels, vertical_levels, designations, employees, employee_branches, delegations |
 | access | users, roles, permissions, role_permissions, field_groups, role_field_groups, user_roles, devices, refresh_tokens, otp_challenges, approval_rules, approval_requests |
 | masters | locations, pincodes, routes, route_stops, vehicle_types, clients, client_contacts, reason_codes, settings, feature_flags, file_objects |
-| supply | vendors, vendor_contacts, owner_broker_links, vendor_routes, vehicles, drivers, own_fleet_status_log, blacklist_entries |
+| supply | vendors, vendor_contacts, owner_broker_links, vendor_routes, vehicles, drivers, own_fleet_status_log, vehicle_availability, blacklist_entries |
 | demand | enquiries, enquiry_lines, placements, placement_allocations, requirement_recipients |
 | quotes | quotes, quote_revisions, quote_tokens, placement_tokens |
 | tasks | tasks, task_escalations, task_events |
@@ -1183,6 +1183,16 @@ erDiagram
     uuid vendorId FK
     uuid homeBranchId FK
   }
+  VehicleAvailability {
+    uuid id PK
+    uuid vehicleId FK "unique: one current row per vehicle"
+    vehicleavailabilitystate state
+    datetime availableFrom
+    string pin
+    string placeName
+    uuid locationId FK
+    uuid updatedBy
+  }
   OwnFleetStatusLog {
     uuid id PK
     uuid vehicleId FK
@@ -1231,6 +1241,7 @@ erDiagram
   Vendor |o--o{ Driver : "vendor"
   Branch |o--o{ Driver : "homeBranch"
   Vehicle ||--o{ OwnFleetStatusLog : "vehicle"
+  Vehicle ||--o| VehicleAvailability : "partner declares"
   Location |o--o{ OwnFleetStatusLog : "location"
   Driver |o--o{ OwnFleetStatusLog : "driver"
   ReasonCode ||--o{ BlacklistEntry : "reason"

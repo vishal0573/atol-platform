@@ -104,6 +104,19 @@ export default function EscalationBoardPage() {
     },
     { key: 'esc', title: t('tasks.board.escalated'), align: 'right', render: (r) => r.escalated },
     { key: 'crit', title: t('tasks.board.critical'), align: 'right', render: (r) => r.critical },
+    {
+      key: 'reassign',
+      title: t('tasks.board.needs_reassignment'),
+      align: 'right',
+      render: (r) =>
+        r.needsReassignment > 0 ? (
+          <Link to="/tasks?flagged=true&scope=team">
+            <StatusChip entity="task_flag" status="needs_reassignment" /> {r.needsReassignment}
+          </Link>
+        ) : (
+          r.needsReassignment
+        ),
+    },
   ];
 
   const firedColumns: AdminColumn<FiredEscalation>[] = [

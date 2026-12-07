@@ -11,7 +11,10 @@ import 'package:atol_mobile/features/auth/presentation/staff_login_screen.dart';
 import 'package:atol_mobile/features/email/presentation/email_list_screen.dart';
 import 'package:atol_mobile/features/email/presentation/email_thread_screen.dart';
 import 'package:atol_mobile/features/enquiries/presentation/enquiry_quick_post_screen.dart';
+import 'package:atol_mobile/features/fleet/domain/partner_vehicle.dart';
 import 'package:atol_mobile/features/fleet/presentation/fleet_screen.dart';
+import 'package:atol_mobile/features/fleet/presentation/my_vehicles_screen.dart';
+import 'package:atol_mobile/features/fleet/presentation/vehicle_availability_screen.dart';
 import 'package:atol_mobile/features/geo/domain/map_points.dart';
 import 'package:atol_mobile/features/geo/presentation/map_screen.dart';
 import 'package:atol_mobile/features/geo/presentation/nearby_screen.dart';
@@ -49,6 +52,16 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     // belongs to, so it opens the list of my quotes.
     GoRoute(path: '/quote/:id', redirect: (_, _) => Routes.myQuotes),
     GoRoute(path: Routes.myQuotes, builder: (_, _) => const MyQuotesScreen()),
+    GoRoute(
+      path: Routes.myVehicles,
+      builder: (_, _) => const MyVehiclesScreen(),
+    ),
+    GoRoute(
+      path: Routes.vehicleAvailability,
+      builder: (_, s) =>
+          VehicleAvailabilityScreen(vehicle: s.extra! as PartnerVehicle),
+      redirect: (_, s) => s.extra is PartnerVehicle ? null : Routes.myVehicles,
+    ),
     GoRoute(path: Routes.score, builder: (_, _) => const MyScoreScreen()),
     GoRoute(
       path: Routes.leaderboard,

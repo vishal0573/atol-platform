@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { employeesOwnRecordOnly } from '@atol/shared';
 import { Prisma, ScopeType } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
@@ -33,6 +34,9 @@ const employeeInclude = {
 } satisfies Prisma.EmployeeInclude;
 
 type EmployeeRow = Prisma.EmployeeGetPayload<{ include: typeof employeeInclude }>;
+
+/** Contact details a CMO / CFO may correct on their own record (doc 03 "S"); nothing that changes scope or reporting. */
+const OWN_RECORD_FIELDS: ReadonlySet<string> = new Set(['name', 'mobile', 'email', 'language']);
 
 const fieldErr = (
   field: string,
@@ -233,7 +237,13 @@ export class EmployeesService {
   }
 
   // ------------------------------------------------------------------ create / update
+  /** G5: CMO / CFO hold `employees.manage` for their own record only (never create, deactivate or change branches). */
+  private ownRecordOnly(user: AuthUser): boolean {
+    return employeesOwnRecordOnly(user.roles);
+  }
+
   async create(dto: CreateEmployeeDto, user: AuthUser) {
+    if (this.ownRecordOnly(user)) throw new AppException('FORBIDDEN');
     const mobile = normalizeMobile(dto.mobile) as string;
     await this.assertMobileFree(mobile);
     const vertical = await this.prisma.vertical.findUnique({ where: { id: dto.verticalId } });
@@ -284,6 +294,12 @@ export class EmployeesService {
   }
 
   async update(id: string, dto: UpdateEmployeeDto, user: AuthUser) {
+    if (this.ownRecordOnly(user)) {
+      const others = Object.entries(dto).filter(
+        ([k, v]) => v !== undefined && !OWN_RECORD_FIELDS.has(k),
+      );
+      if (id !== user.employeeId || others.length) throw new AppException('FORBIDDEN');
+    }
     const current = await this.scope.requireVisible(
       user,
       'Employee',
@@ -392,6 +408,7 @@ export class EmployeesService {
    * (US-M01-11). The row is never deleted.
    */
   async deactivate(id: string, dto: DeactivateEmployeeDto, user: AuthUser) {
+    if (this.ownRecordOnly(user)) throw new AppException('FORBIDDEN');
     const emp = await this.scope.requireVisible(
       user,
       'Employee',
@@ -478,6 +495,7 @@ export class EmployeesService {
 
   // ------------------------------------------------------------------ extra branches
   async putBranches(id: string, dto: PutEmployeeBranchesDto, user: AuthUser) {
+    if (this.ownRecordOnly(user)) throw new AppException('FORBIDDEN');
     const emp = await this.scope.requireVisible(
       user,
       'Employee',

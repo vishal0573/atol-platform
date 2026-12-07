@@ -8,6 +8,7 @@ export const APPROVAL_TYPES = [
   'BLACKLIST_LIFT',
   'DEADLINE_EXTENSION',
   'COSTLIER_SELECTION',
+  'CHANGE_REQUEST',
 ] as const;
 export type ApprovalType = (typeof APPROVAL_TYPES)[number];
 
@@ -32,6 +33,10 @@ export interface PendingApproval {
     requestedDeadlineAt?: string;
     previousDeadlineAt?: string;
     extraMin?: number;
+    /** Change requests: what is proposed against what is in force now (recomputed by the server). */
+    kind?: string;
+    diff?: { field: string; before?: unknown; after?: unknown }[];
+    stale?: string;
   };
 }
 

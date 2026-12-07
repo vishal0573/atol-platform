@@ -229,4 +229,22 @@ describe('PlacementDetailPage allocations', () => {
       screen.queryByRole('button', { name: /Cancel placement|Cancel$/ }),
     ).not.toBeInTheDocument();
   });
+  it('operations executive (view + allocate + confirm only): no Mark failed, Cancel or Extend', async () => {
+    asUser(['placements.view', 'placements.allocate', 'placements.confirm']);
+    mockPlacement(placement({ actions: ['derive', 'fail', 'cancel', 'complete'] }));
+    renderDetail();
+    await screen.findByText(/Maa Durga Logistics/);
+    const bar = screen.getByTestId('placement-actions');
+    expect(bar.textContent).not.toMatch(/failed|Cancel|Extend/i);
+  });
+
+  it('shows Mark failed and Cancel to a holder of placements.fail', async () => {
+    asUser(['placements.view', 'placements.fail']);
+    mockPlacement(placement({ actions: ['fail', 'cancel'] }));
+    renderDetail();
+    await screen.findByText(/Maa Durga Logistics/);
+    const bar = screen.getByTestId('placement-actions');
+    expect(bar.textContent).toMatch(/Mark failed/);
+    expect(bar.textContent).toMatch(/Cancel placement/);
+  });
 });

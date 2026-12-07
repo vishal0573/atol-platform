@@ -58,7 +58,7 @@ export class TasksController {
 
   @Post(':id/pause')
   @HttpCode(200)
-  @RequirePermissions('tasks.ack')
+  @RequirePermissions('tasks.pause')
   @ApiOperation({ summary: 'Pause the clock with a reason (paused time is excluded)' })
   pause(@UuidParam() id: string, @Body() dto: PauseTaskDto, @CurrentUser() user: AuthUser) {
     return this.actions.pause(id, dto, user);
@@ -66,7 +66,7 @@ export class TasksController {
 
   @Post(':id/resume')
   @HttpCode(200)
-  @RequirePermissions('tasks.ack')
+  @RequirePermissions('tasks.pause')
   resume(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
     return this.actions.resume(id, user);
   }
@@ -83,7 +83,7 @@ export class TasksController {
 
   @Post(':id/escalate')
   @HttpCode(200)
-  @RequirePermissions('tasks.ack')
+  @RequirePermissions('tasks.escalate')
   @ApiOperation({ summary: 'Manual escalation / need help (reason mandatory, rate limited)' })
   escalate(@UuidParam() id: string, @Body() dto: EscalateTaskDto, @CurrentUser() user: AuthUser) {
     return this.actions.escalate(id, dto, user);

@@ -52,6 +52,17 @@ class EnquiryRepository {
         return EnquiryTemplate.fromJson(asJsonMap(res.data));
       });
 
+  /// `DELETE /enquiries/:id`: throws away a copied draft that was never posted
+  /// (the server allows only its creator, only a DRAFT). Already gone (404)
+  /// counts as done.
+  Future<void> discardDraft(String id) => guardApi(() async {
+    try {
+      await dio.delete<dynamic>('/enquiries/$id');
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 404) rethrow;
+    }
+  });
+
   /// `PATCH /enquiries/:id` on the DRAFT that "Copy previous" made: the form's
   /// values go onto that enquiry (client included, DRAFT only), so posting
   /// reuses it instead of creating a second one. A stale row version (the

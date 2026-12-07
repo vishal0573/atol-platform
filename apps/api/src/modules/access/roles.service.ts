@@ -281,23 +281,13 @@ export class RolesService {
     return this.replaceSet(actor, id, codes, 'fieldGroup');
   }
 
-  private async replaceSet(
-    actor: AuthUser,
-    id: string,
-    codes: string[],
-    kind: 'permission' | 'fieldGroup',
-  ) {
+  /** The role, the codes it holds now and what a replacement would add and remove (no permission checks, no writes). */
+  async diffSet(id: string, codes: string[], kind: 'permission' | 'fieldGroup') {
     const role = await this.prisma.role.findUnique({
       where: { id },
-      select: { id: true, code: true },
+      select: { id: true, code: true, name: true },
     });
     if (!role) throw new AppException('NOT_FOUND');
-    const ids = await this.resolveCodes(kind, codes, kind === 'permission' ? 'codes' : 'codes');
-    const guard = LOCKOUT_GUARD[role.code];
-    if (kind === 'permission' && guard?.some((c) => !codes.includes(c))) {
-      throw new AppException('SYSTEM_ROLE_PROTECTED');
-    }
-
     const current =
       kind === 'permission'
         ? (
@@ -312,12 +302,41 @@ export class RolesService {
               select: { fieldGroup: { select: { code: true } } },
             })
           ).map((r) => r.fieldGroup.code);
-    const diff = setDiff(current, codes);
+    return { role, current, diff: setDiff(current, codes) };
+  }
+
+  /**
+   * Validates a replacement set exactly as `replaceSet` would (role exists, codes exist, lock-out guard, no own-role edit,
+   * no privilege escalation) and returns the diff without writing. Used to validate a change request at submit time and
+   * again at approval time (G1).
+   */
+  async previewSet(
+    actor: AuthUser,
+    id: string,
+    codes: string[],
+    kind: 'permission' | 'fieldGroup',
+  ) {
+    const { role, current, diff } = await this.diffSet(id, codes, kind);
+    const ids = await this.resolveCodes(kind, codes, 'codes');
+    const guard = LOCKOUT_GUARD[role.code];
+    if (kind === 'permission' && guard?.some((c) => !codes.includes(c))) {
+      throw new AppException('SYSTEM_ROLE_PROTECTED');
+    }
     if (diff.added.length || diff.removed.length) this.assertNotOwnRole(actor, role.code);
     this.assertGrantable(
       actor,
       kind === 'permission' ? { permissions: diff.added } : { fieldGroups: diff.added },
     );
+    return { role, ids, current, diff };
+  }
+
+  private async replaceSet(
+    actor: AuthUser,
+    id: string,
+    codes: string[],
+    kind: 'permission' | 'fieldGroup',
+  ) {
+    const { ids, current, diff } = await this.previewSet(actor, id, codes, kind);
     const affectedUsers = await this.prisma.userRole.count({ where: { roleId: id } });
 
     if (diff.added.length || diff.removed.length) {

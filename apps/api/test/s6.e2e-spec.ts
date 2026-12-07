@@ -386,6 +386,10 @@ describe('Sprint 6 (e2e)', () => {
     it('serves helpdesk, tours (with seen state) and admin-only video management', async () => {
       const hd = await V.get('/help/helpdesk').expect(200);
       expect(hd.body).toBeDefined();
+      // the sign-in screen reads the same number without a token (null when none is set)
+      const pub = await request(app.getHttpServer()).get('/api/v1/public/helpdesk').expect(200);
+      expect(pub.body).toEqual(hd.body);
+      expect(pub.body).toHaveProperty('phone');
       const t = await V.get('/help/tour?app=partner&force=true').expect(200);
       expect(JSON.stringify(t.body)).toContain('partner');
       const fin = await V.post('/help/tour/tour.partner.v1/finish')

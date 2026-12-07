@@ -38,6 +38,7 @@ export const AUDITED_MODELS: ReadonlySet<string> = new Set([
   'Vehicle',
   'Driver',
   'OwnFleetStatusLog',
+  'VehicleAvailability',
 ]);
 
 const REDACTED_FIELDS = new Set(['passwordHash', 'tokenHash', 'codeHash', 'fcmToken']);

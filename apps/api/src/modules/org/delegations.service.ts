@@ -1,3 +1,4 @@
+import { employeesOwnRecordOnly } from '@atol/shared';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -27,7 +28,8 @@ export class DelegationsService {
     });
     if (!emp) throw new AppException('NOT_FOUND');
     const self = user.employeeId === employeeId;
-    const manage = user.permissions.has('employees.manage');
+    // CMO / CFO hold employees.manage for their own record only (doc 03 "S", G5)
+    const manage = user.permissions.has('employees.manage') && !employeesOwnRecordOnly(user.roles);
     const delegate = user.permissions.has('employees.delegate');
     const branches = [emp.homeBranchId, ...emp.employeeBranches.map((b) => b.branchId)];
     const inScope =

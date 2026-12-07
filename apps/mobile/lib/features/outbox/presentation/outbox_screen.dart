@@ -24,6 +24,7 @@ String outboxKindLabel(AppLocalizations l, OutboxEntry e) =>
       OutboxKind.taskAck => l.outbox_kind_task_ack,
       OutboxKind.taskEscalate => l.outbox_kind_task_escalate,
       OutboxKind.fleetStatus => l.outbox_kind_fleet,
+      OutboxKind.vehicleAvailability => l.outbox_kind_availability,
       OutboxKind.waReply => l.outbox_kind_wa_reply,
       OutboxKind.enquiry => l.outbox_kind_enquiry,
       OutboxKind.language => l.outbox_kind_language,

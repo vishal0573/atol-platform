@@ -117,6 +117,14 @@ const SCREEN_KEYS: [prefix: string, key: (typeof HELP_VIDEO_KEYS)[number]][] = [
   ['/tasks', 'V-T-01'],
   ['/follow-ups', 'V-T-01'],
   ['/escalations', 'V-M-01'],
+  // Approvals are the manager's decisions next to tasks and escalations.
+  ['/approvals', 'V-M-01'],
+  // Sign-in screens (login, forgot password, forced password change) use the sign-in video.
+  ['/login', 'V-P-01'],
+  ['/forgot-password', 'V-P-01'],
+  ['/change-password', 'V-P-01'],
+  // Settings (escalation ladder tab and the rest) sit with the administrator video.
+  ['/admin/settings', 'V-W-03'],
   ['/brokers', 'V-T-02'],
   ['/whatsapp', 'V-T-02'],
   ['/email', 'V-T-02'],

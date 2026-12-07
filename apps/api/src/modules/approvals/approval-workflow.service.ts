@@ -23,9 +23,16 @@ const DEFAULT_RANK: Partial<Record<ApprovalType, number>> = {
   COSTLIER_SELECTION: 7,
 };
 
+const KIND_KEY: Partial<Record<ApprovalType, string>> = {
+  DEADLINE_EXTENSION: 'extension',
+  COSTLIER_SELECTION: 'costlier',
+  CHANGE_REQUEST: 'change',
+};
+
 export interface RaiseInput {
-  type: 'DEADLINE_EXTENSION' | 'COSTLIER_SELECTION';
-  entityType: 'Enquiry' | 'Placement' | 'Quote';
+  type: 'DEADLINE_EXTENSION' | 'COSTLIER_SELECTION' | 'CHANGE_REQUEST';
+  /** Enquiry / Placement / Quote, or the record kind of a change request (role, setting). */
+  entityType: string;
   entityId: string;
   /** Record that the decision acts on (requirement for an extension, quote for a selection), for the audit trail. */
   branchId: string | null;
@@ -80,6 +87,11 @@ export class ApprovalWorkflow {
   ): Promise<'OK' | 'SELF' | 'NOT_ELIGIBLE'> {
     if (type === 'COSTLIER_SELECTION' && !user.permissions.has('quotes.approve_variance'))
       return 'NOT_ELIGIBLE';
+    if (type === 'CHANGE_REQUEST') {
+      // administrator, MD or Director (`access.approvals`): any of them except the requester, no rank rule (G1)
+      if (!user.permissions.has('access.approvals') || !user.employeeId) return 'NOT_ELIGIBLE';
+      return user.employeeId === requesterEmployeeId ? 'SELF' : 'OK';
+    }
     const { rank, verticalId } = await this.requesterInfo(requesterEmployeeId);
     return checkApprover({
       requesterEmployeeId,
@@ -94,6 +106,27 @@ export class ApprovalWorkflow {
     const r = await this.check(user, type, requesterEmployeeId);
     if (r === 'SELF') throw new AppException('SELF_APPROVAL_FORBIDDEN');
     if (r === 'NOT_ELIGIBLE') throw new AppException('APPROVER_NOT_ELIGIBLE');
+  }
+
+  /** Everyone who may decide a change request: holders of `access.approvals` with an employee record, never the requester. */
+  async changeApprovers(requesterId: string): Promise<string[]> {
+    const users = await this.prisma.user.findMany({
+      where: {
+        type: 'STAFF',
+        status: 'ACTIVE',
+        employeeId: { not: null },
+        userRoles: {
+          some: {
+            role: {
+              isActive: true,
+              rolePermissions: { some: { permission: { code: 'access.approvals' } } },
+            },
+          },
+        },
+      },
+      select: { employeeId: true },
+    });
+    return users.map((u) => u.employeeId as string).filter((id) => id !== requesterId);
   }
 
   /** First person on the requester's reporting chain who may decide it. */
@@ -147,11 +180,14 @@ export class ApprovalWorkflow {
       );
       return r;
     });
-    const approvers = await this.approverFor(requesterId, i.type);
+    const approvers =
+      i.type === 'CHANGE_REQUEST'
+        ? await this.changeApprovers(requesterId)
+        : await this.approverFor(requesterId, i.type);
     await this.notifier.inApp(approvers, {
       type: 'approval.requested',
       titleKey: 'notif.approval.requested.title',
-      bodyKey: `notif.approval.requested.${i.type === 'DEADLINE_EXTENSION' ? 'extension' : 'costlier'}`,
+      bodyKey: `notif.approval.requested.${KIND_KEY[i.type]}`,
       params: { label: i.label },
       severity: 'INFO',
       entityType: 'ApprovalRequest',
@@ -199,7 +235,7 @@ export class ApprovalWorkflow {
     await this.notifier.inApp([r.requestedById], {
       type: 'approval.decided',
       titleKey: `notif.approval.${decision === 'APPROVED' ? 'approved' : 'rejected'}.title`,
-      bodyKey: `notif.approval.decided.${r.type === 'DEADLINE_EXTENSION' ? 'extension' : 'costlier'}`,
+      bodyKey: `notif.approval.decided.${KIND_KEY[r.type] ?? 'costlier'}`,
       params: { label },
       severity: decision === 'APPROVED' ? 'INFO' : 'WARN',
       entityType: 'ApprovalRequest',

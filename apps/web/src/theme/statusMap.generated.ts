@@ -255,6 +255,16 @@ export const STATUS_MAP = {
       icon: 'ToolOutlined',
     },
   },
+  partner_vehicle: {
+    free: {
+      colour: 'green',
+      icon: 'CheckCircleOutlined',
+    },
+    not_available: {
+      colour: 'grey',
+      icon: 'MinusCircleOutlined',
+    },
+  },
   task: {
     open: {
       colour: 'blue',
@@ -289,6 +299,12 @@ export const STATUS_MAP = {
     overdue: {
       colour: 'red',
       icon: 'WarningOutlined',
+    },
+  },
+  task_flag: {
+    needs_reassignment: {
+      colour: 'orange',
+      icon: 'UserSwitchOutlined',
     },
   },
   escalation_level: {

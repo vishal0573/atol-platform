@@ -1,17 +1,19 @@
-import { DATA_SCOPES, DataScope } from '@atol/shared';
+import { DATA_SCOPES, DataScope, needsChangeApproval } from '@atol/shared';
 import type { AuthUser } from '../../common/auth-user';
 
 /**
  * Delegation limits for role administration (doc architecture/06 section 3, decision D-29).
  * An actor may only hand out what they hold themselves. The platform administrator (company scope plus both
  * access permissions, the seeded ADMIN) is the one exception, since it defines the role matrix for the
- * company; it still cannot edit a role it holds itself.
+ * company; it still cannot edit a role it holds itself. An MD / Director holds the two access permissions only to
+ * propose changes (G1, doc 03 "A" cells), so they never count as platform administrator and stay limited to what they hold.
  */
 export function isPlatformAdmin(actor: AuthUser): boolean {
   return (
     actor.scope.company &&
     actor.permissions.has('access.roles') &&
-    actor.permissions.has('access.field_groups')
+    actor.permissions.has('access.field_groups') &&
+    !needsChangeApproval(actor.roles)
   );
 }
 

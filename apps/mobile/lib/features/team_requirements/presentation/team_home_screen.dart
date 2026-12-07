@@ -9,13 +9,15 @@ import 'package:atol_mobile/features/announcements/data/announcements_providers.
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
+import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Team home: four big tiles, one job each (my requirements, enquiries,
-/// new enquiry, own fleet). Own fleet is two taps from here.
+/// Team home: big tiles, one job each. A tile shows only when the signed-in
+/// user holds the permission the server checks for it (`/me` permissions);
+/// the server still refuses everything else. Own fleet is two taps from here.
 class TeamHomeScreen extends ConsumerWidget {
   const TeamHomeScreen({super.key});
 
@@ -26,6 +28,8 @@ class TeamHomeScreen extends ConsumerWidget {
     final name = (ref.watch(sessionControllerProvider).userName ?? '').trim();
     final t = Theme.of(context).textTheme;
     final unread = ref.watch(unreadAnnouncementsProvider);
+    final me = ref.watch(meProvider).value;
+    bool can(String code) => me?.can(code) ?? false;
     return PushPromptTrigger(
       child: Scaffold(
         appBar: AtolAppBar(
@@ -47,46 +51,54 @@ class TeamHomeScreen extends ConsumerWidget {
                   const LanguageSwitch(),
                   const OutboxStatusBar(),
                   const SizedBox(height: 16),
-                  _Tile(
-                    icon: Icons.task_alt,
-                    label: l.tasks_title,
-                    onTap: () => context.push(Routes.tasks),
-                  ),
-                  _Tile(
-                    icon: Icons.forum_outlined,
-                    label: l.wa_title,
-                    onTap: () => context.push(Routes.whatsapp),
-                  ),
-                  _Tile(
-                    icon: Icons.list_alt,
-                    label: l.team_requirements_title,
-                    onTap: () => context.push(Routes.requirements),
-                  ),
-                  _Tile(
-                    icon: Icons.help_outline,
-                    label: l.team_enquiries_title,
-                    onTap: () => context.push(Routes.enquiries),
-                  ),
-                  _Tile(
-                    icon: Icons.add_circle_outline,
-                    label: l.enq_new_button,
-                    onTap: () => context.push(Routes.enquiryNew),
-                  ),
-                  _Tile(
-                    icon: Icons.manage_search,
-                    label: l.finder_title,
-                    onTap: () => context.push(Routes.vendors),
-                  ),
-                  _Tile(
-                    icon: Icons.local_shipping_outlined,
-                    label: l.fleet_title,
-                    onTap: () => context.push(Routes.fleet),
-                  ),
-                  _Tile(
-                    icon: Icons.map_outlined,
-                    label: l.map_title,
-                    onTap: () => context.push(Routes.map),
-                  ),
+                  if (can('tasks.view'))
+                    _Tile(
+                      icon: Icons.task_alt,
+                      label: l.tasks_title,
+                      onTap: () => context.push(Routes.tasks),
+                    ),
+                  if (can('wa.inbox'))
+                    _Tile(
+                      icon: Icons.forum_outlined,
+                      label: l.wa_title,
+                      onTap: () => context.push(Routes.whatsapp),
+                    ),
+                  if (can('enquiries.view') || can('placements.view'))
+                    _Tile(
+                      icon: Icons.list_alt,
+                      label: l.team_requirements_title,
+                      onTap: () => context.push(Routes.requirements),
+                    ),
+                  if (can('enquiries.view'))
+                    _Tile(
+                      icon: Icons.help_outline,
+                      label: l.team_enquiries_title,
+                      onTap: () => context.push(Routes.enquiries),
+                    ),
+                  if (me?.canPostEnquiry ?? false)
+                    _Tile(
+                      icon: Icons.add_circle_outline,
+                      label: l.enq_new_button,
+                      onTap: () => context.push(Routes.enquiryNew),
+                    ),
+                  if (can('finder.view'))
+                    _Tile(
+                      icon: Icons.manage_search,
+                      label: l.finder_title,
+                      onTap: () => context.push(Routes.vendors),
+                    ),
+                  if (can('ownfleet.update'))
+                    _Tile(
+                      icon: Icons.local_shipping_outlined,
+                      label: l.fleet_title,
+                      onTap: () => context.push(Routes.fleet),
+                    ),
+                  if (can('maps.view'))
+                    _Tile(
+                      icon: Icons.map_outlined,
+                      label: l.map_title,
+                      onTap: () => context.push(Routes.map),
+                    ),
                   _Tile(
                     icon: Icons.campaign_outlined,
                     label: unread > 0

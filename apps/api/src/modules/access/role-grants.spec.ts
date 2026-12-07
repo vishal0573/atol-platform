@@ -95,4 +95,18 @@ describe('assignmentScopeAllowed', () => {
     });
     expect(assignmentScopeAllowed(co, 'COMPANY', null)).toBe(true);
   });
+
+  it('an MD or Director holding the access permissions to propose changes is not an administrator (G1)', () => {
+    for (const role of ['MD', 'DIRECTOR']) {
+      const u = user({
+        roles: [role],
+        perms: ['access.roles', 'access.field_groups', 'tasks.view'],
+        scope: { scope: 'COMPANY', company: true, zoneIds: [], regionIds: [], branchIds: [] },
+      });
+      expect(isPlatformAdmin(u)).toBe(false);
+      expect(grantViolations(u, { permissions: ['import.run', 'tasks.view'] }).permissions).toEqual(
+        ['import.run'],
+      );
+    }
+  });
 });

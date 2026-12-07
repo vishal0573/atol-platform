@@ -25,6 +25,7 @@ import {
   type Task,
 } from './api';
 import { TaskActionBar } from './TaskActions';
+import { ReassignTag } from './ReassignTag';
 import { TimerChip } from './timer';
 
 export const TASK_EVENTS = [
@@ -53,8 +54,11 @@ export default function TasksPage() {
   const [sp, setSp] = useSearchParams();
   const bp = useBp();
   const isManager = usePermission('tasks.reassign');
-  const scope: 'mine' | 'team' = sp.get('scope') === 'team' && isManager ? 'team' : 'mine';
-  const lp = useListParams();
+  // the "needs reassignment" link of the notification lands on the team's tasks: the owner who left has none of their own
+  const wantsTeam = sp.get('scope') === 'team' || sp.get('flagged') === 'true';
+  const scope: 'mine' | 'team' = wantsTeam && isManager ? 'team' : 'mine';
+  // `/tasks?flagged=true` (the notification link) opens with the filter on
+  const lp = useListParams({ flagged: sp.get('flagged') === 'true' ? 'true' : undefined });
   const branches = useBranchLookup();
   const { connected } = useTaskLive();
   const params = { ...lp.params, [scope]: true };
@@ -90,6 +94,7 @@ export default function TasksPage() {
         <Space size={4} wrap style={{ justifyContent: 'flex-end' }}>
           <StatusChip entity="task" status={statusKey(x.status)} />
           {x.escalationLevel > 0 && <EscalationBadge level={levelOf(x.escalationLevel)} compact />}
+          <ReassignTag task={x} />
         </Space>
       ),
     },
@@ -130,6 +135,7 @@ export default function TasksPage() {
             {x.escalationLevel > 0 && (
               <EscalationBadge level={levelOf(x.escalationLevel)} compact />
             )}
+            <ReassignTag task={x} />
           </Space>
         </Space>
       ),
@@ -248,6 +254,12 @@ export default function TasksPage() {
           onChange={(e) => lp.setFilter('overdue', e.target.checked ? 'true' : undefined)}
         >
           {t('tasks.filter.overdue')}
+        </Checkbox>
+        <Checkbox
+          checked={lp.filters.flagged === 'true'}
+          onChange={(e) => lp.setFilter('flagged', e.target.checked ? 'true' : undefined)}
+        >
+          {t('tasks.filter.flagged')}
         </Checkbox>
       </ListToolbar>
       <AdminTable

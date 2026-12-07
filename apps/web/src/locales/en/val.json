@@ -58,6 +58,7 @@
     "deadline_in_past": "The time must be in the future.",
     "invalid_range": "Enter a value from {{min}} to {{max}}.",
     "line_in_use": "This line is already used.",
+    "available_from_out_of_range": "Choose a date from the last 2 days up to 60 days ahead.",
     "loading_time_passed": "The loading time has already passed. Choose a later time.",
     "needs_loading_time": "Enter the loading time.",
     "not_enquiry_line": "This line does not belong to the enquiry.",
@@ -86,6 +87,7 @@
     "duplicate_reason": "Give a reason to post a duplicate.",
     "otp_code": "Enter the 6-digit OTP.",
     "password_policy": "Use 10 or more characters with a capital letter, a small letter and a number.",
-    "password_mismatch": "The two passwords do not match."
+    "password_mismatch": "The two passwords do not match.",
+    "onboarding_branch_required": "Choose the branch that onboards this vendor."
   }
 }

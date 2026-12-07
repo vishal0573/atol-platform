@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QueryState } from '@/components/QueryState';
 import { usePermission } from '@/hooks/usePermission';
-import { formatDate } from '@/lib/dates';
+import { formatDate, formatDateTime } from '@/lib/dates';
 import {
   FormDrawer,
   MasterTable,
@@ -32,6 +32,17 @@ export default function VehiclesTab() {
 
   const owner = (v: VehicleRow) =>
     v.isOwnFleet ? t('supply.vehicle.own_fleet') : (v.ownerVendor?.firm ?? t('common.dash'));
+
+  const declared = (v: VehicleRow) => {
+    const a = v.availability;
+    if (!a) return t('common.dash');
+    return a.state === 'AVAILABLE'
+      ? t('supply.vehicle.avail.free', {
+          at: a.availableFrom ? formatDateTime(a.availableFrom) : t('common.dash'),
+          place: a.placeName ?? a.pin ?? t('common.dash'),
+        })
+      : t('supply.vehicle.avail.not');
+  };
 
   const columns: MasterColumn<VehicleRow>[] = [
     {
@@ -63,6 +74,12 @@ export default function VehiclesTab() {
       title: t('supply.vehicle.field.location'),
       priority: 2,
       render: (v) => v.currentLocation?.name ?? t('common.dash'),
+    },
+    {
+      key: 'declared',
+      title: t('supply.vehicle.field.declared'),
+      priority: 2,
+      render: (v) => (v.isOwnFleet ? t('common.dash') : declared(v)),
     },
     {
       key: 'rc',
@@ -163,6 +180,11 @@ export default function VehiclesTab() {
                 <Typography.Text type="secondary" style={{ overflowWrap: 'anywhere' }}>
                   {[v.vehicleType.name, owner(v)].join(' · ')}
                 </Typography.Text>
+                {!v.isOwnFleet && v.availability && (
+                  <Typography.Text style={{ overflowWrap: 'anywhere' }}>
+                    {declared(v)}
+                  </Typography.Text>
+                )}
                 {v.blacklisted && <BlacklistTag text={t('supply.blacklisted')} />}
               </Space>
             )}

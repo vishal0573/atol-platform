@@ -359,7 +359,7 @@ Open Placements and the placement, for example PL-1042. The bar shows how many v
 2. Title "इन्क्वायरी भेजें". Choose "क्लाइंट" (sample client). Choose "कहाँ से" and "कहाँ तक". Highlight the hint: city name, old name or PIN.
 3. Type a PIN. The "कहाँ से" city fills in.
 4. Choose "गाड़ी का टाइप". Use "एक ज़्यादा" for the number of vehicles. Choose "लोडिंग की तारीख और समय".
-5. Finger taps "इन्क्वायरी भेजें". If a similar enquiry exists, the box "मिलती-जुलती इन्क्वायरी है" shows its number and "मालिक: ..." (the owner). To go on, write the reason in "दोबारा क्यों भेज रहे हैं?" (at least 3 letters). Or stop. Say: the owner of the existing enquiry is told.
+5. Finger taps "इन्क्वायरी भेजें". If a similar enquiry exists, the box "मिलती-जुलती इन्क्वायरी है" shows its number and "मालिक: ..." (the owner). To go on, write the reason in "दोबारा क्यों भेज रहे हैं?" (any short reason). Or stop. Say: the owner of the existing enquiry is told.
 6. If no broker matches: the line "इस रूट पर कोई वेंडर नहीं मिला। यह सिर्फ़ ब्रांच को जाएगी।"
 7. Box "कृपया पक्का करें". Finger taps "हाँ, भेजें". Screen "इन्क्वायरी भेज दी गई" with the number (sample EN-2081).
 8. Web: same flow with the form "New enquiry". Show "What kind of enquiry?": single, multiple, large (RFQ), contract. Highlight the note "This type is sent to branches only. It is not sent to brokers" for RFQ and contract.

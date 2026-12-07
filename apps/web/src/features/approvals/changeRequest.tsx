@@ -1,0 +1,80 @@
+import { needsChangeApproval } from '@atol/shared';
+import { Input } from 'antd';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+import { api } from '@/api/axios';
+import { notify } from '@/app/notify';
+import { FormField, vmsg } from '@/components/Form';
+import { ActionDialog } from '@/features/enquiries/ActionDialog';
+import { useAuthStore } from '@/stores/authStore';
+
+export type ChangeKind =
+  'ROLE_PERMISSIONS' | 'ROLE_FIELD_GROUPS' | 'SETTING' | 'AI_SETTINGS' | 'FUNNEL_TARGETS';
+
+/** An MD / Director sends administrative changes for approval instead of saving them (doc 03 "A" cells, G1). */
+export function useNeedsChangeApproval(): boolean {
+  return useAuthStore((s) => needsChangeApproval((s.me?.roles ?? []).map((r) => r.code)));
+}
+
+export async function postChangeRequest(kind: ChangeKind, payload: object, reason: string) {
+  return (
+    await api.post(
+      '/change-requests',
+      { kind, payload, reason },
+      { headers: { 'Idempotency-Key': crypto.randomUUID() } },
+    )
+  ).data as { id: string; status: 'PENDING' };
+}
+
+const schema = z.object({
+  reason: z
+    .string({ required_error: 'val.required' })
+    .trim()
+    .min(5, vmsg('val.min_length', { n: 5 }))
+    .max(300, vmsg('val.max_length', { n: 300 })),
+});
+
+/**
+ * "Send for approval" dialog: asks for the reason, posts the change request and says it was sent. Use `ask(kind, payload)`
+ * from the Save button of an administrative editor when `useNeedsChangeApproval()` is true.
+ */
+export function useSendForApproval(onSent?: () => void) {
+  const { t } = useTranslation();
+  const [req, setReq] = useState<{ kind: ChangeKind; payload: object } | null>(null);
+  const dialog = (
+    <ActionDialog
+      open={!!req}
+      title={t('approvals.change.dialog_title')}
+      intro={t('approvals.change.dialog_intro')}
+      okText={t('approvals.change.send')}
+      schema={schema}
+      defaults={{ reason: '' }}
+      onClose={() => setReq(null)}
+      onSubmit={async (v) => {
+        if (!req) return;
+        await postChangeRequest(req.kind, req.payload, v.reason);
+        notify.success(t('approvals.msg.requested'));
+        onSent?.();
+      }}
+    >
+      {() => (
+        <FormField
+          name="reason"
+          label={t('approvals.field.reason_required')}
+          render={(f, invalid, id) => (
+            <Input.TextArea
+              id={id}
+              rows={3}
+              maxLength={300}
+              value={f.value ?? ''}
+              onChange={f.onChange}
+              status={invalid ? 'error' : undefined}
+            />
+          )}
+        />
+      )}
+    </ActionDialog>
+  );
+  return { ask: (kind: ChangeKind, payload: object) => setReq({ kind, payload }), dialog };
+}

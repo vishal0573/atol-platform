@@ -345,6 +345,68 @@ void main() {
     expect(saved(container), isNull);
   });
 
+  testWidgets(
+    'discarding a copied server draft also cancels it on the server',
+    (
+      t,
+    ) async {
+      final (env, container) = await open(
+        t,
+        handler: (_) => jsonResponse(200, {'data': <Object>[]}),
+        draft: _completeDraft().copyWith(serverId: 's1', serverVersion: 1),
+      );
+      await t.tap(find.text('Discard draft'));
+      await t.pumpAndSettle();
+      final del = env.adapter.requests.singleWhere((r) => r.method == 'DELETE');
+      expect(del.path, endsWith('/enquiries/s1'));
+      expect(saved(container), isNull);
+    },
+  );
+
+  testWidgets(
+    'a draft made on this phone only (no server copy) sends no delete',
+    (
+      t,
+    ) async {
+      final (env, _) = await open(
+        t,
+        handler: (_) => jsonResponse(200, {'data': <Object>[]}),
+        draft: _completeDraft(),
+      );
+      await t.tap(find.text('Discard draft'));
+      await t.pumpAndSettle();
+      expect(env.adapter.requests.where((r) => r.method == 'DELETE'), isEmpty);
+    },
+  );
+
+  testWidgets('copying again cancels the earlier server copy', (t) async {
+    final (env, container) = await open(
+      t,
+      handler: (o) => o.method == 'POST' && o.path.endsWith('/copy')
+          ? jsonResponse(200, {
+              'data': {
+                'id': 'e11',
+                'number': 'ENQ-2026-000011',
+                'status': 'DRAFT',
+                'type': 'SINGLE',
+                'client': {'id': 'c1', 'name': 'Shree Ganesh Traders'},
+                'remarks': 'Second copy',
+                'enquiryLines': <Object>[],
+              },
+            })
+          : jsonResponse(200, {'data': <Object>[]}),
+      past: [_template()],
+      draft: _completeDraft().copyWith(serverId: 's1', serverVersion: 1),
+    );
+    await t.tap(find.text('Copy previous'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Shree Ganesh Traders').last);
+    await t.pumpAndSettle();
+    expect(saved(container)!.serverId, 'e11');
+    final del = env.adapter.requests.singleWhere((r) => r.method == 'DELETE');
+    expect(del.path, endsWith('/enquiries/s1'));
+  });
+
   testWidgets('an RFQ cannot be posted without the customer file', (t) async {
     final (env, _) = await open(
       t,
@@ -497,9 +559,13 @@ void main() {
     expect(find.text('2 more in branches you cannot open.'), findsOneWidget);
     final yes = find.widgetWithText(FilledButton, 'Yes, post');
     expect(t.widget<FilledButton>(yes).onPressed, isNull); // reason needed
+    // The server only needs a non-empty reason: blanks do not count, a word does.
+    await t.enterText(find.byType(TextField).last, '   ');
+    await t.pump();
+    expect(t.widget<FilledButton>(yes).onPressed, isNull);
     await t.enterText(find.byType(TextField).last, 'ab');
     await t.pump();
-    expect(t.widget<FilledButton>(yes).onPressed, isNull); // too short
+    expect(t.widget<FilledButton>(yes).onPressed, isNotNull);
     await t.enterText(find.byType(TextField).last, 'Second truck, same day');
     await t.pump();
     await t.tap(yes);

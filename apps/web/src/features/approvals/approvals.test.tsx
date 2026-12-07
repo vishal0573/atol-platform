@@ -124,4 +124,50 @@ describe('ApprovalsPage', () => {
     renderScreen(<ApprovalsPage />);
     expect(await screen.findByRole('button', { name: /Try again|Retry/i })).toBeInTheDocument();
   });
+
+  it('shows an administrative change with its diff and asks for a reason to reject', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: [
+          item({
+            key: 'CHANGE_REQUEST:c1',
+            type: 'CHANGE_REQUEST',
+            entityId: 'c1',
+            title: 'Branch Manager',
+            subtype: 'ROLE_PERMISSIONS',
+            note: 'Give the team the escalate right',
+            detail: {
+              kind: 'ROLE_PERMISSIONS',
+              diff: [
+                { field: 'added', after: ['tasks.escalate'] },
+                { field: 'removed', before: ['quotes.late'] },
+              ],
+            },
+          }),
+          item({
+            key: 'CHANGE_REQUEST:c2',
+            type: 'CHANGE_REQUEST',
+            entityId: 'c2',
+            title: 'tasks.manualEscalationsPerHour',
+            subtype: 'SETTING',
+            detail: {
+              kind: 'SETTING',
+              diff: [{ field: 'tasks.manualEscalationsPerHour', before: 3, after: 7 }],
+              stale: 'NO_CHANGE',
+            },
+          }),
+        ],
+        meta: { page: 1, pageSize: 25, total: 2, totalPages: 1 },
+      },
+    });
+    renderScreen(<ApprovalsPage />);
+    expect(await screen.findByText('tasks.escalate')).toBeInTheDocument();
+    expect(screen.getByText('quotes.late')).toBeInTheDocument();
+    expect(screen.getAllByText('Role permissions').length).toBeGreaterThan(0);
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.getByText(/Already in force/)).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: /Reject/ })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole('button', { name: /^Reject$/ }));
+    await waitFor(() => expect(post).not.toHaveBeenCalled());
+  });
 });

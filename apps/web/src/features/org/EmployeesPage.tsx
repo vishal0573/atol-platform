@@ -1,4 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
+import { employeesOwnRecordOnly } from '@atol/shared';
+import { useAuthStore } from '@/stores/authStore';
 import { PageContainer } from '@ant-design/pro-components';
 import { Button, Input, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +18,12 @@ import { toOptions } from './ui';
 export default function EmployeesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const canManage = usePermission('employees.manage');
+  const hasManage = usePermission('employees.manage');
+  const ownOnly = useAuthStore((s) =>
+    employeesOwnRecordOnly((s.me?.roles ?? []).map((r) => r.code)),
+  );
+  // CMO / CFO may change their own record through the API only (doc 03 "S"); the screens stay read-only
+  const canManage = hasManage && !ownOnly;
   const lp = useListParams();
   const verticals = useVerticals();
   const branches = useBranches({ pageSize: 100 });

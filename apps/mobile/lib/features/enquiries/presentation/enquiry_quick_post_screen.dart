@@ -144,6 +144,7 @@ class _EnquiryQuickPostScreenState
   Future<void> _copyPrevious() async {
     final picked = await pickPreviousEnquiry(context);
     if (picked == null || !mounted) return;
+    final replaced = _openServerDraftId;
     final l = AppLocalizations.of(context);
     var t = picked;
     var offline = false;
@@ -175,6 +176,7 @@ class _EnquiryQuickPostScreenState
       _error = null;
     });
     _persist();
+    unawaited(_dropServerDraft(replaced)); // the earlier copy is abandoned
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -227,7 +229,23 @@ class _EnquiryQuickPostScreenState
     ),
   );
 
+  /// The server DRAFT this form continues, if it was never sent on to be posted.
+  String? get _openServerDraftId => _created == null ? _draft.serverId : null;
+
+  /// Cancels an abandoned server DRAFT (made by "Copy previous") so it does
+  /// not stay behind as an orphan. Best effort: the server only allows its
+  /// creator, and only while it is a never-posted DRAFT.
+  Future<void> _dropServerDraft(String? id) async {
+    if (id == null) return;
+    try {
+      await ref.read(enquiryRepositoryProvider).discardDraft(id);
+    } on Object {
+      // offline or refused: the draft stays harmlessly as a DRAFT
+    }
+  }
+
   void _discardDraft() {
+    unawaited(_dropServerDraft(_openServerDraftId));
     _draft =
         const EnquiryDraft(); // before clearing the field: its listener saves
     unawaited(ref.read(enquiryDraftStoreProvider).clear());
@@ -833,7 +851,7 @@ class _ConfirmPostDialogState extends State<_ConfirmPostDialog> {
     final warnings = f.paramList('warnings');
     final dup = duplicatesOf(f);
     final isDuplicate = warnings.contains('DUPLICATE') || dup.items.isNotEmpty;
-    final reasonOk = _reason.text.trim().length >= 3;
+    final reasonOk = _reason.text.trim().isNotEmpty;
     final t = Theme.of(context).textTheme;
     return AlertDialog(
       title: Text(isDuplicate ? l.enq_duplicate_title : l.enq_confirm_title),

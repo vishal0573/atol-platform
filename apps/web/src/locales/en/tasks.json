@@ -7,7 +7,8 @@
     },
     "detail": {
       "title": "Task",
-      "overdue": "This task is overdue. Act now or ask for help."
+      "overdue": "This task is overdue. Act now or ask for help.",
+      "flagged": "The owner of this task left or moved. A manager must give it to someone else."
     },
     "scope": {
       "label": "Whose tasks",
@@ -52,6 +53,7 @@
     "overdue": "Overdue",
     "filter": {
       "overdue": "Overdue only",
+      "flagged": "Needs reassignment only",
       "level": "Escalation level",
       "level_min": "Level {{n}} and above"
     },
@@ -136,6 +138,7 @@
       "PAUSED": "Clock paused",
       "RESUMED": "Clock resumed",
       "REASSIGNED": "Reassigned",
+      "REASSIGN_FLAGGED": "Marked: needs reassignment",
       "ESCALATED": "Escalated",
       "ESCALATION_ACKNOWLEDGED": "Escalation acknowledged",
       "ESCALATION_NO_TARGET": "No manager found to escalate to",
@@ -153,6 +156,7 @@
       "overdue": "Overdue",
       "escalated": "Escalated",
       "critical": "Critical (level 4)",
+      "needs_reassignment": "Needs reassignment",
       "max_level": "Highest level",
       "red": "Red",
       "empty": "No open tasks in your area.",

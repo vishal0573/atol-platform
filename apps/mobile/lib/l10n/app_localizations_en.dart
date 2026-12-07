@@ -741,6 +741,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fleet_empty_body => 'Vehicles of your branch will show here.';
 
   @override
+  String get avail_title => 'My vehicles';
+
+  @override
+  String get avail_empty_title => 'No vehicles yet';
+
+  @override
+  String get avail_empty_body =>
+      'Vehicles added for you by ATOL show here. To add a vehicle, call ATOL traffic.';
+
+  @override
+  String get avail_none => 'You have not told ATOL about this vehicle yet.';
+
+  @override
+  String get avail_set_free => 'Tell when it is free';
+
+  @override
+  String get avail_set_not => 'Not available';
+
+  @override
+  String avail_free_line(String at, String place) {
+    return 'Free from $at at $place';
+  }
+
+  @override
+  String get avail_blocked => 'This vehicle is blocked. Call ATOL traffic.';
+
+  @override
+  String get avail_form_title => 'When is it free?';
+
+  @override
+  String get avail_pin_label => 'PIN code of the place where it is free';
+
+  @override
+  String get avail_pin_helper => 'The city fills in by itself.';
+
+  @override
+  String get avail_pin_needed => 'Enter the 6-digit PIN code first.';
+
+  @override
+  String get avail_when => 'Free from';
+
+  @override
+  String get avail_date => 'Date';
+
+  @override
+  String get avail_time => 'Time';
+
+  @override
+  String get avail_save => 'Save: vehicle is free';
+
+  @override
+  String get avail_saved => 'Saved. ATOL can see it now.';
+
+  @override
+  String get avail_saved_not => 'Saved: not available.';
+
+  @override
   String get enq_new_button => 'New enquiry';
 
   @override
@@ -925,8 +982,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enq_duplicate_reason => 'Why post it again?';
 
   @override
-  String get enq_duplicate_reason_short =>
-      'Write the reason in at least 3 letters.';
+  String get enq_duplicate_reason_short => 'Write the reason.';
 
   @override
   String get picker_search => 'Search';
@@ -1327,6 +1383,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasks_team => 'My team';
+
+  @override
+  String get tasks_filter_flagged => 'Needs reassignment only';
+
+  @override
+  String get task_flagged_note =>
+      'The owner of this task left or moved. A manager must give it to someone else.';
 
   @override
   String get tasks_empty_title => 'No tasks';
@@ -2119,6 +2182,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get outbox_kind_fleet => 'Vehicle status';
+
+  @override
+  String get outbox_kind_availability => 'Vehicle availability';
 
   @override
   String get outbox_kind_wa_reply => 'WhatsApp reply';

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppError } from '@/api/problem';
 import { renderWithProviders } from '@/test/utils';
 import { RoutesPanel } from './RoutesPanel';
+import VehiclesTab from './VehiclesTab';
 import { VendorCreateForm } from './VendorForm';
 
 const request = vi.fn();
@@ -109,5 +110,65 @@ describe('RoutesPanel', () => {
     expect(call.data.routes).toHaveLength(1);
     expect(call.data.routes[0]).toMatchObject({ routeId: 'r-1', withReturn: false });
     expect(within(screen.getByTestId('route-row')).getByText('Mumbai → Delhi')).toBeInTheDocument();
+  });
+});
+
+describe('VehiclesTab partner availability (US-M21-04)', () => {
+  const vehicle = (id: string, regNo: string, availability: unknown) => ({
+    id,
+    regNo,
+    vehicleTypeId: 't1',
+    ownerVendorId: 'v1',
+    isOwnFleet: false,
+    homeBranchId: null,
+    currentLocationId: null,
+    status: 'AVAILABLE',
+    rcExpiry: null,
+    isActive: true,
+    vehicleType: { id: 't1', category: 'TRUCK', name: '32 ft container' },
+    ownerVendor: { id: 'v1', firm: 'Kumar Roadlines', type: 'OWNER' },
+    homeBranch: null,
+    currentLocation: null,
+    availability,
+  });
+
+  beforeEach(() => {
+    request.mockReset();
+    get.mockReset();
+    get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/vehicles'
+          ? {
+              data: {
+                data: [
+                  vehicle('a', 'MH12AB1111', {
+                    state: 'AVAILABLE',
+                    availableFrom: '2026-12-06T02:30:00.000Z',
+                    pin: '411001',
+                    placeName: 'Pune',
+                    updatedAt: '2026-12-05T10:00:00.000Z',
+                  }),
+                  vehicle('b', 'MH12AB2222', {
+                    state: 'NOT_AVAILABLE',
+                    availableFrom: null,
+                    pin: null,
+                    placeName: null,
+                    updatedAt: '2026-12-05T10:00:00.000Z',
+                  }),
+                  vehicle('c', 'MH12AB3333', null),
+                ],
+                meta: { page: 1, pageSize: 20, total: 3, totalPages: 1 },
+              },
+            }
+          : empty,
+      ),
+    );
+  });
+
+  it('shows what the partner declared: free from a time at a place, not available, or nothing', async () => {
+    renderWithProviders(<VehiclesTab />);
+    expect(await screen.findByText('MH12AB1111')).toBeInTheDocument();
+    expect(screen.getAllByText(/Free from .* at Pune/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
   });
 });

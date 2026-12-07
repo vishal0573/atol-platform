@@ -51,9 +51,9 @@ class ManagementHomeScreen extends ConsumerWidget {
     // Menus follow what the server says I may do (permissions of `/me`); the
     // Users menu is for administrators only.
     final me = ref.watch(meProvider).value;
-    final canApprove =
-        me != null &&
-        (me.can('vendors.approve') || me.can('blacklist.approve'));
+    // Anyone who may decide any approval kind (vendor, blacklist, deadline
+    // extension, costlier quote) gets the tile; the server says so in `/me`.
+    final canApprove = me?.canDecideApprovals ?? false;
     final isAdmin = me?.isAdmin ?? false;
     final waiting = canApprove
         ? ref.watch(pendingApprovalsProvider).value?.value.length ?? 0
@@ -114,12 +114,14 @@ class ManagementHomeScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
                     const EmailCard(),
                     const SizedBox(height: 16),
-                    BigButton(
-                      label: l.tasks_title,
-                      icon: Icons.task_alt,
-                      onPressed: () => context.push(Routes.tasks),
-                    ),
-                    const SizedBox(height: 12),
+                    if (me?.can('tasks.view') ?? false) ...[
+                      BigButton(
+                        label: l.tasks_title,
+                        icon: Icons.task_alt,
+                        onPressed: () => context.push(Routes.tasks),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     ShortcutGrid(
                       children: [
                         if (canApprove)

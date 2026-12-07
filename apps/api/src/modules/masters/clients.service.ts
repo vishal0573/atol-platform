@@ -136,7 +136,21 @@ export class ClientsService {
     };
   }
 
-  async create(dto: CreateClientDto, user: AuthUser) {
+  /** Own / team data scope (Marketing "S (own clients)", doc 03): such a caller can only own the clients they create. */
+  private isOwnScoped(user: AuthUser): boolean {
+    return (
+      user.type === 'STAFF' &&
+      !user.scope.company &&
+      (user.scope.scope === 'OWN' || user.scope.scope === 'TEAM')
+    );
+  }
+
+  async create(rawDto: CreateClientDto, user: AuthUser) {
+    // G7: an own-scoped creator is always the account owner (otherwise the client would be invisible to them)
+    const dto = this.isOwnScoped(user)
+      ? { ...rawDto, accountOwnerId: user.employeeId ?? rawDto.accountOwnerId }
+      : rawDto;
+    if (this.isOwnScoped(user) && !user.employeeId) throw new AppException('FORBIDDEN');
     if (dto.accountOwnerId) await this.assertOwner(dto.accountOwnerId);
     if (dto.cityId) await this.assertCity(dto.cityId);
     const gstin = dto.gstin ? (normalizeGstin(dto.gstin) as string) : undefined;
@@ -210,6 +224,14 @@ export class ClientsService {
 
   async update(id: string, dto: UpdateClientDto, user: AuthUser) {
     const current = await this.get(id, user);
+    // G7: an own-scoped editor may take a client over for themselves, never hand it to someone else
+    if (
+      this.isOwnScoped(user) &&
+      dto.accountOwnerId !== undefined &&
+      dto.accountOwnerId !== user.employeeId &&
+      dto.accountOwnerId !== (current as { accountOwnerId?: string | null }).accountOwnerId
+    )
+      throw new AppException('FORBIDDEN');
     if (dto.accountOwnerId) await this.assertOwner(dto.accountOwnerId);
     if (dto.cityId) await this.assertCity(dto.cityId);
     let gstin: string | null | undefined;

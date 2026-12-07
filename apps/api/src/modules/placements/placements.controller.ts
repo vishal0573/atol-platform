@@ -129,7 +129,7 @@ export class PlacementsController {
 
   @Post(':id/recipients')
   @HttpCode(200)
-  @RequirePermissions('placements.create')
+  @RequirePermissions('placements.create', 'supply.edit_recipients')
   addRecipients(
     @UuidParam() id: string,
     @Body() dto: AddRecipientsDto,
@@ -139,7 +139,7 @@ export class PlacementsController {
   }
 
   @Delete(':id/recipients/:recipientId')
-  @RequirePermissions('placements.create')
+  @RequirePermissions('placements.create', 'supply.edit_recipients')
   removeRecipient(
     @UuidParam() id: string,
     @UuidParam('recipientId') recipientId: string,

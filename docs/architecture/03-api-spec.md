@@ -110,7 +110,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /auth/password/change | auth | `{currentPassword, newPassword}` -> 204 |
 | POST | /auth/password/forgot | public | `{identifier (staff mobile or email)}` -> `200 {challengeId, resendAfterSec, expiresInSec}`. If an ACTIVE, unlocked staff user matches, a 6-digit OTP (purpose `PASSWORD_RESET`) is sent to the user's registered mobile; the answer is the same 200 shape for unknown, vendor, inactive or locked identifiers (no account enumeration). Limits: `THROTTLE_OTP_PER_10MIN` per IP and `OTP_RESENDS_PER_HOUR` per account (429 `OTP_THROTTLED`, `Retry-After`). OTP uses `OTP_TTL_SEC` and `OTP_MAX_ATTEMPTS` |
 | POST | /auth/password/reset | public | `{identifier, code (6 digits), newPassword}` -> `204`. Password policy: 10-128 characters with at least one lower-case letter, one upper-case letter and one digit (422 `VALIDATION_FAILED`, `errors[]` on `newPassword`). Errors: 401 `OTP_INVALID` (wrong code, unknown identifier, no pending code), 401 `OTP_EXPIRED`, 429 `OTP_THROTTLED` (attempts exhausted, 5 per code). On success all refresh tokens and devices of the user are revoked (every session ends), the failed-login counter and lock are cleared, the user gets an in-app notification `password.changed`, and must log in again with the new password. Audit: `UPDATE User` with reason `PASSWORD_RESET_REQUESTED` / `PASSWORD_RESET` (never the code or the password) |
-| GET | /me | auth | profile, roles, permission codes, field groups, data scope (resolved ids), language, feature flags, min app version |
+| GET | /me | auth | profile, roles, permission codes, `canDecideApprovals` (may decide any approval kind: menu flag), field groups, data scope (resolved ids), language, feature flags, min app version |
 | PATCH | /me | auth | `{language?, name?}` -> profile |
 | PUT | /me/devices/current | auth | `{fcmToken, appVersion, name}` -> 204 (token refresh) |
 | GET | /me/devices | auth | list own devices |
@@ -195,6 +195,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /vendors/{id}/activity | vendors.view | quotes, placements, messages summary |
 | GET/POST/PATCH | /vehicles | vendors.view / vendors.manage | `?ownerVendorId&isOwnFleet&status&regNo` |
 | GET/POST/PATCH | /drivers | vendors.view / manage | |
+| GET | /vendor/vehicles | partner (vendor session) | my own vehicles (`ownerVendorId` = my vendor) with `availability` {state, availableFrom, pin, placeName}; US-M21-04 |
+| POST | /vendor/vehicles/{id}/availability | partner, Idempotency-Key | `{available, pin?, availableFrom?}`: free from a date at a PIN (city from M22) or not available; another vendor's vehicle is 404, a blacklisted one `VEHICLE_BLACKLISTED`; audited. Staff read `availability` in `/vehicles` |
 | GET | /fleet/own | ownfleet.update | own fleet board (availability, location, driver) |
 | POST | /fleet/own/{vehicleId}/status | ownfleet.update | `{status, locationId?, driverId?}` writes `own_fleet_status_log` |
 | GET | /blacklist | blacklist.view | `?entityType&kind&status&active` |
@@ -213,6 +215,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /enquiries | enquiries.create | `{type, duration, priority, clientId, clientContactId?, branchId?, lines[{routeId,vehicleTypeId,qty,loadingAt,material?,weightT?,stops?,targetRatePaise?}], contract?{months,monthlyQty,startOn}, remarks?, internalRemarks?, quoteDeadlineAt?, rateDueAt?, attachmentFileIds[], sourceEmailThreadId?, schedule?:{postAt}}` -> enquiry (status DRAFT) |
 | GET | /enquiries/{id} | enquiries.view | detail with lines, attachments, recipients summary |
 | GET | /enquiries/by-number/{number} | enquiries.view | |
+| DELETE | /enquiries/{id} | enquiries.create | discards a draft that was never posted (the Team app calls it when a copied draft is abandoned); only its creator, only `DRAFT`; soft delete, audited `draft_discarded` |
 | PATCH | /enquiries/{id} | enquiries.create | needs `If-Match`; edits after posting create `version+1` and notify recipients |
 | POST | /enquiries/{id}/post | enquiries.post | runs matching (immediate types) or branch-only distribution (RFQ/contract); returns recipients preview if `?dryRun=true` |
 | POST | /enquiries/{id}/pause, /resume | enquiries.post | `{reasonCodeId}` pauses clock |

@@ -65,6 +65,8 @@ export interface VendorLinkRef {
 }
 
 export interface VendorDetail extends VendorSummary {
+  /** User id who added the vendor; the same person cannot approve it. */
+  createdBy?: string | null;
   onboardingBranch: { id: string; code: string; name: string } | null;
   owners: VendorLinkRef[];
   brokers: VendorLinkRef[];
@@ -104,6 +106,14 @@ export interface VehicleRow {
   ownerVendor: { id: string; firm: string; type: VendorType } | null;
   homeBranch: { id: string; code: string; name: string } | null;
   currentLocation: { id: string; name: string } | null;
+  /** What the partner declared in the Partner app (US-M21-04); null = never said. */
+  availability?: {
+    state: 'AVAILABLE' | 'NOT_AVAILABLE';
+    availableFrom: string | null;
+    pin: string | null;
+    placeName: string | null;
+    updatedAt: string;
+  } | null;
   blacklisted?: boolean;
 }
 

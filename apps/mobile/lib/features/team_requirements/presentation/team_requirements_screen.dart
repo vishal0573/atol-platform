@@ -11,6 +11,7 @@ import 'package:atol_mobile/core/widgets/priority_chip.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
+import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/features/requirements/presentation/requirement_widgets.dart';
 import 'package:atol_mobile/features/team_requirements/data/team_providers.dart';
 import 'package:atol_mobile/features/team_requirements/data/team_requirements_repository.dart';
@@ -75,6 +76,7 @@ class TeamRequirementsScreen extends ConsumerWidget {
                   result: r,
                   enquiriesOnly: enquiriesOnly,
                   onNew: () => context.push(Routes.enquiryNew),
+                  canPost: ref.watch(meProvider).value?.canPostEnquiry ?? false,
                 ),
               ),
             ),
@@ -91,12 +93,17 @@ class TeamRequirementsList extends StatelessWidget {
     required this.result,
     required this.enquiriesOnly,
     required this.onNew,
+    this.canPost = true,
     super.key,
   });
 
   final TeamRequirementsResult result;
   final bool enquiriesOnly;
   final VoidCallback onNew;
+
+  /// The user holds `enquiries.create` and `enquiries.post`; without them
+  /// the button is not shown (the server would refuse).
+  final bool canPost;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +113,7 @@ class TeamRequirementsList extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
-        if (enquiriesOnly) ...[
+        if (enquiriesOnly && canPost) ...[
           BigButton(
             label: l.enq_new_button,
             icon: Icons.add_circle_outline,

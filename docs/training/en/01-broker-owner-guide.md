@@ -187,7 +187,14 @@ Tip: quote quickly and send the vehicle on time. Your rank goes up.
 
 ## 12. If your vehicle is free (owners)
 
-The Partner app has no screen for this yet. Call ATOL traffic and tell them your vehicle is free. (Coming later in the app.)
+1. Open **My vehicles**.
+2. Under the vehicle, tap **Tell when it is free**.
+3. Type the 6-digit PIN code of the place. The city fills in by itself.
+4. Check the date and time, then tap **Save: vehicle is free**.
+5. If the vehicle is not free, tap **Not available** under it.
+6. With no network, the change shows **Not sent** and goes by itself when the network returns.
+
+A vehicle that shows **This vehicle is blocked** cannot be marked free. Call ATOL traffic. To add a new vehicle, call ATOL traffic.
 
 ---
 

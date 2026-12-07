@@ -129,6 +129,11 @@ class TaskChips extends StatelessWidget {
             entity: 'escalation_level',
             status: 'l${task.escalationLevel.clamp(0, 4)}',
           ),
+        if (task.reassignFlagged)
+          const StatusChip(
+            entity: 'task_flag',
+            status: 'needs_reassignment',
+          ),
         if (notSent) NotSentChip(failed: notSentFailed),
       ],
     );

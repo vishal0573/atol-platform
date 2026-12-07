@@ -4,6 +4,7 @@ import {
   FieldTimeOutlined,
   StopOutlined,
 } from '@ant-design/icons';
+import { RecordHistoryButton } from '@/features/audit/RecordHistory';
 import { PageContainer } from '@ant-design/pro-components';
 import {
   Alert,
@@ -66,6 +67,7 @@ export default function PlacementDetailPage() {
   return (
     <PageContainer
       title={query.data?.number ?? t('plc.detail.title')}
+      extra={query.data ? <RecordHistoryButton entity="Placement" id={query.data.id} /> : undefined}
       breadcrumb={{
         items: [
           { title: <Link to="/placements">{t('plc.list.title')}</Link> },

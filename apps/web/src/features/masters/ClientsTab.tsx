@@ -1,4 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons';
+import { RecordHistoryButton } from '@/features/audit/RecordHistory';
 import { Button, Divider, Space, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -183,6 +184,8 @@ export default function ClientsTab() {
             )}
             {drawer?.editing && (
               <>
+                <Divider />
+                <RecordHistoryButton entity="Client" id={drawer.editing.id} />
                 <Divider />
                 <ClientContacts clientId={drawer.editing.id} />
               </>

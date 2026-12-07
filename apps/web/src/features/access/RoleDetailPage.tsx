@@ -1,4 +1,5 @@
 import { PageContainer } from '@ant-design/pro-components';
+import { useNeedsChangeApproval, useSendForApproval } from '@/features/approvals/changeRequest';
 import {
   Alert,
   Button,
@@ -168,6 +169,10 @@ function PermissionsEditor({ role, all }: { role: RoleDetail; all: Permission[] 
       (await api.put<SetResult>(`/roles/${role.id}/permissions`, { codes }, config)).data,
     invalidate: [accessKeys.all],
   });
+  // MD / Director: the change is proposed, not saved (doc 03 "A" cells, G1)
+  const viaApproval = useNeedsChangeApproval();
+  const proposal = useSendForApproval(() => setSent(true));
+  const [sent, setSent] = useState(false);
 
   const grouped = useMemo(() => {
     const m = new Map<string, Permission[]>();
@@ -202,6 +207,11 @@ function PermissionsEditor({ role, all }: { role: RoleDetail; all: Permission[] 
   const onSave = async () => {
     setError(null);
     setResult(null);
+    setSent(false);
+    if (viaApproval) {
+      proposal.ask('ROLE_PERMISSIONS', { roleId: role.id, codes: [...selected].sort() });
+      return;
+    }
     try {
       const res = await save.mutateAsync([...selected].sort());
       setResult(res);
@@ -217,6 +227,10 @@ function PermissionsEditor({ role, all }: { role: RoleDetail; all: Permission[] 
         {t('access.perm.hint', { selected: selected.size, total: all.length })}
       </Typography.Text>
       <SavedNotice result={result} />
+      {sent && (
+        <Alert type="info" showIcon role="status" message={t('approvals.change.sent_notice')} />
+      )}
+      {proposal.dialog}
       {error && <Alert type="error" showIcon role="alert" message={error} />}
       <Input.Search
         allowClear
@@ -312,11 +326,19 @@ function FieldGroupsEditor({
       (await api.put<SetResult>(`/roles/${role.id}/field-groups`, { codes }, config)).data,
     invalidate: [accessKeys.all],
   });
+  const viaApproval = useNeedsChangeApproval();
+  const proposal = useSendForApproval(() => setSent(true));
+  const [sent, setSent] = useState(false);
   const dirty =
     JSON.stringify([...selected].sort()) !== JSON.stringify([...role.fieldGroups].sort());
   const onSave = async () => {
     setError(null);
     setResult(null);
+    setSent(false);
+    if (viaApproval) {
+      proposal.ask('ROLE_FIELD_GROUPS', { roleId: role.id, codes: [...selected].sort() });
+      return;
+    }
     try {
       const res = await save.mutateAsync(selected);
       setResult(res);
@@ -328,6 +350,10 @@ function FieldGroupsEditor({
   return (
     <Flex vertical gap={12}>
       <Alert type="info" showIcon message={t('access.fields.note')} />
+      {sent && (
+        <Alert type="info" showIcon role="status" message={t('approvals.change.sent_notice')} />
+      )}
+      {proposal.dialog}
       <SavedNotice result={result} />
       {error && <Alert type="error" showIcon role="alert" message={error} />}
       <Card>

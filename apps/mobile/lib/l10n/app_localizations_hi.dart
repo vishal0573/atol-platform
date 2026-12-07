@@ -747,6 +747,63 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fleet_empty_body => 'आपकी ब्रांच की गाड़ियाँ यहाँ दिखेंगी।';
 
   @override
+  String get avail_title => 'मेरी गाड़ियाँ';
+
+  @override
+  String get avail_empty_title => 'अभी कोई गाड़ी नहीं';
+
+  @override
+  String get avail_empty_body =>
+      'ATOL ने आपके लिए जो गाड़ियाँ जोड़ी हैं वे यहाँ दिखेंगी। नई गाड़ी जोड़ने के लिए ATOL ट्रैफिक को कॉल करें।';
+
+  @override
+  String get avail_none => 'इस गाड़ी के बारे में आपने ATOL को अभी नहीं बताया।';
+
+  @override
+  String get avail_set_free => 'खाली होने का समय बताएँ';
+
+  @override
+  String get avail_set_not => 'खाली नहीं';
+
+  @override
+  String avail_free_line(String at, String place) {
+    return '$at से $place में खाली';
+  }
+
+  @override
+  String get avail_blocked => 'यह गाड़ी रोकी गई है। ATOL ट्रैफिक को कॉल करें।';
+
+  @override
+  String get avail_form_title => 'गाड़ी कब खाली है?';
+
+  @override
+  String get avail_pin_label => 'जहाँ गाड़ी खाली है उस जगह का पिन कोड';
+
+  @override
+  String get avail_pin_helper => 'शहर अपने आप भर जाएगा।';
+
+  @override
+  String get avail_pin_needed => 'पहले 6 अंकों का पिन कोड भरें।';
+
+  @override
+  String get avail_when => 'कब से खाली';
+
+  @override
+  String get avail_date => 'तारीख';
+
+  @override
+  String get avail_time => 'समय';
+
+  @override
+  String get avail_save => 'सेव करें: गाड़ी खाली है';
+
+  @override
+  String get avail_saved => 'सेव हो गया। ATOL अब इसे देख सकता है।';
+
+  @override
+  String get avail_saved_not => 'सेव हो गया: गाड़ी खाली नहीं है।';
+
+  @override
   String get enq_new_button => 'नई इन्क्वायरी';
 
   @override
@@ -931,7 +988,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enq_duplicate_reason => 'दोबारा क्यों भेज रहे हैं?';
 
   @override
-  String get enq_duplicate_reason_short => 'कारण कम से कम 3 अक्षर में लिखें।';
+  String get enq_duplicate_reason_short => 'कारण लिखें।';
 
   @override
   String get picker_search => 'खोजें';
@@ -1331,6 +1388,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tasks_team => 'मेरी टीम';
+
+  @override
+  String get tasks_filter_flagged => 'सिर्फ़ जो किसी और को देने हैं';
+
+  @override
+  String get task_flagged_note =>
+      'इस काम के मालिक चले गए हैं या दूसरी जगह चले गए हैं। मैनेजर इसे किसी और को दें।';
 
   @override
   String get tasks_empty_title => 'कोई काम नहीं';
@@ -2124,6 +2188,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get outbox_kind_fleet => 'गाड़ी की स्थिति';
+
+  @override
+  String get outbox_kind_availability => 'गाड़ी खाली होने की जानकारी';
 
   @override
   String get outbox_kind_wa_reply => 'WhatsApp जवाब';

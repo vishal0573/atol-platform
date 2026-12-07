@@ -238,6 +238,9 @@ export class VendorsService {
         : undefined);
     if (onboardingBranchId && !user.scope.company)
       this.scope.assertBranch(user, onboardingBranchId);
+    // a vendor without a branch is invisible to branch-scoped users, including its creator and the approver (G2)
+    if (!onboardingBranchId && !user.scope.company)
+      throw this.invalid({ field: 'onboardingBranchId', code: 'ONBOARDING_BRANCH_REQUIRED' });
 
     // Administrator-created vendors are approved at once (M05-10 #3, Assumed); everyone else needs approval.
     const autoApprove = user.roles.includes('ADMIN');
@@ -320,8 +323,26 @@ export class VendorsService {
     return [label, dto.note].filter(Boolean).join(': ') || undefined;
   }
 
+  /** Zonal Head / RM add vendors for approval (doc 03 "A"); a Branch Manager or administrator keeps the direct add. */
+  static addNeedsOtherApprover(user: AuthUser): boolean {
+    const r = user.roles;
+    return (
+      (r.includes('ZONAL_HEAD') || r.includes('RM')) &&
+      !r.includes('ADMIN') &&
+      !r.includes('BRANCH_MANAGER')
+    );
+  }
+
   async transition(id: string, action: VendorAction, dto: VendorActionDto, user: AuthUser) {
     const v = await this.visible(id, user);
+    // whoever added the vendor never approves it (doc 03 "A" cell for Zonal Head and RM, "BM approves others' adds")
+    if (
+      action === 'approve' &&
+      v.status === 'PENDING_APPROVAL' &&
+      v.createdBy === user.id &&
+      VendorsService.addNeedsOtherApprover(user)
+    )
+      throw new AppException('SELF_APPROVAL_FORBIDDEN');
     const reason = await this.reasonText(dto);
     if (REASON_REQUIRED.has(action) && (!reason || reason.length < 5))
       throw this.invalid({ field: 'note', code: 'REASON_REQUIRED' });

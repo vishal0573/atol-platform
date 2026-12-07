@@ -1358,6 +1358,114 @@ abstract class AppLocalizations {
   /// **'Vehicles of your branch will show here.'**
   String get fleet_empty_body;
 
+  /// No description provided for @avail_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My vehicles'**
+  String get avail_title;
+
+  /// No description provided for @avail_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles yet'**
+  String get avail_empty_title;
+
+  /// No description provided for @avail_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles added for you by ATOL show here. To add a vehicle, call ATOL traffic.'**
+  String get avail_empty_body;
+
+  /// No description provided for @avail_none.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not told ATOL about this vehicle yet.'**
+  String get avail_none;
+
+  /// No description provided for @avail_set_free.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell when it is free'**
+  String get avail_set_free;
+
+  /// No description provided for @avail_set_not.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get avail_set_not;
+
+  /// No description provided for @avail_free_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Free from {at} at {place}'**
+  String avail_free_line(String at, String place);
+
+  /// No description provided for @avail_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle is blocked. Call ATOL traffic.'**
+  String get avail_blocked;
+
+  /// No description provided for @avail_form_title.
+  ///
+  /// In en, this message translates to:
+  /// **'When is it free?'**
+  String get avail_form_title;
+
+  /// No description provided for @avail_pin_label.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code of the place where it is free'**
+  String get avail_pin_label;
+
+  /// No description provided for @avail_pin_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'The city fills in by itself.'**
+  String get avail_pin_helper;
+
+  /// No description provided for @avail_pin_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit PIN code first.'**
+  String get avail_pin_needed;
+
+  /// No description provided for @avail_when.
+  ///
+  /// In en, this message translates to:
+  /// **'Free from'**
+  String get avail_when;
+
+  /// No description provided for @avail_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get avail_date;
+
+  /// No description provided for @avail_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get avail_time;
+
+  /// No description provided for @avail_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save: vehicle is free'**
+  String get avail_save;
+
+  /// No description provided for @avail_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. ATOL can see it now.'**
+  String get avail_saved;
+
+  /// No description provided for @avail_saved_not.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: not available.'**
+  String get avail_saved_not;
+
   /// No description provided for @enq_new_button.
   ///
   /// In en, this message translates to:
@@ -1691,7 +1799,7 @@ abstract class AppLocalizations {
   /// No description provided for @enq_duplicate_reason_short.
   ///
   /// In en, this message translates to:
-  /// **'Write the reason in at least 3 letters.'**
+  /// **'Write the reason.'**
   String get enq_duplicate_reason_short;
 
   /// No description provided for @picker_search.
@@ -2407,6 +2515,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My team'**
   String get tasks_team;
+
+  /// No description provided for @tasks_filter_flagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs reassignment only'**
+  String get tasks_filter_flagged;
+
+  /// No description provided for @task_flagged_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner of this task left or moved. A manager must give it to someone else.'**
+  String get task_flagged_note;
 
   /// No description provided for @tasks_empty_title.
   ///
@@ -3774,6 +3894,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vehicle status'**
   String get outbox_kind_fleet;
+
+  /// No description provided for @outbox_kind_availability.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle availability'**
+  String get outbox_kind_availability;
 
   /// No description provided for @outbox_kind_wa_reply.
   ///

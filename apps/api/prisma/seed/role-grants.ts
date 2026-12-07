@@ -70,10 +70,13 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
   ],
   MD: [
     'access.approvals',
+    'access.field_groups',
+    'access.roles',
     'ai.ask',
     'ai.briefing',
     'ai.use',
     'analytics.advanced',
+    'analytics.config',
     'analytics.funnels',
     'announce.read',
     'announce.send',
@@ -84,6 +87,8 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'clients.view',
     'comms.cost',
     'comms.preferences',
+    'config.ai',
+    'config.manage',
     'dashboards.view',
     'docs.manage',
     'email.inbox',
@@ -119,10 +124,13 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
   ],
   DIRECTOR: [
     'access.approvals',
+    'access.field_groups',
+    'access.roles',
     'ai.ask',
     'ai.briefing',
     'ai.use',
     'analytics.advanced',
+    'analytics.config',
     'analytics.funnels',
     'announce.read',
     'announce.send',
@@ -133,6 +141,8 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'clients.view',
     'comms.cost',
     'comms.preferences',
+    'config.ai',
+    'config.manage',
     'dashboards.view',
     'docs.manage',
     'email.inbox',
@@ -193,6 +203,7 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'email.reply',
     'email.report',
     'employees.delegate',
+    'employees.manage',
     'enquiries.client_rate',
     'enquiries.close',
     'enquiries.convert',
@@ -245,6 +256,7 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'dashboards.view',
     'docs.manage',
     'employees.delegate',
+    'employees.manage',
     'enquiries.client_rate',
     'enquiries.view',
     'export.run',
@@ -407,6 +419,7 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'tasks.sla_report',
     'tasks.view',
     'vendors.approve',
+    'vendors.create',
     'vendors.manage',
     'vendors.view',
     'wa.inbox',
@@ -467,6 +480,7 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'tasks.sla_report',
     'tasks.view',
     'vendors.approve',
+    'vendors.create',
     'vendors.manage',
     'vendors.view',
     'wa.inbox',
@@ -570,6 +584,7 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'tasks.ack',
     'tasks.escalate',
     'tasks.pause',
+    'tasks.sla_report',
     'tasks.view',
     'vendors.create',
     'vendors.view',
@@ -624,6 +639,7 @@ export const ROLE_GRANTS: Record<SystemRoleCode, readonly string[]> = {
     'tasks.ack',
     'tasks.escalate',
     'tasks.pause',
+    'tasks.sla_report',
     'tasks.view',
     'vendors.create',
     'vendors.view',
@@ -675,7 +691,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: false,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, not granted: no change-request kind is registered for this change yet (G1, D-91). Adding the kind in approvals.module and granting the code is all that is left; until then the System administrator makes the change.',
   },
   {
     code: 'org.manage',
@@ -683,7 +699,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: false,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, not granted: no change-request kind is registered for this change yet (G1, D-91). Adding the kind in approvals.module and granting the code is all that is left; until then the System administrator makes the change.',
   },
   {
     code: 'org.levels',
@@ -691,7 +707,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: false,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, not granted: no change-request kind is registered for this change yet (G1, D-91). Adding the kind in approvals.module and granting the code is all that is left; until then the System administrator makes the change.',
   },
   {
     code: 'org.levels',
@@ -699,7 +715,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: false,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, not granted: no change-request kind is registered for this change yet (G1, D-91). Adding the kind in approvals.module and granting the code is all that is left; until then the System administrator makes the change.',
   },
   {
     code: 'employees.manage',
@@ -707,7 +723,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: false,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, not granted: no change-request kind is registered for this change yet (G1, D-91). Adding the kind in approvals.module and granting the code is all that is left; until then the System administrator makes the change.',
   },
   {
     code: 'employees.manage',
@@ -715,21 +731,23 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: false,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, not granted: no change-request kind is registered for this change yet (G1, D-91). Adding the kind in approvals.module and granting the code is all that is left; until then the System administrator makes the change.',
   },
   {
     code: 'employees.manage',
     role: 'CMO',
     doc: 'S',
-    granted: false,
-    reason: 'Own-scope cell; employees.manage has no own-record rule (gap G5). Not granted.',
+    granted: true,
+    reason:
+      'Granted (G5, D-91): the CMO / CFO may correct only their own record (name, mobile, email, language); create, deactivate, branches and any other field are 403. Enforced in EmployeesService and DelegationsService.',
   },
   {
     code: 'employees.manage',
     role: 'CFO',
     doc: 'S',
-    granted: false,
-    reason: 'Own-scope cell; employees.manage has no own-record rule (gap G5). Not granted.',
+    granted: true,
+    reason:
+      'Granted (G5, D-91): the CMO / CFO may correct only their own record (name, mobile, email, language); create, deactivate, branches and any other field are 403. Enforced in EmployeesService and DelegationsService.',
   },
   {
     code: 'employees.manage',
@@ -757,33 +775,33 @@ export const DOC_SPECIAL_CELLS: {
     code: 'access.roles',
     role: 'MD',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the MD holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'access.roles',
     role: 'DIRECTOR',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the DIRECTOR holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'access.field_groups',
     role: 'MD',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the MD holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'access.field_groups',
     role: 'DIRECTOR',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the DIRECTOR holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'access.sessions',
@@ -798,7 +816,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: true,
     reason:
-      'Approval cell held since an earlier sprint (read/config guard only); no approval flow exists for this action (gap G1). Left as is.',
+      'Approval cell, held. Since G1 (D-91) it is the permission that decides change requests: the holder (administrator, MD, Director) may approve or reject the administrative change of another person.',
   },
   {
     code: 'access.approvals',
@@ -806,39 +824,39 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'A',
     granted: true,
     reason:
-      'Approval cell held since an earlier sprint (read/config guard only); no approval flow exists for this action (gap G1). Left as is.',
+      'Approval cell, held. Since G1 (D-91) it is the permission that decides change requests: the holder (administrator, MD, Director) may approve or reject the administrative change of another person.',
   },
   {
     code: 'config.manage',
     role: 'MD',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the MD holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'config.manage',
     role: 'DIRECTOR',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the DIRECTOR holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'config.ai',
     role: 'MD',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the MD holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'config.ai',
     role: 'DIRECTOR',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the DIRECTOR holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'import.run',
@@ -909,7 +927,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'Config',
     granted: false,
     reason:
-      'Configurable per deployment (gap G3: client-rate visibility is the client_rate field group, not this code). Not granted by default.',
+      'Config cell, closed by design (G3): client-rate visibility is the client_rate field group in the role editor (M12), not this code. Not granted.',
   },
   {
     code: 'enquiries.client_rate',
@@ -917,7 +935,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'Config',
     granted: false,
     reason:
-      'Configurable per deployment (gap G3: client-rate visibility is the client_rate field group, not this code). Not granted by default.',
+      'Config cell, closed by design (G3): client-rate visibility is the client_rate field group in the role editor (M12), not this code. Not granted.',
   },
   {
     code: 'enquiries.client_rate',
@@ -925,7 +943,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'Config',
     granted: false,
     reason:
-      'Configurable per deployment (gap G3: client-rate visibility is the client_rate field group, not this code). Not granted by default.',
+      'Config cell, closed by design (G3): client-rate visibility is the client_rate field group in the role editor (M12), not this code. Not granted.',
   },
   {
     code: 'enquiries.client_rate',
@@ -933,7 +951,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'Config',
     granted: false,
     reason:
-      'Configurable per deployment (gap G3: client-rate visibility is the client_rate field group, not this code). Not granted by default.',
+      'Config cell, closed by design (G3): client-rate visibility is the client_rate field group in the role editor (M12), not this code. Not granted.',
   },
   {
     code: 'placements.confirm',
@@ -955,17 +973,17 @@ export const DOC_SPECIAL_CELLS: {
     code: 'vendors.create',
     role: 'ZONAL_HEAD',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no flow for a Zonal Head or Regional Manager vendor add to be approved by someone else (gap G2). Not granted.',
+      'Granted (G2, D-91): every vendor added by a Zonal Head or Regional Manager is created PENDING_APPROVAL and cannot be approved by its creator (SELF_APPROVAL_FORBIDDEN); another holder of vendors.approve in scope decides.',
   },
   {
     code: 'vendors.create',
     role: 'RM',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no flow for a Zonal Head or Regional Manager vendor add to be approved by someone else (gap G2). Not granted.',
+      'Granted (G2, D-91): every vendor added by a Zonal Head or Regional Manager is created PENDING_APPROVAL and cannot be approved by its creator (SELF_APPROVAL_FORBIDDEN); another holder of vendors.approve in scope decides.',
   },
   {
     code: 'tasks.view',
@@ -987,17 +1005,17 @@ export const DOC_SPECIAL_CELLS: {
     code: 'tasks.sla_report',
     role: 'OPS_EXEC',
     doc: 'S',
-    granted: false,
+    granted: true,
     reason:
-      'Own-only cell; the code is not used by any route yet (gap G4), so own scoping cannot be checked. Not granted.',
+      'Granted (G4, D-91): GET /escalations/sla-report (US-M07-11) is own-only for a caller below company scope without tasks.reassign: only tasks assigned to or backed up by the caller.',
   },
   {
     code: 'tasks.sla_report',
     role: 'MKT_EXEC',
     doc: 'S',
-    granted: false,
+    granted: true,
     reason:
-      'Own-only cell; the code is not used by any route yet (gap G4), so own scoping cannot be checked. Not granted.',
+      'Granted (G4, D-91): GET /escalations/sla-report (US-M07-11) is own-only for a caller below company scope without tasks.reassign: only tasks assigned to or backed up by the caller.',
   },
   {
     code: 'email.inbox',
@@ -1073,17 +1091,17 @@ export const DOC_SPECIAL_CELLS: {
     code: 'analytics.config',
     role: 'MD',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the MD holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'analytics.config',
     role: 'DIRECTOR',
     doc: 'A',
-    granted: false,
+    granted: true,
     reason:
-      'Approval cell: no approval flow exists for this admin change via this permission (gap G1). Not granted; the System administrator makes the change.',
+      'Approval cell, granted (G1, D-91): the DIRECTOR holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
     code: 'audit.view',
@@ -1091,7 +1109,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'S (record history)',
     granted: false,
     reason:
-      'The cell is the record history screen (audit.record_history), not the full audit log. audit.view stays with MD, Director, CFO, administrator (gap G6).',
+      'The cell is the record history screen (audit.record_history), not the full audit log. audit.view stays with MD, Director, CFO, administrator. The BM holds audit.record_history (Y), whose endpoint (US-M14-06) is limited to records inside the BM branch scope (G6 closed).',
   },
   {
     code: 'audit.record_history',
@@ -1099,7 +1117,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'S',
     granted: false,
     reason:
-      'Own-only cell; the record history endpoint (US-M14-06) is not built (gap G6). Not granted.',
+      'Own-only cell. The history endpoint (US-M14-06) opens a record through its data scope (branch for Ops, team for Marketing), which is wider than own-only, so the code is not granted (G6, D-91).',
   },
   {
     code: 'audit.record_history',
@@ -1107,7 +1125,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'S',
     granted: false,
     reason:
-      'Own-only cell; the record history endpoint (US-M14-06) is not built (gap G6). Not granted.',
+      'Own-only cell. The history endpoint (US-M14-06) opens a record through its data scope (branch for Ops, team for Marketing), which is wider than own-only, so the code is not granted (G6, D-91).',
   },
   {
     code: 'audit.record_history',
@@ -1115,7 +1133,7 @@ export const DOC_SPECIAL_CELLS: {
     doc: 'S',
     granted: false,
     reason:
-      'Own-only cell; the record history endpoint (US-M14-06) is not built (gap G6). Not granted.',
+      'Own-only cell. The history endpoint (US-M14-06) opens a record through its data scope (branch for Ops, team for Marketing), which is wider than own-only, so the code is not granted (G6, D-91).',
   },
 ];
 

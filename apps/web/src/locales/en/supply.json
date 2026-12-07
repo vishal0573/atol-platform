@@ -154,7 +154,12 @@
         "owner": "Owner vendor",
         "home_branch": "Home branch",
         "location": "Current city",
-        "rc_expiry": "RC valid until"
+        "rc_expiry": "RC valid until",
+        "declared": "Partner says"
+      },
+      "avail": {
+        "free": "Free from {{at}} at {{place}}",
+        "not": "Not available"
       }
     },
     "driver": {

@@ -81,6 +81,8 @@ enum ApprovalType {
   DEADLINE_EXTENSION
   COSTLIER_SELECTION
   REOPEN
+  /// Administrative change submitted by MD / Director (doc 03 "A" cells), applied only after approval (G1, D-91)
+  CHANGE_REQUEST
 }
 
 enum ApprovalStatus {
@@ -157,6 +159,12 @@ enum FleetStatus {
   AVAILABLE
   ON_TRIP
   MAINTENANCE
+}
+
+/// What a partner says about a vehicle they own (US-M21-04)
+enum VehicleAvailabilityState {
+  AVAILABLE
+  NOT_AVAILABLE
 }
 
 enum BlacklistEntityType {
@@ -1144,27 +1152,28 @@ model ApprovalRequest {
 
 /// City/town with PIN; aliases for spelling variants
 model Location {
-  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name                String              @db.VarChar(100)
-  district            String?             @db.VarChar(100)
-  state               String              @db.VarChar(60)
-  pin                 String?             @db.VarChar(6)
-  lat                 Decimal?            @db.Decimal(9, 6)
-  lng                 Decimal?            @db.Decimal(9, 6)
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String                @db.VarChar(100)
+  district            String?               @db.VarChar(100)
+  state               String                @db.VarChar(60)
+  pin                 String?               @db.VarChar(6)
+  lat                 Decimal?              @db.Decimal(9, 6)
+  lng                 Decimal?              @db.Decimal(9, 6)
   aliases             String[]
-  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy           String?             @map("created_by") @db.Uuid
-  isActive            Boolean             @default(true) @map("is_active")
-  branches            Branch[]            @relation("Branch_location")
-  branchCoverages     BranchCoverage[]    @relation("BranchCoverage_location")
-  routesAsOrigin      Route[]             @relation("Route_origin")
-  routesAsDestination Route[]             @relation("Route_destination")
-  routeStops          RouteStop[]         @relation("RouteStop_location")
-  clients             Client[]            @relation("Client_city")
-  vendors             Vendor[]            @relation("Vendor_baseLocation")
-  vehicles            Vehicle[]           @relation("Vehicle_currentLocation")
-  ownFleetStatusLogs  OwnFleetStatusLog[] @relation("OwnFleetStatusLog_location")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?               @map("created_by") @db.Uuid
+  isActive            Boolean               @default(true) @map("is_active")
+  branches            Branch[]              @relation("Branch_location")
+  branchCoverages     BranchCoverage[]      @relation("BranchCoverage_location")
+  routesAsOrigin      Route[]               @relation("Route_origin")
+  routesAsDestination Route[]               @relation("Route_destination")
+  routeStops          RouteStop[]           @relation("RouteStop_location")
+  clients             Client[]              @relation("Client_city")
+  vendors             Vendor[]              @relation("Vendor_baseLocation")
+  vehicles            Vehicle[]             @relation("Vehicle_currentLocation")
+  ownFleetStatusLogs  OwnFleetStatusLog[]   @relation("OwnFleetStatusLog_location")
+  vehicleAvailability VehicleAvailability[] @relation("VehicleAvailability_location")
 
   @@unique([name, state])
   @@index([pin])
@@ -1536,6 +1545,7 @@ model Vehicle {
   homeBranch           Branch?               @relation("Vehicle_homeBranch", fields: [homeBranchId], references: [id])
   currentLocation      Location?             @relation("Vehicle_currentLocation", fields: [currentLocationId], references: [id])
   ownFleetStatusLogs   OwnFleetStatusLog[]   @relation("OwnFleetStatusLog_vehicle")
+  availability         VehicleAvailability?  @relation("VehicleAvailability_vehicle")
   placementAllocations PlacementAllocation[] @relation("PlacementAllocation_vehicle")
 
   @@index([vehicleTypeId])
@@ -1591,6 +1601,27 @@ model OwnFleetStatusLog {
   @@index([locationId])
   @@index([driverId])
   @@map("own_fleet_status_logs")
+}
+
+/// The partner's own word on a vendor-owned vehicle: free from a date at a place, or not available. One current row per
+/// vehicle; every change is an audit entry. Staff read it in the vendor's vehicle list.
+model VehicleAvailability {
+  id            String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vehicleId     String                   @unique @map("vehicle_id") @db.Uuid
+  state         VehicleAvailabilityState
+  availableFrom DateTime?                @map("available_from") @db.Timestamptz(3)
+  pin           String?                  @db.VarChar(6)
+  placeName     String?                  @map("place_name") @db.VarChar(100)
+  locationId    String?                  @map("location_id") @db.Uuid
+  updatedBy     String?                  @map("updated_by") @db.Uuid
+  createdAt     DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vehicle       Vehicle                  @relation("VehicleAvailability_vehicle", fields: [vehicleId], references: [id])
+  location      Location?                @relation("VehicleAvailability_location", fields: [locationId], references: [id])
+
+  @@index([locationId])
+  @@index([state, availableFrom])
+  @@map("vehicle_availability")
 }
 
 /// Blacklist / suspension (vendor, owner, vehicle, driver); lifecycle per product 04 s1.9

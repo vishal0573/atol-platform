@@ -105,6 +105,16 @@ export class EnquiriesController {
     return this.svc.update(id, dto, user, parseIfMatch(ifMatch));
   }
 
+  @Delete(':id')
+  @RequirePermissions('enquiries.create')
+  @ApiOperation({
+    summary:
+      'Discard a draft that was never posted (only its creator; DRAFT only). Used when a Team app copy is abandoned. Audited',
+  })
+  discardDraft(@UuidParam() id: string, @CurrentUser() user: AuthUser) {
+    return this.svc.discardDraft(id, user);
+  }
+
   @Post('attachments')
   @RequirePermissions('enquiries.create')
   @ApiConsumes('multipart/form-data')
@@ -305,7 +315,7 @@ export class EnquiriesController {
 
   @Post(':id/recipients')
   @HttpCode(200)
-  @RequirePermissions('enquiries.post')
+  @RequirePermissions('enquiries.post', 'supply.edit_recipients')
   addRecipients(
     @UuidParam() id: string,
     @Body() dto: AddRecipientsDto,
@@ -315,7 +325,7 @@ export class EnquiriesController {
   }
 
   @Delete(':id/recipients/:recipientId')
-  @RequirePermissions('enquiries.post')
+  @RequirePermissions('enquiries.post', 'supply.edit_recipients')
   removeRecipient(
     @UuidParam() id: string,
     @UuidParam('recipientId') recipientId: string,

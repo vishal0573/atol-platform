@@ -1,0 +1,156 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { ApprovalRequest } from '@prisma/client';
+import type { AuthUser } from '../../../common/auth-user';
+import { AuditService } from '../../../common/audit/audit.service';
+import { AppException } from '../../../common/exceptions/app.exception';
+import { PrismaService } from '../../../common/prisma/prisma.service';
+import { ApprovalWorkflow } from '../approval-workflow.service';
+import { CHANGE_KINDS, ChangeDiff, ChangeKind } from './change-kinds';
+import type { SubmitChangeRequestDto } from './change-requests.dto';
+
+/** Shape of `ApprovalRequest.payload` for type CHANGE_REQUEST. */
+export interface ChangePayload {
+  kind: string;
+  label: string;
+  data: Record<string, unknown>;
+  /** Diff at submit time; the inbox recomputes it live (`describe`). */
+  diff: ChangeDiff[];
+}
+
+/**
+ * Generic change-request layer for the "A" cells of doc 03 (G1, D-91): an MD / Director submits an administrative change,
+ * it is validated and stored as a pending ApprovalRequest (type CHANGE_REQUEST), another holder of `access.approvals`
+ * decides it, and only then is it applied through the normal service path. Request, decision and application are audited.
+ */
+@Injectable()
+export class ChangeRequestService {
+  private readonly byKind: Map<string, ChangeKind>;
+
+  constructor(
+    @Inject(CHANGE_KINDS) kinds: ChangeKind[],
+    private readonly workflow: ApprovalWorkflow,
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {
+    this.byKind = new Map(kinds.map((k) => [k.kind, k]));
+  }
+
+  kinds(): { kind: string; permission: string }[] {
+    return [...this.byKind.values()].map((k) => ({ kind: k.kind, permission: k.permission }));
+  }
+
+  private kindOf(kind: string): ChangeKind {
+    const k = this.byKind.get(kind);
+    if (!k)
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [
+          { field: 'kind', code: 'ENUM', params: { values: [...this.byKind.keys()].join(', ') } },
+        ],
+      });
+    return k;
+  }
+
+  /** Validates (as the requester would for the direct route) and stores the pending request. */
+  async submit(dto: SubmitChangeRequestDto, user: AuthUser) {
+    if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
+    const requester = this.workflow.employeeOf(user);
+    const kind = this.kindOf(dto.kind);
+    if (!user.permissions.has(kind.permission)) throw new AppException('FORBIDDEN');
+    const prepared = await kind.validate(user, dto.payload);
+    const payload: ChangePayload = {
+      kind: kind.kind,
+      label: prepared.label,
+      data: prepared.data,
+      diff: prepared.diff,
+    };
+    const row = await this.workflow.raise({
+      type: 'CHANGE_REQUEST',
+      entityType: prepared.entityType,
+      entityId: prepared.entityId,
+      branchId: null,
+      user,
+      reason: dto.reason,
+      payload: payload as unknown as Record<string, unknown>,
+      label: prepared.label,
+    });
+    return { id: row.id, status: 'PENDING' as const, kind: kind.kind, requestedById: requester };
+  }
+
+  payloadOf(r: Pick<ApprovalRequest, 'payload'>): ChangePayload | null {
+    const p = r.payload as Partial<ChangePayload> | null;
+    return p && typeof p.kind === 'string' && p.data ? (p as ChangePayload) : null;
+  }
+
+  /** Inbox row: live diff against the current state, or the reason the request can no longer be applied. */
+  async describe(r: ApprovalRequest): Promise<{
+    kind: string;
+    label: string;
+    diff: ChangeDiff[];
+    stale?: string;
+  } | null> {
+    const p = this.payloadOf(r);
+    if (!p) return null;
+    const kind = this.byKind.get(p.kind);
+    if (!kind) return { kind: p.kind, label: p.label, diff: p.diff, stale: 'UNKNOWN_KIND' };
+    try {
+      const live = await kind.describe(p.data);
+      return {
+        kind: p.kind,
+        label: live.label,
+        diff: live.diff,
+        ...(live.diff.length ? {} : { stale: 'NO_CHANGE' }),
+      };
+    } catch (e) {
+      return {
+        kind: p.kind,
+        label: p.label,
+        diff: p.diff,
+        stale: e instanceof AppException ? e.code : 'INVALID',
+      };
+    }
+  }
+
+  /**
+   * Approval: re-validate as the approver (an approver can only apply what they could grant themselves), claim the
+   * request so a concurrent decision loses, apply through the normal path, audit the application. A failed application
+   * releases the claim and leaves the request pending.
+   */
+  async approve(r: ApprovalRequest, approver: AuthUser, approverEmployeeId: string) {
+    const p = this.payloadOf(r);
+    if (!p) throw new AppException('INVALID_STATE_TRANSITION', { entity: 'ApprovalRequest' });
+    const kind = this.kindOf(p.kind);
+    await kind.validate(approver, p.data);
+    await this.claim(r.id, approverEmployeeId);
+    try {
+      await kind.apply(approver, p.data, { requestId: r.id, reason: r.reason });
+    } catch (e) {
+      await this.release(r.id, approverEmployeeId);
+      throw e;
+    }
+    await this.audit.record({
+      action: 'UPDATE',
+      entity: 'ApprovalRequest',
+      entityId: r.id,
+      before: { applied: false },
+      after: { applied: true, kind: p.kind, label: p.label, diff: p.diff },
+      reason: `change request applied by ${approverEmployeeId}`,
+    });
+    return p;
+  }
+
+  /** Reject also claims first, so approve and reject cannot both win. */
+  async claim(requestId: string, employeeId: string) {
+    const res = await this.prisma.approvalRequest.updateMany({
+      where: { id: requestId, status: 'PENDING', approverId: null },
+      data: { approverId: employeeId },
+    });
+    if (!res.count) throw new AppException('VERSION_CONFLICT');
+  }
+
+  async release(requestId: string, employeeId: string) {
+    await this.prisma.approvalRequest.updateMany({
+      where: { id: requestId, status: 'PENDING', approverId: employeeId },
+      data: { approverId: null },
+    });
+  }
+}

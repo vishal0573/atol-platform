@@ -3,21 +3,27 @@ import type { AuthUser } from '../../common/auth-user';
 import { toPage, type Page } from '../../common/dto/pagination.dto';
 import { AppException } from '../../common/exceptions/app.exception';
 import { fieldError } from '../requirements/guards';
-import { isApprover } from '../requirements/requirement-access.service';
+import { approvalCapabilities, canDecideAnyApproval } from './approval-capability';
 import { EnquiriesService } from '../enquiries/enquiries.service';
 import { PlacementsService } from '../placements/placements.service';
 import { QuotesService } from '../quotes/quotes.service';
 import { ApprovalWorkflow } from './approval-workflow.service';
-import type { ApprovalRequest } from '@prisma/client';
+import type { ApprovalRequest, ApprovalType } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { BlacklistService } from '../blacklist/blacklist.service';
 import { BlacklistListQueryDto } from '../blacklist/dto/blacklist.dto';
 import { VendorsService } from '../supply/vendors.service';
 import { VendorListQueryDto } from '../supply/dto/supply.dto';
 import type { ApprovalDecisionDto, ApprovalListQueryDto } from './approvals.dto';
+import { ChangeRequestService } from './change-requests/change-requests.service';
 
 export type PendingApprovalType =
-  'VENDOR_ONBOARD' | 'BLACKLIST' | 'BLACKLIST_LIFT' | 'DEADLINE_EXTENSION' | 'COSTLIER_SELECTION';
+  | 'VENDOR_ONBOARD'
+  | 'BLACKLIST'
+  | 'BLACKLIST_LIFT'
+  | 'DEADLINE_EXTENSION'
+  | 'COSTLIER_SELECTION'
+  | 'CHANGE_REQUEST';
 
 export interface PendingApproval {
   /** `<type>:<entityId>`, stable list key. */
@@ -41,6 +47,7 @@ export interface PendingApproval {
 }
 
 const SOURCE_CAP = 100;
+const DECIDABLE: ApprovalType[] = ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION', 'CHANGE_REQUEST'];
 
 /**
  * "Pending approvals in my scope" (US-M21-08). Aggregates the existing approval sources and reuses their services, so
@@ -59,15 +66,16 @@ export class ApprovalsService {
     private readonly placements: PlacementsService,
     private readonly quotes: QuotesService,
     private readonly workflow: ApprovalWorkflow,
+    private readonly changes: ChangeRequestService,
   ) {}
 
   async pending(q: ApprovalListQueryDto, user: AuthUser): Promise<Page<PendingApproval>> {
-    const canVendors = user.permissions.has('vendors.approve');
-    const canBlacklist = user.permissions.has('blacklist.approve');
-    const canExtension = !!user.employeeId && isApprover(user);
-    const canCostlier = !!user.employeeId && user.permissions.has('quotes.approve_variance');
-    if (user.type !== 'STAFF' || !(canVendors || canBlacklist || canExtension || canCostlier))
-      throw new AppException('FORBIDDEN');
+    const cap = approvalCapabilities(user);
+    const canVendors = cap.vendors;
+    const canBlacklist = cap.blacklist;
+    const canExtension = cap.deadlineExtension;
+    const canCostlier = cap.costlierSelection;
+    if (!canDecideAnyApproval(user)) throw new AppException('FORBIDDEN');
 
     const items: PendingApproval[] = [];
     if (canVendors && (!q.type || q.type === 'VENDOR_ONBOARD'))
@@ -80,6 +88,8 @@ export class ApprovalsService {
       items.push(...(await this.requestItems('DEADLINE_EXTENSION', user)));
     if (canCostlier && (!q.type || q.type === 'COSTLIER_SELECTION'))
       items.push(...(await this.requestItems('COSTLIER_SELECTION', user)));
+    if (cap.changeRequests && (!q.type || q.type === 'CHANGE_REQUEST'))
+      items.push(...(await this.changeItems(user)));
     items.sort((a, b) => b.requestedAt.localeCompare(a.requestedAt) || a.key.localeCompare(b.key));
     const start = (q.page - 1) * q.pageSize;
     return toPage(items.slice(start, start + q.pageSize), items.length, q);
@@ -170,13 +180,49 @@ export class ApprovalsService {
     return out;
   }
 
+  /**
+   * Administrative change requests (G1): company-level, so no data scope; the deciders are the holders of
+   * `access.approvals` (administrator, MD, Director) other than the requester. The diff is recomputed against the
+   * current state so the approver never decides on a stale picture.
+   */
+  private async changeItems(user: AuthUser): Promise<PendingApproval[]> {
+    const rows = await this.prisma.approvalRequest.findMany({
+      where: { type: 'CHANGE_REQUEST', status: 'PENDING' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      take: SOURCE_CAP,
+      include: { requestedBy: { select: { name: true } } },
+    });
+    const out: PendingApproval[] = [];
+    for (const r of rows) {
+      if ((await this.workflow.check(user, 'CHANGE_REQUEST', r.requestedById)) !== 'OK') continue;
+      const d = await this.changes.describe(r);
+      if (!d) continue;
+      out.push({
+        key: `CHANGE_REQUEST:${r.id}`,
+        type: 'CHANGE_REQUEST',
+        entityId: r.id,
+        title: d.label,
+        subtype: d.kind,
+        requestedByName: r.requestedBy.name,
+        requestedAt: r.createdAt.toISOString(),
+        note: r.reason,
+        approvePath: `/approvals/${r.id}/approve`,
+        rejectPath: `/approvals/${r.id}/reject`,
+        reasonRequiredOnReject: true,
+        detail: { kind: d.kind, diff: d.diff, ...(d.stale ? { stale: d.stale } : {}) },
+      });
+    }
+    return out;
+  }
+
   private async loadPending(id: string, user: AuthUser) {
     if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
     const r = await this.prisma.approvalRequest.findFirst({
-      where: { id, type: { in: ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION'] } },
+      where: { id, type: { in: DECIDABLE } },
     });
-    // not visible in the caller's scope = 404, same as an unknown id
-    if (!r || !(await this.requirementOf(r, user))) throw new AppException('NOT_FOUND');
+    // not visible in the caller's scope = 404, same as an unknown id (change requests are company-level)
+    if (!r || (r.type !== 'CHANGE_REQUEST' && !(await this.requirementOf(r, user))))
+      throw new AppException('NOT_FOUND');
     if (r.status !== 'PENDING')
       throw new AppException('INVALID_STATE_TRANSITION', {
         entity: 'ApprovalRequest',
@@ -190,6 +236,14 @@ export class ApprovalsService {
     const r = await this.loadPending(id, user);
     const approver = this.workflow.employeeOf(user);
     await this.workflow.assertMayDecide(user, r.type, r.requestedById);
+    if (r.type === 'CHANGE_REQUEST') {
+      const applied = await this.changes.approve(r, user, approver);
+      await this.prisma.$transaction((tx) =>
+        this.workflow.close(tx, r, approver, 'APPROVED', dto.note, null),
+      );
+      await this.workflow.tellRequester(r, 'APPROVED', applied.label);
+      return { id: r.id, status: 'APPROVED' as const };
+    }
     const req = (await this.requirementOf(r, user))!;
     const p = (r.payload ?? {}) as Record<string, unknown>;
     if (r.type === 'DEADLINE_EXTENSION') {
@@ -233,8 +287,19 @@ export class ApprovalsService {
     const approver = this.workflow.employeeOf(user);
     await this.workflow.assertMayDecide(user, r.type, r.requestedById);
     const note = dto.note?.trim();
-    if (r.type === 'COSTLIER_SELECTION' && (!note || note.length < 5))
+    if (
+      (r.type === 'COSTLIER_SELECTION' || r.type === 'CHANGE_REQUEST') &&
+      (!note || note.length < 5)
+    )
       throw fieldError('note', 'REASON_REQUIRED');
+    if (r.type === 'CHANGE_REQUEST') {
+      await this.changes.claim(r.id, approver);
+      await this.prisma.$transaction((tx) =>
+        this.workflow.close(tx, r, approver, 'REJECTED', note, null),
+      );
+      await this.workflow.tellRequester(r, 'REJECTED', this.changes.payloadOf(r)?.label ?? '-');
+      return { id: r.id, status: 'REJECTED' as const };
+    }
     const req = (await this.requirementOf(r, user))!;
     await this.prisma.$transaction((tx) =>
       this.workflow.close(tx, r, approver, 'REJECTED', note, req.branchId),
@@ -250,7 +315,7 @@ export class ApprovalsService {
       where: {
         id,
         requestedById: user.employeeId,
-        type: { in: ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION'] },
+        type: { in: DECIDABLE },
       },
     });
     if (!r) throw new AppException('NOT_FOUND');
@@ -272,7 +337,7 @@ export class ApprovalsService {
     const rows = await this.prisma.approvalRequest.findMany({
       where: {
         requestedById: user.employeeId,
-        type: { in: ['DEADLINE_EXTENSION', 'COSTLIER_SELECTION'] },
+        type: { in: DECIDABLE },
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
@@ -307,19 +372,21 @@ export class ApprovalsService {
       createdBy: string | null;
     }[];
     const creators = await this.creatorNames(rows.map((r) => r.createdBy));
-    return rows.map((v) => ({
-      key: `VENDOR_ONBOARD:${v.id}`,
-      type: 'VENDOR_ONBOARD',
-      entityId: v.id,
-      title: v.firm,
-      subtype: v.type,
-      requestedByName: (v.createdBy && creators.get(v.createdBy)) || null,
-      requestedAt: v.createdAt.toISOString(),
-      note: null,
-      approvePath: `/vendors/${v.id}/approve`,
-      rejectPath: `/vendors/${v.id}/reject`,
-      reasonRequiredOnReject: true,
-    }));
+    return rows
+      .filter((v) => v.createdBy !== user.id || !VendorsService.addNeedsOtherApprover(user))
+      .map((v) => ({
+        key: `VENDOR_ONBOARD:${v.id}`,
+        type: 'VENDOR_ONBOARD',
+        entityId: v.id,
+        title: v.firm,
+        subtype: v.type,
+        requestedByName: (v.createdBy && creators.get(v.createdBy)) || null,
+        requestedAt: v.createdAt.toISOString(),
+        note: null,
+        approvePath: `/vendors/${v.id}/approve`,
+        rejectPath: `/vendors/${v.id}/reject`,
+        reasonRequiredOnReject: true,
+      }));
   }
 
   private async blacklistItems(user: AuthUser): Promise<PendingApproval[]> {

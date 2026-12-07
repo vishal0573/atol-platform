@@ -945,6 +945,41 @@ export class EnquiriesService implements OnModuleInit {
     return presentEnquiry(await this.load(created.id));
   }
 
+  /**
+   * Throws away a draft that was never posted (the Team app's "Copy previous" makes a server draft that the
+   * user may abandon). Only the person who created it, only DRAFT, only if it was never posted. The row is
+   * kept (soft delete) with an audit entry, so the number is never reused.
+   */
+  async discardDraft(id: string, user: AuthUser) {
+    const e = await this.loadWritable(user, id);
+    if (e.createdBy !== user.id)
+      throw new AppException('FORBIDDEN', { reason: 'NOT_DRAFT_CREATOR' });
+    if (e.status !== 'DRAFT' || e.postedAt) {
+      throw new AppException('INVALID_STATE_TRANSITION', {
+        entity: 'Enquiry',
+        from: e.status,
+        action: 'discard',
+      });
+    }
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.enquiry.update({ where: { id: e.id }, data: { deletedAt: now } });
+      await tx.fileObject.updateMany({
+        where: { entityType: 'Enquiry', entityId: e.id, deletedAt: null },
+        data: { deletedAt: now },
+      });
+      await this.audit.transition(tx, {
+        entity: 'Enquiry',
+        id: e.id,
+        branchId: e.branchId,
+        from: 'DRAFT',
+        action: 'draft_discarded',
+        data: { number: e.number },
+      });
+    });
+    return { discarded: true };
+  }
+
   // ------------------------------------------------------------------ post / schedule
 
   /** What stops a post right now (empty = postable). */

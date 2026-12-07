@@ -1,4 +1,6 @@
 import { PageContainer } from '@ant-design/pro-components';
+import { useAuthStore } from '@/stores/authStore';
+import { RecordHistoryButton } from '@/features/audit/RecordHistory';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Descriptions, Flex, Modal, Tabs } from 'antd';
 import { Suspense, lazy, useState } from 'react';
@@ -155,7 +157,14 @@ export default function VendorDetailPage() {
   const [sp, setSp] = useSearchParams();
   const canManage = usePermission('vendors.manage');
   const canScore = usePermission('scores.view');
-  const canApprove = usePermission('vendors.approve');
+  const canApproveAny = usePermission('vendors.approve');
+  const myId = useAuthStore((s) => s.me?.id);
+  const myRoles = useAuthStore((s) => (s.me?.roles ?? []).map((r) => r.code));
+  // Zonal Head / RM never approve their own add; a Branch Manager or administrator keeps the direct add
+  const needsOther =
+    (myRoles.includes('ZONAL_HEAD') || myRoles.includes('RM')) &&
+    !myRoles.includes('ADMIN') &&
+    !myRoles.includes('BRANCH_MANAGER');
   const canBlacklist = usePermission('blacklist.request');
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<VendorAction | null>(null);
@@ -178,7 +187,8 @@ export default function VendorDetailPage() {
           ]}
           extra={
             <Flex gap={8} wrap>
-              {canApprove &&
+              {canApproveAny &&
+                (v.status !== 'PENDING_APPROVAL' || v.createdBy !== myId || !needsOther) &&
                 (ACTIONS[v.status] ?? []).map((a) => (
                   <Button
                     key={a}
@@ -196,6 +206,7 @@ export default function VendorDetailPage() {
                   <Button danger>{t('blacklist.request.from_vendor')}</Button>
                 </Link>
               )}
+              <RecordHistoryButton entity="Vendor" id={v.id} />
               {canManage && (
                 <Button onClick={() => setEditing(true)}>{t('supply.action.edit')}</Button>
               )}

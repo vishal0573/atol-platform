@@ -75,6 +75,11 @@
       "exported_other": "Exported {{count}} entries.",
       "export_capped": "Exported the latest {{count}} entries. Narrow the dates to export more."
     },
-    "export_xlsx": "Export to Excel"
+    "export_xlsx": "Export to Excel",
+    "history": {
+      "button": "History",
+      "title": "Change history",
+      "empty": "No changes recorded for this record yet."
+    }
   }
 }

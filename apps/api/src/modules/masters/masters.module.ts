@@ -38,6 +38,6 @@ import { VehicleTypesService } from './vehicle-types.service';
     ClientsService,
     LookupsService,
   ],
-  exports: [LocationsService],
+  exports: [LocationsService, PincodesService],
 })
 export class MastersModule {}

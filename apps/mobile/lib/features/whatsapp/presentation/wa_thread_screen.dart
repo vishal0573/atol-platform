@@ -11,6 +11,7 @@ import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
+import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/features/quotes/presentation/quote_form_widgets.dart';
 import 'package:atol_mobile/features/whatsapp/data/wa_providers.dart';
 import 'package:atol_mobile/features/whatsapp/domain/wa_models.dart';
@@ -191,15 +192,17 @@ class _WaThreadScreenState extends ConsumerState<WaThreadScreen> {
               (AsyncData(value: final c), AsyncData(value: final m)) => Column(
                 children: [
                   Expanded(child: WaMessageList(messages: m.items)),
-                  WaComposer(
-                    conv: c,
-                    controller: _text,
-                    sending: _sending,
-                    error: _error,
-                    onSend: () => _sendText(c),
-                    onQuick: () => _quickReply(c),
-                    onTemplate: () => _sendTemplate(c),
-                  ),
+                  // Read-only for people without `wa.reply` (profile known).
+                  if (ref.watch(meProvider).value?.can('wa.reply') ?? true)
+                    WaComposer(
+                      conv: c,
+                      controller: _text,
+                      sending: _sending,
+                      error: _error,
+                      onSend: () => _sendText(c),
+                      onQuick: () => _quickReply(c),
+                      onTemplate: () => _sendTemplate(c),
+                    ),
                 ],
               ),
               (AsyncError(:final error), _) ||

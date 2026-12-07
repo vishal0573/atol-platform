@@ -4,6 +4,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SettingsService } from '../config/settings.service';
+import { canDecideAnyApproval } from '../approvals/approval-capability';
 import { AccessService } from './access.service';
 
 @Injectable()
@@ -117,6 +118,8 @@ export class MeService {
       mustChangePassword: user.mustChangePassword,
       roles: roles.map((r) => ({ code: r.code, name: r.name, dataScope: r.dataScope })),
       permissions: [...principal.permissions].sort(),
+      /** Menu flag: may decide at least one kind of approval (vendor, blacklist, extension, costlier quote). */
+      canDecideApprovals: canDecideAnyApproval(principal),
       fieldGroups,
       dataScope: principal.scope,
       employee: user.employee

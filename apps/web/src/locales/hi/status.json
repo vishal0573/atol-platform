@@ -74,6 +74,10 @@
       "on_trip": "सफर में",
       "maintenance": "मरम्मत में"
     },
+    "partner_vehicle": {
+      "free": "खाली है",
+      "not_available": "खाली नहीं"
+    },
     "task": {
       "open": "नया",
       "acknowledged": "देख लिया, काम चालू",
@@ -85,6 +89,9 @@
       "on_track": "समय पर",
       "due_soon": "जल्दी करें",
       "overdue": "देर हो गई"
+    },
+    "task_flag": {
+      "needs_reassignment": "किसी और को देना ज़रूरी"
     },
     "escalation_level": {
       "l0": "कोई एस्केलेशन नहीं",

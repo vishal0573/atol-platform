@@ -74,6 +74,10 @@
       "on_trip": "On trip",
       "maintenance": "Under maintenance"
     },
+    "partner_vehicle": {
+      "free": "Free",
+      "not_available": "Not available"
+    },
     "task": {
       "open": "Open (not acknowledged)",
       "acknowledged": "Acknowledged / in progress",
@@ -85,6 +89,9 @@
       "on_track": "On track",
       "due_soon": "Due soon (under 25 percent left)",
       "overdue": "Overdue (overdue flag)"
+    },
+    "task_flag": {
+      "needs_reassignment": "Needs reassignment"
     },
     "escalation_level": {
       "l0": "No escalation",

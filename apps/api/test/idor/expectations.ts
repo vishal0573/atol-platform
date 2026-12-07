@@ -144,6 +144,7 @@ export const SPECS: Record<string, Spec> = {
 
   // ----- enquiries -----
   '/enquiries/:id': sc({ id: 'enquiryId' }),
+  'DELETE /enquiries/:id': sc({ id: 'enquiryId' }),
   '/enquiries/:id/quotes': sc({ id: 'enquiryId' }),
   '/enquiries/:id/quotes/export': sc({ id: 'enquiryId' }),
   '/enquiries/:id/recipients': sc(
@@ -387,6 +388,7 @@ export const SPECS: Record<string, Spec> = {
   '/help-videos/:id': sh('Help-video library, company-wide.', { id: 'helpVideoId' }),
   '/help-videos/:id/file': sh('Help-video library, company-wide.', { id: 'helpVideoId' }),
   '/audit/:id': sc({ id: 'auditId' }),
+  '/audit/records/:entity/:id': sc({ entity: '=Vendor', id: 'vendorId' }),
   '/imports/:id': sc({ id: 'importBatchId' }),
   '/imports/:id/approve': sc({ id: 'importBatchId' }),
   '/imports/:id/error-file': sc({ id: 'importBatchId' }, { positive: false }),
@@ -439,6 +441,10 @@ export const SPECS: Record<string, Spec> = {
   '/vendor/quotes/:id/withdraw': vn({ id: 'quoteId' }),
   '/vendor/quotes/for/:kind/:id': vn({ kind: '=placement', id: 'placementId' }),
   '/vendor/requirements/:kind/:id': vn({ kind: '=placement', id: 'placementId' }),
+  '/vendor/vehicles/:id/availability': vn(
+    { id: 'vehicleId' },
+    { body: () => ({ available: false }) },
+  ),
   '/vendor/requirements/placement/:id/allocations/:lineNo': vn(
     { id: 'placementId', lineNo: '=1' },
     {

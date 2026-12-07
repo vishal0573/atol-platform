@@ -16,6 +16,7 @@ class MeProfile {
     this.roles = const [],
     this.roleCodes = const [],
     this.permissions = const {},
+    this.canDecideApprovals = false,
     this.employeeId,
     this.employeeCode,
     this.designation,
@@ -55,6 +56,7 @@ class MeProfile {
         for (final p in (j['permissions'] as List?) ?? const [])
           if (p is String) p,
       },
+      canDecideApprovals: j['canDecideApprovals'] == true,
       employeeId: employee?['id'] as String?,
       employeeCode: employee?['code'] as String?,
       designation: employee?['designation'] as String?,
@@ -89,6 +91,10 @@ class MeProfile {
   /// every call again.
   final List<String> roleCodes;
   final Set<String> permissions;
+
+  /// Server flag: may decide at least one kind of approval (vendor,
+  /// blacklist, deadline extension, costlier quote). Shows the Approvals menu.
+  final bool canDecideApprovals;
   final String? employeeId;
   final String? employeeCode;
   final String? designation;
@@ -111,6 +117,9 @@ class MeProfile {
 
   bool can(String permission) => permissions.contains(permission);
 
+  /// New enquiry = create the draft and post it: needs both permissions.
+  bool get canPostEnquiry => can('enquiries.create') && can('enquiries.post');
+
   MeProfile asCached() => MeProfile(
     id: id,
     type: type,
@@ -121,6 +130,7 @@ class MeProfile {
     roles: roles,
     roleCodes: roleCodes,
     permissions: permissions,
+    canDecideApprovals: canDecideApprovals,
     employeeId: employeeId,
     employeeCode: employeeCode,
     designation: designation,

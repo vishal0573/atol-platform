@@ -221,6 +221,8 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Fleet vehicle | `available` | Available | खाली | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
 | Fleet vehicle | `on_trip` | On trip | सफर में | Blue | `#0078B4` | `#E1F1FA` | `CarOutlined` | `local_shipping` |
 | Fleet vehicle | `maintenance` | Under maintenance | मरम्मत में | Amber | `#E39B2D` | `#FFF1D6` | `ToolOutlined` | `build` |
+| Partner vehicle | `free` | Free | खाली है | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
+| Partner vehicle | `not_available` | Not available | खाली नहीं | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
 | Task | `open` | Open (not acknowledged) | नया | Blue | `#0078B4` | `#E1F1FA` | `BellOutlined` | `notifications_active` |
 | Task | `acknowledged` | Acknowledged / in progress | देख लिया, काम चालू | Indigo | `#5B4BC4` | `#ECE9FB` | `SyncOutlined` | `autorenew` |
 | Task | `paused` | Paused | रुका हुआ | Grey | `#5B6B7F` | `#EEF2F6` | `PauseCircleOutlined` | `pause_circle` |
@@ -229,6 +231,7 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Task timer chip (overlay) | `on_track` | On track | समय पर | Green | `#1A7F46` | `#DDF2E5` | `ClockCircleOutlined` | `schedule` |
 | Task timer chip (overlay) | `due_soon` | Due soon (under 25 percent left) | जल्दी करें | Amber | `#E39B2D` | `#FFF1D6` | `FieldTimeOutlined` | `alarm` |
 | Task timer chip (overlay) | `overdue` | Overdue (overdue flag) | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Task flag (overlay) | `needs_reassignment` | Needs reassignment | किसी और को देना ज़रूरी | Orange | `#E8730C` | `#FFE9D6` | `UserSwitchOutlined` | `switch_account` |
 | Escalation level | `l0` | No escalation | कोई एस्केलेशन नहीं | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
 | Escalation level | `l1` | Level 1 - Branch Manager | स्तर 1 - ब्रांच मैनेजर | Yellow | `#F2C200` | `#FFF7CC` | `WarningOutlined` | `warning` |
 | Escalation level | `l2` | Level 2 - Regional Manager | स्तर 2 - रीजनल मैनेजर | Orange | `#E8730C` | `#FFE9D6` | `AlertOutlined` | `notification_important` |

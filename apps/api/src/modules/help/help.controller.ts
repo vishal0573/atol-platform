@@ -18,6 +18,7 @@ import type { AuthUser } from '../../common/auth-user';
 import {
   Authenticated,
   CurrentUser,
+  Public,
   RequirePermissions,
 } from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
@@ -35,6 +36,16 @@ import { HelpService } from './help.service';
 @Controller()
 export class HelpController {
   constructor(private readonly svc: HelpService) {}
+
+  @Get('public/helpdesk')
+  @Public()
+  @ApiOperation({
+    summary:
+      'Helpdesk phone number for the "Call helpdesk" button on the sign-in screen (no sign-in yet); null when none is set',
+  })
+  publicHelpdesk() {
+    return this.svc.helpdesk();
+  }
 
   @Get('help/helpdesk')
   @Authenticated()

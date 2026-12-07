@@ -23,7 +23,7 @@ import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
 import { formatTime } from '@/lib/dates';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
-import type { SettingEntry } from './api';
+import { CHANGE_SENT, type SettingEntry } from './api';
 import {
   APP_FLAVORS,
   LATE_QUOTE_POLICIES,
@@ -63,8 +63,10 @@ export function useSaver(ctx: PanelCtx, key: string, fallbackField: string) {
     form: { setError: (n: never, e: { type: string; message: string }) => void },
   ) => {
     try {
-      await ctx.save(key, value);
-      notify.success(t('settings.toast.saved'));
+      const res = await ctx.save(key, value);
+      notify.success(
+        res === CHANGE_SENT ? t('approvals.msg.requested') : t('settings.toast.saved'),
+      );
     } catch (e) {
       const err = toAppError(e);
       if (err.status === 422 && err.fieldErrors.length) {
@@ -388,7 +390,12 @@ export function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string
             disabled={locked}
             aria-label={t(`settings.flag.${settingKey}`)}
             onChange={(v) =>
-              m.mutate(v, { onSuccess: () => notify.success(t('settings.toast.saved')) })
+              m.mutate(v, {
+                onSuccess: (res) =>
+                  notify.success(
+                    res === CHANGE_SENT ? t('approvals.msg.requested') : t('settings.toast.saved'),
+                  ),
+              })
             }
           />
           {t(entry?.value === true ? 'settings.on' : 'settings.off')}

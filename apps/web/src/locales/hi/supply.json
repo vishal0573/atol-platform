@@ -154,7 +154,12 @@
         "owner": "मालिक वेंडर",
         "home_branch": "होम ब्रांच",
         "location": "अभी किस शहर में",
-        "rc_expiry": "RC कब तक वैध"
+        "rc_expiry": "RC कब तक वैध",
+        "declared": "पार्टनर ने बताया"
+      },
+      "avail": {
+        "free": "{{at}} से {{place}} में खाली",
+        "not": "खाली नहीं"
       }
     },
     "driver": {

@@ -132,6 +132,13 @@ describe('screen help key', () => {
     '/tasks/abc',
     '/follow-ups',
     '/escalations',
+    '/approvals',
+    '/login',
+    '/forgot-password',
+    '/change-password',
+    '/enquiries/abc/attachments',
+    '/admin/settings',
+    '/admin/settings/escalation-ladder',
     '/quotes/import',
     '/reports/registers/enquiries',
     '/reports/funnels',
@@ -155,6 +162,10 @@ describe('screen help key', () => {
     expect(screenKeyFor('/work')).toBe('V-T-01');
     expect(screenKeyFor('/admin/user-access/42')).toBe('V-W-03');
     expect(screenKeyFor('/')).toBe('V-M-03');
+    expect(screenKeyFor('/approvals')).toBe('V-M-01');
+    expect(screenKeyFor('/forgot-password')).toBe('V-P-01');
+    expect(screenKeyFor('/admin/settings/escalation-ladder')).toBe('V-W-03');
+    expect(screenKeyFor('/enquiries/abc')).toBe('V-T-03');
     expect(screenKeyFor('/enquiriesX')).toBe(DEFAULT_SCREEN_KEY);
   });
 

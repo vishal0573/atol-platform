@@ -186,6 +186,26 @@ export class SettingsService {
     return parsed.data;
   }
 
+  /**
+   * Same checks as `set` without writing: known key, allowed target, value schema, branch exists. Returns the value now in
+   * force for the target and the validated proposed value, for change requests (G1) and their diff.
+   */
+  async preview(key: string, value: unknown, target: SettingTarget) {
+    const def = this.def(key);
+    this.assertTarget(def, target);
+    const after = this.validate(key, value);
+    if (target.scope === 'BRANCH') {
+      const branch = await this.prisma.branch.findUnique({
+        where: { id: target.scopeId },
+        select: { id: true },
+      });
+      if (!branch) throw new AppException('NOT_FOUND');
+    }
+    const ctx = target.scope === 'BRANCH' ? { branchId: target.scopeId } : {};
+    const before = (await this.resolve(key, ctx)).value;
+    return { before, after, description: def.description };
+  }
+
   async set(actor: AuthUser, key: string, value: unknown, target: SettingTarget, reason?: string) {
     const def = this.def(key);
     this.assertTarget(def, target);

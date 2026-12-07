@@ -1,10 +1,11 @@
-import { Controller, Get, Query, Res, StreamableFile } from '@nestjs/common';
+import { Controller, Get, Param, Query, Res, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
 import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
 import { AuditQueryService } from './audit-query.service';
+import { CursorQueryDto } from '../../common/dto/pagination.dto';
 import { AuditActorQueryDto, AuditExportQueryDto, AuditQueryDto } from './dto/audit.dto';
 
 @ApiTags('audit')
@@ -49,6 +50,21 @@ export class AuditQueryController {
       'Access-Control-Expose-Headers': 'Content-Disposition, X-Export-Rows, X-Export-Capped',
     });
     return new StreamableFile(out.buffer);
+  }
+
+  @Get('records/:entity/:id')
+  @RequirePermissions('audit.record_history')
+  @ApiOperation({
+    summary:
+      'Change history of one record (vendor, client, enquiry, placement, quote, task); 404 outside the caller scope, confidential values masked',
+  })
+  history(
+    @Param('entity') entity: string,
+    @UuidParam() id: string,
+    @Query() q: CursorQueryDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.svc.recordHistory(entity, id, q, user);
   }
 
   @Get(':id')

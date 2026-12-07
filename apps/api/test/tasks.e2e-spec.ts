@@ -605,6 +605,32 @@ describe('Tasks, timers and escalation (e2e)', () => {
       await B.post(`/tasks/${task.id}/reassign`).send({ assigneeId: newExec.id }).expect(422); // reason mandatory
     });
 
+    it('a task flagged for reassignment shows its flag in the list, the detail and the board, and loses it when reassigned', async () => {
+      const { task } = await postPlacement();
+      await prisma.task.update({ where: { id: task.id }, data: { reassignFlaggedAt: new Date() } });
+      const flagged = await B.get('/tasks?flagged=true').expect(200);
+      const row = flagged.body.data.find((t: { id: string }) => t.id === task.id);
+      expect(row.reassignFlaggedAt).toBeTruthy();
+      expect(
+        flagged.body.data.every((t: { reassignFlaggedAt: string | null }) => !!t.reassignFlaggedAt),
+      ).toBe(true);
+      expect((await B.get(`/tasks/${task.id}`).expect(200)).body.reassignFlaggedAt).toBeTruthy();
+      const board = await B.get('/escalations/board').expect(200);
+      expect(
+        board.body.data.reduce(
+          (n: number, g: { needsReassignment: number }) => n + g.needsReassignment,
+          0,
+        ),
+      ).toBeGreaterThanOrEqual(1);
+      const newExec = await mkEmployee('Flag Exec', 9, 'MUM');
+      const done = await B.post(`/tasks/${task.id}/reassign`)
+        .send({ assigneeId: newExec.id, reason: 'Owner left' })
+        .expect(200);
+      expect(done.body.reassignFlaggedAt).toBeNull();
+      const after = await B.get('/tasks?flagged=true').expect(200);
+      expect(after.body.data.find((t: { id: string }) => t.id === task.id)).toBeUndefined();
+    });
+
     it('reassigning to a person or branch outside the manager scope is 403; another branch cannot see the task (404)', async () => {
       const { task } = await postPlacement();
       const puneExec = await mkEmployee('Pune Exec', 9, 'PUN');

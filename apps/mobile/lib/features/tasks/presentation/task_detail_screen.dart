@@ -292,6 +292,13 @@ class TaskDetailBody extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         TaskChips(task: task, now: now),
+        if (task.reassignFlagged) ...[
+          const SizedBox(height: 8),
+          Text(
+            l.task_flagged_note,
+            style: t.bodyMedium?.copyWith(color: AtolColors.warningText),
+          ),
+        ],
         const SizedBox(height: 8),
         if (task.assigneeName != null)
           InfoRow(

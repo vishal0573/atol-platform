@@ -39,6 +39,10 @@ const vehicleInclude = {
   ownerVendor: { select: { id: true, firm: true, type: true } },
   homeBranch: { select: { id: true, code: true, name: true } },
   currentLocation: { select: { id: true, name: true } },
+  // what a partner declared (US-M21-04): staff read it in the vehicle list and vendor detail
+  availability: {
+    select: { state: true, availableFrom: true, pin: true, placeName: true, updatedAt: true },
+  },
 } satisfies Prisma.VehicleInclude;
 
 const asDate = (s: string | undefined) => (s ? new Date(s) : undefined);

@@ -7,8 +7,7 @@ import { safeNext } from '@/app/guards';
 import { useAuthStore } from '@/stores/authStore';
 import { AuthShell } from './AuthShell';
 import { LoginForm } from './LoginForm';
-
-const HELPDESK = import.meta.env.VITE_HELPDESK_PHONE;
+import { usePublicHelpdesk } from './helpdesk';
 
 /** W-AUTH-01 sign-in. */
 export default function LoginPage() {
@@ -17,6 +16,8 @@ export default function LoginPage() {
   const [params] = useSearchParams();
   const status = useAuthStore((s) => s.status);
   const next = safeNext(params.get('next'));
+  // The number comes from the settings (help.helpdeskPhone); no number set = no button.
+  const helpdesk = usePublicHelpdesk().data;
 
   if (status === 'authenticated') return <Navigate to={next} replace />;
 
@@ -33,9 +34,9 @@ export default function LoginPage() {
       <div style={{ marginTop: 12 }}>
         <Link to="/forgot-password">{t('auth.login.forgot')}</Link>
       </div>
-      {HELPDESK && (
+      {helpdesk && (
         <Typography.Link
-          href={`tel:${HELPDESK}`}
+          href={`tel:${helpdesk}`}
           style={{ display: 'inline-block', marginTop: 16 }}
         >
           <PhoneOutlined /> {t('auth.login.helpdesk')}

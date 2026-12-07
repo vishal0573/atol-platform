@@ -131,6 +131,11 @@ describe('Approvals inbox (e2e)', () => {
     await http().get('/api/v1/approvals/pending').expect(401);
   });
 
+  it('tells the apps through /me who may decide any approval (menu flag)', async () => {
+    expect((await get(zh, '/me').expect(200)).body.canDecideApprovals).toBe(true);
+    expect((await get(exec, '/me').expect(200)).body.canDecideApprovals).toBe(false);
+  });
+
   it('lists a pending new vendor and a blacklist request for the people who may decide, with decision paths', async () => {
     const v = await post(bm, '/vendors')
       .send({

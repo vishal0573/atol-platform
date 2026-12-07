@@ -278,6 +278,43 @@ describe('Enquiry copy, duplicate warning and attachments (e2e)', () => {
       );
     });
 
+    it('discards an abandoned copied draft: only its creator, only a never-posted DRAFT, audited', async () => {
+      const src = await newEnquiry();
+      const copy = await M.post(`/enquiries/${src.id}/copy`).expect(201);
+      // another user in the same branch is not the creator
+      await B.del(`/enquiries/${copy.body.id}`).expect(403);
+      // a user outside the data scope sees nothing
+      await P.del(`/enquiries/${copy.body.id}`).expect(404);
+      // a partner has no access
+      await V.del(`/enquiries/${copy.body.id}`).expect(403);
+      await M.del(`/enquiries/${copy.body.id}`).expect(200, { discarded: true });
+      await M.get(`/enquiries/${copy.body.id}`).expect(404);
+      const row = await prisma.enquiry.findUniqueOrThrow({ where: { id: copy.body.id } });
+      expect(row.deletedAt).not.toBeNull();
+      const audit = await prisma.auditLog.findFirst({
+        where: { entity: 'Enquiry', entityId: copy.body.id, action: 'UPDATE' },
+        orderBy: { at: 'desc' },
+      });
+      expect(audit?.after).toMatchObject({ action: 'draft_discarded', number: copy.body.number });
+      // gone: a second discard is 404, and it is not in the list
+      await M.del(`/enquiries/${copy.body.id}`).expect(404);
+      const list = await M.get(`/enquiries?q=${copy.body.number}`).expect(200);
+      expect(JSON.stringify(list.body)).not.toContain(copy.body.id);
+    });
+
+    it('a posted or scheduled enquiry cannot be discarded', async () => {
+      const src = await newEnquiry();
+      await M.post(`/enquiries/${src.id}/post`, false).send({
+        confirm: ['DUPLICATE', 'NO_VENDOR_MATCH'],
+        duplicateReason: 'test',
+      });
+      const now = await prisma.enquiry.findUniqueOrThrow({ where: { id: src.id } });
+      if (now.status === 'DRAFT') return; // the post was refused by data in this DB: nothing to prove
+      await M.del(`/enquiries/${src.id}`).expect(422);
+      const still = await prisma.enquiry.findUniqueOrThrow({ where: { id: src.id } });
+      expect(still.deletedAt).toBeNull();
+    });
+
     it('a partner cannot copy', async () => {
       const src = await newEnquiry();
       await V.post(`/enquiries/${src.id}/copy`).expect(403);

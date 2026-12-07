@@ -326,14 +326,16 @@ export class TasksService {
   actions(user: AuthUser, t: Task): Record<string, boolean> {
     const mayAct =
       (this.isOwner(user, t) || this.isManager(user)) && user.permissions.has('tasks.ack');
+    const mayPause =
+      (this.isOwner(user, t) || this.isManager(user)) && user.permissions.has('tasks.pause');
     return {
       acknowledge: mayAct && TASK_MACHINE.can(t.status, 'acknowledge'),
-      pause: mayAct && TASK_MACHINE.can(t.status, 'pause'),
-      resume: mayAct && TASK_MACHINE.can(t.status, 'resume'),
+      pause: mayPause && TASK_MACHINE.can(t.status, 'pause'),
+      resume: mayPause && TASK_MACHINE.can(t.status, 'resume'),
       complete: mayAct && TASK_MACHINE.can(t.status, 'complete'),
       reassign: this.isManager(user) && ACTIVE_TASK.includes(t.status),
       escalate:
-        user.permissions.has('tasks.ack') &&
+        user.permissions.has('tasks.escalate') &&
         RUNNING_TASK.includes(t.status) &&
         t.escalationLevel < 4,
     };

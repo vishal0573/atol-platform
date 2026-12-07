@@ -12,6 +12,7 @@ import {
   SwapRightOutlined,
   UndoOutlined,
 } from '@ant-design/icons';
+import { RecordHistoryButton } from '@/features/audit/RecordHistory';
 import { PageContainer } from '@ant-design/pro-components';
 import {
   Alert,
@@ -93,6 +94,7 @@ export default function EnquiryDetailPage() {
   return (
     <PageContainer
       title={query.data?.number ?? t('enq.detail.title')}
+      extra={query.data ? <RecordHistoryButton entity="Enquiry" id={query.data.id} /> : undefined}
       breadcrumb={{
         items: [
           { title: <Link to="/enquiries">{t('enq.list.title')}</Link> },
@@ -177,8 +179,10 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
         primary: true,
       },
     );
-    btn('edit', t('enq.action.edit'), <EditOutlined />, () => navigate(`/enquiries/${e.id}/edit`));
   }
+  // editing a draft is `enquiries.create` on the server (PATCH), posting is `enquiries.post`
+  if (canCreate && (has('post') || has('schedule')))
+    btn('edit', t('enq.action.edit'), <EditOutlined />, () => navigate(`/enquiries/${e.id}/edit`));
   if (canPost && has('unschedule'))
     btn(
       'unschedule',

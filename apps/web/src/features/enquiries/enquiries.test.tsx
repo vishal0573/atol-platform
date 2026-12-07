@@ -395,6 +395,25 @@ describe('EnquiryDetailPage actions follow actions[]', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('Copy and Edit follow enquiries.create; Post follows enquiries.post', async () => {
+    // a Branch Manager: posts but cannot create
+    asUser(['enquiries.view', 'enquiries.post']);
+    mockEnquiry(enquiry({ status: 'DRAFT', actions: ['post', 'cancel'] }));
+    const first = renderRoute(<EnquiryDetailPage />, '/enquiries/:id', '/enquiries/e1');
+    await screen.findByTestId('enquiry-actions');
+    expect(screen.getByRole('button', { name: /Review and post/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Copy/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Edit details/ })).not.toBeInTheDocument();
+    first.unmount();
+    // can create, cannot post
+    asUser(['enquiries.view', 'enquiries.create']);
+    renderRoute(<EnquiryDetailPage />, '/enquiries/:id', '/enquiries/e1');
+    await screen.findByTestId('enquiry-actions');
+    expect(screen.getByRole('button', { name: /Copy/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit details/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Review and post/ })).not.toBeInTheDocument();
+  });
+
   it('shows the rate-not-updated badge and message', async () => {
     mockEnquiry(
       enquiry({

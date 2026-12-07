@@ -31,6 +31,7 @@ class TasksScreen extends ConsumerStatefulWidget {
 
 class _TasksScreenState extends ConsumerState<TasksScreen> {
   bool _team = false;
+  bool _flaggedOnly = false;
   final _busy = <String>{};
 
   Future<void> _ack(AtolTask t) async {
@@ -91,6 +92,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   setState(() => _team = s.first == 'team'),
             ),
           ),
+          CheckboxListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _flaggedOnly,
+            onChanged: (v) => setState(() => _flaggedOnly = v ?? false),
+            title: Text(l.tasks_filter_flagged),
+            secondary: const Icon(Icons.switch_account),
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
@@ -120,7 +129,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   ),
                 ),
                 data: (cached) => TasksList(
-                  tasks: cached.value,
+                  tasks: _flaggedOnly
+                      ? [
+                          for (final t in cached.value)
+                            if (t.reassignFlagged) t,
+                        ]
+                      : cached.value,
                   fromCache: cached.fromCache,
                   updatedAt: cached.updatedAt,
                   now: now,

@@ -4,7 +4,7 @@ import ExcelJS from 'exceljs';
 import request from 'supertest';
 import { PrismaService } from '../src/common/prisma/prisma.service';
 import { PasswordService } from '../src/modules/auth/password.service';
-import { ADMIN, BM, Session, TEST_PASSWORD, bearer, createApp, login } from './helpers';
+import { ADMIN, BM, EXEC, Session, TEST_PASSWORD, bearer, createApp, login } from './helpers';
 
 describe('Audit log query (e2e)', () => {
   let app: INestApplication;
@@ -206,5 +206,95 @@ describe('Audit log query (e2e)', () => {
     expect(mine.body.data.map((a: { name: string }) => a.name)).toEqual([`${tag} Mumbai`]);
     const all = await get(admin, `/audit/actors?q=${tag}`).expect(200);
     expect(all.body.data).toHaveLength(2);
+  });
+
+  describe('record history (US-M14-06, audit.record_history)', () => {
+    const vendorIds: string[] = [];
+    const mkVendor = async (branchCode: string) => {
+      const branch = await prisma.branch.findFirstOrThrow({ where: { code: branchCode } });
+      const v = await prisma.vendor.create({
+        data: {
+          type: 'BROKER',
+          firm: `E2E hist ${randomBytes(3).toString('hex')}`,
+          status: 'ACTIVE',
+          appStatus: 'ACTIVE',
+          onboardingBranchId: branch.id,
+        },
+      });
+      vendorIds.push(v.id);
+      const actor = (await prisma.user.findFirstOrThrow({ where: { email: ADMIN.identifier } })).id;
+      await prisma.auditLog.createMany({
+        data: [
+          {
+            actorId: actor,
+            at: new Date(Date.now() - 60_000),
+            action: 'CREATE',
+            entity: 'Vendor',
+            entityId: v.id,
+            branchId: branch.id,
+            after: { firm: v.firm, status: 'ACTIVE' },
+          },
+          {
+            actorId: actor,
+            action: 'UPDATE',
+            entity: 'Vendor',
+            entityId: v.id,
+            branchId: branch.id,
+            before: { status: 'ACTIVE', clientRatePaise: 5 },
+            after: { status: 'BLOCKED', clientRatePaise: 9 },
+          },
+        ],
+      });
+      return v.id;
+    };
+    afterAll(async () => {
+      await prisma.auditLog
+        .deleteMany({ where: { entityId: { in: vendorIds } } })
+        .catch(() => undefined);
+      await prisma.vendor.deleteMany({ where: { id: { in: vendorIds } } }).catch(() => undefined);
+    });
+
+    it('lists one vendor history for the Branch Manager of its branch, newest first, masked like the log', async () => {
+      const id = await mkVendor('MUM');
+      const res = await get(bm, `/audit/records/vendor/${id}`).expect(200);
+      expect(res.body.data.map((r: { action: string }) => r.action)).toEqual(['UPDATE', 'CREATE']);
+      expect(res.body.data.every((r: { entityId: string }) => r.entityId === id)).toBe(true);
+      const upd = res.body.data[0];
+      expect(upd.diff).toEqual(
+        expect.arrayContaining([{ field: 'status', before: 'ACTIVE', after: 'BLOCKED' }]),
+      );
+      // the administrator holds no client_rate group: only "changed" is shown
+      const adm = await get(admin, `/audit/records/Vendor/${id}`).expect(200);
+      expect(adm.body.data[0].diff).toEqual(
+        expect.arrayContaining([{ field: 'clientRatePaise', masked: true }]),
+      );
+      expect(JSON.stringify(adm.body)).not.toMatch(/clientRatePaise":\s*[59]/);
+      const p1 = await get(bm, `/audit/records/Vendor/${id}?limit=1`).expect(200);
+      expect(p1.body.data).toHaveLength(1);
+      const p2 = await get(
+        bm,
+        `/audit/records/Vendor/${id}?limit=1&cursor=${p1.body.meta.nextCursor}`,
+      ).expect(200);
+      expect(p2.body.data[0].action).toBe('CREATE');
+    });
+
+    it('answers 404 for a record of another branch, and for a missing record', async () => {
+      const other = await mkVendor('PUN');
+      await get(bm, `/audit/records/Vendor/${other}`).expect(404);
+      await get(bm, `/audit/records/Vendor/${randomUUID()}`).expect(404);
+      await get(bm, `/audit/records/Quote/${randomUUID()}`).expect(404);
+      await get(bm, `/audit/records/Enquiry/${randomUUID()}`).expect(404);
+      await get(bm, `/audit/records/Vendor/not-a-uuid`).expect(404);
+      await get(admin, `/audit/records/Vendor/${other}`).expect(200);
+    });
+
+    it('rejects unsupported entities (422), callers without the code (403) and anonymous (401)', async () => {
+      const id = await mkVendor('MUM');
+      const bad = await get(bm, `/audit/records/Setting/${id}`).expect(422);
+      expect(bad.body.errors[0].code).toBe('UNSUPPORTED_ENTITY');
+      const exec = await login(app, EXEC);
+      await get(exec, `/audit/records/Vendor/${id}`).expect(403);
+      await request(app.getHttpServer()).get(`/api/v1/audit/records/Vendor/${id}`).expect(401);
+    });
   });
 });

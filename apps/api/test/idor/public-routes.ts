@@ -19,6 +19,10 @@ const TOKEN = 'idor-random-token-0123456789abcdef0123456789abcdef';
 
 export const PUBLIC_ROUTES: Record<string, PublicSpec> = {
   'GET /api/v1/health': { why: 'Liveness probe for the load balancer; no data.', expect: [200] },
+  'GET /api/v1/public/helpdesk': {
+    why: 'The sign-in screen shows "Call helpdesk" before anyone is signed in; returns only the helpdesk phone number (or null).',
+    expect: [200],
+  },
   'GET /api/v1/version': {
     why: 'Release identification for deploy checks: name, version, git sha, build time, migration level; no secrets.',
     expect: [200],

@@ -265,7 +265,7 @@ function PostReview({ enquiry }: { enquiry: Enquiry }) {
         okText={t('enq.confirm.post_anyway')}
         cancelText={t('enq.confirm.go_back')}
         confirmLoading={post.isPending}
-        okButtonProps={{ disabled: !!needsDup && reason.trim().length < 3 }}
+        okButtonProps={{ disabled: !!needsDup && reason.trim().length < 1 }}
         onOk={async () => {
           const warnings = pending?.warnings ?? [];
           setPending(null);

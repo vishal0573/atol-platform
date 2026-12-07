@@ -20,6 +20,7 @@ vi.mock('@/features/enquiries/live', () => ({
   useRequirementLive: () => ({ connected: true }),
 }));
 
+import TaskDetailPage from './TaskDetailPage';
 import TasksPage from './TasksPage';
 import { canDo, type Task } from './api';
 
@@ -42,6 +43,7 @@ function task(over: Partial<Task>): Task {
     acknowledgedAt: null,
     completedAt: null,
     pausedAt: null,
+    reassignFlaggedAt: null,
     createdAt: '2026-12-03T12:40:00Z',
     remainingSec: -3600,
     ackRemainingSec: -5000,
@@ -119,6 +121,84 @@ describe('canDo', () => {
     expect(canDo({ acknowledge: true, pause: false }, 'pause')).toBe(false);
     expect(canDo(['complete'], 'complete')).toBe(true);
     expect(canDo(undefined, 'complete')).toBe(false);
+  });
+});
+
+describe('TasksPage flagged for reassignment', () => {
+  it('shows a Needs reassignment tag (icon and text) only on flagged tasks', async () => {
+    mockApi([
+      task({ id: 't1', reassignFlaggedAt: '2026-12-03T10:00:00Z' }),
+      task({ id: 't2', reassignFlaggedAt: null }),
+    ]);
+    renderPage();
+    const tags = await screen.findAllByText('Needs reassignment');
+    // one tag, in the row of the flagged task (the filter checkbox has its own, longer text)
+    expect(tags.filter((n) => n.closest('[data-testid="status-chip"]'))).toHaveLength(1);
+    expect(screen.getByText('Needs reassignment only')).toBeInTheDocument();
+  });
+
+  it('the notification link ?flagged=true opens the team list and sends the filter to the API', async () => {
+    mockApi([task({ reassignFlaggedAt: '2026-12-03T10:00:00Z' })]);
+    renderPage('/tasks?flagged=true');
+    await screen.findAllByText('Needs reassignment');
+    const call = get.mock.calls.find((c) => c[0] === '/tasks');
+    expect(call?.[1]?.params).toMatchObject({ flagged: 'true', team: true });
+  });
+
+  it('ticking the filter asks the API for flagged tasks only', async () => {
+    mockApi([task({})]);
+    renderPage();
+    await screen.findByText('Asha Executive');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Needs reassignment only' }));
+    await waitFor(() => {
+      const last = get.mock.calls.filter((c) => c[0] === '/tasks').at(-1);
+      expect(last?.[1]?.params).toMatchObject({ flagged: 'true' });
+    });
+  });
+});
+
+describe('TaskDetailPage flagged for reassignment', () => {
+  const renderDetail = (flagged: boolean) => {
+    get.mockImplementation(() =>
+      Promise.resolve({
+        data: {
+          ...task({ reassignFlaggedAt: flagged ? '2026-12-03T10:00:00Z' : null }),
+          escalations: [],
+          events: [],
+        },
+      }),
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/tasks/:id',
+          element: (
+            <AntdApp>
+              <TaskDetailPage />
+            </AntdApp>
+          ),
+        },
+      ],
+      { initialEntries: ['/tasks/t1'] },
+    );
+    return render(
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+  };
+
+  it('explains the flag and shows the tag', async () => {
+    renderDetail(true);
+    expect(await screen.findByText(/The owner of this task left or moved/)).toBeInTheDocument();
+    expect(screen.getByText('Needs reassignment')).toBeInTheDocument();
+  });
+
+  it('shows nothing extra on an ordinary task', async () => {
+    renderDetail(false);
+    await screen.findByText('Branch');
+    expect(screen.queryByText('Needs reassignment')).not.toBeInTheDocument();
   });
 });
 

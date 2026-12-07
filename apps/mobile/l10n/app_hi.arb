@@ -348,6 +348,34 @@
   "fleet_saved": "स्थिति सेव हो गई",
   "fleet_empty_title": "अपनी कोई गाड़ी नहीं",
   "fleet_empty_body": "आपकी ब्रांच की गाड़ियाँ यहाँ दिखेंगी।",
+  "avail_title": "मेरी गाड़ियाँ",
+  "avail_empty_title": "अभी कोई गाड़ी नहीं",
+  "avail_empty_body": "ATOL ने आपके लिए जो गाड़ियाँ जोड़ी हैं वे यहाँ दिखेंगी। नई गाड़ी जोड़ने के लिए ATOL ट्रैफिक को कॉल करें।",
+  "avail_none": "इस गाड़ी के बारे में आपने ATOL को अभी नहीं बताया।",
+  "avail_set_free": "खाली होने का समय बताएँ",
+  "avail_set_not": "खाली नहीं",
+  "avail_free_line": "{at} से {place} में खाली",
+  "@avail_free_line": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "avail_blocked": "यह गाड़ी रोकी गई है। ATOL ट्रैफिक को कॉल करें।",
+  "avail_form_title": "गाड़ी कब खाली है?",
+  "avail_pin_label": "जहाँ गाड़ी खाली है उस जगह का पिन कोड",
+  "avail_pin_helper": "शहर अपने आप भर जाएगा।",
+  "avail_pin_needed": "पहले 6 अंकों का पिन कोड भरें।",
+  "avail_when": "कब से खाली",
+  "avail_date": "तारीख",
+  "avail_time": "समय",
+  "avail_save": "सेव करें: गाड़ी खाली है",
+  "avail_saved": "सेव हो गया। ATOL अब इसे देख सकता है।",
+  "avail_saved_not": "सेव हो गया: गाड़ी खाली नहीं है।",
   "enq_new_button": "नई इन्क्वायरी",
   "enq_new_title": "इन्क्वायरी भेजें",
   "enq_client": "क्लाइंट",
@@ -431,7 +459,7 @@
     }
   },
   "enq_duplicate_reason": "दोबारा क्यों भेज रहे हैं?",
-  "enq_duplicate_reason_short": "कारण कम से कम 3 अक्षर में लिखें।",
+  "enq_duplicate_reason_short": "कारण लिखें।",
   "picker_search": "खोजें",
   "picker_no_results": "कुछ नहीं मिला",
   "picker_no_results_body": "दूसरी स्पेलिंग से खोजें।",
@@ -635,6 +663,8 @@
   "tasks_title": "काम",
   "tasks_mine": "मेरे काम",
   "tasks_team": "मेरी टीम",
+  "tasks_filter_flagged": "सिर्फ़ जो किसी और को देने हैं",
+  "task_flagged_note": "इस काम के मालिक चले गए हैं या दूसरी जगह चले गए हैं। मैनेजर इसे किसी और को दें।",
   "tasks_empty_title": "कोई काम नहीं",
   "tasks_empty_body": "नए काम यहाँ दिखेंगे।",
   "tasks_overdue_count": "{n} में देर हो गई",
@@ -1042,6 +1072,7 @@
   "outbox_kind_task_ack": "काम स्वीकार किया",
   "outbox_kind_task_escalate": "काम ऊपर भेजा",
   "outbox_kind_fleet": "गाड़ी की स्थिति",
+  "outbox_kind_availability": "गाड़ी खाली होने की जानकारी",
   "outbox_kind_wa_reply": "WhatsApp जवाब",
   "outbox_kind_enquiry": "इन्क्वायरी",
   "outbox_kind_language": "भाषा की सेटिंग",

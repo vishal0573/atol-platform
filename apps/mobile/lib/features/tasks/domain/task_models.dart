@@ -27,6 +27,7 @@ class AtolTask {
     this.canAcknowledge = false,
     this.canEscalate = false,
     this.canReassign = false,
+    this.reassignFlagged = false,
     this.escalations = const [],
     this.events = const [],
   });
@@ -55,6 +56,7 @@ class AtolTask {
       canAcknowledge: actions['acknowledge'] == true,
       canEscalate: actions['escalate'] == true,
       canReassign: actions['reassign'] == true,
+      reassignFlagged: j['reassignFlaggedAt'] != null,
       escalations: [
         for (final e in (j['escalations'] as List? ?? const []))
           if (e is Map) TaskEscalationStep.fromJson(e.cast<String, dynamic>()),
@@ -94,6 +96,10 @@ class AtolTask {
 
   /// Managers (branch manager and above) may give the task to someone else.
   final bool canReassign;
+
+  /// The owner left or moved: a manager must give the task to someone else
+  /// (`reassignFlaggedAt` is set).
+  final bool reassignFlagged;
   final List<TaskEscalationStep> escalations;
   final List<TaskEvent> events;
 
@@ -136,6 +142,7 @@ class AtolTask {
     assigneeMobile: assigneeMobile,
     canEscalate: canEscalate,
     canReassign: canReassign,
+    reassignFlagged: reassignFlagged,
     escalations: escalations,
     events: events,
   );

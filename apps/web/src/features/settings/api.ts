@@ -1,4 +1,6 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { postChangeRequest, useNeedsChangeApproval } from '@/features/approvals/changeRequest';
 import { useCallback } from 'react';
 import { useIdempotencyKey } from '@/api/idempotency';
 import { api } from '@/api/axios';
@@ -136,14 +138,28 @@ export function useSettingsView(scope: SettingScope, branchId?: string): Setting
   };
 }
 
+/** Returned by `save` when the change went to approval instead of being stored. */
+export const CHANGE_SENT = Symbol('CHANGE_SENT');
+
 /** PATCH / DELETE one key at the viewed scope; refreshes every settings query afterwards. */
 export function useSettingWrites(scope: SettingScope, branchId?: string) {
   const qc = useQueryClient();
   const idem = useIdempotencyKey();
+  const viaApproval = useNeedsChangeApproval();
+  const { t } = useTranslation();
   const scopeBody = scope === 'BRANCH' ? { scope, scopeId: branchId } : { scope };
   const save = useCallback(
     async (key: string, value: unknown) => {
       const body = { value, ...scopeBody };
+      if (viaApproval) {
+        // MD / Director: sent as a change request; the value in force does not change until it is approved (G1)
+        await postChangeRequest(
+          'SETTING',
+          body && { key, ...body },
+          t('approvals.change.settings_reason'),
+        );
+        return CHANGE_SENT;
+      }
       const res = await api.patch(`/settings/${key}`, body, {
         headers: { 'Idempotency-Key': idem.keyFor({ key, ...body }) },
       });

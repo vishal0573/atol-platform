@@ -212,8 +212,11 @@ describe('duplicate warning on post', () => {
     expect(within(dialog).getByText(/2 more similar enquiries/)).toBeInTheDocument();
     // Cancel closes without posting; the reason is required for Post anyway
     expect(within(dialog).getByRole('button', { name: 'Post anyway' })).toBeDisabled();
+    // The server only needs a non-empty reason, so blanks do not count but one word does
+    await userEvent.type(within(dialog).getByLabelText('Why post it again?'), '   ');
+    expect(within(dialog).getByRole('button', { name: 'Post anyway' })).toBeDisabled();
     await userEvent.type(within(dialog).getByLabelText('Why post it again?'), 'ab');
-    expect(within(dialog).getByRole('button', { name: 'Post anyway' })).toBeDisabled(); // too short
+    expect(within(dialog).getByRole('button', { name: 'Post anyway' })).toBeEnabled();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(post.mock.calls.filter((c) => !(c[2] as { params?: unknown }).params)).toHaveLength(1);
   });

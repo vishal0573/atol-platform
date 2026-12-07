@@ -10,7 +10,8 @@
       "blacklist": "Blacklist or suspension",
       "blacklist_lift": "Reinstatement",
       "deadline_extension": "Deadline extension",
-      "costlier_selection": "Costlier quote"
+      "costlier_selection": "Costlier quote",
+      "change_request": "Admin change"
     },
     "col": {
       "item": "Request",
@@ -42,6 +43,30 @@
       "approved": "Request approved.",
       "rejected": "Request rejected.",
       "requested": "Sent for approval. You will be told when it is decided."
+    },
+    "change": {
+      "dialog_title": "Send for approval",
+      "dialog_intro": "This change is not applied yet. The administrator or another MD / Director approves it first. You will be told when it is decided.",
+      "send": "Send for approval",
+      "sent_notice": "Sent for approval. The current settings stay in force until it is approved.",
+      "kind": {
+        "ROLE_PERMISSIONS": "Role permissions",
+        "ROLE_FIELD_GROUPS": "Role confidential fields",
+        "SETTING": "System setting",
+        "AI_SETTINGS": "AI settings",
+        "FUNNEL_TARGETS": "Funnel targets"
+      },
+      "added": "Added",
+      "removed": "Removed",
+      "from": "now",
+      "to": "proposed",
+      "stale": {
+        "NO_CHANGE": "Already in force. Nothing left to change.",
+        "UNKNOWN_KIND": "This kind of change is no longer supported.",
+        "INVALID": "This change can no longer be applied. Reject it or ask for a new request."
+      },
+      "empty_value": "(empty)",
+      "settings_reason": "Change made from the Settings screen"
     }
   }
 }

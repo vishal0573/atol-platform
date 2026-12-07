@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { CHANGE_APPROVAL_CODES, needsChangeApproval } from '@atol/shared';
 import { AppException } from '../exceptions/app.exception';
 import {
   ALLOW_PASSWORD_CHANGE_KEY,
@@ -10,6 +11,8 @@ import {
   VENDOR_ONLY_KEY,
 } from '../decorators/auth.decorators';
 import type { AuthUser } from '../auth-user';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * Deny by default (doc 06 s1): a route must declare @Public, @Authenticated, @VendorOnly, @StaffOnly or
@@ -54,6 +57,14 @@ export class PermissionsGuard implements CanActivate {
       throw new AppException('FORBIDDEN');
     if (required?.length && !required.every((code) => user.permissions.has(code))) {
       throw new AppException('FORBIDDEN');
+    }
+    // G1 (doc 03 "A" cells): an MD / Director holds these codes to propose, never to write directly
+    if (
+      required?.some((c) => CHANGE_APPROVAL_CODES.includes(c as never)) &&
+      !SAFE_METHODS.has(String(context.switchToHttp().getRequest().method).toUpperCase()) &&
+      needsChangeApproval(user.roles)
+    ) {
+      throw new AppException('FORBIDDEN', { reason: 'APPROVAL_REQUIRED' });
     }
     return true;
   }

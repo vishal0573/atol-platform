@@ -150,3 +150,29 @@ export class EscalationBoardQueryDto {
   @IsString()
   groupBy?: 'branch' | 'zone';
 }
+
+/** SLA breach report filters (US-M07-11): branch, level and period. */
+export class SlaReportQueryDto {
+  @ApiPropertyOptional() @IsOptional() @IsUUID() branchId?: string;
+  @ApiPropertyOptional() @IsOptional() @IsUUID() zoneId?: string;
+
+  @ApiPropertyOptional({ description: 'Escalation level 1..4' })
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined ? value : Number(value)))
+  @IsInt()
+  @Min(1)
+  @Max(4)
+  level?: number;
+
+  @ApiPropertyOptional({
+    description: 'Breach fired on or after (ISO date); default 30 days before `to`',
+  })
+  @IsOptional()
+  @IsDateString()
+  from?: string;
+
+  @ApiPropertyOptional({ description: 'Breach fired before (ISO date); default now' })
+  @IsOptional()
+  @IsDateString()
+  to?: string;
+}

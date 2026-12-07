@@ -11,7 +11,9 @@ import { AuditService } from '../../common/audit/audit.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { registerScopeRule, ScopeService } from '../../common/scope';
 import { safeCell } from '../imports/excel-io';
+import { RequirementAccess } from '../requirements/requirement-access.service';
 import { AuditActorQueryDto, AuditExportQueryDto, AuditQueryDto } from './dto/audit.dto';
+import type { CursorQueryDto } from '../../common/dto/pagination.dto';
 
 // Entries carry the branch of the actor/record; non-company viewers see their own branches only (M14-02 #4).
 registerScopeRule('AuditLog', { branch: 'branchId' });
@@ -19,6 +21,17 @@ registerScopeRule('AuditLog', { branch: 'branchId' });
 const MAX_RANGE_MS = 366 * 86_400_000;
 /** Hard cap of one export (rows of the audit log, before they are split into one line per changed field). */
 export const EXPORT_MAX_ROWS = 5000;
+
+/** Records whose own history screen exists (US-M14-06); the key is the audit `entity` name. */
+export const HISTORY_ENTITIES = [
+  'Vendor',
+  'Client',
+  'Enquiry',
+  'Placement',
+  'Quote',
+  'Task',
+] as const;
+export type HistoryEntity = (typeof HISTORY_ENTITIES)[number];
 
 export interface AuditDiffEntry {
   field: string;
@@ -70,7 +83,116 @@ export class AuditQueryService {
     private readonly scope: ScopeService,
     private readonly audit: AuditService,
     private readonly i18n: I18nService,
+    private readonly access: RequirementAccess,
   ) {}
+
+  /**
+   * US-M14-06: the record must be visible to the caller through the same data-scope rule as its own detail route
+   * (outside the scope = 404, never 403). Resolved here so the history cannot reveal a record the caller cannot open.
+   */
+  private async assertRecordVisible(entity: HistoryEntity, id: string, user: AuthUser) {
+    const found = async <T>(
+      f: (where: Record<string, unknown>) => Promise<T | null>,
+      model: string,
+      where: Record<string, unknown>,
+    ) => this.scope.requireVisible(user, model, f, where);
+    switch (entity) {
+      case 'Vendor':
+        await found(
+          (w) =>
+            this.prisma.vendor.findFirst({
+              where: w as Prisma.VendorWhereInput,
+              select: { id: true },
+            }),
+          'Vendor',
+          { id, deletedAt: null },
+        );
+        return;
+      case 'Client':
+        await found(
+          (w) =>
+            this.prisma.client.findFirst({
+              where: w as Prisma.ClientWhereInput,
+              select: { id: true },
+            }),
+          'Client',
+          { id },
+        );
+        return;
+      case 'Task':
+        await found(
+          (w) =>
+            this.prisma.task.findFirst({ where: w as Prisma.TaskWhereInput, select: { id: true } }),
+          'Task',
+          { id },
+        );
+        return;
+      case 'Enquiry':
+        await this.requirementVisible('Enquiry', id, user);
+        return;
+      case 'Placement':
+        await this.requirementVisible('Placement', id, user);
+        return;
+      case 'Quote': {
+        const q = await this.prisma.quote.findUnique({
+          where: { id },
+          select: { enquiryId: true, placementId: true },
+        });
+        if (!q) throw new AppException('NOT_FOUND');
+        if (q.placementId) await this.requirementVisible('Placement', q.placementId, user);
+        else if (q.enquiryId) await this.requirementVisible('Enquiry', q.enquiryId, user);
+        else throw new AppException('NOT_FOUND');
+      }
+    }
+  }
+
+  private async requirementVisible(model: 'Enquiry' | 'Placement', id: string, user: AuthUser) {
+    const where = await this.access.visible(user, model, { id, deletedAt: null });
+    const row =
+      model === 'Enquiry'
+        ? await this.prisma.enquiry.findFirst({
+            where: where as Prisma.EnquiryWhereInput,
+            select: { id: true },
+          })
+        : await this.prisma.placement.findFirst({
+            where: where as Prisma.PlacementWhereInput,
+            select: { id: true },
+          });
+    if (!row) throw new AppException('NOT_FOUND');
+  }
+
+  /**
+   * History of one record, newest first. Entries are masked per the caller's field groups exactly like the main log
+   * (`present`); the data scope is the record's own scope, not the audit row branch.
+   */
+  async recordHistory(entityParam: string, id: string, q: CursorQueryDto, user: AuthUser) {
+    const entity = HISTORY_ENTITIES.find((e) => e.toLowerCase() === entityParam.toLowerCase());
+    if (!entity)
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: [{ field: 'entity', code: 'UNSUPPORTED_ENTITY' }],
+      });
+    await this.assertRecordVisible(entity, id, user);
+    const base: Prisma.AuditLogWhereInput = { entity, entityId: id };
+    const cur = decodeCursor<{ at: string; id: string }>(q.cursor);
+    const where: Prisma.AuditLogWhereInput = cur
+      ? {
+          AND: [
+            base,
+            {
+              OR: [{ at: { lt: new Date(cur.at) } }, { at: new Date(cur.at), id: { lt: cur.id } }],
+            },
+          ],
+        }
+      : base;
+    const rows = await this.prisma.auditLog.findMany({
+      where,
+      orderBy: [{ at: 'desc' }, { id: 'desc' }],
+      take: q.limit + 1,
+    });
+    const page = toCursorPage(rows, q.limit, (r) => ({ at: r.at.toISOString(), id: r.id }));
+    const names = await this.namesFor(page.data);
+    return { data: page.data.map((r) => this.present(r, user, names)), meta: page.meta };
+  }
 
   /** User and branch display names for the rows: staff by employee name, partner users by contact name. */
   async namesFor(rows: Row[]): Promise<AuditNames> {

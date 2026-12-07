@@ -57,6 +57,11 @@ abstract final class Routes {
   /// Partner: my quotes.
   static const myQuotes = '/quotes';
 
+  /// Partner: my vehicles and when each is free; the second takes the
+  /// `PartnerVehicle` as `extra`.
+  static const myVehicles = '/my-vehicles';
+  static const vehicleAvailability = '/my-vehicles/availability';
+
   /// Team and management: tasks.
   static const tasks = '/tasks';
   static String task(String id) => '/task/$id';

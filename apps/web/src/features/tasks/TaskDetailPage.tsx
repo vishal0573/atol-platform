@@ -26,6 +26,7 @@ import { usePermission } from '@/hooks/usePermission';
 import { formatDateTime } from '@/lib/dates';
 import type { EscalationLevel } from '@/theme';
 import { requirementPath, taskKeys, useTask, type TaskDetail, type TaskEscalation } from './api';
+import { ReassignTag } from './ReassignTag';
 import { TaskActionBar } from './TaskActions';
 import { statusKey, useTaskLive } from './TasksPage';
 import { TimerChip } from './timer';
@@ -68,11 +69,15 @@ function Detail({ task, fetchedAt }: { task: TaskDetail; fetchedAt: number }) {
           message={t('tasks.detail.overdue')}
         />
       )}
+      {task.reassignFlaggedAt && (
+        <Alert type="warning" showIcon message={t('tasks.detail.flagged')} />
+      )}
       <Card size="small">
         <Flex justify="space-between" wrap gap={12} align="start">
           <Space wrap>
             <StatusChip entity="task" status={statusKey(task.status)} />
             {task.escalationLevel > 0 && <EscalationBadge level={levelOf(task.escalationLevel)} />}
+            <ReassignTag task={task} />
             <PriorityTag priority={task.priority} />
             <TimerChip task={task} fetchedAt={fetchedAt} />
             {task.status === 'OPEN' && task.ackRemainingSec !== null && (
@@ -141,7 +146,7 @@ function Detail({ task, fetchedAt }: { task: TaskDetail; fetchedAt: number }) {
 
 function EscalationTimeline({ task }: { task: TaskDetail }) {
   const { t } = useTranslation();
-  const mayAck = usePermission('tasks.reassign');
+  const mayAck = usePermission('tasks.ack'); // POST /tasks/:id/escalations/:level/acknowledge
   const ack = useIdempotentMutation<TaskEscalation, unknown>({
     mutationFn: async (e, config) =>
       (await api.post(`/tasks/${task.id}/escalations/${e.level}/acknowledge`, {}, config)).data,

@@ -354,6 +354,18 @@ const Map<String, StatusToken> statusTokens = {
     color: StatusColor.amber,
     icon: Icons.build,
   ),
+  'partner_vehicle.free': StatusToken(
+    en: 'Free',
+    hi: 'खाली है',
+    color: StatusColor.green,
+    icon: Icons.check_circle,
+  ),
+  'partner_vehicle.not_available': StatusToken(
+    en: 'Not available',
+    hi: 'खाली नहीं',
+    color: StatusColor.grey,
+    icon: Icons.remove_circle_outline,
+  ),
   'task.open': StatusToken(
     en: 'Open (not acknowledged)',
     hi: 'नया',
@@ -401,6 +413,12 @@ const Map<String, StatusToken> statusTokens = {
     hi: 'देर हो गई',
     color: StatusColor.red,
     icon: Icons.warning,
+  ),
+  'task_flag.needs_reassignment': StatusToken(
+    en: 'Needs reassignment',
+    hi: 'किसी और को देना ज़रूरी',
+    color: StatusColor.orange,
+    icon: Icons.switch_account,
   ),
   'escalation_level.l0': StatusToken(
     en: 'No escalation',

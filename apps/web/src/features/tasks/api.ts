@@ -39,6 +39,8 @@ export interface Task {
   acknowledgedAt: string | null;
   completedAt: string | null;
   pausedAt: string | null;
+  /** Set when the owner left or moved and a manager must give the task to someone else; null otherwise. */
+  reassignFlaggedAt: string | null;
   createdAt: string;
   /** Seconds to the deadline in working time (negative = late); null when not running. */
   remainingSec: number | null;
@@ -82,6 +84,7 @@ export interface BoardRow {
   escalated: number;
   red: boolean;
   critical: number;
+  needsReassignment: number;
   maxLevel: number;
 }
 

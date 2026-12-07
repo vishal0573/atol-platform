@@ -17,6 +17,7 @@ import 'package:atol_mobile/core/widgets/state_views.dart';
 import 'package:atol_mobile/core/widgets/status_chip.dart';
 import 'package:atol_mobile/features/announcements/data/announcements_providers.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
+import 'package:atol_mobile/features/fleet/data/partner_vehicle_providers.dart';
 import 'package:atol_mobile/features/notifications/presentation/push_prompt_trigger.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_status_bar.dart';
 import 'package:atol_mobile/features/requirements/data/requirements_providers.dart';
@@ -40,6 +41,10 @@ class PartnerRequirementsScreen extends ConsumerWidget {
     final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
     final list = ref.watch(vendorRequirementsProvider);
     final unread = ref.watch(unreadAnnouncementsProvider);
+    // "My vehicles" is for partners who own vehicles; hidden only once the
+    // (saved or fresh) list is known to be empty.
+    final ownsVehicles =
+        ref.watch(partnerVehiclesProvider).value?.value.isNotEmpty ?? true;
     return PushPromptTrigger(
       child: Scaffold(
         appBar: AtolAppBar(
@@ -85,6 +90,13 @@ class PartnerRequirementsScreen extends ConsumerWidget {
                                   icon: Icons.request_quote_outlined,
                                   onTap: () => context.push(Routes.myQuotes),
                                 ),
+                                if (ownsVehicles)
+                                  ShortcutTile(
+                                    label: l.avail_title,
+                                    icon: Icons.local_shipping_outlined,
+                                    onTap: () =>
+                                        context.push(Routes.myVehicles),
+                                  ),
                                 ShortcutTile(
                                   label: l.score_title,
                                   icon: Icons.emoji_events_outlined,
