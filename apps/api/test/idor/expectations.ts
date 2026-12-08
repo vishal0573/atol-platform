@@ -114,6 +114,8 @@ export const SPECS: Record<string, Spec> = {
   '/users/:userId/reset-password': sc({ userId: 'userId' }, { alsoOk: [403], positive: false }),
   '/users/:userId/activate': sc({ userId: 'userId' }, { alsoOk: [403], positive: false }),
   '/settings/:key': sh(ADMIN_CFG, { key: '=idor.unknown' }),
+  '/feature-flags/:id': sh(ADMIN_CFG, { id: '=idor.unknown' }, { body: () => ({ enabled: true }) }),
+  '/scope-requests/:id/close': sh(ADMIN_CFG, { id: '=00000000-0000-4000-8000-000000000000' }),
   '/me/devices/:id': sc({ id: 'deviceRowId' }),
   '/me/notifications/:id/ack': sc({ id: 'notificationId' }),
   '/me/notifications/:id/read': sc({ id: 'notificationId' }),

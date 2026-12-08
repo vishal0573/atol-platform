@@ -1,5 +1,5 @@
 import { PageContainer } from '@ant-design/pro-components';
-import { Card, Col, DatePicker, Row, Table, Typography } from 'antd';
+import { Alert, Card, Col, DatePicker, Row, Table, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,8 @@ import { channelColour } from '@/theme';
 
 interface CostTotals {
   messages: number;
+  /** Messages the provider reports as delivered or read. */
+  delivered?: number;
   billable: number;
   costPaise: number;
   gstPaise: number;
@@ -28,6 +30,8 @@ interface CostRow {
   branchId: string | null;
   branchName: string | null;
   channel: string;
+  category?: string | null;
+  delivered?: number;
   messages: number;
   billable: number;
   costPaise: number;
@@ -38,6 +42,11 @@ interface CostReport {
   gstPercent: number;
   totals: CostTotals;
   byMonth: ({ month: string } & CostTotals)[];
+  /** Months whose cost is over the monthly budget (US-M13-13 criterion 2). */
+  budget?: {
+    budgetPaise: number;
+    overBudget: { month: string; costPaise: number; overPaise: number }[];
+  };
   rows: CostRow[];
 }
 
@@ -137,12 +146,55 @@ function CostBody({ d, lang }: { d: CostReport; lang: 'en' | 'hi' }) {
     branches: branches.length,
     top: branches[0]?.name ?? '',
   });
+  const over = d.budget?.overBudget ?? [];
+  const categories = useMemo(() => {
+    const m = new Map<
+      string,
+      { category: string | null; messages: number; delivered: number; costPaise: number }
+    >();
+    for (const r of d.rows) {
+      const k = r.category ?? '';
+      const c = m.get(k) ?? {
+        category: r.category ?? null,
+        messages: 0,
+        delivered: 0,
+        costPaise: 0,
+      };
+      c.messages += r.messages;
+      c.delivered += r.delivered ?? 0;
+      c.costPaise += r.costPaise;
+      m.set(k, c);
+    }
+    return [...m.values()].sort((a, b) => b.costPaise - a.costPaise);
+  }, [d.rows]);
   return (
     <Row gutter={[16, 16]}>
+      {over.length > 0 && (
+        <Col span={24}>
+          <Alert
+            type="warning"
+            showIcon
+            data-testid="cost-over-budget"
+            message={t('registers.cost.over_budget', {
+              budget: fullInr(d.budget?.budgetPaise ?? 0, true),
+            })}
+            description={over
+              .map((o) =>
+                t('registers.cost.over_line', {
+                  month: formatMonthYear(o.month, lang),
+                  cost: fullInr(o.costPaise, true),
+                  over: fullInr(o.overPaise, true),
+                }),
+              )
+              .join(' · ')}
+          />
+        </Col>
+      )}
       <Col span={24}>
         <Row gutter={[16, 16]} data-testid="cost-tiles">
           {[
             ['messages', nf(tot.messages)],
+            ['delivered', nf(tot.delivered ?? 0)],
             ['billable', nf(tot.billable)],
             ['cost', fullInr(tot.costPaise, true)],
             ['gst', `${fullInr(tot.gstPaise, true)} (${d.gstPercent}%)`],
@@ -193,6 +245,39 @@ function CostBody({ d, lang }: { d: CostReport; lang: 'en' | 'hi' }) {
         />
       </Col>
       <Col xs={24} xl={10}>
+        <Card
+          size="small"
+          title={t('registers.cost.by_category')}
+          data-testid="cost-categories"
+          style={{ marginBottom: 16 }}
+        >
+          <Table
+            size="small"
+            pagination={false}
+            rowKey={(r) => r.category ?? 'none'}
+            dataSource={categories}
+            scroll={{ x: 'max-content' }}
+            columns={[
+              {
+                title: t('registers.cost.col.category'),
+                render: (_v, r) =>
+                  r.category
+                    ? t(`registers.cost.category.${r.category}`, { defaultValue: r.category })
+                    : t('registers.cost.no_category'),
+              },
+              {
+                title: t('registers.cost.tile.delivered'),
+                align: 'right',
+                render: (_v, r) => nf(r.delivered),
+              },
+              {
+                title: t('registers.cost.tile.cost'),
+                align: 'right',
+                render: (_v, r) => fullInr(r.costPaise, true),
+              },
+            ]}
+          />
+        </Card>
         <Card size="small" title={t('registers.cost.by_month')} data-testid="cost-months">
           <Table
             size="small"

@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { accessRoutes } from '@/features/access/routes';
 import { auditRoutes } from '@/features/audit/routes';
+import { flagRoutes } from '@/features/flags/routes';
 import { legacyRoutes } from '@/features/legacy/routes';
 import { dashboardRoutes } from '@/features/dashboards/routes';
 import { finderRoutes } from '@/features/finder/routes';
@@ -33,6 +34,8 @@ import { analysisRoutes } from '@/features/analysis/routes';
 import { drilldownRoutes } from '@/features/drilldown/routes';
 import { scheduleRoutes } from '@/features/schedules/routes';
 import { slaRoutes } from '@/features/sla/routes';
+import { waRespRoutes } from '@/features/waresp/routes';
+import { adoptionRoutes } from '@/features/adoption/routes';
 import { announcementRoutes } from '@/features/announcements/routes';
 import { helpRoutes } from '@/features/help/routes';
 import { documentRoutes } from '@/features/documents/routes';
@@ -96,6 +99,8 @@ export const routes: RouteObject[] = [
       ...drilldownRoutes,
       ...scheduleRoutes,
       ...slaRoutes,
+      ...waRespRoutes,
+      ...adoptionRoutes,
       ...finderRoutes,
       ...placementRoutes,
       ...quoteRoutes,
@@ -122,6 +127,7 @@ export const routes: RouteObject[] = [
       ...supplyRoutes,
       ...fleetRoutes,
       ...auditRoutes,
+      ...flagRoutes,
       ...legacyRoutes,
       ...(import.meta.env.DEV
         ? [{ path: 'dev/ui', lazy: lazyDefault(() => import('@/features/dev/UiShowcase')) }]

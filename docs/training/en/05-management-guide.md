@@ -88,6 +88,14 @@ The administrator changes these settings. ATOL rule: changes to who sees what ne
 1. **Reports**, then **Message cost** (also in the WhatsApp area: **Message log and cost**).
 2. See cost by branch, channel and month, and the count of messages sent. MD, Directors, CMO, CFO and VP can open it. GM cannot.
 
+### 5.5a WhatsApp response report
+
+**Reports**, then **WhatsApp response**. Choose a period. You see how many conversations came in, the median time to the first reply, the share replied to on time and how many are still unanswered, by person and by branch. Select any number to open the conversations behind it, then open one in the inbox. A regional manager sees only their own region. **Export** gives an Excel file.
+
+### 5.5b Broker app adoption
+
+**Reports**, then **Broker app adoption**. For each branch you see the brokers, how many have the app, how many used it in the last 30 days and how many are phone-only. Select the phone-only number to open the list and **Export** it for field visits. Phone numbers in the list and file are hidden unless your role may see them.
+
 ### 5.6 Scorecards and league
 
 1. **Reports**, then **Scorecards and league**.

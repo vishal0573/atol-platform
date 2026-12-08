@@ -1,0 +1,136 @@
+{
+  "flags": {
+    "nav": "Feature flags",
+    "title": "Feature flags",
+    "intro": "Switch features on or off without a release. A change applies within a few seconds and is recorded with the old and new position. Features of a later phase that are not licensed yet are shown greyed.",
+    "col": {
+      "flag": "Feature",
+      "phase": "Phase",
+      "state": "State",
+      "story": "Story"
+    },
+    "phase": "Phase {{n}}",
+    "state_on": "On",
+    "state_off": "Off",
+    "changed": "Changed from the built-in position",
+    "locked": "Not licensed yet",
+    "locked_hint": "A Phase {{n}} feature that is not licensed yet cannot be switched.",
+    "switch_aria": "{{name}}: on or off",
+    "toast": {
+      "on": "{{name}} switched on.",
+      "off": "{{name}} switched off."
+    },
+    "empty": {
+      "title": "No feature flags",
+      "body": "There are no switches to show."
+    },
+    "items": {
+      "ownFleetFirst": {
+        "name": "Own fleet first",
+        "hint": "Check own vehicles before outside partners"
+      },
+      "includeReturnRoute": {
+        "name": "Return-route partners",
+        "hint": "Include partners whose return route matches"
+      },
+      "regionFallback": {
+        "name": "Region fallback",
+        "hint": "Reach region-level partners when route matches are few"
+      },
+      "preferApprovedFirst": {
+        "name": "Approved partners first",
+        "hint": "Rank approved partners before others"
+      },
+      "includeLinkedOwners": {
+        "name": "Linked owners",
+        "hint": "Also reach owners linked to a matched broker"
+      },
+      "pushFirstForAppUsers": {
+        "name": "Push first",
+        "hint": "Send the app notification first to partners who use the app"
+      },
+      "requireVehicleDetails": {
+        "name": "Vehicle details required",
+        "hint": "Vehicle number and driver mobile are needed before an allocation is confirmed"
+      },
+      "emailChannel": {
+        "name": "Email channel",
+        "hint": "Mailbox sync and sending; off keeps history readable"
+      },
+      "whatsappRateReading": {
+        "name": "WhatsApp rate reading",
+        "hint": "A rate in a partner reply becomes a draft quote that a person confirms"
+      },
+      "autoQuoteFromBareReply": {
+        "name": "Quote from a bare rate",
+        "hint": "A reply that is only a rate is recorded as a quote"
+      },
+      "smsFallback": {
+        "name": "SMS fallback",
+        "hint": "A critical alert that failed on WhatsApp is sent once by SMS"
+      },
+      "aiVendorSuggest": {
+        "name": "AI partner suggestions",
+        "hint": "Suggestions of partners for a requirement"
+      },
+      "aiAsk": {
+        "name": "AI plain-language questions",
+        "hint": "Ask questions about the data in plain words"
+      },
+      "aiPromises": {
+        "name": "AI promise tracking",
+        "hint": "Notes promises made in messages and follows them up"
+      },
+      "aiRateOutlook": {
+        "name": "AI rate outlook",
+        "hint": "A short outlook of where route rates are heading"
+      },
+      "trendAlerts": {
+        "name": "Rate trend alerts",
+        "hint": "Alerts when a route average moves sharply"
+      }
+    }
+  },
+  "scope": {
+    "nav": "Requests for new scope",
+    "title": "Requests for new scope",
+    "intro": "Use this for a need that is outside the signed agreement. It is logged here and sent to the project team. It is not the same as an administrator change that waits for approval.",
+    "raise": "Raise a request for new scope",
+    "form_title": "Request for new scope",
+    "field": {
+      "title": "Short title",
+      "description": "What is needed and why"
+    },
+    "col": {
+      "number": "No.",
+      "title": "Title",
+      "description": "Description",
+      "requester": "Raised by",
+      "date": "Date",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "filter": {
+      "search": "Search title, description or name",
+      "status": "Status",
+      "all": "All"
+    },
+    "close": "Close",
+    "close_title": "Close this request?",
+    "close_note": "Closing note (optional)",
+    "close_ok": "Close request",
+    "toast": {
+      "raised": "Request logged.",
+      "closed": "Request closed."
+    },
+    "empty": {
+      "title": "No requests for new scope",
+      "body": "Nothing has been raised yet. Use the button above when a need is outside the agreement."
+    },
+    "none_found": "No request matches the search."
+  }
+}

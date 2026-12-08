@@ -11,6 +11,8 @@ This file covers Administration > Settings (timers, matching, quotes, working ho
 | UAT-M16-03 | Monthly budget for WhatsApp and AI | P1 | Blocked until WhatsApp go-live and AI access are provided (AI limit screen can be checked now) |
 | UAT-M16-04 | Old app version sees an update screen | P1 | Ready for web; mobile Blocked until test app builds are installable |
 | UAT-M16-05 | Switch a feature on and off | P2 | Ready |
+| UAT-M16-11 | Feature flags page: switch, greyed later-phase features, audit | P2 | Ready |
+| UAT-M16-12 | Raise, export and close a request for new scope | P2 | Ready |
 
 ---
 
@@ -197,3 +199,79 @@ Note: the catalogue says "feature flag". In this build the on/off switches the A
 | 4 | स्विच वापस करें और एडमिन > ऑडिट लॉग खोलें। | दोनों बदलाव उपयोगकर्ता, समय और पुरानी/नई वैल्यू ("चालू"/"बंद") के साथ दिखते हैं। | | |
 
 ध्यान दें: कैटलॉग में "फ़ीचर फ़्लैग" लिखा है। इस वर्ज़न में एडमिनिस्ट्रेटर को जो चालू/बंद स्विच दिखते हैं वे मैचिंग के स्विच, "ऐप वालों को पहले पुश" और ईमेल चैनल के स्विच हैं; टेस्ट इन्हीं पर करें।
+
+---
+
+### UAT-M16-11 — Feature flags page (P2)
+
+| | |
+|---|---|
+| Priority | P2 |
+| Role and app | Administrator (admin@atol.local), web portal; Operations Executive (exec.mumbai@atol.local) |
+| Test data | Administration > Feature flags |
+| Status | Ready |
+
+| # | Step | Expected result | Pass / Fail | Notes |
+|---|---|---|---|---|
+| 1 | Open Administration > Feature flags. | A list of switches with a phase label and On/Off for each. Features of Phase 2 show greyed with "Phase 2 · Not licensed yet" and their switch cannot be moved. | | |
+| 2 | Switch "Own fleet first" to the other position. | "Own fleet first switched off." (or on). The tag "Changed from the built-in position" appears. | | |
+| 3 | Within 5 seconds post a placement as the Operations Executive. | The new position is already in force. No release or restart was needed. | | |
+| 4 | Open Administration > Audit log and filter for the feature switch. | The change is listed with user, time, old and new position. | | |
+| 5 | Switch it back. | The tag disappears. The audit log has a second entry. | | |
+| 6 | Sign in as the Operations Executive and open the address /admin/feature-flags. | "You do not have access" screen. | | |
+
+**हिन्दी**
+
+| | |
+|---|---|
+| प्राथमिकता | P2 |
+| भूमिका और ऐप | एडमिनिस्ट्रेटर (admin@atol.local), वेब पोर्टल; ऑपरेशंस एक्ज़ीक्यूटिव (exec.mumbai@atol.local) |
+| टेस्ट डेटा | एडमिन > सुविधा स्विच |
+| स्थिति | तैयार |
+
+| # | स्टेप | अपेक्षित नतीजा | पास / फ़ेल | टिप्पणी |
+|---|---|---|---|---|
+| 1 | एडमिन > सुविधा स्विच खोलें। | हर स्विच के साथ चरण और चालू/बंद दिखता है। चरण 2 की सुविधाएँ धूसर दिखती हैं, "चरण 2 · अभी लाइसेंस में नहीं" लिखा होता है और उनका स्विच हिलता नहीं। | | |
+| 2 | "पहले अपनी गाड़ियाँ" का स्विच दूसरी स्थिति में करें। | "पहले अपनी गाड़ियाँ बंद हो गया।" (या चालू)। "शुरुआती स्थिति से बदला गया" टैग दिखता है। | | |
+| 3 | 5 सेकंड के भीतर ऑपरेशंस एक्ज़ीक्यूटिव से प्लेसमेंट डालें। | नई स्थिति पहले से लागू है। न रिलीज़ चाहिए, न रीस्टार्ट। | | |
+| 4 | एडमिन > ऑडिट लॉग खोलकर सुविधा स्विच का बदलाव खोजें। | बदलाव यूज़र, समय और पुरानी-नई स्थिति के साथ दिखता है। | | |
+| 5 | स्विच वापस करें। | टैग हट जाता है। ऑडिट लॉग में दूसरी एंट्री है। | | |
+| 6 | ऑपरेशंस एक्ज़ीक्यूटिव से लॉगिन करके /admin/feature-flags खोलें। | "आपके पास इसकी अनुमति नहीं है" स्क्रीन। | | |
+
+---
+
+### UAT-M16-12 — Raise, export and close a request for new scope (P2)
+
+| | |
+|---|---|
+| Priority | P2 |
+| Role and app | Administrator (admin@atol.local), web portal |
+| Test data | Administration > Requests for new scope. Do not confuse with Approvals (administrator changes waiting for approval). |
+| Status | Ready |
+
+| # | Step | Expected result | Pass / Fail | Notes |
+|---|---|---|---|---|
+| 1 | Open Administration > Requests for new scope. | An empty list with a hint, or earlier requests, newest first. | | |
+| 2 | Tap "Raise a request for new scope". Give a title and a description of at least 10 characters. Tap Submit twice quickly. | "Request logged." One new row appears with your name and today's date, status Open. | | |
+| 3 | Try a title of 1 letter. | A message under the field says the minimum length. Nothing is saved. | | |
+| 4 | Tap Export. | An Excel file downloads with number, title, description, raised by, date and status. | | |
+| 5 | Tap Close on the row and give a note. | "Request closed." The status is Closed and the row stays in the list. | | |
+| 6 | Check Administration > Audit log. | Entries for raise, export and close. | | |
+
+**हिन्दी**
+
+| | |
+|---|---|
+| प्राथमिकता | P2 |
+| भूमिका और ऐप | एडमिनिस्ट्रेटर (admin@atol.local), वेब पोर्टल |
+| टेस्ट डेटा | एडमिन > नई ज़रूरत के अनुरोध। इसे मंज़ूरियों (मंज़ूरी का इंतज़ार करने वाले एडमिन बदलाव) से न मिलाएँ। |
+| स्थिति | तैयार |
+
+| # | स्टेप | अपेक्षित नतीजा | पास / फ़ेल | टिप्पणी |
+|---|---|---|---|---|
+| 1 | एडमिन > नई ज़रूरत के अनुरोध खोलें। | खाली सूची और संकेत, या पहले के अनुरोध, नए ऊपर। | | |
+| 2 | "नई ज़रूरत का अनुरोध करें" दबाएँ। शीर्षक और कम से कम 10 अक्षर का ब्यौरा दें। "जमा करें" दो बार जल्दी दबाएँ। | "अनुरोध दर्ज हो गया।" एक नई पंक्ति आपके नाम और आज की तारीख के साथ, स्थिति खुला। | | |
+| 3 | 1 अक्षर का शीर्षक डालें। | फ़ील्ड के नीचे कम से कम लंबाई का संदेश। कुछ सेव नहीं होता। | | |
+| 4 | एक्सपोर्ट दबाएँ। | Excel फ़ाइल उतरती है जिसमें क्रम, शीर्षक, ब्यौरा, किसने उठाया, तारीख और स्थिति है। | | |
+| 5 | पंक्ति पर "बंद करें" दबाकर नोट दें। | "अनुरोध बंद हो गया।" स्थिति बंद है और पंक्ति सूची में रहती है। | | |
+| 6 | एडमिन > ऑडिट लॉग देखें। | दर्ज करने, एक्सपोर्ट और बंद करने की एंट्री। | | |

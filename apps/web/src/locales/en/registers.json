@@ -110,7 +110,8 @@
       "gst_note": "Amounts exclude GST unless marked.",
       "summary": "Total {{total}} across {{branches}} branches; highest: {{top}}.",
       "col": {
-        "channel": "Channel"
+        "channel": "Channel",
+        "category": "Template category"
       },
       "channel": {
         "WHATSAPP": "WhatsApp",
@@ -123,7 +124,18 @@
         "billable": "Billable",
         "cost": "Cost",
         "gst": "GST",
-        "total": "Total with GST"
+        "total": "Total with GST",
+        "delivered": "Delivered"
+      },
+      "over_budget": "Message cost is over the monthly budget of {{budget}}.",
+      "over_line": "{{month}}: {{cost}} spent, {{over}} over",
+      "by_category": "Cost by template category",
+      "no_category": "Not categorised",
+      "category": {
+        "utility": "Utility",
+        "authentication": "Authentication",
+        "marketing": "Marketing",
+        "service": "Service"
       }
     }
   }

@@ -160,6 +160,20 @@ describe('RequirementMessagingAdapter', () => {
       ]);
     });
 
+    it('the delay is wall-clock minutes whatever the time of day (D-94)', async () => {
+      jest.useFakeTimers();
+      try {
+        // 18:29 IST on a Saturday (one minute before closing), and 11:00 IST on a Sunday (branch off day).
+        for (const at of ['2026-12-05T12:59:00Z', '2026-12-06T05:30:00Z']) {
+          jest.setSystemTime(new Date(at));
+          const enqueueMany = await run('NORMAL', 7);
+          expect(enqueueMany.mock.calls[1][0][0].delayMs).toBe(7 * 60_000);
+        }
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('urgent and critical: both at once (no delay)', async () => {
       for (const p of ['URGENT', 'CRITICAL']) {
         const copy = (await run(p)).mock.calls[1][0][0];

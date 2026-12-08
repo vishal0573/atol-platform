@@ -67,6 +67,8 @@
     "legacy_token_not_found": "This token is not recognised",
     "legacy_token_unusable": "This token cannot be used",
     "legacy_disabled": "The legacy integration is switched off",
+    "flag_not_licensed": "This feature belongs to a later phase that is not licensed yet, so it cannot be switched.",
+    "scope_request_closed": "This request for new scope is already closed.",
     "legacy_sync_not_retryable": "Only a failed sync can be retried",
     "network_error": "No connection to the server. Check your internet.",
     "timeout": "The server is taking too long. Try again.",

@@ -1,0 +1,48 @@
+{
+  "waresp": {
+    "sheet": { "summary": "Response summary", "conversations": "Conversations" },
+    "period": "Period",
+    "total": "All conversations",
+    "branch": "Branch",
+    "person": "Person",
+    "none": "Not assigned",
+    "col": {
+      "name": "Group",
+      "conversations": "Conversations",
+      "median": "Median first reply (min)",
+      "pct_within": "Replied within timer (%)",
+      "unanswered": "Unanswered",
+      "replied": "Replied",
+      "vendor": "Broker or owner",
+      "contact": "Contact",
+      "branch": "Branch",
+      "person": "Handled by",
+      "started": "Message received",
+      "due": "Reply due",
+      "replied_at": "Replied at",
+      "reply_min": "Reply time (min)",
+      "outcome": "Result"
+    },
+    "outcome": {
+      "WITHIN": "Replied in time",
+      "LATE": "Replied late",
+      "UNANSWERED": "Not answered",
+      "CLOSED": "Closed without reply"
+    }
+  },
+  "adoption": {
+    "sheet": { "phone_only": "Phone-only brokers" },
+    "col": {
+      "firm": "Firm",
+      "code": "Code",
+      "branch": "Branch",
+      "state": "App status",
+      "last_active": "App last used",
+      "phone_quotes": "Quotes by phone",
+      "last_quote": "Last phone quote",
+      "contact": "Contact person",
+      "phone": "Phone"
+    },
+    "state": { "NO_APP": "No app", "INACTIVE_30D": "App not used in 30 days" }
+  }
+}

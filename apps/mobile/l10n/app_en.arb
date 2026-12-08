@@ -170,6 +170,8 @@
   "err_legacy_token_not_found": "This token is not recognised",
   "err_legacy_token_unusable": "This token cannot be used",
   "err_legacy_disabled": "The legacy integration is switched off",
+  "err_flag_not_licensed": "This feature belongs to a later phase that is not licensed yet, so it cannot be switched.",
+  "err_scope_request_closed": "This request for new scope is already closed.",
   "err_legacy_sync_not_retryable": "Only a failed sync can be retried",
   "nav_profile": "Profile",
   "profile_title": "My profile",

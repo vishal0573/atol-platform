@@ -1,0 +1,55 @@
+{
+  "adoption": {
+    "nav": "Broker app adoption",
+    "title": "Broker app adoption",
+    "intro": "How many brokers use the ATOL app, by branch. Brokers who do not use the app are reached by phone; open the list and export it for field visits.",
+    "no_branch": "No branch",
+    "show_list": "Show the brokers",
+    "open_list": "Show the phone-only brokers: {{value}}",
+    "definition": "A broker has the app when the app is installed and signed in on a phone. Active in 30 days means it was used in the last 30 days. Phone-only means no app, or an app not used in 30 days. Only approved brokers and broker-cum-owners are counted.",
+    "kpi": {
+      "brokers": "Brokers",
+      "with_app": "With the app",
+      "with_app_hint": "Installed and signed in",
+      "active30": "Active in {{days}} days",
+      "active_hint": "Used the app recently",
+      "phone_only": "Phone-only",
+      "phone_hint": "{{none}} without the app, {{quiet}} not using it"
+    },
+    "table": { "branch": "By branch" },
+    "col": {
+      "branch": "Branch",
+      "brokers": "Brokers",
+      "with_app": "With the app",
+      "active30": "Active in 30 days",
+      "phone_only": "Phone-only",
+      "firm": "Broker",
+      "state": "App status",
+      "last_active": "App last used",
+      "phone_quotes": "Quotes by phone",
+      "last_quote": "Last phone quote",
+      "contact": "Contact person",
+      "phone": "Phone"
+    },
+    "state": {
+      "NO_APP": "No app",
+      "INACTIVE_30D": "App not used in 30 days"
+    },
+    "filter": {
+      "state": "App status",
+      "all_states": "All phone-only brokers",
+      "search": "Search by firm or code"
+    },
+    "list": {
+      "title": "Phone-only brokers",
+      "close": "Close list",
+      "all_branches": "Show all branches",
+      "empty": "No phone-only brokers for this selection",
+      "masked": "Phone numbers are partly hidden for your role."
+    },
+    "empty": {
+      "title": "No brokers to count",
+      "body": "There are no approved brokers in your area yet."
+    }
+  }
+}

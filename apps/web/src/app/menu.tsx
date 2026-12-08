@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import type { PermissionCode } from '@atol/shared';
 import { ACCESS_MENU_CHILDREN } from '@/features/access/menu';
 import { AUDIT_MENU_CHILDREN } from '@/features/audit/menu';
+import { FLAG_MENU_CHILDREN } from '@/features/flags/menu';
 import { LEGACY_MENU_CHILDREN } from '@/features/legacy/menu';
 import { TASKS_MENU_CHILDREN } from '@/features/tasks/menu';
 import { AI_MENU_CHILDREN } from '@/features/ai/menu';
@@ -35,6 +36,8 @@ import { ANALYSIS_MENU_CHILDREN } from '@/features/analysis/menu';
 import { DRILLDOWN_MENU_CHILDREN } from '@/features/drilldown/menu';
 import { SCHEDULE_MENU_CHILDREN } from '@/features/schedules/menu';
 import { SLA_MENU_CHILDREN } from '@/features/sla/menu';
+import { WA_RESPONSE_MENU_CHILDREN } from '@/features/waresp/menu';
+import { ADOPTION_MENU_CHILDREN } from '@/features/adoption/menu';
 
 export interface MenuEntry {
   key: string;
@@ -146,6 +149,8 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'reports.schedule',
       'feedback.view',
       'tasks.sla_report',
+      'wa.report',
+      'quotes.adoption',
     ],
     children: [
       ...REGISTER_MENU_CHILDREN,
@@ -155,6 +160,8 @@ export const MENU_ENTRIES: MenuEntry[] = [
       ...ANALYSIS_MENU_CHILDREN,
       ...SCHEDULE_MENU_CHILDREN,
       ...SLA_MENU_CHILDREN,
+      ...WA_RESPONSE_MENU_CHILDREN,
+      ...ADOPTION_MENU_CHILDREN,
       ...FINDER_MENU_CHILDREN,
       ...FEEDBACK_MENU_CHILDREN,
     ],
@@ -171,6 +178,7 @@ export const MENU_ENTRIES: MenuEntry[] = [
       'org.manage',
       'masters.manage',
       'config.manage',
+      'config.flags',
       'masters.view',
       'clients.view',
       'import.run',
@@ -183,6 +191,7 @@ export const MENU_ENTRIES: MenuEntry[] = [
       ...ACCESS_MENU_CHILDREN,
       ...MASTERS_MENU_CHILDREN,
       ...AUDIT_MENU_CHILDREN,
+      ...FLAG_MENU_CHILDREN,
       ...LEGACY_MENU_CHILDREN,
       ...AI_MENU_CHILDREN,
     ],

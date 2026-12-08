@@ -1360,6 +1360,31 @@ model Setting {
   @@map("settings")
 }
 
+enum ScopeRequestStatus {
+  OPEN
+  CLOSED
+}
+
+/// A request for new scope outside the signed agreement (US-M16-10). Not the approval-gated edit in `approval_requests`.
+/// Never deleted: it is closed with a note.
+model ScopeChangeRequest {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number        Int                @unique @default(autoincrement())
+  title         String             @db.VarChar(150)
+  description   String             @db.Text
+  status        ScopeRequestStatus @default(OPEN)
+  requesterId   String             @map("requester_id") @db.Uuid
+  requesterName String             @map("requester_name") @db.VarChar(100)
+  closedAt      DateTime?          @map("closed_at") @db.Timestamptz(3)
+  closedById    String?            @map("closed_by_id") @db.Uuid
+  closeNote     String?            @map("close_note") @db.VarChar(300)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("scope_change_requests")
+}
+
 /// Runtime feature flags
 model FeatureFlag {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

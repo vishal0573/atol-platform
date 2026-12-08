@@ -118,6 +118,8 @@
   "err_legacy_token_not_found": "यह टोकन पहचाना नहीं गया",
   "err_legacy_token_unusable": "यह टोकन इस्तेमाल नहीं हो सकता",
   "err_legacy_disabled": "लेगेसी इंटीग्रेशन बंद है",
+  "err_flag_not_licensed": "यह सुविधा बाद के चरण की है और अभी लाइसेंस में शामिल नहीं है, इसलिए इसे चालू या बंद नहीं किया जा सकता।",
+  "err_scope_request_closed": "नई ज़रूरत का यह अनुरोध पहले ही बंद हो चुका है।",
   "err_legacy_sync_not_retryable": "सिर्फ़ असफल सिंक दोबारा चलाया जा सकता है",
   "nav_profile": "प्रोफ़ाइल",
   "profile_title": "मेरी प्रोफ़ाइल",

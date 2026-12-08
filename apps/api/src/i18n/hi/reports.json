@@ -1,0 +1,48 @@
+{
+  "waresp": {
+    "sheet": { "summary": "जवाब का सार", "conversations": "बातचीत" },
+    "period": "अवधि",
+    "total": "सभी बातचीत",
+    "branch": "ब्रांच",
+    "person": "व्यक्ति",
+    "none": "किसी को नहीं सौंपा",
+    "col": {
+      "name": "समूह",
+      "conversations": "बातचीत",
+      "median": "पहले जवाब का औसत समय (मिनट)",
+      "pct_within": "समय पर जवाब (%)",
+      "unanswered": "बिना जवाब",
+      "replied": "जवाब दिया",
+      "vendor": "ब्रोकर या मालिक",
+      "contact": "संपर्क",
+      "branch": "ब्रांच",
+      "person": "किसने संभाला",
+      "started": "संदेश आया",
+      "due": "जवाब का समय",
+      "replied_at": "जवाब कब दिया",
+      "reply_min": "जवाब में लगा समय (मिनट)",
+      "outcome": "नतीजा"
+    },
+    "outcome": {
+      "WITHIN": "समय पर जवाब दिया",
+      "LATE": "देर से जवाब दिया",
+      "UNANSWERED": "जवाब नहीं दिया",
+      "CLOSED": "बिना जवाब बंद"
+    }
+  },
+  "adoption": {
+    "sheet": { "phone_only": "सिर्फ़ फ़ोन वाले ब्रोकर" },
+    "col": {
+      "firm": "फ़र्म",
+      "code": "कोड",
+      "branch": "ब्रांच",
+      "state": "ऐप की स्थिति",
+      "last_active": "ऐप आख़िरी बार चला",
+      "phone_quotes": "फ़ोन पर कोट",
+      "last_quote": "आख़िरी फ़ोन कोट",
+      "contact": "संपर्क व्यक्ति",
+      "phone": "फ़ोन"
+    },
+    "state": { "NO_APP": "ऐप नहीं है", "INACTIVE_30D": "30 दिन से ऐप नहीं चला" }
+  }
+}

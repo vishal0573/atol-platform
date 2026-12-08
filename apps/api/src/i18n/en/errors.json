@@ -70,6 +70,8 @@
   "LEGACY_TOKEN_NOT_FOUND": "This token is not recognised",
   "LEGACY_TOKEN_UNUSABLE": "This token cannot be used",
   "LEGACY_DISABLED": "The legacy integration is switched off",
+  "FLAG_NOT_LICENSED": "This feature belongs to a later phase that is not licensed yet, so it cannot be switched",
+  "SCOPE_REQUEST_CLOSED": "This scope request is already closed",
   "LEGACY_SYNC_NOT_RETRYABLE": "Only a failed sync can be retried",
   "CONFIRMATION_REQUIRED": "Please confirm to continue",
   "DEPENDENCIES_EXIST": "This record is still in use ({count} linked {entity}). Move or deactivate them first",

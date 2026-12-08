@@ -194,19 +194,23 @@ export class CostService {
         ? Prisma.sql`AND m.branch_id = ANY(${branchIds}::uuid[])`
         : Prisma.empty;
     const rows = await this.prisma.$queryRaw<
-      (Omit<CostSqlRow, 'category' | 'template_code'> & { month: string })[]
+      (Omit<CostSqlRow, 'template_code'> & { month: string; delivered: bigint })[]
     >`
       SELECT to_char(m.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM') AS month, m.branch_id, m.channel::text AS channel,
+             m.cost_category AS category,
              COUNT(*)::bigint AS messages, COUNT(*) FILTER (WHERE m.billable)::bigint AS billable,
+             COUNT(*) FILTER (WHERE m.status::text IN ('DELIVERED', 'READ'))::bigint AS delivered,
              COALESCE(SUM(m.cost_paise), 0)::bigint AS cost_paise
       FROM messages m
       WHERE m.created_at >= ${a.from} AND m.created_at < ${b.to} AND m.status NOT IN ('SUPPRESSED')
         ${branchFilter}
-      GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`;
+      GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4`;
     const data = rows.map((r) => ({
       month: r.month,
       branchId: r.branch_id,
       channel: r.channel,
+      category: r.category,
+      delivered: Number(r.delivered),
       messages: Number(r.messages),
       billable: Number(r.billable),
       costPaise: Number(r.cost_paise ?? 0),
@@ -223,18 +227,38 @@ export class CostService {
       ).map((x) => [x.id, x.name]),
     );
     const months = [...new Set(data.map((r) => r.month))].sort();
+    const budgetPaise = await this.settings.get('wa.monthlyBudgetPaise');
+    const byMonth = months.map((month) => {
+      const rowsOf = data.filter((r) => r.month === month);
+      return {
+        month,
+        ...totalsOf(rowsOf, gstPercent),
+        delivered: rowsOf.reduce((x, r) => x + r.delivered, 0),
+      };
+    });
     return {
       from: a.label,
       to: b.label,
       gstPercent,
-      totals: totalsOf(data, gstPercent),
-      byMonth: months.map((month) => ({
-        month,
-        ...totalsOf(
-          data.filter((r) => r.month === month),
-          gstPercent,
-        ),
-      })),
+      totals: {
+        ...totalsOf(data, gstPercent),
+        delivered: data.reduce((x, r) => x + r.delivered, 0),
+      },
+      byMonth,
+      // US-M13-13 criterion 2: months whose cost is over the monthly budget (visible cost; 0 budget = none set)
+      budget: {
+        budgetPaise,
+        overBudget:
+          budgetPaise > 0
+            ? byMonth
+                .filter((m) => m.costPaise > budgetPaise)
+                .map((m) => ({
+                  month: m.month,
+                  costPaise: m.costPaise,
+                  overPaise: m.costPaise - budgetPaise,
+                }))
+            : [],
+      },
       rows: data.map((r) => ({
         ...r,
         branchName: r.branchId ? (names.get(r.branchId) ?? null) : null,

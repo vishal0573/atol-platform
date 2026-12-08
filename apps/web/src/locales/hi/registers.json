@@ -110,7 +110,8 @@
       "gst_note": "राशि GST के बिना है, जब तक लिखा न हो।",
       "summary": "{{branches}} ब्रांच में कुल {{total}}; सबसे ज़्यादा: {{top}}।",
       "col": {
-        "channel": "चैनल"
+        "channel": "चैनल",
+        "category": "टेम्पलेट श्रेणी"
       },
       "channel": {
         "WHATSAPP": "व्हाट्सऐप",
@@ -123,7 +124,18 @@
         "billable": "बिल वाले",
         "cost": "खर्च",
         "gst": "GST",
-        "total": "GST सहित कुल"
+        "total": "GST सहित कुल",
+        "delivered": "पहुँचे"
+      },
+      "over_budget": "मैसेज का खर्च महीने के बजट {{budget}} से ऊपर है।",
+      "over_line": "{{month}}: {{cost}} खर्च, {{over}} ज़्यादा",
+      "by_category": "टेम्पलेट श्रेणी के हिसाब से खर्च",
+      "no_category": "श्रेणी नहीं",
+      "category": {
+        "utility": "उपयोगिता",
+        "authentication": "प्रमाणीकरण",
+        "marketing": "मार्केटिंग",
+        "service": "सर्विस"
       }
     }
   }

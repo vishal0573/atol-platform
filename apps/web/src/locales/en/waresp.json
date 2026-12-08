@@ -1,0 +1,66 @@
+{
+  "waresp": {
+    "nav": "WhatsApp response",
+    "title": "WhatsApp response report",
+    "intro": "How quickly messages from brokers and owners get a first reply in the shared inbox, by person and by branch. Select a number to see the conversations behind it.",
+    "min": "{{n}} min",
+    "hours_min": "{{h}} h {{m}} min",
+    "not_assigned": "Not assigned",
+    "no_branch": "No branch",
+    "show_list": "Show conversations",
+    "open_list": "Show the conversations for {{value}}",
+    "timer_note": "A reply is on time when it is sent before the reply time set for the conversation. The percentage counts conversations that were replied to, plus those still waiting after their reply time. Reactions and form answers do not start the timer.",
+    "filter": {
+      "period": "Period",
+      "branch": "Branch",
+      "all_branches": "All branches"
+    },
+    "kpi": {
+      "conversations": "Conversations",
+      "median": "Median first reply",
+      "median_hint": "Over {{n}} replied conversations",
+      "within": "Replied within timer",
+      "within_hint": "Of those due",
+      "unanswered": "Unanswered",
+      "unanswered_hint": "Waiting for a reply now"
+    },
+    "table": {
+      "person": "By person",
+      "branch": "By branch"
+    },
+    "col": {
+      "person": "Person",
+      "branch": "Branch",
+      "conversations": "Conversations",
+      "median": "Median first reply",
+      "pct_within": "Within timer",
+      "unanswered": "Unanswered",
+      "vendor": "Broker or owner",
+      "started": "Message received",
+      "reply_time": "Reply time",
+      "outcome": "Result"
+    },
+    "metric": {
+      "all": "All conversations",
+      "within": "Replied within timer",
+      "late": "Replied late",
+      "replied": "Replied",
+      "unanswered": "Unanswered"
+    },
+    "outcome": {
+      "WITHIN": "Replied in time",
+      "LATE": "Replied late",
+      "UNANSWERED": "Not answered",
+      "CLOSED": "Closed without reply"
+    },
+    "drill": {
+      "title": "Conversations",
+      "close": "Close list",
+      "empty": "No conversations for this selection"
+    },
+    "empty": {
+      "title": "No conversations in this period",
+      "body": "No message that needed a reply arrived in these days. Try a longer period."
+    }
+  }
+}

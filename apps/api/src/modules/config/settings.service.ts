@@ -6,6 +6,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
+import { FLAG_CACHE_TTL_SEC, FLAG_SETTING_KEYS } from './feature-flags.catalogue';
 import { SETTING_DEFS, SettingDef, SettingKey, SettingValues } from './settings.registry';
 
 /** Cache TTL: a change is visible everywhere within one minute even if an invalidation is lost (ATOL-220). */
@@ -19,6 +20,13 @@ export interface SettingTarget {
   scope: 'GLOBAL' | 'BRANCH';
   scopeId?: string;
 }
+
+/**
+ * A feature-flag setting is cached for only a few seconds: the write deletes the entry, and the short TTL bounds the
+ * damage of a lost delete or of a reader that refills the cache with the old value just after it (US-M16-10: 5 s).
+ */
+export const cacheTtlSec = (key: string): number =>
+  FLAG_SETTING_KEYS.has(key) ? FLAG_CACHE_TTL_SEC : SETTINGS_CACHE_TTL_SEC;
 
 const cacheKey = (key: string, scope: string, scopeId?: string | null) =>
   `settings:v1:${key}:${scope}:${scopeId ?? '-'}`;
@@ -82,7 +90,7 @@ export class SettingsService {
     });
     const value = row ? row.value : undefined;
     await this.redis.cache
-      .set(ck, JSON.stringify({ v: value }), 'EX', SETTINGS_CACHE_TTL_SEC)
+      .set(ck, JSON.stringify({ v: value }), 'EX', cacheTtlSec(key))
       .catch(() => null);
     return value;
   }

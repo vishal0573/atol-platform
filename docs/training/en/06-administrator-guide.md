@@ -120,6 +120,22 @@ The ladder says who is told, when and how, when a task is not acknowledged.
 
 Important: a change applies to **new tasks only**. A task that has started keeps the ladder it started with. For one urgent live task, use manual escalation. Every save makes a new version in the audit log. If someone else saved first, you see "Someone else changed the ladder." Tap **Reload** and edit again. Until you first save, the built-in standard ladder is used.
 
+### 4.6b Feature flags and requests for new scope
+
+**Feature flags.** Some features can be switched on or off without a new release.
+
+1. **Administration**, then **Feature flags**. Each row is one feature with its phase and an On/Off switch.
+2. Move the switch. You see a message such as "Own fleet first switched off." The change applies within a few seconds and is written to the audit log with the old and new position.
+3. A feature that belongs to a later phase (Phase 2 or 3) and is not licensed yet is shown greyed with its phase label. Its switch cannot be moved, and the system refuses the change even if someone tries another way.
+4. Only the System Administrator sees this screen.
+
+**Requests for new scope.** Use this when ATOL needs something that is outside the signed agreement. It is not the same as an administrator change that waits for approval under **Approvals**.
+
+1. **Administration**, then **Requests for new scope**.
+2. Tap **Raise a request for new scope**. Write a short title and what is needed and why (at least 10 characters). Tap **Submit** once. Your name and the date are stored with it.
+3. Tap **Export** to get an Excel file for the project team. It follows the search and status you have chosen.
+4. When the matter is settled, tap **Close** on the row and add a note. Requests are never deleted; a closed one stays in the list.
+
 ### 4.7 Templates, message log and cost
 
 1. **Broker network**, then **Communication**, then **Templates**: WhatsApp and SMS wording. Only approved templates go to people outside the 24-hour window.

@@ -125,6 +125,9 @@ const SCREEN_KEYS: [prefix: string, key: (typeof HELP_VIDEO_KEYS)[number]][] = [
   ['/change-password', 'V-P-01'],
   // Settings (escalation ladder tab and the rest) sit with the administrator video.
   ['/admin/settings', 'V-W-03'],
+  // Feature flags and requests for new scope are administrator screens too.
+  ['/admin/feature-flags', 'V-W-03'],
+  ['/admin/scope-requests', 'V-W-03'],
   ['/brokers', 'V-T-02'],
   ['/whatsapp', 'V-T-02'],
   ['/email', 'V-T-02'],
@@ -133,6 +136,9 @@ const SCREEN_KEYS: [prefix: string, key: (typeof HELP_VIDEO_KEYS)[number]][] = [
   ['/dashboards', 'V-M-03'],
   // The SLA breach report is the manager's escalation view.
   ['/reports/sla', 'V-M-01'],
+  // WhatsApp response and broker app adoption reports are management reports.
+  ['/reports/whatsapp-response', 'V-M-03'],
+  ['/reports/app-adoption', 'V-M-03'],
   ['/reports', 'V-M-03'],
   ['/briefing', 'V-M-02'],
   ['/admin', 'V-W-03'],

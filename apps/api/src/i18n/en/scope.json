@@ -1,0 +1,16 @@
+{
+  "export": {
+    "sheet": "Scope requests",
+    "col": {
+      "number": "No.",
+      "title": "Title",
+      "description": "Description",
+      "requester": "Raised by",
+      "raised_at": "Date raised",
+      "status": "Status",
+      "closed_at": "Closed on",
+      "close_note": "Closing note"
+    },
+    "status": { "OPEN": "Open", "CLOSED": "Closed" }
+  }
+}

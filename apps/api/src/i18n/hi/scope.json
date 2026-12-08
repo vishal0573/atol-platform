@@ -1,0 +1,16 @@
+{
+  "export": {
+    "sheet": "नई ज़रूरत के अनुरोध",
+    "col": {
+      "number": "क्रम",
+      "title": "शीर्षक",
+      "description": "ब्यौरा",
+      "requester": "किसने उठाया",
+      "raised_at": "तारीख",
+      "status": "स्थिति",
+      "closed_at": "बंद होने की तारीख",
+      "close_note": "बंद करने का नोट"
+    },
+    "status": { "OPEN": "खुला", "CLOSED": "बंद" }
+  }
+}
