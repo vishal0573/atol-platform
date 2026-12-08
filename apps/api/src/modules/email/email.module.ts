@@ -7,6 +7,7 @@ import { OrgModule } from '../org/org.module';
 import { RequirementsModule } from '../requirements/requirements.module';
 import { TasksModule } from '../tasks/tasks.module';
 import { EmailAccess } from './email-access.service';
+import { EmailAckService } from './email-ack.service';
 import { EmailAccountsService } from './email-accounts.service';
 import { EmailFileStore } from './email-file.store';
 import { EmailIngestService } from './email-ingest.service';
@@ -44,6 +45,7 @@ import { SecretBox } from './secret-box';
     MailProviders,
     EmailFileStore,
     EmailAccess,
+    EmailAckService,
     EmailIngestService,
     EmailSlaService,
     EmailTriageService,

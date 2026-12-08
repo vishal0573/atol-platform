@@ -130,6 +130,26 @@ describe('communication cost', () => {
     expect(within(screen.getByTestId('cost-months')).getByText('Nov 2026')).toBeInTheDocument();
   });
 
+  it('says the budget is company-wide when the figures cover only some branches (D-99)', async () => {
+    get.mockResolvedValue({
+      data: { ...report, budget: { budgetPaise: 5_000_000, wholeCompany: false, overBudget: [] } },
+    });
+    mount('/communication/cost?from=2026-11&to=2026-12');
+    expect(await screen.findByTestId('cost-budget-company-only')).toHaveTextContent(
+      'for the whole company',
+    );
+    expect(screen.queryByTestId('cost-over-budget')).toBeNull();
+  });
+
+  it('no company-wide note when the view is the whole company', async () => {
+    get.mockResolvedValue({
+      data: { ...report, budget: { budgetPaise: 5_000_000, wholeCompany: true, overBudget: [] } },
+    });
+    mount('/communication/cost?from=2026-11&to=2026-12');
+    await screen.findByTestId('cost-chart');
+    expect(screen.queryByTestId('cost-budget-company-only')).toBeNull();
+  });
+
   it('shows an empty state when nothing was sent', async () => {
     get.mockResolvedValue({ data: { ...report, rows: [], byMonth: [] } });
     mount('/communication/cost');

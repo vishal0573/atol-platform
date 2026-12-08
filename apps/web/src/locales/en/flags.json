@@ -57,6 +57,10 @@
         "name": "Email channel",
         "hint": "Mailbox sync and sending; off keeps history readable"
       },
+      "emailAutoAck": {
+        "name": "Automatic acknowledgement",
+        "hint": "A first email from a new sender gets one fixed acknowledgement; each mailbox also has its own setting"
+      },
       "whatsappRateReading": {
         "name": "WhatsApp rate reading",
         "hint": "A rate in a partner reply becomes a draft quote that a person confirms"
@@ -89,7 +93,9 @@
         "name": "Rate trend alerts",
         "hint": "Alerts when a route average moves sharply"
       }
-    }
+    },
+    "marketing_note": "Marketing levels are not a feature switch here. Switch each marketing level on or off on the organisation levels screen; that change needs approval.",
+    "marketing_link": "Open organisation levels"
   },
   "scope": {
     "nav": "Requests for new scope",

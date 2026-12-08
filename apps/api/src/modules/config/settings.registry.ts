@@ -331,7 +331,7 @@ const DEFS: SettingDef[] = [
     key: 'wa.firstResponseMin',
     group: 'comms',
     description:
-      'Minutes to the first reply to an inbound WhatsApp message: for vendors with an open placement, and otherwise',
+      'Minutes to the first reply to an inbound WhatsApp message: for vendors with an open placement (clock minutes), and otherwise (branch working minutes)',
     schema: z.object({ placement: int(1, 1440), other: int(1, 2880) }).strict(),
     default: { placement: 15, other: 60 },
     scopes: ['GLOBAL'],

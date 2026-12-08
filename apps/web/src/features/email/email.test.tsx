@@ -25,6 +25,7 @@ vi.mock('@/api/axios', () => ({
 }));
 vi.mock('@/features/enquiries/live', () => ({ useLiveEvents: () => ({ connected: true }) }));
 
+import AccountsPage from './AccountsPage';
 import type { EmailAccount, EmailMessage, ThreadDetail, ThreadRow } from './api';
 import { SlaBadge } from './bits';
 import EmailInboxPage, { MailboxBanner } from './EmailInboxPage';
@@ -445,5 +446,25 @@ describe('thread history', () => {
     await userEvent.click(await screen.findByText('History'));
     expect(await screen.findByText(/by Asha Rao/)).toBeInTheDocument();
     expect(screen.queryAllByText(/by /)).toHaveLength(1);
+  });
+});
+
+describe('automatic acknowledgement toggle', () => {
+  it('is disabled with a hint while the company-wide switch is off', async () => {
+    asUser(['email.inbox', 'email.connect']);
+    get.mockResolvedValue({ data: [{ ...account(), autoAckGlobal: false }] });
+    renderIn(<AccountsPage />);
+    expect(await screen.findAllByText(/switched off for the whole company/i)).not.toHaveLength(0);
+    for (const sw of screen.getAllByRole('switch', { name: 'Automatic acknowledgement' }))
+      expect(sw).toBeDisabled();
+  });
+
+  it('is usable while the company-wide switch is on', async () => {
+    asUser(['email.inbox', 'email.connect']);
+    get.mockResolvedValue({ data: [{ ...account(), autoAckGlobal: true }] });
+    renderIn(<AccountsPage />);
+    const sw = (await screen.findAllByRole('switch', { name: 'Automatic acknowledgement' }))[0];
+    expect(sw).toBeEnabled();
+    expect(screen.queryByText(/switched off for the whole company/i)).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { PageContainer } from '@ant-design/pro-components';
-import { Switch, Tag, Typography } from 'antd';
+import { Alert, Switch, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { PhaseTag } from './FlagLock';
@@ -69,6 +70,13 @@ export default function FeatureFlagsPage() {
 
   return (
     <PageContainer title={t('flags.title')} content={t('flags.intro')}>
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginBottom: 16 }}
+        message={t('flags.marketing_note')}
+        action={<Link to="/admin/levels">{t('flags.marketing_link')}</Link>}
+      />
       <AdminTable
         query={query}
         columns={columns}

@@ -255,13 +255,20 @@ export default function AccountsPage() {
       title: t('email.accounts.auto_ack'),
       priority: 3,
       render: (a) => (
-        <Switch
-          checked={a.autoAck}
-          loading={busy === a.id}
-          disabled={!a.isActive}
-          aria-label={t('email.accounts.auto_ack')}
-          onChange={(v) => void patch(a, { autoAck: v })}
-        />
+        <Space direction="vertical" size={2}>
+          <Switch
+            checked={a.autoAck}
+            loading={busy === a.id}
+            disabled={!a.isActive || a.autoAckGlobal === false}
+            aria-label={t('email.accounts.auto_ack')}
+            onChange={(v) => void patch(a, { autoAck: v })}
+          />
+          {a.autoAckGlobal === false && (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {t('email.accounts.auto_ack_global_off')}
+            </Typography.Text>
+          )}
+        </Space>
       ),
     },
     {

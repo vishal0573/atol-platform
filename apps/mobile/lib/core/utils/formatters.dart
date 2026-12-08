@@ -51,7 +51,9 @@ abstract final class AtolDates {
   static DateTime toIst(DateTime t) =>
       t.toUtc().add(const Duration(hours: 5, minutes: 30));
 
-  static String date(DateTime t) => _date.format(toIst(t));
+  /// The hyphens are non-breaking (U+2011), so a date is never split over two
+  /// lines ("03-" / "Dec-2026") when text wraps at large font sizes.
+  static String date(DateTime t) => _date.format(toIst(t)).replaceAll('-', '‑');
 
   /// 12-hour time (design 04 s2.3): English `10:45 am`; Hindi `सुबह 10:45` with the
   /// day period 4:00-11:59 सुबह, 12:00-15:59 दोपहर, 16:00-19:59 शाम, 20:00-3:59 रात.

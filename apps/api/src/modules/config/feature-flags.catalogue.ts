@@ -51,6 +51,7 @@ export const FEATURE_FLAGS: readonly FeatureFlagDef[] = [
     story: 'M04',
   },
   { id: 'emailChannel', settingKey: 'channel.email.enabled', phase: 1, story: 'M18' },
+  { id: 'emailAutoAck', settingKey: 'email.autoAck.enabled', phase: 1, story: 'US-M18-12' },
   {
     id: 'whatsappRateReading',
     settingKey: 'wa.rateReading',

@@ -50,7 +50,7 @@ void main() {
       expect(find.text('Mumbai Branch'), findsOneWidget);
       expect(find.text('Anil Mehta'), findsOneWidget);
       expect(
-        find.textContaining('covers for you until 10-Dec-2026'),
+        find.textContaining('covers for you until 10‑Dec‑2026'),
         findsOneWidget,
       );
       expect(find.text('My devices'), findsOneWidget);

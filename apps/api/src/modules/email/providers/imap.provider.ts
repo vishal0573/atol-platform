@@ -112,6 +112,7 @@ export class ImapSmtpProvider implements MailProvider {
         subject: mail.subject,
         text: mail.text,
         html: mail.html,
+        headers: mail.headers,
         inReplyTo: mail.inReplyTo ? `<${mail.inReplyTo}>` : undefined,
         references: mail.references.map((r) => `<${r}>`),
         attachments: mail.attachments.map((a) => ({

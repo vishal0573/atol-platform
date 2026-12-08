@@ -14,7 +14,7 @@ import type { AuthUser } from '../../common/auth-user';
 import { ChangePasswordDto, PasswordForgotDto, PasswordResetDto } from './dto/auth.dto';
 import { OtpRequestResult, OtpService } from './otp.service';
 import { PasswordService } from './password.service';
-import { SmsSender } from './sms-sender';
+import { dispatchOtp, SmsSender } from './sms-sender';
 
 /**
  * Roles that need a second factor (doc 06 s2: MD, Directors, CFO, administrators). There is no role flag in the schema
@@ -133,7 +133,7 @@ export class PasswordResetService {
       }),
     ]);
     if (target) {
-      await this.sms.sendOtp(target.mobile, code, 'PASSWORD_RESET');
+      dispatchOtp(this.sms, target.mobile, code, 'PASSWORD_RESET');
       await this.audit.record({
         action: 'UPDATE',
         entity: 'User',

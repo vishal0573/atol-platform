@@ -5,7 +5,9 @@
       "sla": "ईमेल जवाब का समय",
       "accounts": "मेलबॉक्स"
     },
-    "inbox": { "title": "ईमेल इनबॉक्स" },
+    "inbox": {
+      "title": "ईमेल इनबॉक्स"
+    },
     "unassigned": "किसी को नहीं दिया",
     "category": {
       "enquiry": "इन्क्वायरी",
@@ -233,7 +235,8 @@
       "status_connected": "जुड़ा है",
       "status_disconnected": "अलग है",
       "status_reconnect_needed": "दोबारा जोड़ना है",
-      "status_error": "समस्या"
+      "status_error": "समस्या",
+      "auto_ack_global_off": "अपने-आप पावती फ़ीचर फ़्लैग में पूरी कंपनी के लिए बंद है, इसलिए इस सेटिंग का कोई असर नहीं है।"
     }
   }
 }

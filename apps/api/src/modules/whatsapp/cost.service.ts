@@ -138,6 +138,7 @@ export class CostService {
     }));
     const gstPercent = await this.settings.get('wa.gstPercent');
     const budgetPaise = await this.settings.get('wa.monthlyBudgetPaise');
+    const wholeCompany = !branchIds && !q.branchId;
     const totals = totalsOf(data, gstPercent);
     const byBranch = new Map<string | null, { messages: number; costPaise: number }>();
     for (const r of data) {
@@ -158,11 +159,15 @@ export class CostService {
       month: label,
       gstPercent,
       totals,
+      // D-99: the budget is one figure for the whole company, so it is compared only with the whole company's cost
       budget: {
         budgetPaise,
+        wholeCompany,
         usedPercent:
-          budgetPaise > 0 ? Math.round((totals.costPaise / budgetPaise) * 1000) / 10 : null,
-        levelsCrossed: crossedBudgetLevels(totals.costPaise, budgetPaise),
+          wholeCompany && budgetPaise > 0
+            ? Math.round((totals.costPaise / budgetPaise) * 1000) / 10
+            : null,
+        levelsCrossed: wholeCompany ? crossedBudgetLevels(totals.costPaise, budgetPaise) : [],
       },
       byBranchChannel: byBranchChannelOf(data),
       byBranch: [...byBranch.entries()].map(([branchId, v]) => ({
@@ -246,10 +251,12 @@ export class CostService {
       },
       byMonth,
       // US-M13-13 criterion 2: months whose cost is over the monthly budget (visible cost; 0 budget = none set)
+      // (D-99: only when the view is the whole company; a branch's cost is not compared with the company budget)
       budget: {
         budgetPaise,
+        wholeCompany: !branchIds && !q.branchId,
         overBudget:
-          budgetPaise > 0
+          !branchIds && !q.branchId && budgetPaise > 0
             ? byMonth
                 .filter((m) => m.costPaise > budgetPaise)
                 .map((m) => ({

@@ -26,7 +26,7 @@
       "completed": "Completed",
       "failed": "Failed",
       "cancelled": "Cancelled",
-      "overdue": "Overdue (overlay flag)"
+      "overdue": "Overdue"
     },
     "allocation_line": {
       "pending": "Pending",
@@ -43,8 +43,8 @@
       "selected": "Selected",
       "not_selected": "Not selected",
       "expired": "Expired",
-      "late": "Late quote (flag)",
-      "revised": "Revised (revision badge, not a status)",
+      "late": "Late quote",
+      "revised": "Revised",
       "not_sent_phone": "Not sent (taken on phone)"
     },
     "vendor_contact": {
@@ -88,8 +88,8 @@
     },
     "task_timer_chip": {
       "on_track": "On track",
-      "due_soon": "Due soon (under 25 percent left)",
-      "overdue": "Overdue (overdue flag)"
+      "due_soon": "Due soon",
+      "overdue": "Overdue"
     },
     "task_flag": {
       "needs_reassignment": "Needs reassignment"
@@ -122,8 +122,8 @@
       "read": "Read",
       "failed": "Failed",
       "suppressed": "Suppressed (quiet hours or opt-out)",
-      "sms_fallback": "Sent by SMS fallback (channel note)",
-      "not_reached": "Not reached (channel note)"
+      "sms_fallback": "Sent by SMS fallback",
+      "not_reached": "Not reached"
     },
     "blacklist_entry": {
       "requested": "Requested",
@@ -162,7 +162,7 @@
       "committed": "Committed",
       "failed": "Failed",
       "rejected": "Rejected",
-      "partial": "Partial (sync)"
+      "partial": "Partial"
     },
     "quote_link_token": {
       "issued": "Issued",

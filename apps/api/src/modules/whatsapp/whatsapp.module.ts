@@ -14,6 +14,7 @@ import {
 } from './comms.controller';
 import { CostService } from './cost.service';
 import { FlowsService } from './flows.service';
+import { OrgModule } from '../org/org.module';
 import { InboundHandler } from './inbound.handler';
 import {
   InboxController,
@@ -42,6 +43,7 @@ import { WEBHOOKS_QUEUE } from './whatsapp.constants';
     QueueModule,
     BullModule.registerQueue({ name: WEBHOOKS_QUEUE }),
     MessagingModule,
+    OrgModule,
     WhatsAppCoreModule,
     QuotesModule,
     QuoteNotifierModule,

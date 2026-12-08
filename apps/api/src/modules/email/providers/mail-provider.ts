@@ -50,6 +50,8 @@ export interface OutgoingMail {
   inReplyTo?: string;
   references: string[];
   attachments: { fileName: string; mime: string; content: Buffer }[];
+  /** Extra headers (the automatic acknowledgement sets `Auto-Submitted`); providers that cannot set them ignore this. */
+  headers?: Record<string, string>;
 }
 
 export interface SentInfo {

@@ -9,7 +9,7 @@ import { AccessService } from './access.service';
 import { AuthResult, AuthService, ClientContext } from './auth.service';
 import { OtpRequestDto, OtpVerifyDto } from './dto/auth.dto';
 import { normalizeMobile } from './domain/identifier';
-import { SmsSender } from './sms-sender';
+import { dispatchOtp, SmsSender } from './sms-sender';
 
 export interface OtpRequestResult {
   challengeId: string;
@@ -90,7 +90,7 @@ export class OtpService {
         },
       }),
     ]);
-    if (user) await this.sms.sendOtp(mobile, code);
+    if (user) dispatchOtp(this.sms, mobile, code);
 
     return {
       challengeId,

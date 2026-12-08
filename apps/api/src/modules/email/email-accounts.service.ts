@@ -8,6 +8,7 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
 import type { Env } from '../../config/env.schema';
+import { SettingsService } from '../config/settings.service';
 import { fieldError } from '../requirements/guards';
 import { ConnectAccountDto, DisconnectAccountDto, UpdateAccountDto } from './dto/email.dto';
 import { EmailAccess } from './email-access.service';
@@ -55,6 +56,7 @@ export class EmailAccountsService {
     private readonly config: ConfigService<Env, true>,
     private readonly audit: AuditService,
     private readonly sync: EmailSyncService,
+    private readonly settings: SettingsService,
   ) {}
 
   private assertDomain(address: string): void {
@@ -79,7 +81,13 @@ export class EmailAccountsService {
       },
     });
     const admin = user.permissions.has('email.connect');
-    return rows.map((r) => (admin ? r : { ...r, accessGrants: [], lastSyncError: null }));
+    // the per-mailbox acknowledgement toggle only has an effect while the global switch is on
+    const autoAckGlobal = await this.settings.get('email.autoAck.enabled');
+    return rows.map((r) =>
+      admin
+        ? { ...r, autoAckGlobal }
+        : { ...r, accessGrants: [], lastSyncError: null, autoAckGlobal },
+    );
   }
 
   /** Step 1: consent URL for Zoho (state kept 10 minutes), or direct creation for the IMAP/SMTP fallback. */

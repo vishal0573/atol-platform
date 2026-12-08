@@ -145,7 +145,7 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.block,
   ),
   'placement.overdue': StatusToken(
-    en: 'Overdue (overlay flag)',
+    en: 'Overdue',
     hi: 'देर हो गई',
     color: StatusColor.red,
     icon: Icons.warning,
@@ -223,13 +223,13 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.timer_off,
   ),
   'quote.late': StatusToken(
-    en: 'Late quote (flag)',
+    en: 'Late quote',
     hi: 'देर से आया',
     color: StatusColor.amber,
     icon: Icons.schedule,
   ),
   'quote.revised': StatusToken(
-    en: 'Revised (revision badge, not a status)',
+    en: 'Revised',
     hi: 'बदला गया',
     color: StatusColor.indigo,
     icon: Icons.edit,
@@ -409,13 +409,13 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.schedule,
   ),
   'task_timer_chip.due_soon': StatusToken(
-    en: 'Due soon (under 25 percent left)',
+    en: 'Due soon',
     hi: 'जल्दी करें',
     color: StatusColor.amber,
     icon: Icons.alarm,
   ),
   'task_timer_chip.overdue': StatusToken(
-    en: 'Overdue (overdue flag)',
+    en: 'Overdue',
     hi: 'देर हो गई',
     color: StatusColor.red,
     icon: Icons.warning,
@@ -553,13 +553,13 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.notifications_off,
   ),
   'message_delivery.sms_fallback': StatusToken(
-    en: 'Sent by SMS fallback (channel note)',
+    en: 'Sent by SMS fallback',
     hi: 'SMS से भेजा',
     color: StatusColor.amber,
     icon: Icons.sms,
   ),
   'message_delivery.not_reached': StatusToken(
-    en: 'Not reached (channel note)',
+    en: 'Not reached',
     hi: 'पहुँचा नहीं',
     color: StatusColor.red,
     icon: Icons.phone_disabled,
@@ -733,7 +733,7 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.block,
   ),
   'import_sync_job.partial': StatusToken(
-    en: 'Partial (sync)',
+    en: 'Partial',
     hi: 'आंशिक',
     color: StatusColor.amber,
     icon: Icons.pie_chart,

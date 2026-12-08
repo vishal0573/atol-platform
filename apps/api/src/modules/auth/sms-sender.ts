@@ -18,3 +18,26 @@ export class StubSmsSender extends SmsSender {
     this.logger.debug(`OTP SMS stub: would send a ${purpose} OTP to ***${mobile.slice(-4)}`);
   }
 }
+
+const dispatchLogger = new Logger('OtpDispatch');
+
+/**
+ * Hands an OTP to the channel without making the caller wait for it (D-102). The request answers in the same time
+ * whether or not the identifier matched an account, so a slow provider cannot be used to tell which accounts exist.
+ * A failed send is logged (number masked, code never logged); the user asks again, within the hourly limit. The code
+ * is never written to a queue or any other store.
+ */
+export function dispatchOtp(
+  sms: SmsSender,
+  mobile: string,
+  code: string,
+  purpose: 'LOGIN' | 'PASSWORD_RESET' = 'LOGIN',
+): void {
+  void Promise.resolve()
+    .then(() => sms.sendOtp(mobile, code, purpose))
+    .catch((e: unknown) => {
+      dispatchLogger.warn(
+        `${purpose} OTP could not be sent to ***${mobile.slice(-4)}: ${e instanceof Error ? e.name : 'error'}`,
+      );
+    });
+}

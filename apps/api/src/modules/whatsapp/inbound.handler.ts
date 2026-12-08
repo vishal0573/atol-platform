@@ -5,9 +5,11 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SettingsService } from '../config/settings.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { WorkingCalendarService } from '../org/working-calendar.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { WhatsAppConfig } from './core/whatsapp.config';
 import { detectConsentKeyword, isDeclineReply } from './domain/keywords';
+import { firstResponseDueAt } from './domain/first-response';
 import { parseBareRate } from './domain/rate-reply';
 import { emitRecipientUpdated } from './recipient-events';
 import { waE164 } from './domain/webhook-payload';
@@ -87,6 +89,7 @@ export class InboundHandler {
     private readonly settings: SettingsService,
     private readonly notifications: NotificationsService,
     private readonly cfg: WhatsAppConfig,
+    private readonly calendars: WorkingCalendarService,
     @Optional() @Inject(QUOTE_CHANNEL_SUBMITTER) private readonly quotes?: QuoteChannelSubmitter,
   ) {}
 
@@ -134,8 +137,21 @@ export class InboundHandler {
         const minutes = await this.settings
           .get('wa.firstResponseMin')
           .catch(() => ({ placement: 15, other: 60 }));
-        const dueMin = open.some((o) => o.kind === 'placement') ? minutes.placement : minutes.other;
+        const forPlacement = open.some((o) => o.kind === 'placement');
+        const dueMin = forPlacement ? minutes.placement : minutes.other;
+        // D-98: a reply about an open placement is due in clock minutes (placement timers run 24x7); any other
+        // reply is due in the branch's working time, so a message at night is not late before the branch opens.
+        const dueFor = async (branchId: string | null | undefined): Promise<Date> =>
+          firstResponseDueAt(
+            sentAt,
+            dueMin,
+            forPlacement || !branchId
+              ? null
+              : await this.calendars.forBranch(branchId).catch(() => null),
+            forPlacement,
+          );
         if (!conv) {
+          const newBranchId = first?.branchId ?? link?.onboardingBranchId ?? undefined;
           conv = await tx.waConversation.create({
             data: {
               phoneNumberId,
@@ -143,11 +159,11 @@ export class InboundHandler {
               vendorId: link?.vendorId,
               vendorContactId: link?.contactId,
               assignedToId: first?.assignedToId,
-              branchId: first?.branchId ?? link?.onboardingBranchId ?? undefined,
+              branchId: newBranchId,
               linkedEnquiryId: first?.linkedEnquiryId,
               linkedPlacementId: first?.linkedPlacementId,
               status: first?.assignedToId ? 'ASSIGNED' : 'NEW',
-              firstResponseDueAt: quiet ? undefined : new Date(sentAt.getTime() + dueMin * 60_000),
+              firstResponseDueAt: quiet ? undefined : await dueFor(newBranchId),
             },
           });
         }
@@ -176,7 +192,7 @@ export class InboundHandler {
         if (reopen) {
           data.status = conv.assignedToId ? 'ASSIGNED' : 'NEW';
           data.firstRespondedAt = null;
-          data.firstResponseDueAt = new Date(sentAt.getTime() + dueMin * 60_000);
+          data.firstResponseDueAt = await dueFor(conv.branchId ?? link?.onboardingBranchId);
         }
         // late vendor/branch resolution for conversations started by an unknown number that was added since
         if (!conv.vendorId && link) {

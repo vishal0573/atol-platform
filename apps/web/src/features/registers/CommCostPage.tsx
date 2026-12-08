@@ -45,6 +45,8 @@ interface CostReport {
   /** Months whose cost is over the monthly budget (US-M13-13 criterion 2). */
   budget?: {
     budgetPaise: number;
+    /** False when the figures cover only some branches: the company budget is then not compared (D-99). */
+    wholeCompany?: boolean;
     overBudget: { month: string; costPaise: number; overPaise: number }[];
   };
   rows: CostRow[];
@@ -169,6 +171,18 @@ function CostBody({ d, lang }: { d: CostReport; lang: 'en' | 'hi' }) {
   }, [d.rows]);
   return (
     <Row gutter={[16, 16]}>
+      {d.budget?.wholeCompany === false && (d.budget?.budgetPaise ?? 0) > 0 && (
+        <Col span={24}>
+          <Alert
+            type="info"
+            showIcon
+            data-testid="cost-budget-company-only"
+            message={t('registers.cost.budget_company_only', {
+              budget: fullInr(d.budget.budgetPaise, true),
+            })}
+          />
+        </Col>
+      )}
       {over.length > 0 && (
         <Col span={24}>
           <Alert

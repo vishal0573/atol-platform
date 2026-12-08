@@ -455,6 +455,24 @@ describe('WhatsApp centre (e2e, fake Graph API)', () => {
       expect(
         sum.body.byBranch.find((b: { branchId: string }) => b.branchId === p1.branchId).costPaise,
       ).toBeGreaterThanOrEqual(12);
+      // D-99: the company budget is compared with the whole company's cost only, never with one branch's
+      expect(sum.body.budget.wholeCompany).toBe(true);
+      const oneBranch = await http()
+        .get(`${api}/messages/cost-summary`)
+        .query({ branchId: p1.branchId })
+        .set(bearer(admin))
+        .expect(200);
+      expect(oneBranch.body.budget).toMatchObject({
+        wholeCompany: false,
+        usedPercent: null,
+        levelsCrossed: [],
+      });
+      const months = await http()
+        .get(`${api}/analytics/communication-cost`)
+        .query({ branchId: p1.branchId })
+        .set(bearer(admin))
+        .expect(200);
+      expect(months.body.budget).toMatchObject({ wholeCompany: false, overBudget: [] });
       // doc 03: the log and cost dashboard are comms.cost (MD, Director, CMO, CFO, VP, administrator); a BM has none
       await http().get(`${api}/messages/cost-summary`).set(bearer(bm)).expect(403);
       await http().get(`${api}/messages`).set(bearer(bm)).expect(403);

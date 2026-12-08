@@ -46,6 +46,13 @@ describe('FeatureFlagsPage', () => {
     expect(screen.getByTestId('flag-switch-ownFleetFirst')).toBeEnabled();
   });
 
+  it('points marketing levels to the organisation levels screen instead of a switch', async () => {
+    get.mockResolvedValue({ data: { data: [flag({})] } });
+    renderScreen(<FeatureFlagsPage />);
+    const link = await screen.findByRole('link', { name: 'Open organisation levels' });
+    expect(link).toHaveAttribute('href', '/admin/levels');
+  });
+
   it('switches a flag through the API', async () => {
     get.mockResolvedValue({ data: { data: [flag({})] } });
     patch.mockResolvedValue({ data: flag({ enabled: false }) });

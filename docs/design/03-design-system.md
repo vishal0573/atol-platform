@@ -186,7 +186,7 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Placement | `completed` | Completed | पूरा हुआ | Green | `#1A7F46` | `#DDF2E5` | `FlagOutlined` | `flag_circle` |
 | Placement | `failed` | Failed | असफल | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `cancel` |
 | Placement | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
-| Placement | `overdue` | Overdue (overlay flag) | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Placement | `overdue` | Overdue | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
 | Allocation line | `pending` | Pending | बाकी | Grey | `#5B6B7F` | `#EEF2F6` | `HourglassOutlined` | `hourglass_empty` |
 | Allocation line | `selected` | Selected (vehicle details awaited) | चुना गया, गाड़ी की जानकारी बाकी | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
 | Allocation line | `confirmed` | Confirmed | पक्का | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
@@ -199,8 +199,8 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Quote | `selected` | Selected | चुना गया | Green | `#1A7F46` | `#DDF2E5` | `StarFilled` | `verified` |
 | Quote | `not_selected` | Not selected | नहीं चुना गया | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
 | Quote | `expired` | Expired | समय खत्म | Grey | `#5B6B7F` | `#EEF2F6` | `FieldTimeOutlined` | `timer_off` |
-| Quote | `late` | Late quote (flag) | देर से आया | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `schedule` |
-| Quote | `revised` | Revised (revision badge, not a status) | बदला गया | Indigo | `#5B4BC4` | `#ECE9FB` | `EditOutlined` | `edit` |
+| Quote | `late` | Late quote | देर से आया | Amber | `#E39B2D` | `#FFF1D6` | `ClockCircleOutlined` | `schedule` |
+| Quote | `revised` | Revised | बदला गया | Indigo | `#5B4BC4` | `#ECE9FB` | `EditOutlined` | `edit` |
 | Quote | `not_sent_phone` | Not sent (taken on phone) | भेजा नहीं गया | Amber | `#E39B2D` | `#FFF1D6` | `DisconnectOutlined` | `cloud_off` |
 | Vendor contact (per requirement) | `sent` | Sent | भेजा | Grey | `#5B6B7F` | `#EEF2F6` | `SendOutlined` | `send` |
 | Vendor contact (per requirement) | `delivered` | Delivered | पहुँच गया | Grey | `#5B6B7F` | `#EEF2F6` | `CheckOutlined` | `check` |
@@ -230,8 +230,8 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Task | `completed` | Completed | हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `task_alt` |
 | Task | `cancelled` | Cancelled | रद्द | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
 | Task timer chip (overlay) | `on_track` | On track | समय पर | Green | `#1A7F46` | `#DDF2E5` | `ClockCircleOutlined` | `schedule` |
-| Task timer chip (overlay) | `due_soon` | Due soon (under 25 percent left) | जल्दी करें | Amber | `#E39B2D` | `#FFF1D6` | `FieldTimeOutlined` | `alarm` |
-| Task timer chip (overlay) | `overdue` | Overdue (overdue flag) | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Task timer chip (overlay) | `due_soon` | Due soon | जल्दी करें | Amber | `#E39B2D` | `#FFF1D6` | `FieldTimeOutlined` | `alarm` |
+| Task timer chip (overlay) | `overdue` | Overdue | देर हो गई | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
 | Task flag (overlay) | `needs_reassignment` | Needs reassignment | किसी और को देना ज़रूरी | Orange | `#E8730C` | `#FFE9D6` | `UserSwitchOutlined` | `switch_account` |
 | Escalation level | `l0` | No escalation | कोई एस्केलेशन नहीं | Grey | `#5B6B7F` | `#EEF2F6` | `MinusCircleOutlined` | `remove_circle_outline` |
 | Escalation level | `l1` | Level 1 - Branch Manager | स्तर 1 - ब्रांच मैनेजर | Yellow | `#F2C200` | `#FFF7CC` | `WarningOutlined` | `warning` |
@@ -254,8 +254,8 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Message delivery | `read` | Read | देख लिया | Teal | `#0B7F8C` | `#DDF2F4` | `EyeOutlined` | `visibility` |
 | Message delivery | `failed` | Failed | नहीं गया | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `error` |
 | Message delivery | `suppressed` | Suppressed (quiet hours or opt-out) | रोका गया | Grey | `#5B6B7F` | `#EEF2F6` | `NotificationOutlined` | `notifications_off` |
-| Message delivery | `sms_fallback` | Sent by SMS fallback (channel note) | SMS से भेजा | Amber | `#E39B2D` | `#FFF1D6` | `MessageOutlined` | `sms` |
-| Message delivery | `not_reached` | Not reached (channel note) | पहुँचा नहीं | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
+| Message delivery | `sms_fallback` | Sent by SMS fallback | SMS से भेजा | Amber | `#E39B2D` | `#FFF1D6` | `MessageOutlined` | `sms` |
+| Message delivery | `not_reached` | Not reached | पहुँचा नहीं | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
 | Blacklist entry | `requested` | Requested | अनुरोध भेजा | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
 | Blacklist entry | `approved_scheduled` | Approved, starts later | मंज़ूर, बाद में लागू | Indigo | `#5B4BC4` | `#ECE9FB` | `CalendarOutlined` | `event_upcoming` |
 | Blacklist entry | `active_blacklist` | Blacklisted | ब्लैकलिस्ट | DarkRed | `#7F1D1D` | `#F3D9D9` | `StopOutlined` | `block` |
@@ -284,7 +284,7 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Import / sync job | `committed` | Committed | दर्ज हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
 | Import / sync job | `failed` | Failed | असफल | Red | `#C62F2F` | `#FBE4E4` | `CloseCircleOutlined` | `error` |
 | Import / sync job | `rejected` | Rejected | नामंज़ूर | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `block` |
-| Import / sync job | `partial` | Partial (sync) | आंशिक | Amber | `#E39B2D` | `#FFF1D6` | `PieChartOutlined` | `pie_chart` |
+| Import / sync job | `partial` | Partial | आंशिक | Amber | `#E39B2D` | `#FFF1D6` | `PieChartOutlined` | `pie_chart` |
 | Quote link / token | `issued` | Issued | जारी | Blue | `#0078B4` | `#E1F1FA` | `LinkOutlined` | `link` |
 | Quote link / token | `consumed` | Used | इस्तेमाल हो गया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `check_circle` |
 | Quote link / token | `revoked` | Revoked | रद्द किया गया | Grey | `#5B6B7F` | `#EEF2F6` | `StopOutlined` | `link_off` |
@@ -302,6 +302,7 @@ Additional rules:
 - **Priority:** Normal = Grey dot, Urgent = Orange with flame icon (`FireOutlined`, `priority_high`), Critical = Red solid with `ExclamationCircleFilled`.
 - **Rate vs benchmark** (variance, D-37): at or below the benchmark Green with down-arrow; up to +10 percent above Amber with up-arrow; more than +10 percent above Red with up-arrow; fewer than 5 samples (3 for month-to-date) Grey "low sample" and no band. Always the signed percentage as text. The two-sided 5 / 15 percent steps apply only to the diverging chart palette.
 - **Overlay badges** (Escalated, Overdue) sit beside the main status and never replace it.
+- **Labels in the table are the exact text shown to users.** Notes for the reader go here, not in the label: Placement and Task timer "Overdue" are overlay flags; Quote "Late quote" and "Revised" are badges beside the quote status, not statuses; Message delivery "Sent by SMS fallback" and "Not reached" are channel notes; Import / sync job "Partial" applies to sync jobs.
 - Row colouring: never colour whole rows; colour the status badge and the timer cell only.
 
 ### 2.3 Vehicle-source colours (chips and charts, used everywhere)

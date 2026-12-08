@@ -30,6 +30,8 @@ export interface EmailAccount {
   isActive: boolean;
   aiConsent: boolean;
   autoAck: boolean;
+  /** False while the company-wide acknowledgement switch is off (the mailbox toggle then has no effect). */
+  autoAckGlobal?: boolean;
   defaultSlaMinutes: number;
   lastSyncAt: string | null;
   lastSyncError: string | null;

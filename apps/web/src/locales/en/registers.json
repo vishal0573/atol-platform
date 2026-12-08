@@ -127,6 +127,7 @@
         "total": "Total with GST",
         "delivered": "Delivered"
       },
+      "budget_company_only": "The monthly budget of {{budget}} is for the whole company, so it is not compared with these branches.",
       "over_budget": "Message cost is over the monthly budget of {{budget}}.",
       "over_line": "{{month}}: {{cost}} spent, {{over}} over",
       "by_category": "Cost by template category",

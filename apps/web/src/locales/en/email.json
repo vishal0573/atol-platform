@@ -5,7 +5,9 @@
       "sla": "Email reply times",
       "accounts": "Mailboxes"
     },
-    "inbox": { "title": "Email inbox" },
+    "inbox": {
+      "title": "Email inbox"
+    },
     "unassigned": "No owner",
     "category": {
       "enquiry": "Enquiry",
@@ -233,7 +235,8 @@
       "status_connected": "Connected",
       "status_disconnected": "Disconnected",
       "status_reconnect_needed": "Reconnect needed",
-      "status_error": "Problem"
+      "status_error": "Problem",
+      "auto_ack_global_off": "Automatic acknowledgement is switched off for the whole company in Feature flags, so this setting has no effect."
     }
   }
 }

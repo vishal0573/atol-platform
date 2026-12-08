@@ -229,6 +229,15 @@ export const AI_EMAIL_DEFS: SettingDef[] = [
     default: 90,
     scopes: ['GLOBAL'],
   },
+  {
+    key: 'email.autoAck.enabled',
+    group: 'email',
+    description:
+      'Automatic acknowledgement of a first email from a new sender (M18 US-M18-12): sent only when this and the mailbox setting are both on',
+    schema: z.boolean(),
+    default: true,
+    scopes: ['GLOBAL'],
+  },
 ];
 
 export interface AiEmailSettingValues {
@@ -254,4 +263,5 @@ export interface AiEmailSettingValues {
   'email.dailySummary': { time: string; sendWhenEmpty: boolean; scorecardTime: string };
   'email.attachments': { maxStoreMb: number; maxSendMb: number };
   'email.initialSyncDays': number;
+  'email.autoAck.enabled': boolean;
 }
