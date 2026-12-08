@@ -460,4 +460,47 @@ describe('Partner vehicle availability (e2e)', () => {
     await request(app.getHttpServer()).get('/api/v1/vendor/vehicles').set(bearer(bm)).expect(403);
     await request(app.getHttpServer()).get('/api/v1/vendor/vehicles').expect(401);
   });
+
+  it('partner app sign-in marks the vendor as an app user, and signing out of the last device clears it', async () => {
+    // last in the file: it ends the suite session (a partner keeps one device)
+    await prisma.vendor.update({
+      where: { id: demoVendorId },
+      data: { appStatus: 'NOT_INVITED', lastActivityAt: null },
+    });
+    const s = await vendorLogin();
+    const on = await prisma.vendor.findUniqueOrThrow({ where: { id: demoVendorId } });
+    expect(on.appStatus).toBe('ACTIVE');
+    expect(on.lastActivityAt).not.toBeNull();
+    expect(
+      await prisma.auditLog.count({
+        where: {
+          entity: 'Vendor',
+          entityId: demoVendorId,
+          at: { gte: new Date(Date.now() - 60_000) },
+        },
+      }),
+    ).toBeGreaterThan(0);
+
+    const refreshed = await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: s.refreshToken, deviceId: s.deviceId })
+      .expect(200);
+    expect((await prisma.vendor.findUniqueOrThrow({ where: { id: demoVendorId } })).appStatus).toBe(
+      'ACTIVE',
+    );
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/logout')
+      .set('Authorization', `Bearer ${refreshed.body.accessToken}`)
+      .send({})
+      .expect(204);
+    expect((await prisma.vendor.findUniqueOrThrow({ where: { id: demoVendorId } })).appStatus).toBe(
+      'INSTALLED',
+    );
+
+    await vendorLogin(); // leave the seeded vendor as an app user for the other suites
+    expect((await prisma.vendor.findUniqueOrThrow({ where: { id: demoVendorId } })).appStatus).toBe(
+      'ACTIVE',
+    );
+  });
 });

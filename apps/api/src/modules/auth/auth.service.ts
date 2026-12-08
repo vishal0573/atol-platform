@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, User } from '@prisma/client';
 import type { Env } from '../../config/env.schema';
@@ -34,8 +34,15 @@ export interface UserSummary {
   mustChangePassword: boolean;
 }
 
+/** `appFlavor` of the partner app (docs/architecture/11). */
+const PARTNER_FLAVOR = 'partner';
+/** A signed-in partner refreshes often: write the vendor activity time at most this often. */
+const ACTIVITY_BUMP_MS = 3_600_000;
+
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<Env, true>,
@@ -178,7 +185,53 @@ export class AuthService {
     }
     this.access.invalidate(userId);
     await this.access.clearDeviceRevoked(device.id);
+    if (d.appFlavor === PARTNER_FLAVOR) await this.syncVendorApp(userId);
     return device;
+  }
+
+  /**
+   * Keeps `Vendor.appStatus` / `lastActivityAt` true to the partner app (push first, matching, scorecards read them):
+   * ACTIVE while a contact of the vendor has a signed-in partner-app device, back to INSTALLED when the last one signs
+   * out. Never fails the sign-in: the status is derived and is corrected at the next sign-in or refresh.
+   */
+  async syncVendorApp(userId: string, now = new Date()): Promise<void> {
+    try {
+      const vendor = await this.prisma.vendor.findFirst({
+        where: { vendorContacts: { some: { users: { is: { id: userId } } } } },
+        select: { id: true, appStatus: true, lastActivityAt: true },
+      });
+      if (!vendor) return;
+      const signedIn = await this.prisma.device.count({
+        where: {
+          revokedAt: null,
+          appFlavor: PARTNER_FLAVOR,
+          user: { vendorContact: { is: { vendorId: vendor.id } } },
+        },
+      });
+      if (signedIn > 0) {
+        const fresh =
+          vendor.lastActivityAt &&
+          now.getTime() - vendor.lastActivityAt.getTime() < ACTIVITY_BUMP_MS;
+        if (vendor.appStatus === 'ACTIVE' && fresh) return;
+        if (vendor.appStatus === 'ACTIVE')
+          await this.prisma.vendor.update({
+            where: { id: vendor.id },
+            data: { lastActivityAt: now },
+          });
+        else
+          await this.prisma.audited.vendor.update({
+            where: { id: vendor.id },
+            data: { appStatus: 'ACTIVE', lastActivityAt: now },
+          });
+      } else if (vendor.appStatus === 'ACTIVE') {
+        await this.prisma.audited.vendor.update({
+          where: { id: vendor.id },
+          data: { appStatus: 'INSTALLED' },
+        });
+      }
+    } catch (e) {
+      this.logger.warn(`vendor app status not synced for user ${userId}: ${(e as Error).message}`);
+    }
   }
 
   async issueFor(
@@ -239,6 +292,7 @@ export class AuthService {
     if (!user || user.status !== 'ACTIVE' || rec.device?.revokedAt)
       throw new AppException('UNAUTHENTICATED');
 
+    let partnerApp = false;
     const result = await this.prisma.$transaction(async (tx) => {
       // The conditional update makes rotation race-safe: only one concurrent caller consumes the token.
       const consumed = await tx.refreshToken.updateMany({
@@ -246,14 +300,21 @@ export class AuthService {
         data: { usedAt: now },
       });
       if (consumed.count !== 1) return null;
-      if (rec.deviceId)
-        await tx.device.update({ where: { id: rec.deviceId }, data: { lastSeenAt: now } });
+      if (rec.deviceId) {
+        const device = await tx.device.update({
+          where: { id: rec.deviceId },
+          data: { lastSeenAt: now },
+          select: { appFlavor: true },
+        });
+        partnerApp = device.appFlavor === PARTNER_FLAVOR;
+      }
       return this.issueFor(user, rec.deviceId as string, { ...ctx, familyId: rec.familyId }, tx);
     });
     if (!result) {
       await this.revokeFamily(rec.familyId, rec.userId, 'REFRESH_REUSED');
       throw new AppException('REFRESH_REUSED');
     }
+    if (partnerApp) await this.syncVendorApp(rec.userId, now);
     return result;
   }
 
@@ -319,6 +380,7 @@ export class AuthService {
     }
     this.access.invalidate(user.id);
     await Promise.all(revokedDeviceIds.map((id) => this.access.markDeviceRevoked(id)));
+    if (user.type === 'VENDOR') await this.syncVendorApp(user.id, now);
     await this.audit.record({
       action: 'LOGOUT',
       entity: 'User',
