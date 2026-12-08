@@ -172,6 +172,15 @@ export function useSettingWrites(scope: SettingScope, branchId?: string) {
   );
   const reset = useCallback(
     async (key: string) => {
+      if (viaApproval) {
+        // MD / Director: removing an override is a configuration change too, so it goes for approval (D-95)
+        await postChangeRequest(
+          'SETTING_RESET',
+          { op: 'SETTING_RESET', body: { key, ...scopeBody } },
+          t('approvals.change.settings_reason'),
+        );
+        return CHANGE_SENT;
+      }
       await api.delete(`/settings/${key}`, { params: scopeBody });
       await qc.invalidateQueries({ queryKey: ['settings'] });
     },

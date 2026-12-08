@@ -8,7 +8,7 @@ import { RedisService } from '../../common/redis/redis.service';
 import { REPORT_TZ } from '../analytics/domain/period';
 import { EscalationQuery } from '../escalation/escalation-query.service';
 import { ExcelJS, safeCell, toBuffer } from '../imports/excel-io';
-import { EXPORT_MAX_CONCURRENT } from '../registers/registers.service';
+import { EXPORT_MAX_CONCURRENT, EXPORT_MAX_ROWS } from '../registers/registers.service';
 import type { SlaReportQueryDto } from '../tasks/dto/tasks.dto';
 
 type SlaReport = Awaited<ReturnType<EscalationQuery['slaReport']>>;
@@ -91,8 +91,11 @@ export class SlaReportExportService {
   async export(q: SlaReportQueryDto, user: AuthUser) {
     const release = await this.acquire(user);
     try {
-      // the Breaches sheet lists every breach of the filter (the screen shows the latest 50)
-      const report = await this.query.slaReport(q, user, Number.MAX_SAFE_INTEGER);
+      // the Breaches sheet lists every breach of the filter (the screen shows the latest 50); more than the register
+      // export cap is refused, never cut
+      const report = await this.query.slaReport(q, user, EXPORT_MAX_ROWS + 1);
+      if (report.totals.count > EXPORT_MAX_ROWS)
+        throw new AppException('EXPORT_TOO_LARGE', { max: EXPORT_MAX_ROWS });
       const buffer = await this.build(report, user);
       await this.audit.record({
         action: 'EXPORT',

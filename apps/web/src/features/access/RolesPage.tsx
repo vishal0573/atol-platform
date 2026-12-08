@@ -9,6 +9,7 @@ import { FormDrawer } from '@/components/FormDrawer';
 import { ListToolbar } from '@/components/ListToolbar';
 import { useListParams } from '@/hooks/useListParams';
 import { ActiveChip } from '@/features/org/ui';
+import { OrgChangeHost } from '@/features/org/orgWrite';
 import { RoleForm } from './RoleForm';
 import { useRoles, type RoleSummary } from './api';
 
@@ -112,9 +113,11 @@ export default function RolesPage() {
       <FormDrawer open={adding} title={t('access.roles.add')} onClose={() => setAdding(false)}>
         <RoleForm
           onSaved={(r) => navigate(`/admin/roles/${r.id}`)}
+          onSent={() => setAdding(false)}
           onCancel={() => setAdding(false)}
         />
       </FormDrawer>
+      <OrgChangeHost />
     </PageContainer>
   );
 }

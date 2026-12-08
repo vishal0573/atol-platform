@@ -1,7 +1,11 @@
 import { Body, Controller, Get, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  CoveredByChangeKind,
+} from '../../common/decorators/auth.decorators';
 import { LadderAdminService } from './ladder-admin.service';
 import { LadderChainQueryDto, SaveLadderDto } from './ladder.dto';
 
@@ -22,6 +26,7 @@ export class LadderAdminController {
 
   @Put()
   @RequirePermissions('config.manage')
+  @CoveredByChangeKind('ESCALATION_LADDER')
   @ApiOperation({
     summary: 'Save the ladder (out-of-order offsets are rejected; audited; raises the version)',
   })

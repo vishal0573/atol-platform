@@ -4,6 +4,7 @@ import type { AuthUser } from '../../common/auth-user';
 import { toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ScopeService } from '../../common/scope';
+import { fragmentToSql } from '../analytics/scope-sql';
 import { AppException } from '../../common/exceptions/app.exception';
 import {
   EscalationBoardQueryDto,
@@ -11,6 +12,9 @@ import {
   SlaReportQueryDto,
 } from '../tasks/dto/tasks.dto';
 import { ACTIVE_TASK } from '../tasks/domain/task.machine';
+
+/** Task columns under their SQL names, so the raw SLA aggregates apply the same data scope as the Prisma queries. */
+const TASK_SQL_RULE = { branch: 'branch_id', owner: ['assignee_id', 'backup_id'] };
 
 /** Management views (M07 US-M07-10/11): fired escalations and the per-branch / per-zone board, all inside the caller scope. */
 @Injectable()
@@ -166,7 +170,97 @@ export class EscalationQuery {
       ...(q.zoneId ? { branch: { zoneId: q.zoneId } } : {}),
       ...(ownOnly ? { OR: [{ assigneeId: me }, { backupId: me }] } : {}),
     };
-    const rows = await this.prisma.taskEscalation.findMany({
+    // Totals and the per-branch table come from aggregate queries over every fired level in the period, so no row cap can
+    // shorten them; only the list of latest breaches below is limited (`itemsMax`).
+    const conds: Prisma.Sql[] = [
+      Prisma.sql`e.reason::text <> 'MANUAL'`,
+      q.level ? Prisma.sql`e.level = ${q.level}` : Prisma.sql`e.level >= 1`,
+      Prisma.sql`e.fired_at >= ${from} AND e.fired_at < ${to}`,
+      fragmentToSql(await this.scope.fragment(user, TASK_SQL_RULE), 't'),
+    ];
+    if (q.branchId) conds.push(Prisma.sql`t.branch_id = ${q.branchId}::uuid`);
+    if (q.zoneId) conds.push(Prisma.sql`b.zone_id = ${q.zoneId}::uuid`);
+    if (ownOnly) conds.push(Prisma.sql`(t.assignee_id = ${me}::uuid OR t.backup_id = ${me}::uuid)`);
+    const where = Prisma.join(conds, ' AND ');
+    const now = new Date();
+    const aggregates = await this.prisma.$queryRaw<
+      {
+        branch_id: string;
+        branch_name: string;
+        zone_id: string;
+        level: number;
+        n: number;
+        delay_sum: number;
+        paused_sec: number;
+      }[]
+    >(Prisma.sql`
+      SELECT t.branch_id::text AS branch_id, b.name AS branch_name, b.zone_id::text AS zone_id, e.level,
+             count(*)::int AS n,
+             COALESCE(sum(GREATEST(0, ROUND(((EXTRACT(EPOCH FROM (COALESCE(t.completed_at, ${now}::timestamptz) - t.due_at))
+               - t.paused_total_sec) / 60)::numeric))), 0)::float8 AS delay_sum,
+             COALESCE(sum(t.paused_total_sec), 0)::float8 AS paused_sec
+      FROM task_escalations e
+      JOIN tasks t ON t.id = e.task_id
+      JOIN branches b ON b.id = t.branch_id
+      WHERE ${where}
+      GROUP BY t.branch_id, b.name, b.zone_id, e.level`);
+    const total = aggregates.reduce((n, g) => n + Number(g.n), 0);
+    const items =
+      itemsMax > 0 ? await this.latestBreaches(from, to, q, task, taskScope, itemsMax) : [];
+    const delayMin = (t: { completedAt: Date | null; dueAt: Date; pausedTotalSec: number }) =>
+      Math.max(
+        0,
+        Math.round(
+          ((t.completedAt?.getTime() ?? now.getTime()) -
+            t.dueAt.getTime() -
+            t.pausedTotalSec * 1000) /
+            60_000,
+        ),
+      );
+    const data = aggregates
+      .map((g) => ({
+        branchId: g.branch_id,
+        branchName: g.branch_name,
+        zoneId: g.zone_id,
+        level: g.level,
+        count: Number(g.n),
+        avgDelayMin: Math.round(Number(g.delay_sum) / Number(g.n)),
+        pausedMin: Math.round(Number(g.paused_sec) / 60),
+      }))
+      .sort(
+        (a, b) =>
+          b.level - a.level || b.count - a.count || a.branchName.localeCompare(b.branchName),
+      );
+    return {
+      period: { from: from.toISOString(), to: to.toISOString() },
+      scope: ownOnly ? 'OWN' : 'SCOPE',
+      totals: { count: total, branches: new Set(aggregates.map((g) => g.branch_id)).size },
+      data,
+      items: items.map((r) => ({
+        escalationId: r.id,
+        level: r.level,
+        reason: r.reason,
+        firedAt: r.firedAt.toISOString(),
+        taskId: r.task.id,
+        taskType: r.task.type,
+        branchId: r.task.branchId,
+        enquiryId: r.task.enquiryId,
+        placementId: r.task.placementId,
+        delayMin: delayMin(r.task),
+      })),
+    };
+  }
+
+  /** The latest fired levels of the filter, newest first (the screen shows 50; the export asks for the register cap + 1). */
+  private latestBreaches(
+    from: Date,
+    to: Date,
+    q: SlaReportQueryDto,
+    task: Prisma.TaskWhereInput,
+    taskScope: unknown,
+    take: number,
+  ) {
+    return this.prisma.taskEscalation.findMany({
       where: {
         reason: { not: 'MANUAL' },
         level: q.level ? q.level : { gte: 1 },
@@ -174,7 +268,7 @@ export class EscalationQuery {
         task: taskScope ? { AND: [task, taskScope as Prisma.TaskWhereInput] } : task,
       },
       orderBy: [{ firedAt: 'desc' }, { id: 'asc' }],
-      take: 20_000,
+      take,
       select: {
         id: true,
         level: true,
@@ -190,75 +284,9 @@ export class EscalationQuery {
             dueAt: true,
             completedAt: true,
             pausedTotalSec: true,
-            branch: { select: { name: true, zoneId: true } },
           },
         },
       },
     });
-    const now = Date.now();
-    const delayMin = (t: (typeof rows)[number]['task']) =>
-      Math.max(
-        0,
-        Math.round(
-          ((t.completedAt?.getTime() ?? now) - t.dueAt.getTime() - t.pausedTotalSec * 1000) /
-            60_000,
-        ),
-      );
-    const groups = new Map<
-      string,
-      {
-        branchId: string;
-        branchName: string;
-        zoneId: string;
-        level: number;
-        count: number;
-        delaySum: number;
-        pausedSec: number;
-      }
-    >();
-    for (const r of rows) {
-      const key = `${r.task.branchId}:${r.level}`;
-      const g = groups.get(key) ?? {
-        branchId: r.task.branchId,
-        branchName: r.task.branch.name,
-        zoneId: r.task.branch.zoneId,
-        level: r.level,
-        count: 0,
-        delaySum: 0,
-        pausedSec: 0,
-      };
-      g.count++;
-      g.delaySum += delayMin(r.task);
-      g.pausedSec += r.task.pausedTotalSec;
-      groups.set(key, g);
-    }
-    const data = [...groups.values()]
-      .map(({ delaySum, pausedSec, ...g }) => ({
-        ...g,
-        avgDelayMin: Math.round(delaySum / g.count),
-        pausedMin: Math.round(pausedSec / 60),
-      }))
-      .sort(
-        (a, b) =>
-          b.level - a.level || b.count - a.count || a.branchName.localeCompare(b.branchName),
-      );
-    return {
-      period: { from: from.toISOString(), to: to.toISOString() },
-      scope: ownOnly ? 'OWN' : 'SCOPE',
-      totals: { count: rows.length, branches: new Set(rows.map((r) => r.task.branchId)).size },
-      data,
-      items: rows.slice(0, itemsMax).map((r) => ({
-        escalationId: r.id,
-        level: r.level,
-        reason: r.reason,
-        firedAt: r.firedAt.toISOString(),
-        taskId: r.task.id,
-        taskType: r.task.type,
-        branchId: r.task.branchId,
-        enquiryId: r.task.enquiryId,
-        placementId: r.task.placementId,
-        delayMin: delayMin(r.task),
-      })),
-    };
   }
 }

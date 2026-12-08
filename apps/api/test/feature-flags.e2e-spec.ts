@@ -96,6 +96,15 @@ describe('Feature flags and scope requests (e2e)', () => {
       .expect(201);
     expect(created.body).toMatchObject({ status: 'OPEN', title: 'Customer portal' });
     expect(created.body.requesterName).toBeTruthy();
+    // the user's own display name (employee, else email, else mobile), never a fixed word
+    const account = await prisma.user.findFirstOrThrow({
+      where: { email: ADMIN.identifier },
+      select: { email: true, mobile: true, employee: { select: { name: true } } },
+    });
+    expect(created.body.requesterName).toBe(
+      account.employee?.name ?? account.email ?? account.mobile,
+    );
+    expect(created.body.requesterName).not.toBe('Administrator');
     const id = created.body.id as string;
 
     const list = await http()

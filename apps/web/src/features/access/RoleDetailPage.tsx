@@ -23,6 +23,7 @@ import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
 import { QueryState } from '@/components/QueryState';
 import { ActiveChip } from '@/features/org/ui';
+import { OrgChangeHost, orgWrite, savedToast } from '@/features/org/orgWrite';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
 import {
@@ -73,6 +74,7 @@ export default function RoleDetailPage() {
               },
             ]}
           />
+          <OrgChangeHost />
         </PageContainer>
       )}
     </QueryState>
@@ -83,9 +85,10 @@ function DetailsTab({ role }: { role: RoleDetail }) {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const toggle = useIdempotentMutation<boolean>({
-    mutationFn: (isActive, config) => api.patch(`/roles/${role.id}`, { isActive }, config),
+    // MD / Director: sent for approval instead (D-95)
+    mutationFn: (isActive, config) => orgWrite('patch', `/roles/${role.id}`, { isActive }, config),
     invalidate: [accessKeys.all],
-    onSuccess: () => notify.success(t('org.toast.saved')),
+    onSuccess: () => savedToast(t('org.toast.saved')),
   });
   const run = async (next: boolean) => {
     setError(null);

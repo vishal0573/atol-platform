@@ -59,7 +59,11 @@
         "FUNNEL_TARGETS": "फ़नल लक्ष्य",
         "ORG_STRUCTURE": "ज़ोन, रीजन, ब्रांच",
         "ORG_LEVELS": "स्तर और पदनाम",
-        "EMPLOYEES": "कर्मचारी"
+        "EMPLOYEES": "कर्मचारी",
+        "ROLE_ADMIN": "भूमिकाएँ और यूज़र की भूमिकाएँ",
+        "ESCALATION_LADDER": "एस्केलेशन सीढ़ी",
+        "TREND_ALERTS": "रुझान अलर्ट",
+        "SETTING_RESET": "सेटिंग रीसेट"
       },
       "added": "जोड़े गए",
       "removed": "हटाए गए",

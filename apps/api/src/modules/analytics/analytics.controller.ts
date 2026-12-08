@@ -1,7 +1,12 @@
 import { Body, Controller, Get, HttpCode, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  CoveredByChangeKind,
+  OperationalAction,
+} from '../../common/decorators/auth.decorators';
 import { CostService } from '../whatsapp/cost.service';
 import { AnalyticsService } from './analytics.service';
 import {
@@ -81,6 +86,7 @@ export class AnalyticsController {
 
   @Put('targets')
   @RequirePermissions('analytics.config')
+  @CoveredByChangeKind('FUNNEL_TARGETS')
   @ApiOperation({
     summary: 'Set funnel targets, 0-100 or null to clear (company or one branch); audited',
   })
@@ -98,6 +104,7 @@ export class AnalyticsController {
   @Post('refresh')
   @HttpCode(200)
   @RequirePermissions('analytics.config')
+  @OperationalAction()
   @ApiOperation({
     summary: 'Refresh the analytics views now (the scheduled job does this at 02:30 IST)',
   })

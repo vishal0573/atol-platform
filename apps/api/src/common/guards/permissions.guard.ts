@@ -6,6 +6,7 @@ import {
   ALLOW_PASSWORD_CHANGE_KEY,
   IS_AUTHENTICATED_KEY,
   IS_PUBLIC_KEY,
+  OPERATIONAL_ACTION_KEY,
   REQUIRE_PERMISSIONS_KEY,
   STAFF_ONLY_KEY,
   VENDOR_ONLY_KEY,
@@ -62,6 +63,8 @@ export class PermissionsGuard implements CanActivate {
     if (
       required?.some((c) => CHANGE_APPROVAL_CODES.includes(c as never)) &&
       !SAFE_METHODS.has(String(context.switchToHttp().getRequest().method).toUpperCase()) &&
+      // an operation that changes no configuration or access runs directly (D-95)
+      !this.reflector.getAllAndOverride<boolean>(OPERATIONAL_ACTION_KEY, targets) &&
       needsChangeApproval(user.roles)
     ) {
       throw new AppException('FORBIDDEN', { reason: 'APPROVAL_REQUIRED' });

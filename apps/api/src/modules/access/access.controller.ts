@@ -17,6 +17,7 @@ import {
   Authenticated,
   CurrentUser,
   RequirePermissions,
+  CoveredByChangeKind,
 } from '../../common/decorators/auth.decorators';
 import {
   CreateRoleDto,
@@ -58,6 +59,7 @@ export class AccessController {
 
   @Post('roles')
   @RequirePermissions('access.roles')
+  @CoveredByChangeKind('ROLE_ADMIN')
   @ApiOperation({ summary: 'Create a role' })
   create(@CurrentUser() actor: AuthUser, @Body() dto: CreateRoleDto) {
     return this.roles.create(actor, dto);
@@ -71,6 +73,7 @@ export class AccessController {
 
   @Patch('roles/:id')
   @RequirePermissions('access.roles')
+  @CoveredByChangeKind('ROLE_ADMIN')
   @ApiOperation({ summary: 'Edit name, description, data scope; deactivate with isActive=false' })
   update(
     @CurrentUser() actor: AuthUser,
@@ -82,6 +85,7 @@ export class AccessController {
 
   @Delete('roles/:id')
   @RequirePermissions('access.roles')
+  @CoveredByChangeKind('ROLE_ADMIN')
   @ApiOperation({
     summary: 'Deactivate a role (never hard-deleted); refused for system roles and roles in use',
   })
@@ -91,6 +95,7 @@ export class AccessController {
 
   @Put('roles/:id/permissions')
   @RequirePermissions('access.roles')
+  @CoveredByChangeKind('ROLE_PERMISSIONS')
   @ApiOperation({ summary: 'Replace the permission set; returns the affected user count' })
   setPermissions(
     @CurrentUser() actor: AuthUser,
@@ -102,6 +107,7 @@ export class AccessController {
 
   @Put('roles/:id/field-groups')
   @RequirePermissions('access.field_groups')
+  @CoveredByChangeKind('ROLE_FIELD_GROUPS')
   @ApiOperation({
     summary: 'Replace the confidential field groups; returns the affected user count',
   })
@@ -128,6 +134,7 @@ export class AccessController {
 
   @Put('users/:userId/roles')
   @RequirePermissions('access.roles')
+  @CoveredByChangeKind('ROLE_ADMIN')
   @HttpCode(200)
   @ApiOperation({
     summary: "Replace a user's roles; signs the user out everywhere when the set changes",

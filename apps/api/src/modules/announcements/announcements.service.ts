@@ -159,7 +159,7 @@ export class AnnouncementsService implements OnModuleInit {
     const { titleMax } = await this.settings.get('announce.limits');
     if (d.title && d.title.length > titleMax)
       throw new AppException('VALIDATION_FAILED', undefined, {
-        errors: [{ field: 'title', code: 'TOO_LONG', params: { max: titleMax } }],
+        errors: [{ field: 'title', code: 'MAX_LENGTH', params: { max: titleMax } }],
       });
     if ((!d.titleHi || !d.bodyHi) && !d.confirmNoHindi)
       throw new AppException('CONFIRMATION_REQUIRED', { reason: 'NO_HINDI' });

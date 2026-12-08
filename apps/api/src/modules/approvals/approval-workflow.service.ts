@@ -107,6 +107,34 @@ export class ApprovalWorkflow {
     });
   }
 
+  /**
+   * The change requests `user` may decide, as a query filter: the same rules as `check` for CHANGE_REQUEST (holder of
+   * `access.approvals`, never the requester; an administrator decides only what an MD / Director sent), so the inbox
+   * needs no per-row query and an old eligible request is not pushed out by ineligible ones. `null` = none.
+   */
+  changeRequestFilter(user: AuthUser): Prisma.ApprovalRequestWhereInput | null {
+    if (!user.permissions.has('access.approvals') || !user.employeeId) return null;
+    const requesterHasRole = (code: string | string[]): Prisma.ApprovalRequestWhereInput => ({
+      requestedBy: {
+        users: {
+          is: {
+            userRoles: {
+              some: { role: { code: Array.isArray(code) ? { in: code } : code } },
+            },
+          },
+        },
+      },
+    });
+    return {
+      type: 'CHANGE_REQUEST',
+      requestedById: { not: user.employeeId },
+      // the roles of the requester's login: sent by an MD / Director (and not the administrator) = needsChangeApproval
+      ...(needsChangeApproval(user.roles)
+        ? {}
+        : { AND: [requesterHasRole(['MD', 'DIRECTOR']), { NOT: requesterHasRole('ADMIN') }] }),
+    };
+  }
+
   async assertMayDecide(user: AuthUser, type: ApprovalType, requesterEmployeeId: string) {
     const r = await this.check(user, type, requesterEmployeeId);
     if (r === 'SELF') throw new AppException('SELF_APPROVAL_FORBIDDEN');

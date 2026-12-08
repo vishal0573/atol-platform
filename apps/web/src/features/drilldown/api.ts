@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/api/axios';
+import { orgWrite } from '@/features/org/orgWrite';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import type { PeriodParams } from '@/features/dashboards/api';
 
@@ -150,9 +151,17 @@ export const useTrendConfig = () =>
     queryFn: async () => (await api.get<TrendConfig>('/analytics/trend-alerts/config')).data,
   });
 
+/** Resolves to the saved settings; `undefined` when an MD / Director sent them for approval (or closed the dialog), D-95. */
 export const useSaveTrendConfig = () =>
-  useIdempotentMutation<TrendConfig, TrendConfig>({
-    mutationFn: async (v, config) =>
-      (await api.put<TrendConfig>('/analytics/trend-alerts/config', v, config)).data,
+  useIdempotentMutation<TrendConfig, { saved?: TrendConfig; sent?: boolean }>({
+    mutationFn: async (v, config) => {
+      const { data, sent } = await orgWrite<TrendConfig>(
+        'put',
+        '/analytics/trend-alerts/config',
+        v,
+        config,
+      );
+      return { saved: data, ...(sent !== undefined ? { sent } : {}) };
+    },
     invalidate: [['trend-alerts']],
   });

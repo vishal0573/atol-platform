@@ -326,6 +326,77 @@ void main() {
     });
 
     testWidgets(
+      'a role, ladder and trend-alert change show their labels (English)',
+      (
+        t,
+      ) async {
+        final cases = <List<String>>[
+          ['ROLE_ADMIN', 'ROLE_CREATE', 'Roles and user roles', 'Add a role'],
+          [
+            'ESCALATION_LADDER',
+            'LADDER_SAVE',
+            'Escalation ladder',
+            'Save the escalation ladder',
+          ],
+          [
+            'TREND_ALERTS',
+            'TREND_CONFIG',
+            'Trend alerts',
+            'Change the trend alert settings',
+          ],
+          [
+            'SETTING_RESET',
+            'SETTING_RESET',
+            'Setting reset',
+            'Remove a setting override',
+          ],
+        ];
+        for (final c in cases) {
+          await _open(
+            t,
+            ApprovalDetailScreen(
+              approval: PendingApproval.tryParse(
+                _change(
+                  kind: c[0],
+                  title: 'Item',
+                  op: c[1],
+                  diff: [
+                    {'field': 'name', 'after': 'X'},
+                  ],
+                ),
+              )!,
+            ),
+            const {},
+          );
+          expect(find.text(c[2]), findsWidgets, reason: c[0]);
+          expect(find.text(c[3]), findsOneWidget, reason: c[1]);
+        }
+      },
+    );
+
+    testWidgets('Hindi labels for a ladder change', (t) async {
+      await _open(
+        t,
+        ApprovalDetailScreen(
+          approval: PendingApproval.tryParse(
+            _change(
+              kind: 'ESCALATION_LADDER',
+              title: 'escalation-ladder',
+              op: 'LADDER_SAVE',
+              diff: [
+                {'field': 'timeBasis', 'before': 'AUTO', 'after': 'WORKING'},
+              ],
+            ),
+          )!,
+        ),
+        const {},
+        language: 'hi',
+      );
+      expect(find.text('एस्केलेशन सीढ़ी'), findsWidgets);
+      expect(find.text('एस्केलेशन सीढ़ी सेव करें'), findsOneWidget);
+    });
+
+    testWidgets(
       'a kind this app does not know still opens as a change request',
       (
         t,

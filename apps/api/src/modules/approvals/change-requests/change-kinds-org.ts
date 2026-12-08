@@ -37,11 +37,11 @@ import {
   uuidFromKey,
 } from './change-kinds';
 
-type Row = Record<string, unknown>;
-type DtoClass = new () => object;
+export type Row = Record<string, unknown>;
+export type DtoClass = new () => object;
 
 /** One write route of the org / employee area, expressed as a change-request operation (G1, D-92). */
-interface Op {
+export interface Op {
   /** DTO of the direct route; the body is validated against it exactly like the global validation pipe does. */
   dto: DtoClass;
   /** The operation targets an existing record (`id` in the payload) that must exist. */
@@ -55,6 +55,11 @@ interface Op {
   label: (body: Row, current: Row | null) => string;
   /** Diff for operations that are not a field-by-field update (replace-all lists, deactivation). */
   diff?: (body: Row, current: Row | null) => ChangeDiff[];
+  /**
+   * Rules of the direct route that need the requester or the database (grant limits, role in use). Runs when the request is
+   * sent and again when the approver decides it, never for the live diff of the inbox.
+   */
+  check?: (user: AuthUser, id: string | undefined, body: Row, current: Row | null) => Promise<void>;
   /** Runs the normal service call as the approver. */
   run: (approver: AuthUser, id: string | undefined, dto: object) => Promise<unknown>;
 }
@@ -65,8 +70,19 @@ const opPayload = z.object({
   body: z.record(z.string(), z.unknown()).default({}),
 });
 
+/** DTO of an operation that takes no body (the direct route is `DELETE`): any field in the body is refused. */
+export class NoBody {}
+
 /** Validates a body against the DTO of the direct route (whitelist, no unknown fields, same codes). */
 async function parseBody(cls: DtoClass, body: unknown): Promise<{ dto: object; plain: Row }> {
+  if (cls === NoBody) {
+    const extra = Object.keys((body ?? {}) as Row);
+    if (extra.length)
+      throw new AppException('VALIDATION_FAILED', undefined, {
+        errors: extra.map((f) => ({ field: `payload.body.${f}`, code: 'UNKNOWN_FIELD' })),
+      });
+    return { dto: new NoBody(), plain: {} };
+  }
   const dto = plainToInstance(cls, body ?? {}, { enableImplicitConversion: false });
   const errors = await validate(dto, {
     whitelist: true,
@@ -87,7 +103,7 @@ const plainValue = (v: unknown): unknown =>
       : v.toISOString()
     : v;
 
-const same = (a: unknown, b: unknown) =>
+export const same = (a: unknown, b: unknown) =>
   JSON.stringify(plainValue(a) ?? null) === JSON.stringify(plainValue(b) ?? null);
 
 function fieldDiff(body: Row, current: Row | null): ChangeDiff[] {
@@ -107,7 +123,7 @@ function fieldDiff(body: Row, current: Row | null): ChangeDiff[] {
  * Rules that need the database (unique codes, parent records, scope) run in the service at approval; a request that no
  * longer applies stays pending with the reason shown in the inbox.
  */
-abstract class OpKind implements ChangeKind {
+export abstract class OpKind implements ChangeKind {
   abstract readonly kind: string;
   abstract readonly permission: string;
   protected abstract readonly ops: Record<string, Op>;
@@ -144,8 +160,9 @@ abstract class OpKind implements ChangeKind {
     return { p, op, dto, plain, current, diff };
   }
 
-  async validate(_user: AuthUser, raw: unknown): Promise<PreparedChange> {
+  async validate(user: AuthUser, raw: unknown): Promise<PreparedChange> {
     const { p, op, plain, current, diff } = await this.prepare(raw);
+    await op.check?.(user, p.id, plain, current);
     if (!diff.length)
       throw new AppException('VALIDATION_FAILED', undefined, {
         errors: [{ field: 'payload', code: 'NO_CHANGE' }],
@@ -171,10 +188,10 @@ abstract class OpKind implements ChangeKind {
 }
 
 /** Before / after of a replace-all list; empty when the proposal changes nothing. */
-const listDiff = (field: string, before: unknown, after: unknown): ChangeDiff[] =>
+export const listDiff = (field: string, before: unknown, after: unknown): ChangeDiff[] =>
   same(before, after) ? [] : [{ field, before, after }];
 
-const sortBy = <T>(rows: T[], key: (r: T) => string) =>
+export const sortBy = <T>(rows: T[], key: (r: T) => string) =>
   [...rows].sort((a, b) => key(a).localeCompare(key(b)));
 
 const normDay = (d: Row) => ({
@@ -186,8 +203,8 @@ const normDay = (d: Row) => ({
 const normDays = (days: unknown) =>
   [...((days as Row[] | undefined) ?? [])].map(normDay).sort((a, b) => +a.weekday! - +b.weekday!);
 
-const str = (v: unknown) => (typeof v === 'string' ? v : '');
-const nameOrCode = (b: Row, c: Row | null) =>
+export const str = (v: unknown) => (typeof v === 'string' ? v : '');
+export const nameOrCode = (b: Row, c: Row | null) =>
   str(b['name']) || str(c?.['name']) || str(b['code']) || str(c?.['code']);
 
 /** Zones, regions, branches, branch hours and coverage, holidays: the write routes under `org.manage`. */
@@ -286,7 +303,7 @@ export class OrgStructureKind extends OpKind {
         run: (u, _id, d) => org.createHoliday(d as CreateHolidayDto, u),
       },
       HOLIDAY_REMOVE: {
-        dto: class NoBody {},
+        dto: NoBody,
         withId: true,
         load: async (id) => row(await prisma.holiday.findUnique({ where: { id } })),
         label: nameOrCode,

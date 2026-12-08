@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { needsChangeApproval } from '@atol/shared';
-import { ApprovalRequest } from '@prisma/client';
+import { ApprovalRequest, Prisma } from '@prisma/client';
 import type { AuthUser } from '../../../common/auth-user';
 import { AuditService } from '../../../common/audit/audit.service';
 import { AppException } from '../../../common/exceptions/app.exception';
@@ -16,6 +16,8 @@ export interface ChangePayload {
   data: Record<string, unknown>;
   /** Diff at submit time; the inbox recomputes it live (`describe`). */
   diff: ChangeDiff[];
+  /** Set right after the change was applied. A claimed request that carries it is only closed, never applied again. */
+  appliedAt?: string;
 }
 
 /**
@@ -118,12 +120,21 @@ export class ChangeRequestService {
 
   /**
    * Approval: re-validate as the approver (an approver can only apply what they could grant themselves), claim the
-   * request so a concurrent decision loses, apply through the normal path, audit the application. A failed application
-   * releases the claim and leaves the request pending.
+   * request so a concurrent decision loses, apply through the normal path, mark it applied, audit the application. A failed
+   * application releases the claim and leaves the request pending.
+   *
+   * Applying and closing are two steps (the kinds' services run their own transactions, so they cannot share one). To make
+   * that safe, the request is marked `appliedAt` right after the change was applied. When closing then fails, the request
+   * stays PENDING and claimed; the next approval attempt sees the mark, does not apply again and only closes it (`resumed`).
+   * Without the mark a claimed request is never touched again (VERSION_CONFLICT), so a change cannot be applied twice.
    */
   async approve(r: ApprovalRequest, approver: AuthUser, approverEmployeeId: string) {
     const p = this.payloadOf(r);
     if (!p) throw new AppException('INVALID_STATE_TRANSITION', { entity: 'ApprovalRequest' });
+    if (r.approverId) {
+      if (!p.appliedAt) throw new AppException('VERSION_CONFLICT');
+      return { ...p, resumed: true as const, deciderId: r.approverId };
+    }
     const kind = this.kindOf(p.kind);
     // the approver applies it, so they must hold the kind's permission themselves (admin, MD and Director do)
     if (!approver.permissions.has(kind.permission)) throw new AppException('APPROVER_NOT_ELIGIBLE');
@@ -135,6 +146,8 @@ export class ChangeRequestService {
       await this.release(r.id, approverEmployeeId);
       throw e;
     }
+    // from here on the change is in place: the claim is kept whatever happens next
+    await this.markApplied(r, p, approverEmployeeId);
     await this.audit.record({
       action: 'UPDATE',
       entity: 'ApprovalRequest',
@@ -143,7 +156,22 @@ export class ChangeRequestService {
       after: { applied: true, kind: p.kind, label: p.label, diff: p.diff },
       reason: `change request applied by ${approverEmployeeId}`,
     });
-    return p;
+    return { ...p, resumed: false as const, deciderId: approverEmployeeId };
+  }
+
+  private async markApplied(r: ApprovalRequest, p: ChangePayload, approverEmployeeId: string) {
+    const marked = { ...p, appliedAt: new Date().toISOString() };
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.prisma.approvalRequest.updateMany({
+          where: { id: r.id, status: 'PENDING', approverId: approverEmployeeId },
+          data: { payload: marked as unknown as Prisma.InputJsonValue },
+        });
+        return;
+      } catch (e) {
+        if (attempt >= 3) throw e;
+      }
+    }
   }
 
   /** Reject also claims first, so approve and reject cannot both win. */

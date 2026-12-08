@@ -10,6 +10,13 @@ import { handleApiError } from '@/api/errorHandler';
 import { notify } from '@/app/notify';
 import { QueryState } from '@/components/QueryState';
 import { describeError } from '@/features/org/formUtils';
+import {
+  ChangeNotice,
+  OrgChangeHost,
+  orgWrite,
+  savedToast,
+  useSubmitLabel,
+} from '@/features/org/orgWrite';
 import { useBranches, useRegions, useZones } from '@/features/org/api';
 import { toOptions } from '@/features/org/ui';
 import { DeviceList } from '@/features/sessions/DeviceList';
@@ -91,10 +98,18 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<boolean | null>(null);
   const isSelf = me?.id === userId;
-  const save = useIdempotentMutation<Row[], { sessionsRevoked: boolean }>({
-    mutationFn: async (v, config) =>
-      (await api.put<{ sessionsRevoked: boolean }>(`/users/${userId}/roles`, { roles: v }, config))
-        .data,
+  const saveLabel = useSubmitLabel(t('common.button.save'));
+  // MD / Director: `orgWrite` sends a change request instead of saving (D-95); `sent` is false when the dialog was closed
+  const save = useIdempotentMutation<Row[], { sessionsRevoked?: boolean; sent?: boolean }>({
+    mutationFn: async (v, config) => {
+      const { data, sent } = await orgWrite<{ sessionsRevoked: boolean }>(
+        'put',
+        `/users/${userId}/roles`,
+        { roles: v },
+        config,
+      );
+      return { ...(data ?? {}), ...(sent !== undefined ? { sent } : {}) };
+    },
     invalidate: [accessKeys.userRoles(userId), accessKeys.userDevices(userId)],
   });
 
@@ -127,8 +142,9 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
             : {}),
         })),
       );
-      setDone(res.sessionsRevoked);
-      notify.success(t('org.toast.saved'));
+      if (res.sent !== undefined) return; // sent for approval, or the dialog was closed: nothing was saved
+      setDone(!!res.sessionsRevoked);
+      savedToast(t('org.toast.saved'));
     } catch (e) {
       setError(describeError(e));
     }
@@ -137,6 +153,7 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
   return (
     <Card style={{ maxWidth: 820 }}>
       <Flex vertical gap={12}>
+        <ChangeNotice />
         {isSelf && <Alert type="warning" showIcon message={t('access.user.self_note')} />}
         <Typography.Text type="secondary">{t('access.user.roles_hint')}</Typography.Text>
         {error && <Alert type="error" showIcon role="alert" message={error} />}
@@ -226,11 +243,12 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
             onConfirm={() => void onSave()}
           >
             <Button type="primary" loading={save.isPending} disabled={isSelf}>
-              {t('common.button.save')}
+              {saveLabel}
             </Button>
           </Popconfirm>
         </Flex>
       </Flex>
+      <OrgChangeHost />
     </Card>
   );
 }

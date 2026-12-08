@@ -8,17 +8,12 @@ import { SupplyModule } from '../supply/supply.module';
 import { AccessAdminModule } from '../access/access-admin.module';
 import { ConfigAdminModule } from '../config/config-admin.module';
 import { OrgModule } from '../org/org.module';
+import { EscalationModule } from '../escalation/escalation.module';
+import { DrilldownModule } from '../drilldown/drilldown.module';
 import { ApprovalsController } from './approvals.controller';
 import { ApprovalsService } from './approvals.service';
-import {
-  AiSettingsKind,
-  CHANGE_KINDS,
-  FunnelTargetsKind,
-  RoleFieldGroupsKind,
-  RolePermissionsKind,
-  SettingChangeKind,
-} from './change-requests/change-kinds';
-import { EmployeesKind, OrgLevelsKind, OrgStructureKind } from './change-requests/change-kinds-org';
+import { CHANGE_KINDS } from './change-requests/change-kinds';
+import { ALL_CHANGE_KIND_CLASSES } from './change-requests/change-kinds-registry';
 import { ChangeRequestsController } from './change-requests/change-requests.controller';
 import { ChangeRequestService } from './change-requests/change-requests.service';
 
@@ -34,33 +29,19 @@ import { ChangeRequestService } from './change-requests/change-requests.service'
     AccessAdminModule,
     ConfigAdminModule,
     OrgModule,
+    EscalationModule,
+    DrilldownModule,
   ],
   controllers: [ApprovalsController, ChangeRequestsController],
   providers: [
     ApprovalsService,
     ChangeRequestService,
-    RolePermissionsKind,
-    RoleFieldGroupsKind,
-    SettingChangeKind,
-    AiSettingsKind,
-    FunnelTargetsKind,
-    OrgStructureKind,
-    OrgLevelsKind,
-    EmployeesKind,
-    // One registration per kind of administrative change; add the next kind here (G1)
+    ...ALL_CHANGE_KIND_CLASSES,
+    // One registration per kind of administrative change: add the next kind to ALL_CHANGE_KIND_CLASSES (G1, D-95)
     {
       provide: CHANGE_KINDS,
       useFactory: (...kinds: unknown[]) => kinds,
-      inject: [
-        RolePermissionsKind,
-        RoleFieldGroupsKind,
-        SettingChangeKind,
-        AiSettingsKind,
-        FunnelTargetsKind,
-        OrgStructureKind,
-        OrgLevelsKind,
-        EmployeesKind,
-      ],
+      inject: [...ALL_CHANGE_KIND_CLASSES],
     },
   ],
 })

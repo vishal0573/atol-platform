@@ -35,6 +35,7 @@ import EmployeePage from './EmployeePage';
 import { EmployeeForm } from './EmployeeForm';
 import { OrgChangeHost, changeFor } from './orgWrite';
 import { ZoneForm } from './StructureForms';
+import { RoleForm } from '@/features/access/RoleForm';
 
 const as = (role: string) =>
   useAuthStore.setState({
@@ -73,6 +74,60 @@ describe('org writes for MD / Director', () => {
       body: {},
     });
     expect(changeFor('post', '/unknown', {})).toBeNull();
+  });
+
+  it('maps the role, ladder and trend-alert routes (D-95)', () => {
+    expect(changeFor('post', '/roles', { code: 'X' })).toEqual({
+      kind: 'ROLE_ADMIN',
+      payload: { op: 'ROLE_CREATE', body: { code: 'X' } },
+    });
+    expect(changeFor('patch', '/roles/r1', { isActive: false })?.payload).toEqual({
+      op: 'ROLE_UPDATE',
+      id: 'r1',
+      body: { isActive: false },
+    });
+    expect(changeFor('delete', '/roles/r1', undefined)?.payload.op).toBe('ROLE_DEACTIVATE');
+    expect(changeFor('put', '/users/u1/roles', { roles: [] })?.payload).toEqual({
+      op: 'USER_ROLES',
+      id: 'u1',
+      body: { roles: [] },
+    });
+    expect(changeFor('put', '/escalation-ladder', { expectedVersion: 1 })).toEqual({
+      kind: 'ESCALATION_LADDER',
+      payload: { op: 'LADDER_SAVE', body: { expectedVersion: 1 } },
+    });
+    expect(changeFor('put', '/analytics/trend-alerts/config', {})?.kind).toBe('TREND_ALERTS');
+    // the permission and field-group editors have their own kinds and are not routed here
+    expect(changeFor('put', '/roles/r1/permissions', {})).toBeNull();
+  });
+
+  it('an MD creates a role by sending it for approval', async () => {
+    as('MD');
+    const onSent = vi.fn();
+    const onSaved = vi.fn();
+    renderScreen(
+      <>
+        <RoleForm onSaved={onSaved} onSent={onSent} onCancel={vi.fn()} />
+        <OrgChangeHost />
+      </>,
+    );
+    expect(screen.getByTestId('change-notice')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Code'), 'desk');
+    await userEvent.type(screen.getByLabelText('Name'), 'Desk');
+    await userEvent.click(screen.getByRole('button', { name: 'Send for approval' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(dialog.querySelector('textarea')!, 'Role for the new desk');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send for approval' }));
+    await waitFor(() => expect(onSent).toHaveBeenCalled());
+    const [url, body] = post.mock.calls[0] as [string, Record<string, unknown>];
+    expect(url).toBe('/change-requests');
+    expect(body).toMatchObject({
+      kind: 'ROLE_ADMIN',
+      payload: { op: 'ROLE_CREATE', body: { code: 'DESK', name: 'Desk' } },
+      reason: 'Role for the new desk',
+    });
+    expect(post.mock.calls.some((c) => c[0] === '/roles')).toBe(false);
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('an MD sends a request for approval instead of saving', async () => {

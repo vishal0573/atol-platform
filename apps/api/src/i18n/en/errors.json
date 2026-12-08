@@ -163,6 +163,9 @@
     "QTY_EXCEEDS_REMAINING": "Only {remaining} vehicle(s) of this line are left to convert",
     "NOT_ENQUIRY_LINE": "This line does not belong to the enquiry",
     "NEEDS_LOADING_TIME": "Enter a future loading time for the placement",
-    "DUPLICATE_REASON": "Give a reason to post a duplicate"
+    "DUPLICATE_REASON": "Give a reason to post a duplicate",
+    "ONBOARDING_BRANCH_REQUIRED": "Choose the branch that onboards this vendor",
+    "NO_CHANGE": "This request changes nothing",
+    "UNSUPPORTED_ENTITY": "History is not available for this kind of record"
   }
 }

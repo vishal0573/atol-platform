@@ -34,6 +34,7 @@ import { api } from '@/api/axios';
 import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
 import { QueryState } from '@/components/QueryState';
+import { ChangeNotice, OrgChangeHost, useSubmitLabel } from '@/features/org/orgWrite';
 import { useBranchChain, useLadder, useLadderSave, type LadderView } from './ladderApi';
 import { issueMessage, profileLabelParts, serverIssues } from './ladderEdit';
 
@@ -64,6 +65,8 @@ function LadderEditor({ view }: { view: LadderView }) {
   const [saving, setSaving] = useState(false);
   const [serverErrors, setServerErrors] = useState<LadderIssue[]>([]);
   const [conflict, setConflict] = useState(false);
+  const [sent, setSent] = useState(false);
+  const saveLabel = useSubmitLabel(t('settings.ladder.save'));
   const [showErrors, setShowErrors] = useState(false);
   const [branchId, setBranchId] = useState<string>();
 
@@ -111,8 +114,15 @@ function LadderEditor({ view }: { view: LadderView }) {
     setSaving(true);
     setConflict(false);
     try {
-      await save(draft, view.config.version, reason.trim());
-      notify.success(t('settings.ladder.saved'));
+      setSent(false);
+      const res = await save(draft, view.config.version, reason.trim());
+      if (res === 'CANCELLED') return;
+      if (res === 'SENT') {
+        // MD / Director: the ladder in force does not change until it is approved
+        setSent(true);
+        setDraft(clone(view.config));
+        setShowErrors(false);
+      } else notify.success(t('settings.ladder.saved'));
       setReason('');
     } catch (e) {
       const err = toAppError(e);
@@ -138,6 +148,10 @@ function LadderEditor({ view }: { view: LadderView }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
+      <ChangeNotice />
+      {sent && (
+        <Alert type="info" showIcon role="status" message={t('approvals.change.sent_notice')} />
+      )}
       <Alert
         type="info"
         showIcon
@@ -296,7 +310,7 @@ function LadderEditor({ view }: { view: LadderView }) {
               disabled={!dirty || saving}
               onClick={() => void submit()}
             >
-              {t('settings.ladder.save')}
+              {saveLabel}
             </Button>
             <Button
               disabled={!dirty || saving}
@@ -325,6 +339,7 @@ function LadderEditor({ view }: { view: LadderView }) {
         </Space>
       </Card>
       <ChainPreview branchId={branchId} onBranch={setBranchId} levelName={levelName} />
+      <OrgChangeHost />
     </Space>
   );
 }

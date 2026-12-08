@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import type { LadderConfig } from '@atol/shared';
 import { api } from '@/api/axios';
 import { useIdempotencyKey } from '@/api/idempotency';
+import { orgWrite } from '@/features/org/orgWrite';
 
 export interface LadderView {
   config: LadderConfig;
@@ -41,16 +42,24 @@ export const useBranchChain = (branchId?: string) =>
     enabled: !!branchId,
   });
 
+/** `SENT`: an MD / Director sent the save for approval (D-95); `CANCELLED`: they closed the dialog, nothing was sent. */
+export type LadderSaveResult = LadderView | 'SENT' | 'CANCELLED';
+
 export function useLadderSave() {
   const qc = useQueryClient();
   const idem = useIdempotencyKey();
   return useCallback(
-    async (config: LadderConfig, expectedVersion: number, reason?: string) => {
+    async (
+      config: LadderConfig,
+      expectedVersion: number,
+      reason?: string,
+    ): Promise<LadderSaveResult> => {
       const body = { config, expectedVersion, reason: reason || undefined };
-      const res = await api.put<LadderView>('/escalation-ladder', body, {
+      const res = await orgWrite<LadderView>('put', '/escalation-ladder', body, {
         headers: { 'Idempotency-Key': idem.keyFor(body) },
       });
       idem.done();
+      if (res.sent !== undefined) return res.sent ? 'SENT' : 'CANCELLED';
       qc.setQueryData(['settings', 'ladder'], res.data);
       await qc.invalidateQueries({ queryKey: ['settings', 'list'] });
       return res.data;

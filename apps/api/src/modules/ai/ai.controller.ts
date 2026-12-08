@@ -1,7 +1,11 @@
 import { Body, Controller, Get, HttpCode, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  CoveredByChangeKind,
+} from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
 import { AiService } from './ai.service';
 import { AiFeaturesService } from './ai-features.service';
@@ -80,6 +84,7 @@ export class AiController {
 
   @Put('settings')
   @RequirePermissions('config.ai')
+  @CoveredByChangeKind('AI_SETTINGS')
   @ApiOperation({
     summary:
       'Provider, models, per-feature switches, monthly cap and alert level (audited; the next call uses them)',

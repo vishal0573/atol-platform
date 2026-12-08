@@ -410,6 +410,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_legacy_disabled => 'लेगेसी इंटीग्रेशन बंद है';
 
   @override
+  String get err_flag_not_licensed =>
+      'यह सुविधा बाद के चरण की है और अभी लाइसेंस में शामिल नहीं है, इसलिए इसे चालू या बंद नहीं किया जा सकता।';
+
+  @override
+  String get err_scope_request_closed =>
+      'नई ज़रूरत का यह अनुरोध पहले ही बंद हो चुका है।';
+
+  @override
   String get err_legacy_sync_not_retryable =>
       'सिर्फ़ असफल सिंक दोबारा चलाया जा सकता है';
 
@@ -3224,4 +3232,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get apr_op_employee_branches => 'कर्मचारी की ब्रांच बदलें';
+
+  @override
+  String get apr_kind_role_admin => 'भूमिकाएँ और यूज़र की भूमिकाएँ';
+
+  @override
+  String get apr_kind_ladder => 'एस्केलेशन सीढ़ी';
+
+  @override
+  String get apr_kind_trend => 'रुझान अलर्ट';
+
+  @override
+  String get apr_kind_setting_reset => 'सेटिंग रीसेट';
+
+  @override
+  String get apr_op_role_create => 'भूमिका जोड़ें';
+
+  @override
+  String get apr_op_role_update => 'भूमिका बदलें';
+
+  @override
+  String get apr_op_role_deactivate => 'भूमिका को निष्क्रिय करें';
+
+  @override
+  String get apr_op_user_roles => 'यूज़र की भूमिकाएँ बदलें';
+
+  @override
+  String get apr_op_ladder_save => 'एस्केलेशन सीढ़ी सेव करें';
+
+  @override
+  String get apr_op_trend_config => 'रुझान अलर्ट की सेटिंग बदलें';
+
+  @override
+  String get apr_op_setting_reset => 'सेटिंग का बदलाव हटाएँ';
 }

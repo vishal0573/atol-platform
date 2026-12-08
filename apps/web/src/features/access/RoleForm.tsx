@@ -1,10 +1,10 @@
 import { Input, Select } from 'antd';
+import { useRef } from 'react';
 import { selectProps, textProps } from '@/features/org/fields';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api/axios';
-import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { withFieldErrors } from '@/features/org/formUtils';
+import { ChangeNotice, orgWrite, savedToast, useSubmitLabel } from '@/features/org/orgWrite';
 import { roleSchema, type RoleValues } from '@/features/org/schemas';
 import { CancelButton } from '@/features/org/ui';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
@@ -14,10 +14,13 @@ import { accessKeys, DATA_SCOPES, type RoleSummary } from './api';
 export function RoleForm({
   item,
   onSaved,
+  onSent,
   onCancel,
 }: {
   item?: RoleSummary;
   onSaved: (r: RoleSummary) => void;
+  /** An MD / Director sent the change for approval: nothing was saved, so close the form. */
+  onSent?: () => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
@@ -27,15 +30,19 @@ export function RoleForm({
     description: item?.description ?? '',
     dataScope: item?.dataScope ?? 'BRANCH',
   });
-  const save = useIdempotentMutation<RoleValues, RoleSummary>({
+  const sentRef = useRef(false);
+  const save = useIdempotentMutation<RoleValues, RoleSummary | undefined>({
     mutationFn: async (v, config) => {
-      const { data } = item
-        ? await api.patch<RoleSummary>(
+      // MD / Director: `orgWrite` asks for a reason and sends a change request instead of saving
+      const { data, sent } = item
+        ? await orgWrite<RoleSummary>(
+            'patch',
             `/roles/${item.id}`,
             { name: v.name, description: v.description ?? '', dataScope: v.dataScope },
             config,
           )
-        : await api.post<RoleSummary>('/roles', v, config);
+        : await orgWrite<RoleSummary>('post', '/roles', v, config);
+      sentRef.current = !!sent;
       return data;
     },
     invalidate: [accessKeys.all],
@@ -44,14 +51,17 @@ export function RoleForm({
     <Form<RoleValues>
       name="role"
       form={form}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
+        sentRef.current = false;
         const saved = await save.mutateAsync(v);
-        notify.success(t('org.toast.saved'));
-        onSaved(saved);
+        savedToast(t('org.toast.saved'));
+        if (saved) onSaved(saved);
+        else if (sentRef.current) onSent?.();
       })}
     >
+      <ChangeNotice />
       <FormField<RoleValues>
         name="code"
         label={t('org.field.code')}

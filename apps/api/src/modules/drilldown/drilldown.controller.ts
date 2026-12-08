@@ -1,7 +1,11 @@
 import { Body, Controller, Get, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  CoveredByChangeKind,
+} from '../../common/decorators/auth.decorators';
 import { DrilldownService } from './drilldown.service';
 import { DrillQueryDto, HeatmapQueryDto, TrendAlertsQueryDto } from './dto/drilldown.dto';
 import { SetTrendConfigDto } from './dto/trend-config.dto';
@@ -55,6 +59,7 @@ export class DrilldownController {
 
   @Put('trend-alerts/config')
   @RequirePermissions('analytics.config')
+  @CoveredByChangeKind('TREND_ALERTS')
   @ApiOperation({
     summary: 'Change the trend alert settings (audited through the settings registry)',
   })

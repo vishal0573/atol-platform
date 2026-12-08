@@ -17,7 +17,11 @@ export type ChangeKind =
   | 'FUNNEL_TARGETS'
   | 'ORG_STRUCTURE'
   | 'ORG_LEVELS'
-  | 'EMPLOYEES';
+  | 'EMPLOYEES'
+  | 'ROLE_ADMIN'
+  | 'ESCALATION_LADDER'
+  | 'TREND_ALERTS'
+  | 'SETTING_RESET';
 
 /**
  * Operations of the three org / employee kinds (payload `{ op, id?, body }`, body = the body of the direct route).
@@ -25,6 +29,9 @@ export type ChangeKind =
  * BRANCH_WORKING_HOURS, BRANCH_COVERAGE, HOLIDAY_CREATE, HOLIDAY_REMOVE (id, empty body).
  * ORG_LEVELS: LEVEL_RENAME, VERTICAL_LEVELS, DESIGNATION_CREATE, DESIGNATION_UPDATE.
  * EMPLOYEES: EMPLOYEE_CREATE, EMPLOYEE_UPDATE, EMPLOYEE_DEACTIVATE, EMPLOYEE_BRANCHES.
+ * ROLE_ADMIN: ROLE_CREATE, ROLE_UPDATE, ROLE_DEACTIVATE (id, empty body), USER_ROLES (id = the user).
+ * ESCALATION_LADDER: LADDER_SAVE (`{ config, expectedVersion, reason? }`). TREND_ALERTS: TREND_CONFIG.
+ * SETTING_RESET: SETTING_RESET (`{ key, scope, scopeId? }`).
  */
 export interface OpPayload {
   op: string;

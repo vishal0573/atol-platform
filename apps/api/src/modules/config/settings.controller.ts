@@ -1,7 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Patch, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  CoveredByChangeKind,
+} from '../../common/decorators/auth.decorators';
 import { SettingTargetQueryDto, UpdateSettingDto } from './dto/settings.dto';
 import { SettingsService } from './settings.service';
 
@@ -29,6 +33,7 @@ export class SettingsController {
 
   @Patch(':key')
   @RequirePermissions('config.manage')
+  @CoveredByChangeKind('SETTING')
   @ApiOperation({ summary: 'Change a setting (validated, audited, cache refreshed)' })
   update(@CurrentUser() actor: AuthUser, @Param('key') key: string, @Body() dto: UpdateSettingDto) {
     return this.settings.set(
@@ -42,6 +47,7 @@ export class SettingsController {
 
   @Delete(':key')
   @RequirePermissions('config.manage')
+  @CoveredByChangeKind('SETTING_RESET')
   @ApiOperation({ summary: 'Remove an override (falls back to the next layer or the default)' })
   reset(
     @CurrentUser() actor: AuthUser,

@@ -74,6 +74,10 @@ String changeKindLabel(AppLocalizations l, String? kind) => switch (kind) {
   'ORG_STRUCTURE' => l.apr_kind_org_structure,
   'ORG_LEVELS' => l.apr_kind_org_levels,
   'EMPLOYEES' => l.apr_kind_employees,
+  'ROLE_ADMIN' => l.apr_kind_role_admin,
+  'ESCALATION_LADDER' => l.apr_kind_ladder,
+  'TREND_ALERTS' => l.apr_kind_trend,
+  'SETTING_RESET' => l.apr_kind_setting_reset,
   _ => l.apr_type_change,
 };
 
@@ -98,6 +102,13 @@ String? changeOpLabel(AppLocalizations l, String? op) => switch (op) {
   'EMPLOYEE_UPDATE' => l.apr_op_employee_update,
   'EMPLOYEE_DEACTIVATE' => l.apr_op_employee_deactivate,
   'EMPLOYEE_BRANCHES' => l.apr_op_employee_branches,
+  'ROLE_CREATE' => l.apr_op_role_create,
+  'ROLE_UPDATE' => l.apr_op_role_update,
+  'ROLE_DEACTIVATE' => l.apr_op_role_deactivate,
+  'USER_ROLES' => l.apr_op_user_roles,
+  'LADDER_SAVE' => l.apr_op_ladder_save,
+  'TREND_CONFIG' => l.apr_op_trend_config,
+  'SETTING_RESET' => l.apr_op_setting_reset,
   _ => null,
 };
 

@@ -2,7 +2,7 @@ import { Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { RequirePermissions } from '../../common/decorators/auth.decorators';
+import { RequirePermissions, OperationalAction } from '../../common/decorators/auth.decorators';
 import type { Env } from '../../config/env.schema';
 import { BULL_BOARD_BASE, BULL_BOARD_COOKIE } from './bull-board.guard';
 
@@ -20,6 +20,7 @@ export class AdminQueuesController {
   @Post('session')
   @HttpCode(204)
   @RequirePermissions('config.manage')
+  @OperationalAction()
   @ApiOperation({ summary: 'Set the HttpOnly cookie that lets the browser open Bull Board' })
   session(@Req() req: Request, @Res({ passthrough: true }) res: Response): void {
     const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');

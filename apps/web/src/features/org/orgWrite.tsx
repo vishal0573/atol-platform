@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/authStore';
 
 type Method = 'post' | 'put' | 'patch' | 'delete';
 
-/** Maps a direct write route of the org / employee area to its change-request kind and operation (G1, D-92). */
+/** Maps a direct write route of the org, employee, role, ladder and trend-alert screens to its change-request kind and operation (G1, D-92, D-95). */
 const ROUTES: { method: Method; re: RegExp; kind: ChangeKind; op: string; id?: boolean }[] = [
   { method: 'post', re: /^\/zones$/, kind: 'ORG_STRUCTURE', op: 'ZONE_CREATE' },
   { method: 'patch', re: /^\/zones\/([^/]+)$/, kind: 'ORG_STRUCTURE', op: 'ZONE_UPDATE', id: true },
@@ -92,6 +92,30 @@ const ROUTES: { method: Method; re: RegExp; kind: ChangeKind; op: string; id?: b
     op: 'EMPLOYEE_BRANCHES',
     id: true,
   },
+  // roles, user roles, the escalation ladder and the trend alerts (D-95)
+  { method: 'post', re: /^\/roles$/, kind: 'ROLE_ADMIN', op: 'ROLE_CREATE' },
+  { method: 'patch', re: /^\/roles\/([^/]+)$/, kind: 'ROLE_ADMIN', op: 'ROLE_UPDATE', id: true },
+  {
+    method: 'delete',
+    re: /^\/roles\/([^/]+)$/,
+    kind: 'ROLE_ADMIN',
+    op: 'ROLE_DEACTIVATE',
+    id: true,
+  },
+  {
+    method: 'put',
+    re: /^\/users\/([^/]+)\/roles$/,
+    kind: 'ROLE_ADMIN',
+    op: 'USER_ROLES',
+    id: true,
+  },
+  { method: 'put', re: /^\/escalation-ladder$/, kind: 'ESCALATION_LADDER', op: 'LADDER_SAVE' },
+  {
+    method: 'put',
+    re: /^\/analytics\/trend-alerts\/config$/,
+    kind: 'TREND_ALERTS',
+    op: 'TREND_CONFIG',
+  },
 ];
 
 export function changeFor(
@@ -160,7 +184,7 @@ const schema = z.object({
     .max(300, vmsg('val.max_length', { n: 300 })),
 });
 
-/** The send-for-approval dialog of the org screens; mount once in each page that writes under org / employee codes. */
+/** The send-for-approval dialog of the screens that use `orgWrite`; mount once in each page that writes under these codes. */
 export function OrgChangeHost() {
   const { t } = useTranslation();
   const { pending, set } = usePending();

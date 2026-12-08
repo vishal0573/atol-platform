@@ -192,15 +192,17 @@ export class ApprovalsService {
    * current state so the approver never decides on a stale picture.
    */
   private async changeItems(user: AuthUser): Promise<PendingApproval[]> {
+    // eligibility is part of the query, so the newest SOURCE_CAP rows are all ones this user may decide
+    const eligible = this.workflow.changeRequestFilter(user);
+    if (!eligible) return [];
     const rows = await this.prisma.approvalRequest.findMany({
-      where: { type: 'CHANGE_REQUEST', status: 'PENDING' },
+      where: { ...eligible, status: 'PENDING' },
       orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       take: SOURCE_CAP,
       include: { requestedBy: { select: { name: true } } },
     });
     const out: PendingApproval[] = [];
     for (const r of rows) {
-      if ((await this.workflow.check(user, 'CHANGE_REQUEST', r.requestedById)) !== 'OK') continue;
       const d = await this.changes.describe(r);
       if (!d) continue;
       out.push({
@@ -249,8 +251,9 @@ export class ApprovalsService {
     await this.workflow.assertMayDecide(user, r.type, r.requestedById);
     if (r.type === 'CHANGE_REQUEST') {
       const applied = await this.changes.approve(r, user, approver);
+      // a retry after a failed close finishes the original claimer's decision (the change is already in place)
       await this.prisma.$transaction((tx) =>
-        this.workflow.close(tx, r, approver, 'APPROVED', dto.note, null),
+        this.workflow.close(tx, r, applied.deciderId, 'APPROVED', dto.note, null),
       );
       await this.workflow.tellRequester(r, 'APPROVED', applied.label);
       return { id: r.id, status: 'APPROVED' as const };

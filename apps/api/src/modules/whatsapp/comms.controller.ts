@@ -1,7 +1,11 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
-import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
+import {
+  CurrentUser,
+  RequirePermissions,
+  OperationalAction,
+} from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
 import { CostService } from './cost.service';
 import { WhatsAppConfig } from './core/whatsapp.config';
@@ -154,6 +158,7 @@ export class WhatsAppAdminController {
   @Post('webhook-events/:id/replay')
   @HttpCode(200)
   @RequirePermissions('config.manage')
+  @OperationalAction()
   replay(@Param('id') id: string) {
     return this.events.replay(id);
   }

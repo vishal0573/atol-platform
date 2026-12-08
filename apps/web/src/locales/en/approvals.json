@@ -59,7 +59,11 @@
         "FUNNEL_TARGETS": "Funnel targets",
         "ORG_STRUCTURE": "Zones, regions, branches",
         "ORG_LEVELS": "Levels and designations",
-        "EMPLOYEES": "Employees"
+        "EMPLOYEES": "Employees",
+        "ROLE_ADMIN": "Roles and user roles",
+        "ESCALATION_LADDER": "Escalation ladder",
+        "TREND_ALERTS": "Trend alerts",
+        "SETTING_RESET": "Setting reset"
       },
       "added": "Added",
       "removed": "Removed",

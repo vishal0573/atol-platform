@@ -89,6 +89,8 @@
     "otp_code": "Enter the 6-digit OTP.",
     "password_policy": "Use 10 or more characters with a capital letter, a small letter and a number.",
     "password_mismatch": "The two passwords do not match.",
-    "onboarding_branch_required": "Choose the branch that onboards this vendor."
+    "onboarding_branch_required": "Choose the branch that onboards this vendor.",
+    "no_change": "This request changes nothing.",
+    "unsupported_entity": "History is not available for this kind of record."
   }
 }

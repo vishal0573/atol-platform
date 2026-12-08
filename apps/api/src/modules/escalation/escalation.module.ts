@@ -23,6 +23,6 @@ import { TaskTimers } from './task-timers.service';
     TaskNotifier,
     TaskLog,
   ],
-  exports: [EscalationService, TaskTimers, TaskNotifier, TaskLog],
+  exports: [LadderAdminService, EscalationService, TaskTimers, TaskNotifier, TaskLog],
 })
 export class EscalationModule {}

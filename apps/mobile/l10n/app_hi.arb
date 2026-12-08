@@ -1544,5 +1544,16 @@
   "apr_op_employee_create": "कर्मचारी जोड़ें",
   "apr_op_employee_update": "कर्मचारी की जानकारी बदलें",
   "apr_op_employee_deactivate": "कर्मचारी को निष्क्रिय करें",
-  "apr_op_employee_branches": "कर्मचारी की ब्रांच बदलें"
+  "apr_op_employee_branches": "कर्मचारी की ब्रांच बदलें",
+  "apr_kind_role_admin": "भूमिकाएँ और यूज़र की भूमिकाएँ",
+  "apr_kind_ladder": "एस्केलेशन सीढ़ी",
+  "apr_kind_trend": "रुझान अलर्ट",
+  "apr_kind_setting_reset": "सेटिंग रीसेट",
+  "apr_op_role_create": "भूमिका जोड़ें",
+  "apr_op_role_update": "भूमिका बदलें",
+  "apr_op_role_deactivate": "भूमिका को निष्क्रिय करें",
+  "apr_op_user_roles": "यूज़र की भूमिकाएँ बदलें",
+  "apr_op_ladder_save": "एस्केलेशन सीढ़ी सेव करें",
+  "apr_op_trend_config": "रुझान अलर्ट की सेटिंग बदलें",
+  "apr_op_setting_reset": "सेटिंग का बदलाव हटाएँ"
 }

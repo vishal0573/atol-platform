@@ -5,11 +5,11 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
-import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
 import { FormDrawer } from '@/features/masters/shared';
+import { ChangeNotice, OrgChangeHost, savedToast, useSubmitLabel } from '@/features/org/orgWrite';
 import { RoleSelect } from '@/features/schedules/RoleSelect';
 import { usePermission } from '@/hooks/usePermission';
 import { useUrlState } from '@/hooks/useUrlState';
@@ -87,15 +87,18 @@ function ConfigForm({
       name="trend-config"
       form={form}
       guardUnsaved={false}
-      submitLabel={t('common.button.save')}
+      submitLabel={useSubmitLabel(t('common.button.save'))}
       extra={<Button onClick={onDone}>{t('common.button.cancel')}</Button>}
       onSubmit={async (v) => {
-        await save.mutateAsync(v);
-        notify.success(t('trend.saved'));
+        const res = await save.mutateAsync(v);
+        if (res.sent === false) return; // the approval dialog was closed: nothing was sent
+        // MD / Director: the dialog already said "sent for approval"; the settings in force do not change yet
+        if (res.sent === undefined) savedToast(t('trend.saved'));
         setDirty(false);
         onDone();
       }}
     >
+      <ChangeNotice />
       <FormField<CfgIn>
         name="enabled"
         label={t('trend.cfg.enabled')}
@@ -278,6 +281,7 @@ export default function TrendAlertsPage() {
           )
         }
       </FormDrawer>
+      <OrgChangeHost />
     </PageContainer>
   );
 }

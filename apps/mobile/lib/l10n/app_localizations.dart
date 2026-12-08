@@ -806,6 +806,18 @@ abstract class AppLocalizations {
   /// **'The legacy integration is switched off'**
   String get err_legacy_disabled;
 
+  /// No description provided for @err_flag_not_licensed.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature belongs to a later phase that is not licensed yet, so it cannot be switched.'**
+  String get err_flag_not_licensed;
+
+  /// No description provided for @err_scope_request_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request for new scope is already closed.'**
+  String get err_scope_request_closed;
+
   /// No description provided for @err_legacy_sync_not_retryable.
   ///
   /// In en, this message translates to:
@@ -5692,6 +5704,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change the branches of an employee'**
   String get apr_op_employee_branches;
+
+  /// No description provided for @apr_kind_role_admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles and user roles'**
+  String get apr_kind_role_admin;
+
+  /// No description provided for @apr_kind_ladder.
+  ///
+  /// In en, this message translates to:
+  /// **'Escalation ladder'**
+  String get apr_kind_ladder;
+
+  /// No description provided for @apr_kind_trend.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend alerts'**
+  String get apr_kind_trend;
+
+  /// No description provided for @apr_kind_setting_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting reset'**
+  String get apr_kind_setting_reset;
+
+  /// No description provided for @apr_op_role_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a role'**
+  String get apr_op_role_create;
+
+  /// No description provided for @apr_op_role_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a role'**
+  String get apr_op_role_update;
+
+  /// No description provided for @apr_op_role_deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate a role'**
+  String get apr_op_role_deactivate;
+
+  /// No description provided for @apr_op_user_roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the roles of a user'**
+  String get apr_op_user_roles;
+
+  /// No description provided for @apr_op_ladder_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the escalation ladder'**
+  String get apr_op_ladder_save;
+
+  /// No description provided for @apr_op_trend_config.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the trend alert settings'**
+  String get apr_op_trend_config;
+
+  /// No description provided for @apr_op_setting_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a setting override'**
+  String get apr_op_setting_reset;
 }
 
 class _AppLocalizationsDelegate

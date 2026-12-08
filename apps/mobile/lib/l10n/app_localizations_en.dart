@@ -402,6 +402,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_legacy_disabled => 'The legacy integration is switched off';
 
   @override
+  String get err_flag_not_licensed =>
+      'This feature belongs to a later phase that is not licensed yet, so it cannot be switched.';
+
+  @override
+  String get err_scope_request_closed =>
+      'This request for new scope is already closed.';
+
+  @override
   String get err_legacy_sync_not_retryable =>
       'Only a failed sync can be retried';
 
@@ -3219,4 +3227,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apr_op_employee_branches => 'Change the branches of an employee';
+
+  @override
+  String get apr_kind_role_admin => 'Roles and user roles';
+
+  @override
+  String get apr_kind_ladder => 'Escalation ladder';
+
+  @override
+  String get apr_kind_trend => 'Trend alerts';
+
+  @override
+  String get apr_kind_setting_reset => 'Setting reset';
+
+  @override
+  String get apr_op_role_create => 'Add a role';
+
+  @override
+  String get apr_op_role_update => 'Change a role';
+
+  @override
+  String get apr_op_role_deactivate => 'Deactivate a role';
+
+  @override
+  String get apr_op_user_roles => 'Change the roles of a user';
+
+  @override
+  String get apr_op_ladder_save => 'Save the escalation ladder';
+
+  @override
+  String get apr_op_trend_config => 'Change the trend alert settings';
+
+  @override
+  String get apr_op_setting_reset => 'Remove a setting override';
 }

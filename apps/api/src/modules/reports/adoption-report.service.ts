@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
+import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ScopeService } from '../../common/scope/scope.service';
 import { fragmentToSql } from '../analytics/scope-sql';
+import { EXPORT_MAX_ROWS } from '../registers/registers.service';
 import { maskPhone } from '../whatsapp/message-log.service';
 import {
   ADOPTION_ACTIVE_DAYS,
@@ -16,7 +18,6 @@ import type { AdoptionListQueryDto } from './dto/adoption.dto';
 
 // the vendor master is scoped by onboarding branch (same rule as the vendor list), under the SQL column name
 const VENDOR_SCOPE_RULE = { branch: 'onboarding_branch_id' } as const;
-const EXPORT_MAX = 10_000;
 
 interface AggRow {
   g: number;
@@ -181,7 +182,11 @@ export class AdoptionReportService {
     };
   }
 
-  exportRows(user: AuthUser, q: AdoptionListQueryDto) {
-    return this.phoneOnly(user, { ...q, page: 1, pageSize: 100 }, EXPORT_MAX);
+  /** Every row of the filter, or EXPORT_TOO_LARGE when there are more than the register export cap (never a silent cut). */
+  async exportRows(user: AuthUser, q: AdoptionListQueryDto) {
+    const res = await this.phoneOnly(user, { ...q, page: 1, pageSize: 100 }, EXPORT_MAX_ROWS + 1);
+    if (res.data.length > EXPORT_MAX_ROWS)
+      throw new AppException('EXPORT_TOO_LARGE', { max: EXPORT_MAX_ROWS });
+    return res;
   }
 }

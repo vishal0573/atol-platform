@@ -5,6 +5,7 @@ import {
   Authenticated,
   CurrentUser,
   RequirePermissions,
+  CoveredByChangeKind,
 } from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
 import { DelegationsService } from './delegations.service';
@@ -59,6 +60,7 @@ export class ZonesController {
 
   @Post()
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   create(@Body() dto: CreateZoneDto, @CurrentUser() user: AuthUser) {
     return this.svc.createZone(dto, user);
   }
@@ -71,6 +73,7 @@ export class ZonesController {
 
   @Patch(':id')
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   @ApiOperation({
     summary: 'Edit a zone; PATCH isActive=false deactivates (blocked while it has active regions)',
   })
@@ -93,6 +96,7 @@ export class RegionsController {
 
   @Post()
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   create(@Body() dto: CreateRegionDto, @CurrentUser() user: AuthUser) {
     return this.svc.createRegion(dto, user);
   }
@@ -105,6 +109,7 @@ export class RegionsController {
 
   @Patch(':id')
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   @ApiOperation({ summary: 'Edit/move a region (its branches follow the new zone) or deactivate' })
   update(@UuidParam() id: string, @Body() dto: UpdateRegionDto) {
     return this.svc.updateRegion(id, dto);
@@ -128,6 +133,7 @@ export class BranchesController {
 
   @Post()
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   create(@Body() dto: CreateBranchDto, @CurrentUser() user: AuthUser) {
     return this.svc.createBranch(dto, user);
   }
@@ -141,6 +147,7 @@ export class BranchesController {
 
   @Patch(':id')
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   @ApiOperation({
     summary: 'Edit a branch; isActive=false is blocked while it has active employees',
   })
@@ -156,6 +163,7 @@ export class BranchesController {
 
   @Put(':id/working-hours')
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   putHours(
     @UuidParam() id: string,
     @Body() dto: PutWorkingHoursDto,
@@ -172,6 +180,7 @@ export class BranchesController {
 
   @Put(':id/coverage')
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   putCoverage(@UuidParam() id: string, @Body() dto: PutCoverageDto, @CurrentUser() user: AuthUser) {
     return this.svc.putCoverage(id, dto, user);
   }
@@ -211,12 +220,14 @@ export class HolidaysController {
 
   @Post()
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   create(@Body() dto: CreateHolidayDto, @CurrentUser() user: AuthUser) {
     return this.svc.createHoliday(dto, user);
   }
 
   @Delete(':id')
   @RequirePermissions('org.manage')
+  @CoveredByChangeKind('ORG_STRUCTURE')
   @HttpCode(204)
   @ApiOperation({ summary: 'Deactivates the holiday (history is kept)' })
   async remove(@UuidParam() id: string): Promise<void> {
@@ -244,6 +255,7 @@ export class LevelsController {
 
   @Patch('levels/:id')
   @RequirePermissions('org.levels')
+  @CoveredByChangeKind('ORG_LEVELS')
   @ApiOperation({ summary: 'Rename a level (levels are never deleted)' })
   rename(@UuidParam() id: string, @Body() dto: UpdateLevelDto) {
     return this.svc.renameLevel(id, dto);
@@ -257,6 +269,7 @@ export class LevelsController {
 
   @Put('vertical-levels')
   @RequirePermissions('org.levels')
+  @CoveredByChangeKind('ORG_LEVELS')
   @ApiOperation({ summary: 'Switch levels on/off per vertical (R-43); levels 1-2 stay on' })
   putVerticalLevels(@Body() dto: PutVerticalLevelsDto, @CurrentUser() user: AuthUser) {
     return this.svc.putVerticalLevels(dto, user);
@@ -270,6 +283,7 @@ export class LevelsController {
 
   @Post('designations')
   @RequirePermissions('org.levels')
+  @CoveredByChangeKind('ORG_LEVELS')
   createDesignation(@Body() dto: CreateDesignationDto, @CurrentUser() user: AuthUser) {
     return this.svc.createDesignation(dto, user);
   }
@@ -282,6 +296,7 @@ export class LevelsController {
 
   @Patch('designations/:id')
   @RequirePermissions('org.levels')
+  @CoveredByChangeKind('ORG_LEVELS')
   @ApiOperation({ summary: 'Edit/remap/deactivate; remapping with employees needs confirm=true' })
   updateDesignation(@UuidParam() id: string, @Body() dto: UpdateDesignationDto) {
     return this.svc.updateDesignation(id, dto);
@@ -305,6 +320,7 @@ export class EmployeesController {
 
   @Post()
   @RequirePermissions('employees.manage')
+  @CoveredByChangeKind('EMPLOYEES')
   create(@Body() dto: CreateEmployeeDto, @CurrentUser() user: AuthUser) {
     return this.svc.create(dto, user);
   }
@@ -317,12 +333,14 @@ export class EmployeesController {
 
   @Patch(':id')
   @RequirePermissions('employees.manage')
+  @CoveredByChangeKind('EMPLOYEES')
   update(@UuidParam() id: string, @Body() dto: UpdateEmployeeDto, @CurrentUser() user: AuthUser) {
     return this.svc.update(id, dto, user);
   }
 
   @Post(':id/deactivate')
   @RequirePermissions('employees.manage')
+  @CoveredByChangeKind('EMPLOYEES')
   @HttpCode(200)
   deactivate(
     @UuidParam() id: string,
@@ -334,6 +352,7 @@ export class EmployeesController {
 
   @Put(':id/branches')
   @RequirePermissions('employees.manage')
+  @CoveredByChangeKind('EMPLOYEES')
   putBranches(
     @UuidParam() id: string,
     @Body() dto: PutEmployeeBranchesDto,

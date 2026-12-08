@@ -80,12 +80,19 @@ export class ScopeRequestsService {
   }
 
   async create(actor: AuthUser, dto: CreateScopeRequestDto) {
-    const emp = actor.employeeId
-      ? await this.prisma.employee.findUnique({
-          where: { id: actor.employeeId },
-          select: { name: true },
-        })
-      : null;
+    // the user's own display name, with the same fallback chain as GET /me (employee, contact, email, mobile)
+    const account = await this.prisma.user.findUnique({
+      where: { id: actor.id },
+      select: {
+        email: true,
+        mobile: true,
+        employee: { select: { name: true } },
+        vendorContact: { select: { name: true } },
+      },
+    });
+    const requesterName =
+      account?.employee?.name ?? account?.vendorContact?.name ?? account?.email ?? account?.mobile;
+    if (!requesterName) throw new AppException('FORBIDDEN');
     const title = dto.title.trim();
     const description = dto.description.trim();
     if (title.length < 3 || description.length < 10) {
@@ -103,7 +110,7 @@ export class ScopeRequestsService {
           title,
           description,
           requesterId: actor.id,
-          requesterName: emp?.name ?? 'Administrator',
+          requesterName,
         },
       });
       await this.audit.record(

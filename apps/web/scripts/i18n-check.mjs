@@ -2,7 +2,7 @@
 // when a Hindi value is empty, or when an API error code has no err.<code> key.
 // Locale files: src/locales/{en,hi}/*.json (each file holds top-level segments; all files are merged).
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ERROR_CODES, FIELD_ERROR_CODES } from '@atol/shared';
 
@@ -112,6 +112,33 @@ for (const l of LANGS) {
     if (!(key in arb)) problems.push(`error code missing in mobile app_${l}.arb: ${key}`);
   }
 }
+
+// A field error code thrown in API source (`{ field: ..., code: 'X' }`) must be in the shared FIELD_ERROR_CODES, so it has
+// a message in the API catalogue and the web texts (checked above for every code in that list).
+function sourceFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) return sourceFiles(full);
+    return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') ? [full] : [];
+  });
+}
+const thrown = new Map();
+for (const file of sourceFiles(join(repo, 'apps', 'api', 'src'))) {
+  const text = readFileSync(file, 'utf8');
+  for (const m of text.matchAll(/\bfield:[^{}]*?,\s*code:\s*'([A-Z][A-Z0-9_]*)'/g)) {
+    if (!thrown.has(m[1]))
+      thrown.set(
+        m[1],
+        file
+          .slice(repo.length + 1)
+          .split(sep)
+          .join('/'),
+      );
+  }
+}
+for (const [code, file] of thrown)
+  if (!FIELD_ERROR_CODES.includes(code) && !(code in ERROR_CODES))
+    problems.push(`field code ${code} is thrown in ${file} but is not in shared FIELD_ERROR_CODES`);
 
 if (problems.length) {
   console.error(`i18n:check FAILED (${problems.length})`);

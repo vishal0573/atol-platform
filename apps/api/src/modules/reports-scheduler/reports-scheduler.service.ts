@@ -131,7 +131,7 @@ export class ReportsSchedulerService {
     const missing = uniq.filter((c) => !found.some((f) => f.code === c));
     if (missing.length)
       throw new AppException('VALIDATION_FAILED', undefined, {
-        errors: [{ field: 'roles', code: 'INVALID', params: { value: missing.join(', ') } }],
+        errors: [{ field: 'roles', code: 'INVALID_FORMAT', params: { value: missing.join(', ') } }],
       });
     return uniq;
   }

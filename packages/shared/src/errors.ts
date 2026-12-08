@@ -181,6 +181,9 @@ export const FIELD_ERROR_CODES = [
   'NOT_ENQUIRY_LINE',
   'NEEDS_LOADING_TIME',
   'DUPLICATE_REASON',
+  'ONBOARDING_BRANCH_REQUIRED',
+  'NO_CHANGE',
+  'UNSUPPORTED_ENTITY',
 ] as const;
 
 export type FieldErrorCode = (typeof FIELD_ERROR_CODES)[number];

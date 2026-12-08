@@ -52,7 +52,7 @@ export interface PanelCtx {
   scope: SettingScope;
   entries: Map<string, SettingEntry>;
   save: (key: string, value: unknown) => Promise<unknown>;
-  reset: (key: string) => Promise<void>;
+  reset: (key: string) => Promise<unknown>;
 }
 
 /** Re-throws API field errors under the form's own field names (server field = `<key>.<path>`). */
@@ -104,7 +104,10 @@ export function SettingShell({
   const locked = ctx.scope === 'BRANCH' && !branchCapable;
   const reset = useMutation({
     mutationFn: () => ctx.reset(settingKey),
-    onSuccess: () => notify.success(t('settings.toast.reset')),
+    onSuccess: (res) =>
+      notify.success(
+        res === CHANGE_SENT ? t('approvals.msg.requested') : t('settings.toast.reset'),
+      ),
   });
   if (!entry) return null;
 

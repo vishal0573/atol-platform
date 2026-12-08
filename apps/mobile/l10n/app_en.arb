@@ -1849,5 +1849,16 @@
   "apr_op_employee_create": "Add an employee",
   "apr_op_employee_update": "Change an employee",
   "apr_op_employee_deactivate": "Deactivate an employee",
-  "apr_op_employee_branches": "Change the branches of an employee"
+  "apr_op_employee_branches": "Change the branches of an employee",
+  "apr_kind_role_admin": "Roles and user roles",
+  "apr_kind_ladder": "Escalation ladder",
+  "apr_kind_trend": "Trend alerts",
+  "apr_kind_setting_reset": "Setting reset",
+  "apr_op_role_create": "Add a role",
+  "apr_op_role_update": "Change a role",
+  "apr_op_role_deactivate": "Deactivate a role",
+  "apr_op_user_roles": "Change the roles of a user",
+  "apr_op_ladder_save": "Save the escalation ladder",
+  "apr_op_trend_config": "Change the trend alert settings",
+  "apr_op_setting_reset": "Remove a setting override"
 }

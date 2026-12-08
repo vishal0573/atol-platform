@@ -180,7 +180,8 @@ export class RolesService {
     }
   }
 
-  async create(actor: AuthUser, dto: CreateRoleDto) {
+  /** The checks of `create` without writing (permission to set field groups, grant limits, codes exist). */
+  async previewCreate(actor: AuthUser, dto: CreateRoleDto) {
     if (dto.fieldGroups?.length && !actor.permissions.has('access.field_groups')) {
       throw new AppException('FORBIDDEN');
     }
@@ -191,6 +192,11 @@ export class RolesService {
     });
     const perms = await this.resolveCodes('permission', dto.permissions ?? [], 'permissions');
     const groups = await this.resolveCodes('fieldGroup', dto.fieldGroups ?? [], 'fieldGroups');
+    return { perms, groups };
+  }
+
+  async create(actor: AuthUser, dto: CreateRoleDto) {
+    const { perms, groups } = await this.previewCreate(actor, dto);
     const role = await this.prisma.$transaction(async (tx) => {
       const created = await tx.role.create({
         data: {
@@ -227,7 +233,8 @@ export class RolesService {
     return this.get(role.id);
   }
 
-  async update(actor: AuthUser, id: string, dto: UpdateRoleDto) {
+  /** The checks of `update` without writing (system role, role in use, own role, grant limits). Returns the current role. */
+  async previewUpdate(actor: AuthUser, id: string, dto: UpdateRoleDto) {
     const role = await this.prisma.role.findUnique({
       where: { id },
       include: { _count: { select: { userRoles: true } } },
@@ -238,6 +245,11 @@ export class RolesService {
       this.assertNotOwnRole(actor, role.code);
       this.assertGrantable(actor, { dataScope: dto.dataScope });
     }
+    return role;
+  }
+
+  async update(actor: AuthUser, id: string, dto: UpdateRoleDto) {
+    const role = await this.previewUpdate(actor, id, dto);
     await this.prisma.$transaction(async (tx) => {
       const updated = await tx.role.update({ where: { id }, data: dto });
       await this.audit.record(

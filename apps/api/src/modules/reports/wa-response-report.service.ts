@@ -5,6 +5,7 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ScopeService } from '../../common/scope/scope.service';
 import { fragmentToSql } from '../analytics/scope-sql';
+import { EXPORT_MAX_ROWS } from '../registers/registers.service';
 import { resolvePeriod, type Period } from '../analytics/domain/period';
 import { maskPhone } from '../whatsapp/message-log.service';
 import {
@@ -20,7 +21,6 @@ import type { WaResponseListQueryDto, WaResponseQueryDto } from './dto/wa-respon
 
 /** Columns of the conversation table under the SQL names, so the data scope is the same one the inbox applies. */
 const CONV_SCOPE_RULE = { branch: 'branch_id', owner: 'assigned_to_id' } as const;
-const EXPORT_LIST_MAX = 10_000;
 
 export interface WaResponseReport {
   period: { from: string; to: string };
@@ -255,8 +255,11 @@ export class WaResponseReportService {
     };
   }
 
-  /** Rows for the Excel export: the whole cohort of the filter (at most 10,000). */
+  /** Rows for the Excel export: the whole cohort of the filter, or EXPORT_TOO_LARGE above the register export cap. */
   async exportRows(q: WaResponseListQueryDto, user: AuthUser) {
-    return this.list({ ...q, page: 1, pageSize: 100 }, user, EXPORT_LIST_MAX);
+    const res = await this.list({ ...q, page: 1, pageSize: 100 }, user, EXPORT_MAX_ROWS + 1);
+    if (res.data.length > EXPORT_MAX_ROWS)
+      throw new AppException('EXPORT_TOO_LARGE', { max: EXPORT_MAX_ROWS });
+    return res;
   }
 }
