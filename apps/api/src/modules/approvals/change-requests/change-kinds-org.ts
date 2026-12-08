@@ -48,6 +48,8 @@ interface Op {
   withId?: boolean;
   /** Current state of the record: proves it exists and gives the "old value" of the diff. */
   load?: (id: string) => Promise<Row | null>;
+  /** Current state for operations without an id (bulk replace of a list): gives the "old value" of the diff. */
+  loadFor?: (body: Row) => Promise<Row | null>;
   /** Stable text that identifies the record of a create / bulk operation (one open request per record). */
   key?: (body: Row) => string;
   label: (body: Row, current: Row | null) => string;
@@ -131,7 +133,12 @@ abstract class OpKind implements ChangeKind {
         errors: [{ field: 'payload.id', code: 'UNKNOWN_FIELD' }],
       });
     const { dto, plain } = await parseBody(op.dto, p.body);
-    const current = op.withId && op.load ? await op.load(p.id as string) : null;
+    const current =
+      op.withId && op.load
+        ? await op.load(p.id as string)
+        : op.loadFor
+          ? await op.loadFor(plain)
+          : null;
     if (op.withId && op.load && !current) throw new AppException('NOT_FOUND');
     const diff = op.diff ? op.diff(plain, current) : fieldDiff(plain, current);
     return { p, op, dto, plain, current, diff };
@@ -162,6 +169,22 @@ abstract class OpKind implements ChangeKind {
     return op.run(approver, p.id, dto);
   }
 }
+
+/** Before / after of a replace-all list; empty when the proposal changes nothing. */
+const listDiff = (field: string, before: unknown, after: unknown): ChangeDiff[] =>
+  same(before, after) ? [] : [{ field, before, after }];
+
+const sortBy = <T>(rows: T[], key: (r: T) => string) =>
+  [...rows].sort((a, b) => key(a).localeCompare(key(b)));
+
+const normDay = (d: Row) => ({
+  weekday: d['weekday'],
+  isOff: d['isOff'],
+  opensAt: d['isOff'] ? '00:00' : (d['opensAt'] ?? null),
+  closesAt: d['isOff'] ? '00:00' : (d['closesAt'] ?? null),
+});
+const normDays = (days: unknown) =>
+  [...((days as Row[] | undefined) ?? [])].map(normDay).sort((a, b) => +a.weekday! - +b.weekday!);
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const nameOrCode = (b: Row, c: Row | null) =>
@@ -220,17 +243,40 @@ export class OrgStructureKind extends OpKind {
       BRANCH_WORKING_HOURS: {
         dto: PutWorkingHoursDto,
         withId: true,
-        load: async (id) => row(await prisma.branch.findUnique({ where: { id } })),
+        load: async (id) => {
+          const branch = await prisma.branch.findUnique({ where: { id } });
+          if (!branch) return null;
+          const days = await prisma.branchWorkingHour.findMany({ where: { branchId: id } });
+          return { ...branch, days } as Row;
+        },
         label: nameOrCode,
-        diff: (b) => [{ field: 'days', after: b['days'] }],
+        diff: (b, c) => listDiff('days', normDays(c?.['days']), normDays(b['days'])),
         run: (u, id, d) => org.putWorkingHours(id as string, d as PutWorkingHoursDto, u),
       },
       BRANCH_COVERAGE: {
         dto: PutCoverageDto,
         withId: true,
-        load: async (id) => row(await prisma.branch.findUnique({ where: { id } })),
+        load: async (id) => {
+          const branch = await prisma.branch.findUnique({ where: { id } });
+          if (!branch) return null;
+          const items = await prisma.branchCoverage.findMany({
+            where: { branchId: id },
+            select: { locationId: true, role: true },
+          });
+          return { ...branch, items } as Row;
+        },
         label: nameOrCode,
-        diff: (b) => [{ field: 'items', after: b['items'] }],
+        diff: (b, c) => {
+          const norm = (v: unknown) =>
+            sortBy(
+              ((v as Row[] | undefined) ?? []).map((i) => ({
+                locationId: i['locationId'],
+                role: i['role'],
+              })),
+              (i) => `${i.locationId}:${i.role}`,
+            );
+          return listDiff('items', norm(c?.['items']), norm(b['items']));
+        },
         run: (u, id, d) => org.putCoverage(id as string, d as PutCoverageDto, u),
       },
       HOLIDAY_CREATE: {
@@ -273,7 +319,45 @@ export class OrgLevelsKind extends OpKind {
         dto: PutVerticalLevelsDto,
         key: () => 'all',
         label: () => 'vertical-levels',
-        diff: (b) => [{ field: 'items', after: b['items'] }],
+        // the rows the proposal touches, as they are now (a pair without a row is enabled, as in the service)
+        loadFor: async (b) => {
+          const items = ((b['items'] as Row[] | undefined) ?? []).map((i) => ({
+            verticalId: i['verticalId'] as string,
+            levelId: i['levelId'] as string,
+          }));
+          const rows = await prisma.verticalLevel.findMany({ where: { OR: items } });
+          return { items: rows } as Row;
+        },
+        diff: (b, c) => {
+          const now = new Map(
+            ((c?.['items'] as Row[] | undefined) ?? []).map((r) => [
+              `${r['verticalId']}:${r['levelId']}`,
+              r,
+            ]),
+          );
+          const norm = (i: Row, cur?: Row) => ({
+            verticalId: i['verticalId'],
+            levelId: i['levelId'],
+            isEnabled: i['isEnabled'],
+            displayName:
+              i['displayName'] === undefined
+                ? (cur?.['displayName'] ?? null)
+                : (i['displayName'] ?? null),
+          });
+          const after = (b['items'] as Row[]).map((i) =>
+            norm(i, now.get(`${i['verticalId']}:${i['levelId']}`)),
+          );
+          const before = (b['items'] as Row[]).map((i) => {
+            const cur = now.get(`${i['verticalId']}:${i['levelId']}`);
+            return {
+              verticalId: i['verticalId'],
+              levelId: i['levelId'],
+              isEnabled: cur ? cur['isEnabled'] : true,
+              displayName: cur?.['displayName'] ?? null,
+            };
+          });
+          return listDiff('items', before, after);
+        },
         run: (u, _id, d) => levels.putVerticalLevels(d as PutVerticalLevelsDto, u),
       },
       DESIGNATION_CREATE: {
@@ -304,6 +388,15 @@ export class EmployeesKind extends OpKind {
     super();
     const load = async (id: string) =>
       (await prisma.employee.findFirst({ where: { id, deletedAt: null } })) as Row | null;
+    const loadWithBranches = async (id: string) => {
+      const emp = await prisma.employee.findFirst({ where: { id, deletedAt: null } });
+      if (!emp) return null;
+      const branches = await prisma.employeeBranch.findMany({
+        where: { employeeId: id },
+        select: { branchId: true, isPrimary: true },
+      });
+      return { ...emp, branches } as Row;
+    };
     this.ops = {
       EMPLOYEE_CREATE: {
         dto: CreateEmployeeDto,
@@ -334,9 +427,19 @@ export class EmployeesKind extends OpKind {
       EMPLOYEE_BRANCHES: {
         dto: PutEmployeeBranchesDto,
         withId: true,
-        load,
+        load: loadWithBranches,
         label: nameOrCode,
-        diff: (b) => [{ field: 'branches', after: b['branches'] }],
+        diff: (b, c) => {
+          const norm = (v: unknown) =>
+            sortBy(
+              ((v as Row[] | undefined) ?? []).map((i) => ({
+                branchId: i['branchId'],
+                isPrimary: i['isPrimary'],
+              })),
+              (i) => String(i.branchId),
+            );
+          return listDiff('branches', norm(c?.['branches']), norm(b['branches']));
+        },
         run: (u, id, d) => employees.putBranches(id as string, d as PutEmployeeBranchesDto, u),
       },
     };

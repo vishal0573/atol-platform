@@ -6,6 +6,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { AccessService } from '../auth/access.service';
 import { generateTempPassword } from '../auth/domain/temp-password';
 import { PasswordService } from '../auth/password.service';
+import { PARTNER_FLAVOR, VendorAppStatusService } from '../auth/vendor-app-status.service';
 import { ReassignFlagService } from '../tasks/reassign-flag.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import type { RegisterDeviceDto } from './dto/sessions.dto';
@@ -32,6 +33,7 @@ export class SessionsService {
     private readonly realtime: RealtimeService,
     private readonly passwords: PasswordService,
     private readonly reassignFlags: ReassignFlagService,
+    private readonly vendorApp: VendorAppStatusService,
   ) {}
 
   /** Active devices of a user, most recently seen first. `currentRowId` flags the caller's own device. */
@@ -93,6 +95,8 @@ export class SessionsService {
     this.access.invalidate(targetUserId);
     await this.access.markDeviceRevoked(device.id);
     await this.realtime.revokeSessions(targetUserId, reason, device.id);
+    // the vendor's partner-app status follows its signed-in devices (ACTIVE -> INSTALLED after the last one)
+    if (device.appFlavor === PARTNER_FLAVOR) await this.vendorApp.sync(targetUserId);
   }
 
   /**
@@ -105,7 +109,7 @@ export class SessionsService {
   ): Promise<number> {
     const devices = await this.prisma.device.findMany({
       where: { userId: targetUserId, revokedAt: null },
-      select: { id: true },
+      select: { id: true, appFlavor: true },
     });
     const now = new Date();
     await this.prisma.$transaction(async (tx) => {
@@ -132,6 +136,8 @@ export class SessionsService {
     this.access.invalidate(targetUserId);
     await Promise.all(devices.map((d) => this.access.markDeviceRevoked(d.id)));
     await this.realtime.revokeSessions(targetUserId, reason);
+    if (devices.some((d) => d.appFlavor === PARTNER_FLAVOR))
+      await this.vendorApp.sync(targetUserId);
     return devices.length;
   }
 

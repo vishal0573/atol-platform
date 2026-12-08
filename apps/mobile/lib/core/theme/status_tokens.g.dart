@@ -481,13 +481,13 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.archive,
   ),
   'email_thread.reply_overdue': StatusToken(
-    en: 'Reply overdue (overlay)',
+    en: 'Reply overdue',
     hi: 'जवाब में देर',
     color: StatusColor.red,
     icon: Icons.warning,
   ),
   'email_thread.urgent': StatusToken(
-    en: 'Urgent flag (overlay)',
+    en: 'Urgent',
     hi: 'ज़रूरी',
     color: StatusColor.orange,
     icon: Icons.priority_high,
@@ -577,13 +577,13 @@ const Map<String, StatusToken> statusTokens = {
     icon: Icons.event,
   ),
   'blacklist_entry.active_blacklist': StatusToken(
-    en: 'Active - blacklist (kind BLACKLIST)',
+    en: 'Blacklisted',
     hi: 'ब्लैकलिस्ट',
     color: StatusColor.darkRed,
     icon: Icons.block,
   ),
   'blacklist_entry.active_suspension': StatusToken(
-    en: 'Active - suspension (kind SUSPENSION)',
+    en: 'Suspended',
     hi: 'कुछ समय के लिए रोका',
     color: StatusColor.orange,
     icon: Icons.pause_circle,

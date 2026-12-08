@@ -461,6 +461,33 @@ describe('Partner vehicle availability (e2e)', () => {
     await request(app.getHttpServer()).get('/api/v1/vendor/vehicles').expect(401);
   });
 
+  it('an administrator revoking the partner sessions sets the vendor back to INSTALLED (one device, then all sessions)', async () => {
+    const admin = await login(app, ADMIN);
+    const status = async () =>
+      (await prisma.vendor.findUniqueOrThrow({ where: { id: demoVendorId } })).appStatus;
+    const userId = (await vendorLogin()).user.id;
+    expect(await status()).toBe('ACTIVE');
+    const devices = await prisma.device.findMany({
+      where: { userId, revokedAt: null, appFlavor: 'partner' },
+    });
+    expect(devices).toHaveLength(1); // a partner keeps one device
+
+    await request(app.getHttpServer())
+      .delete(`/api/v1/users/${userId}/devices/${devices[0]!.id}`)
+      .set(bearer(admin))
+      .expect(204);
+    expect(await status()).toBe('INSTALLED');
+
+    // revoke-all: sign in again, then the administrator ends every session
+    await vendorLogin();
+    expect(await status()).toBe('ACTIVE');
+    await request(app.getHttpServer())
+      .post(`/api/v1/users/${userId}/sessions/revoke`)
+      .set(bearer(admin))
+      .expect(200);
+    expect(await status()).toBe('INSTALLED');
+  });
+
   it('partner app sign-in marks the vendor as an app user, and signing out of the last device clears it', async () => {
     // last in the file: it ends the suite session (a partner keeps one device)
     await prisma.vendor.update({

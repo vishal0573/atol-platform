@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { needsChangeApproval } from '@atol/shared';
 import { ApprovalRequest } from '@prisma/client';
 import type { AuthUser } from '../../../common/auth-user';
 import { AuditService } from '../../../common/audit/audit.service';
@@ -53,6 +54,11 @@ export class ChangeRequestService {
   /** Validates (as the requester would for the direct route) and stores the pending request. */
   async submit(dto: SubmitChangeRequestDto, user: AuthUser) {
     if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
+    // Only the roles that cannot write directly send a request (MD / Director, and the administrator, D-92). Anyone else
+    // holding the permission (a branch manager, CMO / CFO) writes through the route inside their own data scope; sending
+    // would let an approver apply what the requester's scope or "own record only" rule forbids.
+    if (!needsChangeApproval(user.roles) && !user.roles.includes('ADMIN'))
+      throw new AppException('FORBIDDEN', { reason: 'NOT_A_PROPOSER' });
     const requester = this.workflow.employeeOf(user);
     const kind = this.kindOf(dto.kind);
     if (!user.permissions.has(kind.permission)) throw new AppException('FORBIDDEN');

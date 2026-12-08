@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 import type { Env } from '../../config/env.schema';
 import { AccessService } from './access.service';
 import { AuthController, MeController } from './auth.controller';
+import { VendorAppStatusService } from './vendor-app-status.service';
 import { AuthService } from './auth.service';
 import { JwtStrategy, jwtKeyMaterial } from './jwt.strategy';
 import { MeService } from './me.service';
@@ -36,6 +37,7 @@ import { TokenService } from './token.service';
   controllers: [AuthController, MeController],
   providers: [
     AuthService,
+    VendorAppStatusService,
     OtpService,
     PasswordResetService,
     TokenService,
@@ -45,6 +47,6 @@ import { TokenService } from './token.service';
     JwtStrategy,
     { provide: SmsSender, useClass: StubSmsSender },
   ],
-  exports: [AccessService, PasswordService, JwtModule],
+  exports: [AccessService, PasswordService, JwtModule, VendorAppStatusService],
 })
 export class AuthModule {}

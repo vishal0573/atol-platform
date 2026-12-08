@@ -231,7 +231,12 @@ export class ApprovalWorkflow {
     branchId: string | null,
   ): Promise<void> {
     const res = await tx.approvalRequest.updateMany({
-      where: { id: r.id, status: 'PENDING' },
+      // a withdrawal loses to an approver who already claimed the request (the change may be applying right now)
+      where: {
+        id: r.id,
+        status: 'PENDING',
+        ...(status === 'CANCELLED' ? { approverId: null } : {}),
+      },
       data: {
         status,
         approverId: status === 'CANCELLED' ? null : approverEmployeeId,

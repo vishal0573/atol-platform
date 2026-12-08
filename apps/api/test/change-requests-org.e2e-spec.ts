@@ -208,6 +208,173 @@ describe('Change requests for org, levels and employees (e2e)', () => {
     ).toBe('CRO Renamed');
   });
 
+  it('replace-all lists show old and new: working hours, coverage, levels per vertical, employee branches', async () => {
+    const diffOf = async (id: string, field: string) =>
+      (await pendingFor(admin, id))?.detail.diff.find((d) => d.field === field);
+    const send = async (kind: string, payload: object) => {
+      const r = await submit(md, { kind, payload, reason: 'Show the old and new values' }).expect(
+        201,
+      );
+      requestIds.push(r.body.id);
+      return r.body.id as string;
+    };
+
+    // working hours
+    const anyHour = await prisma.branchWorkingHour.findFirstOrThrow({
+      where: { branch: { isActive: true } },
+    });
+    const branch = await prisma.branch.findUniqueOrThrow({ where: { id: anyHour.branchId } });
+    const hours = await prisma.branchWorkingHour.findMany({
+      where: { branchId: branch.id },
+      orderBy: { weekday: 'asc' },
+    });
+    expect(hours).toHaveLength(7);
+    const days = hours.map((h) => ({
+      weekday: h.weekday,
+      isOff: h.isOff,
+      opensAt: h.opensAt,
+      closesAt: h.closesAt,
+    }));
+    const changed = days.map((d) =>
+      d.weekday === 2 ? { ...d, isOff: false, opensAt: '08:15', closesAt: '19:45' } : d,
+    );
+    const hid = await send('ORG_STRUCTURE', {
+      op: 'BRANCH_WORKING_HOURS',
+      id: branch.id,
+      body: { days: changed },
+    });
+    const hd = await diffOf(hid, 'days');
+    expect(hd?.before).toEqual(
+      days.map((d) => ({
+        ...d,
+        opensAt: d.isOff ? '00:00' : d.opensAt,
+        closesAt: d.isOff ? '00:00' : d.closesAt,
+      })),
+    );
+    expect(hd?.after).toEqual(
+      changed.map((d) => ({
+        ...d,
+        opensAt: d.isOff ? '00:00' : d.opensAt,
+        closesAt: d.isOff ? '00:00' : d.closesAt,
+      })),
+    );
+    // sending the current hours again is not a change
+    await submit(md, {
+      kind: 'ORG_STRUCTURE',
+      payload: { op: 'BRANCH_WORKING_HOURS', id: branch.id, body: { days } },
+      reason: 'Nothing differs here',
+    }).expect(422);
+
+    // coverage
+    const location = await prisma.location.findFirstOrThrow({ where: { isActive: true } });
+    const cov = await prisma.branchCoverage.findMany({
+      where: { branchId: branch.id },
+      select: { locationId: true, role: true },
+    });
+    const proposed = cov.some((c) => c.locationId === location.id && c.role === 'SERVICE')
+      ? cov.filter((c) => !(c.locationId === location.id && c.role === 'SERVICE'))
+      : [...cov, { locationId: location.id, role: 'SERVICE' as const }];
+    const cid = await send('ORG_STRUCTURE', {
+      op: 'BRANCH_COVERAGE',
+      id: branch.id,
+      body: { items: proposed },
+    });
+    const cd = await diffOf(cid, 'items');
+    const key = (i: { locationId: string; role: string }) => `${i.locationId}:${i.role}`;
+    expect((cd?.before as typeof cov).map(key).sort()).toEqual(cov.map(key).sort());
+    expect((cd?.after as typeof cov).map(key).sort()).toEqual(proposed.map(key).sort());
+
+    // levels per vertical
+    const vl = await prisma.verticalLevel.findFirstOrThrow({ where: { isEnabled: true } });
+    const newName = `${vl.displayName ?? 'Lvl'} X`.slice(0, 60);
+    const vid = await send('ORG_LEVELS', {
+      op: 'VERTICAL_LEVELS',
+      body: {
+        items: [
+          { verticalId: vl.verticalId, levelId: vl.levelId, isEnabled: true, displayName: newName },
+        ],
+      },
+    });
+    const vd = await diffOf(vid, 'items');
+    expect(vd?.before).toEqual([
+      {
+        verticalId: vl.verticalId,
+        levelId: vl.levelId,
+        isEnabled: true,
+        displayName: vl.displayName,
+      },
+    ]);
+    expect(vd?.after).toEqual([
+      { verticalId: vl.verticalId, levelId: vl.levelId, isEnabled: true, displayName: newName },
+    ]);
+
+    // employee branches
+    const mine = await prisma.employeeBranch.findMany({
+      where: { employeeId: target.employeeId },
+      select: { branchId: true, isPrimary: true },
+    });
+    const other = await prisma.branch.findFirstOrThrow({
+      where: { isActive: true, id: { notIn: mine.map((m) => m.branchId) } },
+    });
+    const next = [
+      ...mine.map((m) => ({ ...m, isPrimary: false })),
+      { branchId: other.id, isPrimary: true },
+    ];
+    const eid = await send('EMPLOYEES', {
+      op: 'EMPLOYEE_BRANCHES',
+      id: target.employeeId,
+      body: { branches: next },
+    });
+    const ed = await diffOf(eid, 'branches');
+    const bk = (i: { branchId: string }) => i.branchId;
+    expect((ed?.before as typeof mine).sort((a, b) => bk(a).localeCompare(bk(b)))).toEqual(
+      [...mine].sort((a, b) => bk(a).localeCompare(bk(b))),
+    );
+    expect((ed?.after as typeof next).map(bk).sort()).toEqual(next.map(bk).sort());
+  });
+
+  it('only the roles that propose (MD, Director, administrator) can send a change request; a branch manager writes directly within scope', async () => {
+    // a branch manager holds employees.manage; sending must not widen its data scope through an approver's rights
+    const before = await prisma.approvalRequest.count({ where: { type: 'CHANGE_REQUEST' } });
+    await submit(bm, {
+      kind: 'EMPLOYEES',
+      payload: { op: 'EMPLOYEE_UPDATE', id: target.employeeId, body: { name: 'BM edit' } },
+      reason: 'Out of my branch scope',
+    }).expect(403);
+    await submit(bm, {
+      kind: 'ORG_STRUCTURE',
+      payload: { op: 'ZONE_CREATE', body: { code: 'BMZ', name: 'BM zone' } },
+      reason: 'Not a proposer',
+    }).expect(403);
+    expect(await prisma.approvalRequest.count({ where: { type: 'CHANGE_REQUEST' } })).toBe(before);
+  });
+
+  it('the requester cannot withdraw a request an approver has already claimed', async () => {
+    const sent = await submit(md, {
+      kind: 'ORG_STRUCTURE',
+      payload: { op: 'ZONE_CREATE', body: { code: `CL${sfx()}`, name: 'Claimed zone' } },
+      reason: 'Claimed while being applied',
+    }).expect(201);
+    requestIds.push(sent.body.id);
+    // an approver has claimed it and is applying it (what approve does before the change is applied)
+    const adminUser = await prisma.user.findFirstOrThrow({ where: { email: ADMIN.identifier } });
+    const adminEmp = { id: adminUser.employeeId as string };
+    await prisma.approvalRequest.update({
+      where: { id: sent.body.id },
+      data: { approverId: adminEmp.id },
+    });
+    await md.post(`/approvals/${sent.body.id}/cancel`).send({}).expect(409);
+    expect(
+      (await prisma.approvalRequest.findUniqueOrThrow({ where: { id: sent.body.id } })).status,
+    ).toBe('PENDING');
+    // without the claim the withdrawal works
+    await prisma.approvalRequest.update({
+      where: { id: sent.body.id },
+      data: { approverId: null },
+    });
+    await md.post(`/approvals/${sent.body.id}/cancel`).send({}).expect(200);
+  });
+
   it('the administrator sends, only MD or Director decide (D-92); another administrator cannot', async () => {
     const level = await prisma.level.findFirstOrThrow({ where: { rank: 9 } });
     const sent = await submit(admin, {

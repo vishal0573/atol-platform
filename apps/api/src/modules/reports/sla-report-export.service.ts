@@ -91,7 +91,8 @@ export class SlaReportExportService {
   async export(q: SlaReportQueryDto, user: AuthUser) {
     const release = await this.acquire(user);
     try {
-      const report = await this.query.slaReport(q, user);
+      // the Breaches sheet lists every breach of the filter (the screen shows the latest 50)
+      const report = await this.query.slaReport(q, user, Number.MAX_SAFE_INTEGER);
       const buffer = await this.build(report, user);
       await this.audit.record({
         action: 'EXPORT',
@@ -101,7 +102,7 @@ export class SlaReportExportService {
         after: {
           report: 'sla-report',
           format: 'xlsx',
-          rows: report.data.length,
+          rows: report.items.length,
           breaches: report.totals.count,
           scope: report.scope,
           filters: Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined)),
@@ -109,7 +110,7 @@ export class SlaReportExportService {
       });
       return {
         buffer,
-        rows: report.data.length,
+        rows: report.items.length,
         filename: `atol-sla-report-${formatInTimeZone(new Date(), REPORT_TZ, 'yyyyMMdd-HHmm')}.xlsx`,
       };
     } finally {

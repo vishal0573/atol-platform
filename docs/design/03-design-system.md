@@ -242,8 +242,8 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Email thread | `in_progress` | In progress | काम चालू | Indigo | `#5B4BC4` | `#ECE9FB` | `EditOutlined` | `edit_note` |
 | Email thread | `replied` | Replied | जवाब दिया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `mark_email_read` |
 | Email thread | `closed` | Closed | बंद | Grey | `#5B6B7F` | `#EEF2F6` | `InboxOutlined` | `archive` |
-| Email thread | `reply_overdue` | Reply overdue (overlay) | जवाब में देर | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
-| Email thread | `urgent` | Urgent flag (overlay) | ज़रूरी | Orange | `#E8730C` | `#FFE9D6` | `FireOutlined` | `priority_high` |
+| Email thread | `reply_overdue` | Reply overdue | जवाब में देर | Red | `#C62F2F` | `#FBE4E4` | `WarningOutlined` | `warning` |
+| Email thread | `urgent` | Urgent | ज़रूरी | Orange | `#E8730C` | `#FFE9D6` | `FireOutlined` | `priority_high` |
 | WhatsApp conversation | `new` | New | नया | Blue | `#0078B4` | `#E1F1FA` | `MessageOutlined` | `mark_chat_unread` |
 | WhatsApp conversation | `assigned` | Assigned | सौंपा गया | Indigo | `#5B4BC4` | `#ECE9FB` | `UserSwitchOutlined` | `assignment_ind` |
 | WhatsApp conversation | `replied` | Replied | जवाब दिया | Green | `#1A7F46` | `#DDF2E5` | `CheckCircleOutlined` | `mark_chat_read` |
@@ -258,8 +258,8 @@ Every status of every entity. `Solid` is the icon/border/dot colour; `Tint` is t
 | Message delivery | `not_reached` | Not reached (channel note) | पहुँचा नहीं | Red | `#C62F2F` | `#FBE4E4` | `StopOutlined` | `phone_disabled` |
 | Blacklist entry | `requested` | Requested | अनुरोध भेजा | Amber | `#E39B2D` | `#FFF1D6` | `FormOutlined` | `pending_actions` |
 | Blacklist entry | `approved_scheduled` | Approved, starts later | मंज़ूर, बाद में लागू | Indigo | `#5B4BC4` | `#ECE9FB` | `CalendarOutlined` | `event_upcoming` |
-| Blacklist entry | `active_blacklist` | Active - blacklist (kind BLACKLIST) | ब्लैकलिस्ट | DarkRed | `#7F1D1D` | `#F3D9D9` | `StopOutlined` | `block` |
-| Blacklist entry | `active_suspension` | Active - suspension (kind SUSPENSION) | कुछ समय के लिए रोका | Orange | `#E8730C` | `#FFE9D6` | `PauseCircleOutlined` | `pause_circle` |
+| Blacklist entry | `active_blacklist` | Blacklisted | ब्लैकलिस्ट | DarkRed | `#7F1D1D` | `#F3D9D9` | `StopOutlined` | `block` |
+| Blacklist entry | `active_suspension` | Suspended | कुछ समय के लिए रोका | Orange | `#E8730C` | `#FFE9D6` | `PauseCircleOutlined` | `pause_circle` |
 | Blacklist entry | `reinstatement_requested` | Reinstatement requested | दोबारा चालू करने का अनुरोध | Amber | `#E39B2D` | `#FFF1D6` | `RedoOutlined` | `pending_actions` |
 | Blacklist entry | `reinstated` | Reinstated | दोबारा चालू | Green | `#1A7F46` | `#DDF2E5` | `RedoOutlined` | `restore` |
 | Blacklist entry | `rejected` | Rejected | अनुरोध नामंज़ूर | Grey | `#5B6B7F` | `#EEF2F6` | `CloseCircleOutlined` | `cancel` |

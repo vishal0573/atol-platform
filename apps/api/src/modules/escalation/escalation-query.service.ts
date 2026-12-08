@@ -151,7 +151,7 @@ export class EscalationQuery {
    * (or now), minus the time the clock was paused (paused time is never breach time, AC 3). An own-only caller
    * (data scope below company and no `tasks.reassign`: Ops, Marketing, doc 03 "S") sees tasks assigned to them only.
    */
-  async slaReport(q: SlaReportQueryDto, user: AuthUser) {
+  async slaReport(q: SlaReportQueryDto, user: AuthUser, itemsMax = 50) {
     const to = q.to ? new Date(q.to) : new Date();
     const from = q.from ? new Date(q.from) : new Date(to.getTime() - 30 * 86_400_000);
     if (from > to || to.getTime() - from.getTime() > 366 * 86_400_000)
@@ -247,7 +247,7 @@ export class EscalationQuery {
       scope: ownOnly ? 'OWN' : 'SCOPE',
       totals: { count: rows.length, branches: new Set(rows.map((r) => r.task.branchId)).size },
       data,
-      items: rows.slice(0, 50).map((r) => ({
+      items: rows.slice(0, itemsMax).map((r) => ({
         escalationId: r.id,
         level: r.level,
         reason: r.reason,

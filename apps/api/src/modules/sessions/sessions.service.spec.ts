@@ -38,6 +38,7 @@ function make(opts: { targetRoles: string[]; otherActiveAdmins: number }) {
     realtime as never,
     passwords as never,
     flags as never,
+    { sync: jest.fn() } as never,
   );
   return { svc, tx, audit, flags, passwords, prisma };
 }
