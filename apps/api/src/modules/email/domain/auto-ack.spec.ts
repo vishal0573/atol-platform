@@ -62,20 +62,43 @@ describe('acknowledgement rule', () => {
   });
 });
 
+describe('sender checks and age (review of D-101)', () => {
+  it('skips a sender whose address failed SPF or DMARC at the receiving server', () => {
+    const ar = (v: string) => reason({ headers: { 'Authentication-Results': v } });
+    expect(ar('mx.example; spf=pass smtp.mailfrom=a@b.example; dmarc=pass')).toBe('SEND');
+    expect(ar('mx.example; spf=fail smtp.mailfrom=a@b.example')).toBe('SENDER_NOT_VERIFIED');
+    expect(ar('mx.example; spf=pass; dkim=pass; dmarc=fail (p=reject)')).toBe(
+      'SENDER_NOT_VERIFIED',
+    );
+    expect(reason({ headers: { 'Received-SPF': 'SoftFail (domain of transitioning)' } })).toBe(
+      'SENDER_NOT_VERIFIED',
+    );
+    expect(reason({ headers: { 'Received-SPF': 'pass (sender is authorised)' } })).toBe('SEND');
+  });
+
+  it('skips old mail from a first or catch-up sync', () => {
+    expect(reason({ ageMs: 5 * 60_000 })).toBe('SEND');
+    expect(reason({ ageMs: 3 * 3_600_000 })).toBe('TOO_OLD');
+  });
+
+  it('sees list headers the way the parser hands them over', () => {
+    expect(reason({ headers: { 'list-unsubscribe': '1' } })).toBe('AUTOMATIC_MAIL');
+    expect(reason({ headers: { 'list-id': '1' } })).toBe('AUTOMATIC_MAIL');
+  });
+});
+
 describe('acknowledgement text', () => {
-  it('English and Hindi carry only the display name and the subject', () => {
-    const en = ackText('EN', { displayName: 'ATOL Sales', subject: 'Need 2 trucks\r\nBcc: x' });
+  it('English and Hindi carry the display name and nothing the sender wrote', () => {
+    const en = ackText('EN', { displayName: 'ATOL Sales' });
     expect(en.text).toContain('ATOL Sales');
-    expect(en.text).toContain('Need 2 trucks Bcc: x');
-    expect(en.subject).toBe('Received: Need 2 trucks Bcc: x');
-    const hi = ackText('HI', { displayName: null, subject: 'ट्रक' });
-    expect(hi.text).toContain('ट्रक');
+    expect(en.subject).toBe('We have received your email');
+    const hi = ackText('HI', { displayName: null });
     expect(hi.text).toContain('ATOL');
-    expect(hi.subject.startsWith('पावती:')).toBe(true);
+    expect(hi.text).toContain('स्वचालित पावती');
   });
   it('has no rate wording or digits of money', () => {
     for (const l of ['EN', 'HI'] as const) {
-      const t = ackText(l, { displayName: 'ATOL', subject: 'x' }).text;
+      const t = ackText(l, { displayName: 'ATOL' }).text;
       expect(t).not.toMatch(/₹|rs\.?\s?\d|rate|margin|दर/i);
     }
   });

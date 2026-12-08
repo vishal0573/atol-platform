@@ -2754,6 +2754,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get usr_device_logged_out => 'फोन लॉगआउट हो गया';
 
   @override
+  String get usr_last_approver =>
+      'यह आखिरी चालू MD या डायरेक्टर है। एक्सेस के बदलाव इन्हीं की मंज़ूरी से होते हैं, इसलिए एक को चालू रखें।';
+
+  @override
   String get usr_last_admin =>
       'यह आखिरी चालू एडमिन है। पहले दूसरा एडमिन बनाएँ।';
 

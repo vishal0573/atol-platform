@@ -72,7 +72,7 @@ describe('AdminApprovalGuard (D-97)', () => {
     await expect(call(routes.saveRole, user(['BRANCH_MANAGER']))).resolves.toBe(true);
   });
 
-  it('bootstrap exception: with no active MD or Director the write is allowed and audited with the reason', async () => {
+  it('bootstrap exception: while no MD or Director login exists the write is allowed and audited with the reason', async () => {
     const { call, routes, audit, cls, prisma } = build(0);
     await expect(call(routes.saveRole, user(['ADMIN']))).resolves.toBe(true);
     expect(prisma.user.count).toHaveBeenCalledTimes(1);
@@ -85,6 +85,17 @@ describe('AdminApprovalGuard (D-97)', () => {
         after: expect.objectContaining({ path: '/api/v1/roles/x/permissions' }),
       }),
     );
+  });
+
+  it('D-103: the approver check ignores login status and skips logins that also hold ADMIN', async () => {
+    const { call, routes, prisma } = build(0);
+    await call(routes.saveRole, user(['ADMIN']));
+    const where = (prisma.user.count as jest.Mock).mock.calls[0][0].where;
+    expect(where).not.toHaveProperty('status'); // a disabled MD still counts: disabling cannot open the exception
+    expect(where.userRoles).toEqual({
+      some: { role: { code: { in: ['MD', 'DIRECTOR'] } } },
+      none: { role: { code: 'ADMIN' } },
+    });
   });
 
   it('is an AppException, not a bare error', async () => {

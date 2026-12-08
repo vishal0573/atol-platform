@@ -143,7 +143,7 @@ export class SessionsService {
 
   /**
    * Activate or deactivate a login (US-M21-09). Administrators only; never your own account, never the last active
-   * administrator (serialised by an advisory lock so two admins cannot deactivate each other at once). Deactivation
+   * administrator or the last active MD / Director (serialised by an advisory lock so two admins cannot deactivate each other at once). Deactivation
    * signs the user out everywhere.
    */
   async setUserActive(actor: AuthUser, targetUserId: string, active: boolean, reason?: string) {
@@ -180,6 +180,28 @@ export class SessionsService {
             entity: 'User',
             action: 'deactivate',
             reason: 'LAST_ADMIN',
+          });
+      }
+      // D-103: the last active MD / Director login cannot be disabled, or nobody could decide access changes
+      if (
+        !active &&
+        user.userRoles.some((r) => r.role.code === 'MD' || r.role.code === 'DIRECTOR')
+      ) {
+        const others = await tx.user.count({
+          where: {
+            id: { not: targetUserId },
+            status: 'ACTIVE',
+            userRoles: {
+              some: { role: { code: { in: ['MD', 'DIRECTOR'] } } },
+              none: { role: { code: 'ADMIN' } },
+            },
+          },
+        });
+        if (others === 0)
+          throw new AppException('INVALID_STATE_TRANSITION', {
+            entity: 'User',
+            action: 'deactivate',
+            reason: 'LAST_APPROVER',
           });
       }
       await tx.user.update({ where: { id: targetUserId }, data: { status: to } });

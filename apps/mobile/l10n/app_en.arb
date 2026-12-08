@@ -1617,6 +1617,7 @@
     }
   },
   "usr_device_logged_out": "Phone logged out",
+  "usr_last_approver": "This is the last active MD or Director. Access changes need one of them to approve, so keep one active.",
   "usr_last_admin": "This is the last active administrator. Make another administrator first.",
   "usr_needs_connection": "No internet. Nothing was changed.",
   "bio_setting_title": "Unlock with fingerprint or face",

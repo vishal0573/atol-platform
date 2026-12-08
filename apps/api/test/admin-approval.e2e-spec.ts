@@ -28,7 +28,7 @@ describe('Administrator role writes without an MD or Director (e2e)', () => {
     await app.close();
   });
 
-  it('with an active MD / Director the direct write is refused; without one it is allowed and audited', async () => {
+  it('with an MD / Director login the direct write is refused, also when every such login is disabled; with none it is allowed and audited', async () => {
     const body = { code, name: 'Bootstrap role', dataScope: 'OWN', permissions: ['tasks.view'] };
     const refused = await http().post('/api/v1/roles').set(bearer(admin)).send(body).expect(403);
     expect(refused.body.params).toEqual({ reason: 'APPROVAL_REQUIRED' });
@@ -41,8 +41,17 @@ describe('Administrator role writes without an MD or Director (e2e)', () => {
       select: { id: true },
     });
     parked = approvers.map((u) => u.id);
+    // D-103: the administrator can disable logins, so disabled approvers must NOT open the exception
     await prisma.user.updateMany({ where: { id: { in: parked } }, data: { status: 'LOCKED' } });
+    const held = await prisma.userRole.findMany({
+      where: { role: { code: { in: ['MD', 'DIRECTOR'] } } },
+    });
     try {
+      const still = await http().post('/api/v1/roles').set(bearer(admin)).send(body).expect(403);
+      expect(still.body.params).toEqual({ reason: 'APPROVAL_REQUIRED' });
+
+      // a fresh installation: no MD or Director login has been created yet
+      await prisma.userRole.deleteMany({ where: { role: { code: { in: ['MD', 'DIRECTOR'] } } } });
       const me = await http().get('/api/v1/me').set(bearer(admin)).expect(200);
       expect(me.body.changeApproval).toEqual([]);
       const before = await prisma.auditLog.count({ where: { entity: 'AccessBootstrapWrite' } });
@@ -62,6 +71,7 @@ describe('Administrator role writes without an MD or Director (e2e)', () => {
       });
       expect(roleAudit.reason).toBe(BOOTSTRAP_REASON);
     } finally {
+      await prisma.userRole.createMany({ data: held, skipDuplicates: true });
       await prisma.user.updateMany({ where: { id: { in: parked } }, data: { status: 'ACTIVE' } });
       parked = [];
     }

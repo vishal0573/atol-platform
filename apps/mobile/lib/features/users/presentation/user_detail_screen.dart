@@ -55,6 +55,8 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
               ? l.usr_needs_connection
               : f.params['reason'] == 'LAST_ADMIN'
               ? l.usr_last_admin
+              : f.params['reason'] == 'LAST_APPROVER'
+              ? l.usr_last_approver
               : failureMessage(l, f);
         });
       }

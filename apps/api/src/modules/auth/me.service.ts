@@ -3,7 +3,7 @@ import { changeApprovalCodesFor, isAdminOnly } from '@atol/shared';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
 import { AppException } from '../../common/exceptions/app.exception';
-import { hasActiveApprover } from '../../common/guards/admin-approval.guard';
+import { approverExists } from '../../common/guards/admin-approval.guard';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SettingsService } from '../config/settings.service';
 import { canDecideAnyApproval } from '../approvals/approval-capability';
@@ -127,7 +127,7 @@ export class MeService {
         principal.type === 'STAFF'
           ? changeApprovalCodesFor(
               principal.roles,
-              isAdminOnly(principal.roles) ? await hasActiveApprover(this.prisma) : false,
+              isAdminOnly(principal.roles) ? await approverExists(this.prisma) : false,
             )
           : [],
       fieldGroups,

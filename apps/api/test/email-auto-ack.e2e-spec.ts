@@ -99,7 +99,9 @@ describe('Automatic acknowledgement (e2e, US-M18-12)', () => {
     await deliver(m);
     expect(fake.sent).toHaveLength(1);
     expect(fake.sent[0]).toMatchObject({ from: address, to: [m.from.address] });
-    expect(fake.sent[0]?.text).toContain('Quote for Pune lane');
+    // nothing the sender wrote is quoted back
+    expect(fake.sent[0]?.text).not.toContain('Quote for Pune lane');
+    expect(fake.sent[0]?.subject).toBe('We have received your email');
     expect(fake.sent[0]?.text).toContain('ATOL Sales');
     expect(fake.sent[0]?.headers).toMatchObject({ 'Auto-Submitted': 'auto-replied' });
     const [ack] = await acks();
@@ -189,6 +191,36 @@ describe('Automatic acknowledgement (e2e, US-M18-12)', () => {
     const sent = fake.sent.length;
     await deliver(mail({ from: m.from }));
     expect(fake.sent).toHaveLength(sent + 1);
+  });
+
+  it('writes to a client whose language is Hindi in Hindi, and to anyone else in English', async () => {
+    const tag = randomBytes(4).toString('hex');
+    const contactEmail = `purchase-${tag}@hindi-client.example`;
+    const client = await prisma.client.create({
+      data: {
+        name: `Hindi client ${tag}`,
+        defaultLanguage: 'HI',
+        clientContacts: { create: { name: 'Purchase desk', email: contactEmail } },
+      },
+    });
+    const before = fake.sent.length;
+    // the stored contact address is matched whatever the capitals in the sender's address
+    await deliver(mail({ from: { address: contactEmail.toUpperCase() }, subject: 'Rate chahiye' }));
+    expect(fake.sent).toHaveLength(before + 1);
+    expect(fake.sent[before]?.subject).toBe('आपका ईमेल हमें मिल गया है');
+    expect(fake.sent[before]?.text).toContain('स्वचालित पावती');
+    await deliver(mail({ subject: 'Rate needed' }));
+    expect(fake.sent[before + 1]?.subject).toBe('We have received your email');
+    await prisma.client.delete({ where: { id: client.id } });
+  });
+
+  it('sends nothing for old mail or for a sender that failed the receiving server checks', async () => {
+    const sent = fake.sent.length;
+    await deliver(mail({ receivedAt: new Date(Date.now() - 5 * 3_600_000) }));
+    await deliver(
+      mail({ headers: { 'authentication-results': 'mx.atol.local; spf=fail; dmarc=fail' } }),
+    );
+    expect(fake.sent).toHaveLength(sent);
   });
 
   it('sends nothing while the global switch is off, even with the mailbox switch on', async () => {

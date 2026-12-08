@@ -2750,6 +2750,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usr_device_logged_out => 'Phone logged out';
 
   @override
+  String get usr_last_approver =>
+      'This is the last active MD or Director. Access changes need one of them to approve, so keep one active.';
+
+  @override
   String get usr_last_admin =>
       'This is the last active administrator. Make another administrator first.';
 

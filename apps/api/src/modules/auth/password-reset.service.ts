@@ -132,17 +132,17 @@ export class PasswordResetService {
         },
       }),
     ]);
-    if (target) {
-      dispatchOtp(this.sms, target.mobile, code, 'PASSWORD_RESET');
-      await this.audit.record({
-        action: 'UPDATE',
-        entity: 'User',
-        entityId: target.id,
-        actorId: target.id,
-        reason: 'PASSWORD_RESET_REQUESTED',
-        after: { challengeId },
-      });
-    }
+    if (target) dispatchOtp(this.sms, target.mobile, code, 'PASSWORD_RESET');
+    // One audit row either way, so a known account does not answer slower than an unknown one (D-102). The row for
+    // an unmatched identifier names no account and holds no identifier.
+    await this.audit.record({
+      action: 'UPDATE',
+      entity: 'User',
+      entityId: target?.id ?? null,
+      actorId: target?.id ?? null,
+      reason: target ? 'PASSWORD_RESET_REQUESTED' : 'PASSWORD_RESET_REQUESTED_NO_MATCH',
+      after: { challengeId },
+    });
     return {
       challengeId,
       resendAfterSec: this.config.get('OTP_RESEND_AFTER_SEC', { infer: true }),

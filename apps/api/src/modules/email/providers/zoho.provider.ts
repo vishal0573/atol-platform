@@ -39,7 +39,13 @@ export function fromParsed(
   fallbackDate: Date,
 ): RawEmail {
   const headers: Record<string, string> = {};
-  for (const [k, v] of p.headers) if (typeof v === 'string') headers[k] = v;
+  for (const [k, v] of p.headers) {
+    if (typeof v === 'string') headers[k] = v;
+    else if (Array.isArray(v)) headers[k] = v.filter((x) => typeof x === 'string').join('\n');
+    // the parser folds every List-* header into one `list` object: keep which ones were present
+    else if (k === 'list' && v && typeof v === 'object')
+      for (const sub of Object.keys(v)) headers[`list-${sub.toLowerCase()}`] = '1';
+  }
   const from = toAddresses(p.from)[0] ?? { address: 'unknown@invalid' };
   return {
     providerMsgId,

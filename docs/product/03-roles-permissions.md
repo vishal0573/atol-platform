@@ -195,7 +195,7 @@ Further field-level rules (Assumed unless stated):
 | Reopen a closed enquiry | MKT | CMO or Director | Reason mandatory |
 | Deadline extension beyond limit (default 2 hours for placement, 24 hours for enquiry, Assumed) | MKT, BM | RM / ZH | |
 | Costlier-vendor selection above variance | MKT, BM | CMO / Director | Off by default (Q-06) |
-| Role and field group changes (role create, edit, deactivate, a user's roles, role permissions, field groups) | ADM; MD / Director propose too and the administrator or the other of the two decides | MD or Director (for an administrator's request); administrator or the other of MD / Director (for an MD / Director request) | Audited; nobody decides their own request (D-97). Exception while no active MD or Director exists: the administrator writes directly and the audit entry says so |
+| Role and field group changes (role create, edit, deactivate, a user's roles, role permissions, field groups) | ADM; MD / Director propose too and the administrator or the other of the two decides | MD or Director (for an administrator's request); administrator or the other of MD / Director (for an MD / Director request) | Audited; nobody decides their own request (D-97). Exception while no MD or Director login has been created yet (D-103): the administrator writes directly and the audit entry says so |
 
 ## 7. Login and session rules (summary)
 

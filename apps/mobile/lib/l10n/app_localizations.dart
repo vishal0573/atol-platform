@@ -4855,6 +4855,12 @@ abstract class AppLocalizations {
   /// **'Phone logged out'**
   String get usr_device_logged_out;
 
+  /// No description provided for @usr_last_approver.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the last active MD or Director. Access changes need one of them to approve, so keep one active.'**
+  String get usr_last_approver;
+
   /// No description provided for @usr_last_admin.
   ///
   /// In en, this message translates to:

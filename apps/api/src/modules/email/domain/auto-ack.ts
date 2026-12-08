@@ -12,7 +12,9 @@ export type AckSkipReason =
   | 'NO_REPLY_SENDER'
   | 'INTERNAL_SENDER'
   | 'OWN_MAILBOX'
-  | 'SPAM';
+  | 'SPAM'
+  | 'SENDER_NOT_VERIFIED'
+  | 'TOO_OLD';
 
 export interface AckFacts {
   globalOn: boolean;
@@ -26,6 +28,24 @@ export interface AckFacts {
   headers: Record<string, string>;
   /** Addresses of every connected mailbox. */
   mailboxAddresses: readonly string[];
+  /** Age of the message when it is stored, in milliseconds (old mail from a first or catch-up sync is not acknowledged). */
+  ageMs?: number;
+}
+
+/** Mail older than this is not acknowledged: it came with a first sync or a catch-up after downtime. */
+export const ACK_MAX_AGE_MS = 2 * 3_600_000;
+
+/**
+ * The receiving mail server's verdict says the sender address is not genuine (SPF or DMARC failed). An acknowledgement
+ * to a forged address would send company mail to a person who never wrote. No verdict header = not judged here.
+ */
+export function senderFailedChecks(headers: Record<string, string> | undefined): boolean {
+  const h = Object.fromEntries(
+    Object.entries(headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v).toLowerCase()]),
+  );
+  if (/\b(?:dmarc|spf)\s*=\s*(?:fail|softfail|permerror)\b/.test(h['authentication-results'] ?? ''))
+    return true;
+  return /^\s*(?:fail|softfail)\b/.test(h['received-spf'] ?? '');
 }
 
 export type AckDecision = { send: true } | { send: false; reason: AckSkipReason };
@@ -66,6 +86,8 @@ export function ackDecision(f: AckFacts): AckDecision {
   if (!f.newThread) return { send: false, reason: 'NOT_NEW_THREAD' };
   if (hasAutomaticHeaders(f.headers)) return { send: false, reason: 'AUTOMATIC_MAIL' };
   if (isSpamHeader(f.headers)) return { send: false, reason: 'SPAM' };
+  if (senderFailedChecks(f.headers)) return { send: false, reason: 'SENDER_NOT_VERIFIED' };
+  if ((f.ageMs ?? 0) > ACK_MAX_AGE_MS) return { send: false, reason: 'TOO_OLD' };
   if (f.internalSender) return { send: false, reason: 'INTERNAL_SENDER' };
   const from = f.from.trim().toLowerCase();
   if (NO_REPLY_SENDER.test(from)) return { send: false, reason: 'NO_REPLY_SENDER' };
@@ -77,39 +99,35 @@ export function ackDecision(f: AckFacts): AckDecision {
 export type AckLanguage = 'EN' | 'HI';
 
 /**
- * Fixed template, English and Hindi. It may carry the mailbox display name and the original subject only: no rates, no
- * names of people, no confidential data.
+ * Fixed template, English and Hindi. It carries the mailbox display name only: no rates, no names of people, no
+ * confidential data, and nothing the sender wrote (the sender's subject is not quoted, so the acknowledgement cannot be
+ * used to deliver somebody else's text from a company mailbox). The mail is threaded to the original by its headers.
  */
 export function ackText(
   lang: AckLanguage,
-  p: { displayName: string | null; subject: string },
+  p: { displayName: string | null },
 ): { subject: string; text: string } {
   const team = p.displayName?.trim() || 'ATOL';
-  const subj =
-    p.subject
-      .replace(/[\r\n]+/g, ' ')
-      .trim()
-      .slice(0, 200) || '-';
   if (lang === 'HI')
     return {
-      subject: `पावती: ${subj}`.slice(0, 300),
+      subject: 'आपका ईमेल हमें मिल गया है',
       text: [
         'नमस्कार,',
         '',
-        `आपका ईमेल "${subj}" हमें मिल गया है। हमारी टीम जल्द ही आपसे संपर्क करेगी।`,
+        'आपका ईमेल हमें मिल गया है। हमारी टीम जल्द ही आपसे संपर्क करेगी।',
         '',
-        'यह एक स्वचालित पावती है, कृपया इसका उत्तर न दें। अपनी बात जोड़ने के लिए अपने मूल ईमेल पर ही उत्तर दें।',
+        'यह एक स्वचालित पावती है। अपनी बात जोड़ने के लिए अपने मूल ईमेल पर ही उत्तर दें।',
         '',
-        `धन्यवाद,`,
+        'धन्यवाद,',
         team,
       ].join('\n'),
     };
   return {
-    subject: `Received: ${subj}`.slice(0, 300),
+    subject: 'We have received your email',
     text: [
       'Hello,',
       '',
-      `We have received your email "${subj}". Our team will get back to you shortly.`,
+      'We have received your email. Our team will get back to you shortly.',
       '',
       'This is an automatic acknowledgement. To add anything, please reply to your original email.',
       '',

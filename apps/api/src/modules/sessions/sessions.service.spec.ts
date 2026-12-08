@@ -53,6 +53,21 @@ describe('SessionsService.setUserActive', () => {
     expect(tx.user.update).not.toHaveBeenCalled();
   });
 
+  it('refuses to deactivate the last active MD / Director (D-103)', async () => {
+    const { svc, tx } = make({ targetRoles: ['MD'], otherActiveAdmins: 0 });
+    await expect(svc.setUserActive(actor, 'u-2', false, 'Left the company')).rejects.toMatchObject({
+      code: 'INVALID_STATE_TRANSITION',
+      params: { reason: 'LAST_APPROVER' },
+    });
+    expect(tx.user.update).not.toHaveBeenCalled();
+  });
+
+  it('allows deactivating a Director while another MD / Director stays active', async () => {
+    const { svc, tx } = make({ targetRoles: ['DIRECTOR'], otherActiveAdmins: 1 });
+    await svc.setUserActive(actor, 'u-2', false, 'Left the company');
+    expect(tx.user.update).toHaveBeenCalled();
+  });
+
   it('allows it when another active administrator remains and audits the change', async () => {
     const { svc, tx, audit } = make({ targetRoles: ['ADMIN'], otherActiveAdmins: 1 });
     await svc.setUserActive(actor, 'u-2', false, 'Left the company');

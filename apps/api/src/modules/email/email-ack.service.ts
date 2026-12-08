@@ -13,6 +13,8 @@ import { MailProviderError, OutgoingMail, RawEmail, SentInfo } from './providers
 import { MailProviders } from './providers/mail-providers';
 
 const WINDOW_MS = 24 * 3_600_000;
+/** At most this many acknowledgements leave one mailbox in an hour, whoever the senders are. */
+export const ACK_HOURLY_CAP = 60;
 
 /**
  * Automatic acknowledgement (M18 US-M18-12, D-101). The one system-sent mail: it goes through the same provider path as a
@@ -73,16 +75,19 @@ export class EmailAckService {
       internalSender: domains.some((d) => from.endsWith(`@${d}`)),
       headers: raw.headers,
       mailboxAddresses: boxes.map((b) => b.address),
+      ageMs: Date.now() - raw.receivedAt.getTime(),
     });
     if (!decision.send) return false;
     if (account.status !== 'CONNECTED' || !account.isActive) return false;
 
     const key = `email:ack:${account.id}:${from}`;
+    // the store that prevents duplicates is not reachable: send nothing (an acknowledgement is optional, a duplicate is not)
     const claimed = await this.redis.cache
       .set(key, '1', 'EX', WINDOW_MS / 1000, 'NX')
-      .catch(() => 'OK');
+      .catch(() => null);
     if (!claimed) return false;
     const release = () => this.redis.cache.del(key).catch(() => null);
+    let dispatched = false;
     try {
       const recent = await this.prisma.emailMessage.findFirst({
         where: {
@@ -97,8 +102,17 @@ export class EmailAckService {
       });
       if (recent) return false;
 
+      const capKey = `email:ack:cap:${account.id}:${Math.floor(Date.now() / 3_600_000)}`;
+      const used = await this.redis.cache.incr(capKey);
+      if (used === 1) await this.redis.cache.expire(capKey, 3600);
+      if (used > ACK_HOURLY_CAP) {
+        this.logger.warn(`acknowledgement cap reached for mailbox ${account.id}`);
+        await release();
+        return false;
+      }
+
       const lang = await this.languageFor(from);
-      const t = ackText(lang, { displayName: account.displayName, subject: thread.subject });
+      const t = ackText(lang, { displayName: account.displayName });
       const inReplyTo = normalizeMessageId(raw.messageId) ?? raw.providerMsgId;
       const mail: OutgoingMail = {
         from: account.address,
@@ -113,6 +127,7 @@ export class EmailAckService {
         headers: { 'Auto-Submitted': 'auto-replied', 'X-Auto-Response-Suppress': 'All' },
       };
       const sent = await this.dispatch(account, mail);
+      dispatched = true;
       const now = new Date();
       await this.prisma.$transaction(async (tx) => {
         const m = await tx.emailMessage.create({
@@ -164,8 +179,9 @@ export class EmailAckService {
       });
       return true;
     } catch (e) {
-      // not sent: let a later mail from the same sender be acknowledged
-      await release();
+      // not sent: let a later mail from the same sender be acknowledged. Once the mail has gone the claim stays,
+      // even if storing it failed, so the sender never gets a second one.
+      if (!dispatched) await release();
       throw e;
     }
   }
