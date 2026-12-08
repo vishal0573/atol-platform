@@ -34,7 +34,12 @@ export function DeactivateButton({ employee }: { employee: Employee }) {
       setOpen(false);
       navigate('/admin/employees');
     } catch (e) {
-      setError(errorMessage(toAppError(e)));
+      const err = toAppError(e);
+      setError(
+        err.params['reason'] === 'LAST_APPROVER'
+          ? t('org.employee.last_approver')
+          : errorMessage(err),
+      );
     }
   };
 

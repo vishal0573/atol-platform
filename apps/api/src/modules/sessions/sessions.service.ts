@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
+import { assertNotLastApprover } from '../../common/guards/admin-approval.guard';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AccessService } from '../auth/access.service';
@@ -183,27 +184,7 @@ export class SessionsService {
           });
       }
       // D-103: the last active MD / Director login cannot be disabled, or nobody could decide access changes
-      if (
-        !active &&
-        user.userRoles.some((r) => r.role.code === 'MD' || r.role.code === 'DIRECTOR')
-      ) {
-        const others = await tx.user.count({
-          where: {
-            id: { not: targetUserId },
-            status: 'ACTIVE',
-            userRoles: {
-              some: { role: { code: { in: ['MD', 'DIRECTOR'] } } },
-              none: { role: { code: 'ADMIN' } },
-            },
-          },
-        });
-        if (others === 0)
-          throw new AppException('INVALID_STATE_TRANSITION', {
-            entity: 'User',
-            action: 'deactivate',
-            reason: 'LAST_APPROVER',
-          });
-      }
+      if (!active) await assertNotLastApprover(tx as never, [targetUserId]);
       await tx.user.update({ where: { id: targetUserId }, data: { status: to } });
       await this.audit.record(
         {

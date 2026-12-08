@@ -148,7 +148,13 @@ export class ChangeRequestService {
     await kind.validate(actor, p.data);
     await this.claim(r.id, approverEmployeeId);
     try {
-      await kind.apply(actor, p.data, { requestId: r.id, reason: r.reason });
+      // A request whose claim was released by hand may already have been applied (the failure was after the change and
+      // before the mark). When the live record already shows what was asked for, there is nothing left to apply.
+      const live = await Promise.resolve()
+        .then(() => kind.describe(p.data))
+        .catch(() => null);
+      if (!live || live.diff.length)
+        await kind.apply(actor, p.data, { requestId: r.id, reason: r.reason });
     } catch (e) {
       await this.release(r.id, approverEmployeeId);
       throw e;

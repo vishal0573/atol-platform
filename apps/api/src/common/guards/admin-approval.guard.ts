@@ -33,6 +33,36 @@ export async function approverExists(prisma: PrismaService): Promise<boolean> {
   return n > 0;
 }
 
+const APPROVER_ROLES = {
+  some: { role: { code: { in: ['MD', 'DIRECTOR'] } } },
+  none: { role: { code: 'ADMIN' } },
+};
+
+/**
+ * D-103: refuses to take away the last active login that can decide access changes. `userIds` are the logins about to
+ * be disabled (one login, or the logins of an employee who is leaving). Nothing happens when none of them is an active
+ * MD / Director, or when another one stays active.
+ */
+export async function assertNotLastApprover(
+  db: Pick<PrismaService, 'user'>,
+  userIds: string[],
+): Promise<void> {
+  if (!userIds.length) return;
+  const leaving = await db.user.count({
+    where: { id: { in: userIds }, type: 'STAFF', status: 'ACTIVE', userRoles: APPROVER_ROLES },
+  });
+  if (!leaving) return;
+  const others = await db.user.count({
+    where: { id: { notIn: userIds }, type: 'STAFF', status: 'ACTIVE', userRoles: APPROVER_ROLES },
+  });
+  if (others === 0)
+    throw new AppException('INVALID_STATE_TRANSITION', {
+      entity: 'User',
+      action: 'deactivate',
+      reason: 'LAST_APPROVER',
+    });
+}
+
 /**
  * D-97: the administrator's role-permission and field-group changes go through a change request that an MD or Director
  * decides. Runs after `PermissionsGuard` (which has checked the permission) and refuses the direct write with 403

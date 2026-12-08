@@ -187,13 +187,17 @@ export class EmailAckService {
   }
 
   private async dispatch(account: EmailAccount, mail: OutgoingMail): Promise<SentInfo> {
-    try {
-      return await this.providers.forAccount(account).send(account, mail);
-    } catch (e) {
-      const fallback = this.providers.smtpFallback(account);
-      if (!fallback || (e instanceof MailProviderError && e.code === 'REJECTED')) throw e;
-      return fallback.send(account, mail);
+    // The SMTP path is the one that can mark the mail as automatic (`Auto-Submitted`), which is what stops other
+    // auto-responders from answering it. A mailbox with SMTP details sends acknowledgements there first.
+    const smtp = this.providers.smtpFallback(account);
+    if (smtp) {
+      try {
+        return await smtp.send(account, mail);
+      } catch (e) {
+        if (e instanceof MailProviderError && e.code === 'REJECTED') throw e;
+      }
     }
+    return this.providers.forAccount(account).send(account, mail);
   }
 
   /** The client's language when the sender is a client contact, else English. */

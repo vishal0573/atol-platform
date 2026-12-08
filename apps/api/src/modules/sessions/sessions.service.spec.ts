@@ -55,6 +55,8 @@ describe('SessionsService.setUserActive', () => {
 
   it('refuses to deactivate the last active MD / Director (D-103)', async () => {
     const { svc, tx } = make({ targetRoles: ['MD'], otherActiveAdmins: 0 });
+    // first count: the login being disabled is an active MD; second: no other approver stays active
+    tx.user.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
     await expect(svc.setUserActive(actor, 'u-2', false, 'Left the company')).rejects.toMatchObject({
       code: 'INVALID_STATE_TRANSITION',
       params: { reason: 'LAST_APPROVER' },
@@ -64,6 +66,7 @@ describe('SessionsService.setUserActive', () => {
 
   it('allows deactivating a Director while another MD / Director stays active', async () => {
     const { svc, tx } = make({ targetRoles: ['DIRECTOR'], otherActiveAdmins: 1 });
+    tx.user.count.mockResolvedValueOnce(1).mockResolvedValueOnce(1);
     await svc.setUserActive(actor, 'u-2', false, 'Left the company');
     expect(tx.user.update).toHaveBeenCalled();
   });

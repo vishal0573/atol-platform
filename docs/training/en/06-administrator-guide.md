@@ -49,7 +49,7 @@ You hold configuration, not business data. This is on purpose.
 2. To give a person a role: **User access**, search by name, email or mobile, tab **Roles**, tap **Add role**, choose the role and the area, then save.
 3. The screen warns: saving signs the person out of every device. Confirm. They sign in again with the new rights.
 4. You cannot edit your own roles.
-5. Role changes are not applied at once. The button says **Send for approval**. Write the reason and send. An MD or a Director decides it under **Approvals**, and only then does the change apply. You cannot approve your own request. Until ATOL has an active MD or Director (first set-up), you save directly and the reason is kept in the audit log.
+5. Role changes are not applied at once. The button says **Send for approval**. Write the reason and send. An MD or a Director decides it under **Approvals**, and only then does the change apply. You cannot approve your own request. Only at first set-up, before any MD or Director login has been created, you save directly and the reason is kept in the audit log. A change to the MD role is decided by a Director, and a change to the Director role by an MD: nobody approves a change to a role they hold themselves.
 6. A request that stays claimed for more than 10 minutes without being applied shows **Stuck since**. Open it, read the explanation, and use **Release claim** with a reason. First check the record history, because the change may already have been applied.
 
 ### 4.3 Sign out, deactivate and reset a password
@@ -74,7 +74,7 @@ This works for active staff only, not for partners, and not for your own account
 
 1. Tap **Users**. Search by name, mobile or email. Tabs show Staff or Partner and Active or Deactivated.
 2. Tap a person. You can use:
-   - **Deactivate**: write a reason (at least 5 letters). The person is logged out everywhere. Open tasks are flagged for reassignment. The last active administrator cannot be deactivated.
+   - **Deactivate**: write a reason (at least 5 letters). The person is logged out everywhere. Open tasks are flagged for reassignment. The last active administrator cannot be deactivated, and neither can the last active MD or Director, because access changes need one of them to approve. The same holds for **Mark as exited**. If every MD and Director has already left, use **Activate** on one of their logins so that a pending request can be decided.
    - **Activate**: brings back a deactivated person.
    - **Log out this phone**, under "Phones signed in".
    - **Reset password**: gives a **Temporary password**. Tap **Copy password**, then **Done**.

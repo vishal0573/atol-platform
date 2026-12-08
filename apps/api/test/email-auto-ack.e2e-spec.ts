@@ -223,6 +223,36 @@ describe('Automatic acknowledgement (e2e, US-M18-12)', () => {
     expect(fake.sent).toHaveLength(sent);
   });
 
+  it('a mailbox with SMTP details sends the acknowledgement there, where it can be marked automatic', async () => {
+    const smtp = new FakeMailProvider();
+    app.get(MailProviders).override('IMAP_SMTP', smtp);
+    await prisma.emailAccount.update({
+      where: { id: accountId },
+      data: { smtpHost: 'smtp.atol.local', passwordEnc: 'not-a-real-secret' },
+    });
+    try {
+      const viaApi = fake.sent.length;
+      await deliver(mail());
+      expect(smtp.sent).toHaveLength(1);
+      expect(smtp.sent[0]?.headers).toMatchObject({ 'Auto-Submitted': 'auto-replied' });
+      expect(fake.sent).toHaveLength(viaApi);
+      // SMTP down: the usual path still sends it
+      smtp.failSend = {
+        code: 'UNAVAILABLE',
+        message: 'smtp down',
+        name: 'MailProviderError',
+      } as never;
+      await deliver(mail());
+      expect(fake.sent).toHaveLength(viaApi + 1);
+    } finally {
+      app.get(MailProviders).override('IMAP_SMTP', null);
+      await prisma.emailAccount.update({
+        where: { id: accountId },
+        data: { smtpHost: null, passwordEnc: null },
+      });
+    }
+  });
+
   it('sends nothing while the global switch is off, even with the mailbox switch on', async () => {
     await globalSwitch(false);
     const sent = fake.sent.length;

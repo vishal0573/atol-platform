@@ -4,7 +4,11 @@ import { changeApprovalCodesFor } from '@atol/shared';
 import { OperationalAction, RequirePermissions } from '../decorators/auth.decorators';
 import { AppException } from '../exceptions/app.exception';
 import type { AuthUser } from '../auth-user';
-import { AdminApprovalGuard, BOOTSTRAP_REASON } from './admin-approval.guard';
+import {
+  AdminApprovalGuard,
+  assertNotLastApprover,
+  BOOTSTRAP_REASON,
+} from './admin-approval.guard';
 
 class Routes {
   @RequirePermissions('access.roles')
@@ -113,5 +117,34 @@ describe('changeApprovalCodesFor (what /me tells the screens)', () => {
     ]);
     expect(changeApprovalCodesFor(['ADMIN'], false)).toEqual([]);
     expect(changeApprovalCodesFor(['BRANCH_MANAGER'], true)).toEqual([]);
+  });
+});
+
+describe('assertNotLastApprover (D-103)', () => {
+  const db = (leaving: number, others: number) => {
+    const count = jest.fn().mockResolvedValueOnce(leaving).mockResolvedValueOnce(others);
+    return { db: { user: { count } } as never, count };
+  };
+
+  it('refuses when the logins being disabled hold the last active MD / Director', async () => {
+    const { db: d } = db(1, 0);
+    await expect(assertNotLastApprover(d, ['u1'])).rejects.toMatchObject({
+      code: 'INVALID_STATE_TRANSITION',
+      params: { reason: 'LAST_APPROVER' },
+    });
+  });
+
+  it('allows it when another MD / Director stays active', async () => {
+    const { db: d } = db(1, 1);
+    await expect(assertNotLastApprover(d, ['u1'])).resolves.toBeUndefined();
+  });
+
+  it('does not look further when the login is not an approver, or the employee has no login', async () => {
+    const a = db(0, 0);
+    await expect(assertNotLastApprover(a.db, ['u1'])).resolves.toBeUndefined();
+    expect(a.count).toHaveBeenCalledTimes(1);
+    const b = db(0, 0);
+    await expect(assertNotLastApprover(b.db, [])).resolves.toBeUndefined();
+    expect(b.count).not.toHaveBeenCalled();
   });
 });

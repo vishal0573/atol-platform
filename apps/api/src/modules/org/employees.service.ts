@@ -1,3 +1,4 @@
+import { assertNotLastApprover } from '../../common/guards/admin-approval.guard';
 import { Injectable } from '@nestjs/common';
 import { employeesOwnRecordOnly } from '@atol/shared';
 import { Prisma, ScopeType } from '@prisma/client';
@@ -432,6 +433,8 @@ export class EmployeesService {
     if (dto.reassignToEmployeeId) {
       await this.assertPerson(dto.reassignToEmployeeId, 'reassignToEmployeeId', id);
     }
+    // D-103: an exit that would leave no active MD / Director login is refused, like disabling that login
+    await assertNotLastApprover(this.prisma, emp.users ? [emp.users.id] : []);
     const exitedOn = dto.exitedOn ? new Date(`${dto.exitedOn}T00:00:00Z`) : new Date();
     await this.prisma.$transaction(async (tx) => {
       const before = emp;

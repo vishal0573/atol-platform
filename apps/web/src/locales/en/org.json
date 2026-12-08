@@ -187,6 +187,7 @@
       "confirm_junior": "The chosen manager is at the same or a lower level than this person. Save anyway?",
       "deactivate": "Mark as exited",
       "deactivate_title": "Mark {{name}} as exited",
+      "last_approver": "This is the last active MD or Director. Access changes need one of them to approve, so another MD or Director must be active first.",
       "deactivate_hint": "Open work and direct reports move to the person you choose. Sign-ins on all devices end.",
       "reassign_to": "Hand over to",
       "exited_on": "Exit date"

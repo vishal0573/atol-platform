@@ -65,6 +65,27 @@ describe('ChangeRequestService approve recovery', () => {
     expect(again.deciderId).toBe('e1');
   });
 
+  it('after a claim was released by hand: a change that is already in place is closed, not applied again', async () => {
+    const { db, apply, svc } = setup();
+    const kind = (svc as unknown as { byKind: Map<string, ChangeKind> }).byKind.get('K')!;
+    (kind.describe as jest.Mock).mockResolvedValue({ label: 'L', diff: [] }); // live record already matches
+    const res = await svc.approve(db, approver, 'e2');
+    expect(apply).not.toHaveBeenCalled();
+    expect(res.resumed).toBe(false);
+    expect((db.payload as { appliedAt?: string }).appliedAt).toBeTruthy();
+  });
+
+  it('a change that is still outstanding is applied', async () => {
+    const { db, apply, svc } = setup();
+    const kind = (svc as unknown as { byKind: Map<string, ChangeKind> }).byKind.get('K')!;
+    (kind.describe as jest.Mock).mockResolvedValue({
+      label: 'L',
+      diff: [{ field: 'a', from: 0, to: 1 }],
+    });
+    await svc.approve(db, approver, 'e2');
+    expect(apply).toHaveBeenCalledTimes(1);
+  });
+
   it('a claimed request without the applied mark is never touched again', async () => {
     const { db, apply, svc } = setup();
     db.approverId = 'e1';
