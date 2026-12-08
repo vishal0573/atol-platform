@@ -101,6 +101,7 @@ export const ERROR_CODES = {
   FLAG_NOT_LICENSED: 403,
   SCOPE_REQUEST_CLOSED: 409,
   LEGACY_SYNC_NOT_RETRYABLE: 409,
+  CLAIM_NOT_STUCK: 409,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

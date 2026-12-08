@@ -23,7 +23,8 @@
     },
     "action": {
       "approve": "Approve",
-      "reject": "Reject"
+      "reject": "Reject",
+      "release": "Release claim"
     },
     "dialog": {
       "approve": "Approve: {{title}}",
@@ -35,7 +36,8 @@
     },
     "detail": {
       "new_deadline": "New deadline: {{at}}",
-      "variance": "{{pct}}% above the cheapest quote"
+      "variance": "{{pct}}% above the cheapest quote",
+      "stuck": "Stuck since {{at}}"
     },
     "empty": {
       "title": "Nothing is waiting for your decision",
@@ -44,11 +46,12 @@
     "msg": {
       "approved": "Request approved.",
       "rejected": "Request rejected.",
-      "requested": "Sent for approval. You will be told when it is decided."
+      "requested": "Sent for approval. You will be told when it is decided.",
+      "released": "Claim released. The request waits for a decision again."
     },
     "change": {
       "dialog_title": "Send for approval",
-      "dialog_intro": "This change is not applied yet. The administrator or another MD / Director approves it first. You will be told when it is decided.",
+      "dialog_intro": "This change is not applied yet. Another approver (the administrator, or an MD / Director) decides it first. You will be told when it is decided.",
       "send": "Send for approval",
       "sent_notice": "Sent for approval. The current settings stay in force until it is approved.",
       "kind": {
@@ -72,7 +75,8 @@
       "stale": {
         "NO_CHANGE": "Already in force. Nothing left to change.",
         "UNKNOWN_KIND": "This kind of change is no longer supported.",
-        "INVALID": "This change can no longer be applied. Reject it or ask for a new request."
+        "INVALID": "This change can no longer be applied. Reject it or ask for a new request.",
+        "FLAG_NOT_LICENSED": "This switch belongs to a phase that is not enabled here. Reject the request."
       },
       "empty_value": "(empty)",
       "settings_reason": "Change made from the Settings screen"
@@ -89,6 +93,11 @@
       "withdraw": "Withdraw",
       "withdraw_confirm": "Withdraw this request? Nothing will be changed.",
       "withdrawn": "Request withdrawn."
+    },
+    "truncated": "Showing the newest {{n}} of each kind. Choose a type to page through all of that kind.",
+    "release": {
+      "title": "Release the claim on {{title}}",
+      "intro": "Someone started to approve this request more than 10 minutes ago and it did not finish. The change may already have been applied. Check the record history first, and release it only if the change is not there."
     }
   }
 }

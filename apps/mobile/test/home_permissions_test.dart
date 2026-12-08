@@ -225,7 +225,7 @@ void main() {
           unsentEntriesProvider.overrideWith((ref) => Stream.value(const [])),
           meProvider.overrideWith((ref) async => me),
           pendingApprovalsProvider.overrideWith(
-            (ref) async => Cached(pending),
+            (ref) async => Cached(PendingApprovals(pending)),
           ),
           ...s5Overrides(e),
         ],

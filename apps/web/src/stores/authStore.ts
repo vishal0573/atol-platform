@@ -13,6 +13,8 @@ export interface Me {
   permissions: string[];
   /** Holds a permission that decides at least one kind of approval (GET /me). */
   canDecideApprovals?: boolean;
+  /** Permission codes whose writes this user sends as a change request instead of saving (GET /me, D-97). */
+  changeApproval?: string[];
   /** Confidential field groups the user may see (client_rate, outstanding...). */
   fieldGroups?: string[];
   language?: Language;

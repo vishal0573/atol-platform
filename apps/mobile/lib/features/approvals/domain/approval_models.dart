@@ -145,3 +145,12 @@ class PendingApproval {
   int ageDays(DateTime now) =>
       now.difference(requestedAt).inDays.clamp(0, 100000);
 }
+
+/// The approval queue as the server sent it. [cappedAt] is set when the
+/// server read only the newest N of some kind, so the list may be incomplete.
+class PendingApprovals {
+  const PendingApprovals(this.items, {this.cappedAt});
+
+  final List<PendingApproval> items;
+  final int? cappedAt;
+}

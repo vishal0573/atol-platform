@@ -1,4 +1,3 @@
-import { needsChangeApproval } from '@atol/shared';
 import { Alert, Input } from 'antd';
 import type { AxiosRequestConfig } from 'axios';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +7,7 @@ import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, vmsg } from '@/components/Form';
 import {
+  needsApprovalFor,
   postChangeRequest,
   useNeedsChangeApproval,
   type ChangeKind,
@@ -148,8 +148,17 @@ const usePending = create<{ pending: Pending | null; set: (p: Pending | null) =>
 const proposeChange = (kind: ChangeKind, payload: object) =>
   new Promise<boolean>((done) => usePending.getState().set({ kind, payload, done }));
 
-const viaApprovalNow = () =>
-  needsChangeApproval((useAuthStore.getState().me?.roles ?? []).map((r) => r.code));
+/** The permission each kind is guarded by (the server's `/me` says for which codes this user sends requests). */
+const KIND_CODE: Partial<Record<ChangeKind, string>> = {
+  ORG_STRUCTURE: 'org.manage',
+  ORG_LEVELS: 'org.levels',
+  EMPLOYEES: 'employees.manage',
+  ROLE_ADMIN: 'access.roles',
+  ESCALATION_LADDER: 'config.manage',
+  TREND_ALERTS: 'analytics.config',
+};
+
+const viaApprovalNow = (code = 'org.manage') => needsApprovalFor(useAuthStore.getState().me, code);
 
 /**
  * One write of the org / employee area. For an MD / Director the change is not applied: the "send for approval" dialog
@@ -162,18 +171,16 @@ export async function orgWrite<T = unknown>(
   body: unknown,
   config?: AxiosRequestConfig,
 ): Promise<{ data: T; sent?: boolean }> {
-  if (viaApprovalNow()) {
-    const c = changeFor(method, path, body);
-    if (c) {
-      return { data: undefined as T, sent: await proposeChange(c.kind, c.payload) };
-    }
+  const c = changeFor(method, path, body);
+  if (c && viaApprovalNow(KIND_CODE[c.kind])) {
+    return { data: undefined as T, sent: await proposeChange(c.kind, c.payload) };
   }
   return method === 'delete' ? api.delete<T>(path, config) : api[method]<T>(path, body, config);
 }
 
 /** "Saved" toast for direct writes only: a change request already got its "sent for approval" message. */
-export function savedToast(text: string) {
-  if (!viaApprovalNow()) notify.success(text);
+export function savedToast(text: string, code?: string) {
+  if (!viaApprovalNow(code)) notify.success(text);
 }
 
 const schema = z.object({
@@ -229,9 +236,9 @@ export function OrgChangeHost() {
 }
 
 /** Notice above an org / employee form for MD / Director: this is a request, not a save. */
-export function ChangeNotice() {
+export function ChangeNotice({ code }: { code?: string } = {}) {
   const { t } = useTranslation();
-  const via = useNeedsChangeApproval();
+  const via = useNeedsChangeApproval(code);
   if (!via) return null;
   return (
     <Alert
@@ -245,7 +252,7 @@ export function ChangeNotice() {
 }
 
 /** Label of a submit button: "Send for approval" instead of the given save label. */
-export function useSubmitLabel(label: string): string {
+export function useSubmitLabel(label: string, code?: string): string {
   const { t } = useTranslation();
-  return useNeedsChangeApproval() ? t('approvals.change.send') : label;
+  return useNeedsChangeApproval(code) ? t('approvals.change.send') : label;
 }

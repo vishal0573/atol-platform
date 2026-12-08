@@ -74,11 +74,14 @@ describe('Change requests for administrative changes (e2e)', () => {
     await md.get('/settings').expect(200);
     // the role was not changed
     expect(await prisma.rolePermission.count({ where: { roleId: role.id } })).toBe(1);
-    // the administrator still writes directly
-    await admin
+    // D-97: the administrator sends role changes for approval too; its other writes stay direct
+    const adminDirect = await admin
       .put(`/roles/${role.id}/permissions`)
       .send({ codes: ['tasks.view', 'tasks.escalate'] })
-      .expect(200);
+      .expect(403);
+    expect(adminDirect.body.params.reason).toBe('APPROVAL_REQUIRED');
+    await admin.patch(`/settings/${KEY}`).send({ value: 5 }).expect(200);
+    await admin.del(`/settings/${KEY}`).expect(200);
   });
 
   it('role permissions: submit, no self-approval, another approver applies it, all three steps audited', async () => {

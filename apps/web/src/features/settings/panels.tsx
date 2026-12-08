@@ -23,6 +23,7 @@ import { toAppError } from '@/api/problem';
 import { notify } from '@/app/notify';
 import { formatTime } from '@/lib/dates';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
+import { PhaseTag, useFlagLock } from '@/features/flags/FlagLock';
 import { CHANGE_SENT, type SettingEntry } from './api';
 import {
   APP_FLAVORS,
@@ -378,6 +379,7 @@ export function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string
   const { t } = useTranslation();
   const entry = ctx.entries.get(settingKey);
   const m = useMutation({ mutationFn: (v: boolean) => ctx.save(settingKey, v) });
+  const lock = useFlagLock(settingKey);
   return (
     <SettingShell
       ctx={ctx}
@@ -390,7 +392,7 @@ export function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string
           <Switch
             checked={entry?.value === true}
             loading={m.isPending}
-            disabled={locked}
+            disabled={locked || (!!lock && entry?.value !== true)}
             aria-label={t(`settings.flag.${settingKey}`)}
             onChange={(v) =>
               m.mutate(v, {
@@ -402,6 +404,7 @@ export function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string
             }
           />
           {t(entry?.value === true ? 'settings.on' : 'settings.off')}
+          {lock && <PhaseTag flag={lock} />}
         </Space>
       )}
     </SettingShell>

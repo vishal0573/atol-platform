@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-import { CHANGE_APPROVAL_CODES } from '@atol/shared';
+import { ADMIN_APPROVAL_CODES, CHANGE_APPROVAL_CODES } from '@atol/shared';
 import {
   CHANGE_REQUEST_KIND_KEY,
   OPERATIONAL_ACTION_KEY,
@@ -118,6 +118,14 @@ describe('MD / Director dead ends (D-95)', () => {
   it('every change-approval code has at least one kind to send its changes with', () => {
     const covered = new Set([...kinds.values()].map((k) => k.permission));
     expect(CHANGE_APPROVAL_CODES.filter((c) => !covered.has(c))).toEqual([]);
+  });
+
+  it('every non-GET route the administrator may not write directly (D-97) has a change kind', () => {
+    const adminRoutes = routes.filter((r) =>
+      r.permissions.some((c) => (ADMIN_APPROVAL_CODES as readonly string[]).includes(c)),
+    );
+    expect(adminRoutes.length).toBeGreaterThanOrEqual(6);
+    expect(adminRoutes.filter((r) => !r.kind || r.operational).map((r) => r.id)).toEqual([]);
   });
 
   it('kind names are unique', () => {

@@ -1,4 +1,5 @@
 import { Alert, Input, Space, Switch } from 'antd';
+import { PhaseTag, useFlagLock } from '@/features/flags/FlagLock';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -71,6 +72,37 @@ export function emailObjectSchema(fields: Field[]) {
   );
 }
 
+/** A switch inside an object setting: disabled with the phase label when it is a switch of an unlicensed phase (D-96). */
+function ObjectSwitch({
+  settingKey,
+  field,
+  checked,
+  onChange,
+  disabled,
+  label,
+}: {
+  settingKey: string;
+  field: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled: boolean;
+  label: string;
+}) {
+  const lock = useFlagLock(settingKey, field);
+  return (
+    <Space>
+      <Switch
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled || (!!lock && !checked)}
+        aria-label={label}
+      />
+      {label}
+      {lock && <PhaseTag flag={lock} />}
+    </Space>
+  );
+}
+
 const grid: React.CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
@@ -124,15 +156,14 @@ function ObjectCard({
                   }
                   render={(c, inv, id) =>
                     f.kind === 'bool' ? (
-                      <Space>
-                        <Switch
-                          checked={!!c.value}
-                          onChange={c.onChange}
-                          disabled={locked}
-                          aria-label={label(f.name)}
-                        />
-                        {label(f.name)}
-                      </Space>
+                      <ObjectSwitch
+                        settingKey={settingKey}
+                        field={f.name}
+                        checked={!!c.value}
+                        onChange={c.onChange}
+                        disabled={locked}
+                        label={label(f.name)}
+                      />
                     ) : f.kind === 'time' ? (
                       <Input
                         id={id}

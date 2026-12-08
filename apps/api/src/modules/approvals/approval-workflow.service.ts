@@ -1,4 +1,4 @@
-import { needsChangeApproval } from '@atol/shared';
+import { isAdminOnly, needsChangeApproval } from '@atol/shared';
 import { Injectable } from '@nestjs/common';
 import { ApprovalRequest, ApprovalType, Prisma } from '@prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
@@ -148,6 +148,11 @@ export class ApprovalWorkflow {
       select: { userRoles: { select: { role: { select: { code: true } } } } },
     });
     return users.flatMap((u) => u.userRoles.map((r) => r.role.code));
+  }
+
+  /** True when the requester is the administrator (D-97): the decider then acts for it within its grant limits. */
+  async requesterIsAdmin(requesterEmployeeId: string): Promise<boolean> {
+    return isAdminOnly(await this.roleCodesOf(requesterEmployeeId));
   }
 
   /** True when the requester is not an MD / Director, i.e. the administrator (or another non-proposing role) sent it. */

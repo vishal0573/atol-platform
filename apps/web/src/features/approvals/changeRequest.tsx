@@ -1,4 +1,4 @@
-import { needsChangeApproval } from '@atol/shared';
+import { CHANGE_APPROVAL_CODES, needsChangeApproval } from '@atol/shared';
 import { Input } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,7 @@ import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, vmsg } from '@/components/Form';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
-import { useAuthStore } from '@/stores/authStore';
+import { useAuthStore, type Me } from '@/stores/authStore';
 
 export type ChangeKind =
   | 'ROLE_PERMISSIONS'
@@ -39,9 +39,23 @@ export interface OpPayload {
   body: object;
 }
 
-/** An MD / Director sends administrative changes for approval instead of saving them (doc 03 "A" cells, G1). */
-export function useNeedsChangeApproval(): boolean {
-  return useAuthStore((s) => needsChangeApproval((s.me?.roles ?? []).map((r) => r.code)));
+/**
+ * Does a write under permission `code` go through a change request for this user (doc 03 "A" cells, G1, D-97)? The server
+ * says so in `/me` (`changeApproval`): MD / Director for every administrative code, the administrator for roles and field
+ * groups only (and not while no MD / Director exists). `code` defaults to the organisation area.
+ */
+export function needsApprovalFor(me: Me | null | undefined, code = 'org.manage'): boolean {
+  if (!me) return false;
+  if (me.changeApproval) return me.changeApproval.includes(code);
+  // an older server that does not send the list: the MD / Director rule of G1
+  return (
+    needsChangeApproval((me.roles ?? []).map((r) => r.code)) &&
+    (CHANGE_APPROVAL_CODES as readonly string[]).includes(code)
+  );
+}
+
+export function useNeedsChangeApproval(code = 'org.manage'): boolean {
+  return useAuthStore((s) => needsApprovalFor(s.me, code));
 }
 
 export async function postChangeRequest(kind: ChangeKind, payload: object, reason: string) {

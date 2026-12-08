@@ -18,3 +18,5 @@ process.env['MESSAGING_BACKOFF_MS'] = '300';
 // email and AI (Sprint 5): providers are replaced by fakes in the specs; these only open the gates
 process.env['AI_ENABLED'] = 'true';
 process.env['SECRETS_ENC_KEY'] ??= 'e2e-secret-key-material';
+// the suites that switch Phase 2 features on need those phases enabled; the licence-lock specs set it back to 1
+process.env['LICENSED_PHASES'] = '1,2,3';

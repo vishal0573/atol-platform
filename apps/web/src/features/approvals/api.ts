@@ -36,9 +36,18 @@ export interface PendingApproval {
     /** Change requests: what is proposed against what is in force now (recomputed by the server). */
     kind?: string;
     diff?: { field: string; before?: unknown; after?: unknown }[];
+    op?: string;
     stale?: string;
+    /** Claimed by a decider and never applied; `stuck` once that is more than 10 minutes ago. */
+    claimedSince?: string;
+    stuck?: boolean;
   };
 }
+
+/** `meta.truncated`: the mixed list read only the newest `limit` rows of some source (a type filter pages all of one kind). */
+export type PendingPage = Paged<PendingApproval> & {
+  meta?: { truncated?: boolean; limit?: number };
+};
 
 export const approvalKeys = {
   all: ['approvals'] as const,
@@ -51,7 +60,7 @@ export const usePendingApprovals = (page: number, type?: ApprovalType) =>
     placeholderData: keepPreviousData,
     queryFn: async () =>
       (
-        await api.get<Paged<PendingApproval>>('/approvals/pending', {
+        await api.get<PendingPage>('/approvals/pending', {
           params: { page, pageSize: 25, type },
         })
       ).data,

@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { changeApprovalCodesFor, isAdminOnly } from '@atol/shared';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
 import { AppException } from '../../common/exceptions/app.exception';
+import { hasActiveApprover } from '../../common/guards/admin-approval.guard';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SettingsService } from '../config/settings.service';
 import { canDecideAnyApproval } from '../approvals/approval-capability';
@@ -120,6 +122,14 @@ export class MeService {
       permissions: [...principal.permissions].sort(),
       /** Menu flag: may decide at least one kind of approval (vendor, blacklist, extension, costlier quote). */
       canDecideApprovals: canDecideAnyApproval(principal),
+      /** Permission codes whose writes this user sends as a change request instead of saving (D-91, D-97). */
+      changeApproval:
+        principal.type === 'STAFF'
+          ? changeApprovalCodesFor(
+              principal.roles,
+              isAdminOnly(principal.roles) ? await hasActiveApprover(this.prisma) : false,
+            )
+          : [],
       fieldGroups,
       dataScope: principal.scope,
       employee: user.employee

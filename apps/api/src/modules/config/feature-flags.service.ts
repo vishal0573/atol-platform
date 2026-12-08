@@ -7,13 +7,14 @@ import {
   FLAG_BY_ID,
   FeatureFlagDef,
   isLicensed,
-  LICENSED_PHASES,
+  licensedPhases,
 } from './feature-flags.catalogue';
 import { SettingsService } from './settings.service';
 
 export interface FeatureFlagView {
   id: string;
   settingKey: string;
+  field: string | null;
   phase: number;
   story: string;
   enabled: boolean;
@@ -42,6 +43,7 @@ export class FeatureFlagsService {
     return {
       id: def.id,
       settingKey: def.settingKey,
+      field: def.field ?? null,
       phase: def.phase,
       story: def.story,
       enabled: read(def, value),
@@ -57,14 +59,16 @@ export class FeatureFlagsService {
       const s = all.get(def.settingKey);
       return this.view(def, s?.value, s?.default, s?.overridden ?? false);
     });
-    return { data, meta: { licensedPhases: [...LICENSED_PHASES] } };
+    return { data, meta: { licensedPhases: licensedPhases() } };
   }
 
   async toggle(actor: AuthUser, id: string, enabled: boolean, reason?: string) {
     const def = FLAG_BY_ID.get(id);
     if (!def) throw new AppException('NOT_FOUND');
-    // Checked on the server, whatever the screen shows (US-M16-10 AC3).
-    if (!isLicensed(def.phase)) throw new AppException('FLAG_NOT_LICENSED', { phase: def.phase });
+    // Checked on the server, whatever the screen shows (US-M16-10 AC3). Switching off is always allowed (D-96); the
+    // same rule runs in `SettingsService`, so every other write path is held to it too.
+    if (enabled && !isLicensed(def.phase))
+      throw new AppException('FLAG_NOT_LICENSED', { phase: def.phase });
     const target = { scope: 'GLOBAL' as const };
     const current = await this.settings.getOne(def.settingKey, target);
     const before = read(def, current.value);

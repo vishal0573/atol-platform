@@ -1,9 +1,9 @@
-import { LockOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Switch, Tag, Tooltip, Typography } from 'antd';
+import { Switch, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
+import { PhaseTag } from './FlagLock';
 import { useToggleFlag, useFeatureFlags, type FeatureFlag } from './api';
 
 /** Feature flags (US-M16-10): switches that apply within seconds, audited by the server; later-phase ones are greyed. */
@@ -32,16 +32,7 @@ export default function FeatureFlagsPage() {
     {
       key: 'phase',
       title: t('flags.col.phase'),
-      render: (f) =>
-        f.locked ? (
-          <Tooltip title={t('flags.locked_hint', { n: f.phase })}>
-            <Tag icon={<LockOutlined />} data-testid={`flag-phase-${f.id}`}>
-              {t('flags.phase', { n: f.phase })} · {t('flags.locked')}
-            </Tag>
-          </Tooltip>
-        ) : (
-          <Tag data-testid={`flag-phase-${f.id}`}>{t('flags.phase', { n: f.phase })}</Tag>
-        ),
+      render: (f) => <PhaseTag flag={f} />,
     },
     {
       key: 'state',
@@ -51,7 +42,7 @@ export default function FeatureFlagsPage() {
         <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
           <Switch
             checked={f.enabled}
-            disabled={f.locked}
+            disabled={f.locked && !f.enabled}
             loading={toggle.isPending && toggle.variables?.id === f.id}
             aria-label={t('flags.switch_aria', { name: name(f) })}
             checkedChildren={t('flags.state_on')}

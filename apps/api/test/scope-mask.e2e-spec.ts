@@ -7,6 +7,8 @@ import { ScopeService } from '../src/common/scope/scope.service';
 import { AccessService } from '../src/modules/auth/access.service';
 import { ADMIN, BM, EXEC, bearer, createApp, createStaffUser, deleteUsers, login } from './helpers';
 
+const MD = { identifier: 'md@atol.local', password: 'Demo@12345' };
+
 class QuoteRow {
   id = 'q1';
   vendorRatePaise = 80_000;
@@ -119,6 +121,24 @@ describe('Confidential field groups (e2e)', () => {
     const role = await prisma.role.findUniqueOrThrow({ where: { code: 'CFO' } });
     // simulate an admin edit through the API
     const admin = await login(app, ADMIN);
+    const md = await login(app, MD);
+    // D-97: the administrator sends the change, the MD decides it.
+    const viaRequest = async (codes: string[]) => {
+      const sent = await http()
+        .post('/api/v1/change-requests')
+        .set(bearer(admin))
+        .send({
+          kind: 'ROLE_FIELD_GROUPS',
+          payload: { roleId: role.id, codes },
+          reason: 'Scope mask e2e',
+        })
+        .expect(201);
+      await http()
+        .post(`/api/v1/approvals/${sent.body.id}/approve`)
+        .set(bearer(md))
+        .send({})
+        .expect(200);
+    };
     const groups = (
       await prisma.roleFieldGroup.findMany({
         where: { roleId: role.id },
@@ -126,19 +146,11 @@ describe('Confidential field groups (e2e)', () => {
       })
     ).map((g) => g.fieldGroup.code);
     try {
-      await http()
-        .put(`/api/v1/roles/${role.id}/field-groups`)
-        .set(bearer(admin))
-        .send({ codes: groups.filter((g) => g !== 'client_rate') })
-        .expect(200);
+      await viaRequest(groups.filter((g) => g !== 'client_rate'));
       const after = await http().get('/api/v1/test-fixtures/dto').set(bearer(s)).expect(200);
       expect(after.body.customerPrice).toBeUndefined();
     } finally {
-      await http()
-        .put(`/api/v1/roles/${role.id}/field-groups`)
-        .set(bearer(admin))
-        .send({ codes: groups })
-        .expect(200);
+      await viaRequest(groups);
     }
   });
 

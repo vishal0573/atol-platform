@@ -30,6 +30,7 @@ import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { useNeedsChangeApproval, useSendForApproval } from '@/features/approvals/changeRequest';
 import { QueryState } from '@/components/QueryState';
+import { PhaseTag, useAllFlags } from '@/features/flags/FlagLock';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { formatDate, formatMonthYear } from '@/lib/dates';
 import { brand, neutral, statusColours } from '@/theme';
@@ -290,7 +291,7 @@ export function SettingsForm({ s }: { s: AiSettings }) {
   const enabled = form.watch('enabled');
   const sources = form.watch('sources');
   // MD / Director: the change is sent for approval, not saved (G1, doc 03 "A" cell of config.ai)
-  const viaApproval = useNeedsChangeApproval();
+  const viaApproval = useNeedsChangeApproval('config.ai');
   const [sent, setSent] = useState(false);
   const proposal = useSendForApproval(() => setSent(true));
 
@@ -481,6 +482,8 @@ export function SettingsForm({ s }: { s: AiSettings }) {
           </Descriptions>
         </Card>
 
+        <AiExtrasCard />
+
         <Card size="small" title={t('ai.settings.sources')} style={{ marginBottom: 16 }}>
           <Typography.Paragraph type="secondary">
             {t('ai.settings.sources_note')}
@@ -551,6 +554,35 @@ export function SettingsForm({ s }: { s: AiSettings }) {
 }
 
 /** W-AI-01 / ATOL-513, 525: AI usage against the monthly cap, and the switches, provider and limits (admin only). */
+/** The Phase 2 AI switches (`ai.extras`), read-only here: a locked one shows its phase label (D-96). */
+function AiExtrasCard() {
+  const { t } = useTranslation();
+  const flags = (useAllFlags() ?? []).filter((f) => f.settingKey === 'ai.extras');
+  if (!flags.length) return null;
+  return (
+    <Card size="small" title={t('ai.settings.extras')} style={{ marginBottom: 16 }}>
+      <Typography.Paragraph type="secondary">{t('ai.settings.extras_note')}</Typography.Paragraph>
+      <Descriptions column={{ xs: 1, md: 2 }} size="small">
+        {flags.map((f) => (
+          <Descriptions.Item
+            key={f.id}
+            label={t(`flags.items.${f.id}.name`, { defaultValue: f.id })}
+          >
+            <Space>
+              <Switch
+                checked={f.enabled}
+                disabled
+                aria-label={t(`flags.items.${f.id}.name`, { defaultValue: f.id })}
+              />
+              <PhaseTag flag={f} />
+            </Space>
+          </Descriptions.Item>
+        ))}
+      </Descriptions>
+    </Card>
+  );
+}
+
 export default function AiAdminPage() {
   const { t } = useTranslation();
   const usage = useAiUsage();

@@ -1,4 +1,11 @@
-import { FEATURE_FLAGS, FLAG_CACHE_TTL_SEC, FLAG_SETTING_KEYS } from './feature-flags.catalogue';
+import {
+  assertResetLicensed,
+  assertSwitchesLicensed,
+  FEATURE_FLAGS,
+  FLAG_CACHE_TTL_SEC,
+  FLAG_SETTING_KEYS,
+  licensedPhases,
+} from './feature-flags.catalogue';
 import { FeatureFlagsService } from './feature-flags.service';
 import { SETTING_DEFS } from './settings.registry';
 import { SettingsService, cacheTtlSec } from './settings.service';
@@ -130,7 +137,156 @@ describe('a flag change reaches every node within 5 seconds (US-M16-10 AC1)', ()
   });
 });
 
+const withPhases = async (phases: string, fn: () => Promise<void> | void) => {
+  const prev = process.env['LICENSED_PHASES'];
+  process.env['LICENSED_PHASES'] = phases;
+  try {
+    await fn();
+  } finally {
+    if (prev === undefined) delete process.env['LICENSED_PHASES'];
+    else process.env['LICENSED_PHASES'] = prev;
+  }
+};
+
+describe('licensed phases are a deployment setting (D-96)', () => {
+  it('read from LICENSED_PHASES, default phase 1, junk ignored', () => {
+    expect(licensedPhases(undefined)).toEqual([1]);
+    expect(licensedPhases('')).toEqual([1]);
+    expect(licensedPhases('1, 2')).toEqual([1, 2]);
+    expect(licensedPhases('x,9')).toEqual([1]);
+  });
+});
+
+describe('the licence lock on every write path (D-96)', () => {
+  const ask = (on: boolean) => ({
+    vendorSuggest: false,
+    ask: on,
+    promises: false,
+    rateOutlook: false,
+  });
+
+  it('a switch of an unlicensed phase cannot be turned on through the settings write', async () => {
+    await withPhases('1', async () => {
+      const { node, audit } = build();
+      await expect(
+        node().set(actor, 'ai.extras', ask(true), { scope: 'GLOBAL' }),
+      ).rejects.toMatchObject({ code: 'FLAG_NOT_LICENSED' });
+      await expect(
+        node().set(
+          actor,
+          'sms.fallback',
+          { enabled: true, costPaisePerPart: 20 },
+          { scope: 'GLOBAL' },
+        ),
+      ).resolves.toBeDefined(); // default is already on: unchanged
+      expect(audit.record).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('turning off is allowed, and so is editing other fields while the switch stays where it is', async () => {
+    const { node } = build();
+    const svc = node();
+    await withPhases('1,2,3', async () => {
+      await svc.set(actor, 'ai.extras', ask(true), { scope: 'GLOBAL' });
+    });
+    await withPhases('1', async () => {
+      // stored value is already on: unchanged writes keep working
+      await expect(
+        svc.set(actor, 'ai.extras', ask(true), { scope: 'GLOBAL' }),
+      ).resolves.toBeDefined();
+      await svc.set(
+        actor,
+        'sms.fallback',
+        { enabled: true, costPaisePerPart: 30 },
+        { scope: 'GLOBAL' },
+      );
+      await expect(
+        svc.set(actor, 'ai.extras', ask(false), { scope: 'GLOBAL' }),
+      ).resolves.toBeDefined();
+      await svc.set(
+        actor,
+        'sms.fallback',
+        { enabled: false, costPaisePerPart: 30 },
+        { scope: 'GLOBAL' },
+      );
+      // off, other field edited: allowed
+      await expect(
+        svc.set(
+          actor,
+          'sms.fallback',
+          { enabled: false, costPaisePerPart: 40 },
+          { scope: 'GLOBAL' },
+        ),
+      ).resolves.toBeDefined();
+      // back on: refused
+      await expect(
+        svc.set(
+          actor,
+          'sms.fallback',
+          { enabled: true, costPaisePerPart: 40 },
+          { scope: 'GLOBAL' },
+        ),
+      ).rejects.toMatchObject({ code: 'FLAG_NOT_LICENSED' });
+      expect((await svc.get('sms.fallback')).enabled).toBe(false);
+    });
+  });
+
+  it('a reset is refused only when the default has the switch on', async () => {
+    await withPhases('1', async () => {
+      const { node } = build();
+      const svc = node();
+      // sms.fallback is on by default: falling back to it would turn it on
+      await expect(svc.reset(actor, 'sms.fallback', { scope: 'GLOBAL' })).rejects.toMatchObject({
+        code: 'FLAG_NOT_LICENSED',
+      });
+      // ai.extras defaults to off: reset is fine
+      await expect(svc.reset(actor, 'ai.extras', { scope: 'GLOBAL' })).resolves.toBeDefined();
+      // a licensed phase is never affected
+      await expect(
+        svc.reset(actor, 'matching.ownFleetFirst', { scope: 'GLOBAL' }),
+      ).resolves.toBeDefined();
+      expect(() => assertResetLicensed('ai.extras', ask(true))).toThrow();
+      expect(() => assertResetLicensed('ai.extras', ask(false))).not.toThrow();
+    });
+  });
+
+  it('change requests are refused at submit and again at approval (preview)', async () => {
+    await withPhases('1', async () => {
+      const { node } = build();
+      await expect(
+        node().preview('ai.extras', ask(true), { scope: 'GLOBAL' }),
+      ).rejects.toMatchObject({ code: 'FLAG_NOT_LICENSED' });
+      await expect(
+        node().preview('ai.extras', ask(false), { scope: 'GLOBAL' }),
+      ).resolves.toBeDefined();
+    });
+    await withPhases('1,2', async () => {
+      const { node } = build();
+      await expect(
+        node().preview('ai.extras', ask(true), { scope: 'GLOBAL' }),
+      ).resolves.toBeDefined();
+    });
+  });
+
+  it('the pure check: on only where it was off, in a locked phase', () => {
+    withPhases('1', () => {
+      expect(() => assertSwitchesLicensed('ai.extras', ask(false), ask(true))).toThrow();
+      expect(() => assertSwitchesLicensed('ai.extras', ask(true), ask(true))).not.toThrow();
+      expect(() => assertSwitchesLicensed('ai.extras', ask(true), ask(false))).not.toThrow();
+      expect(() => assertSwitchesLicensed('matching.ownFleetFirst', false, true)).not.toThrow();
+    });
+  });
+});
+
 describe('FeatureFlagsService', () => {
+  const prevPhases = process.env['LICENSED_PHASES'];
+  beforeAll(() => {
+    process.env['LICENSED_PHASES'] = '1';
+  });
+  afterAll(() => {
+    if (prevPhases === undefined) delete process.env['LICENSED_PHASES'];
+    else process.env['LICENSED_PHASES'] = prevPhases;
+  });
   const make = () => {
     const { node, audit } = build();
     return { svc: new FeatureFlagsService(node(), audit as never), audit };
@@ -145,8 +301,9 @@ describe('FeatureFlagsService', () => {
     expect(ask).toMatchObject({ locked: true, phase: 2, enabled: false });
   });
 
-  it('a Phase 2 flag that is not licensed cannot be switched (FLAG_NOT_LICENSED)', async () => {
+  it('a Phase 2 flag that is not licensed cannot be switched on (FLAG_NOT_LICENSED), but can be switched off', async () => {
     const { svc, audit } = make();
+    await expect(svc.toggle(actor, 'aiAsk', false)).resolves.toMatchObject({ enabled: false });
     await expect(svc.toggle(actor, 'aiAsk', true)).rejects.toMatchObject({
       code: 'FLAG_NOT_LICENSED',
     });

@@ -810,6 +810,22 @@ export const DOC_SPECIAL_CELLS: {
       'Approval cell, granted (G1, D-91): the DIRECTOR holds the code to propose; direct writes are refused by the permissions guard, the change is sent as a change request (POST /change-requests) and applied after the administrator or the other of MD / Director approves (access.approvals, never the requester).',
   },
   {
+    code: 'access.roles',
+    role: 'ADMIN',
+    doc: 'A',
+    granted: true,
+    reason:
+      'Approval cell, granted (D-97, doc 03 section 6): the administrator holds the code, but role changes are sent as a change request and applied after an MD or Director approves (never the requester). Bootstrap exception: with no active MD or Director the direct write is allowed and audited.',
+  },
+  {
+    code: 'access.field_groups',
+    role: 'ADMIN',
+    doc: 'A',
+    granted: true,
+    reason:
+      'Approval cell, granted (D-97, doc 03 section 6): the administrator holds the code, but field-group changes are sent as a change request and applied after an MD or Director approves (never the requester). Bootstrap exception: with no active MD or Director the direct write is allowed and audited.',
+  },
+  {
     code: 'access.sessions',
     role: 'BRANCH_MANAGER',
     doc: 'S (branch)',

@@ -410,8 +410,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get err_legacy_disabled => 'लेगेसी इंटीग्रेशन बंद है';
 
   @override
+  String get err_claim_not_stuck =>
+      'यह अनुरोध अटका हुआ नहीं है: इसे किसी ने लिया नहीं, बदलाव पहले ही लागू हो चुका है, या इसे लिए 10 मिनट भी नहीं हुए।';
+
+  @override
   String get err_flag_not_licensed =>
-      'यह सुविधा बाद के चरण की है और अभी लाइसेंस में शामिल नहीं है, इसलिए इसे चालू या बंद नहीं किया जा सकता।';
+      'यह सुविधा बाद के चरण की है और अभी लाइसेंस में शामिल नहीं है, इसलिए इसे चालू नहीं किया जा सकता।';
 
   @override
   String get err_scope_request_closed =>
@@ -2537,6 +2541,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get apr_empty_body => 'नई मंज़ूरियाँ यहाँ दिखेंगी।';
 
   @override
+  String apr_capped(int count) {
+    return 'हर तरह के सबसे नए $count दिख रहे हैं। बाकी देखने के लिए कुछ पर फैसला करें।';
+  }
+
+  @override
   String apr_count(int count) {
     return '$count पर आपके फैसले का इंतज़ार है';
   }
@@ -3163,6 +3172,17 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get err_vehicle_not_verified =>
       'इस गाड़ी की ATOL से पुष्टि होना बाकी है';
+
+  @override
+  String get err_onboarding_branch_required =>
+      'वह ब्रांच चुनें जो इस वेंडर को जोड़ रही है';
+
+  @override
+  String get err_no_change => 'इस अनुरोध से कुछ नहीं बदलता';
+
+  @override
+  String get err_unsupported_entity =>
+      'इस तरह के रिकॉर्ड का इतिहास उपलब्ध नहीं है';
 
   @override
   String get apr_kind_org_structure => 'संगठन की संरचना';

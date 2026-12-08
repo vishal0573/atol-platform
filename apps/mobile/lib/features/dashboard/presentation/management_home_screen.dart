@@ -56,7 +56,7 @@ class ManagementHomeScreen extends ConsumerWidget {
     final canApprove = me?.canDecideApprovals ?? false;
     final isAdmin = me?.isAdmin ?? false;
     final waiting = canApprove
-        ? ref.watch(pendingApprovalsProvider).value?.value.length ?? 0
+        ? ref.watch(pendingApprovalsProvider).value?.value.items.length ?? 0
         : 0;
     final t = Theme.of(context).textTheme;
     return PushPromptTrigger(

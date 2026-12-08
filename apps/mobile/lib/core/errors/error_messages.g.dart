@@ -172,8 +172,14 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_legacy_token_unusable;
     case 'LEGACY_DISABLED':
       return l.err_legacy_disabled;
+    case 'FLAG_NOT_LICENSED':
+      return l.err_flag_not_licensed;
+    case 'SCOPE_REQUEST_CLOSED':
+      return l.err_scope_request_closed;
     case 'LEGACY_SYNC_NOT_RETRYABLE':
       return l.err_legacy_sync_not_retryable;
+    case 'CLAIM_NOT_STUCK':
+      return l.err_claim_not_stuck;
     case 'REF_NOT_FOUND':
       return l.err_ref_not_found;
     case 'INVALID_MOBILE':
@@ -198,6 +204,12 @@ String? errorMessageForCode(AppLocalizations l, String code) {
       return l.err_vehicle_not_available;
     case 'QTY_EXCEEDS_REMAINING':
       return l.err_qty_exceeds_remaining;
+    case 'ONBOARDING_BRANCH_REQUIRED':
+      return l.err_onboarding_branch_required;
+    case 'NO_CHANGE':
+      return l.err_no_change;
+    case 'UNSUPPORTED_ENTITY':
+      return l.err_unsupported_entity;
     default:
       return null;
   }

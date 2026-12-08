@@ -15,6 +15,6 @@ final approvalsRepositoryProvider = Provider<ApprovalsRepository>(
 // The auto-dispose provider type is long and adds nothing here.
 // ignore: specify_nonobvious_property_types
 final pendingApprovalsProvider =
-    FutureProvider.autoDispose<Cached<List<PendingApproval>>>(
+    FutureProvider.autoDispose<Cached<PendingApprovals>>(
       (ref) => ref.watch(approvalsRepositoryProvider).pending(),
     );

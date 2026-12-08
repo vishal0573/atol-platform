@@ -51,17 +51,17 @@ export function RoleForm({
     <Form<RoleValues>
       name="role"
       form={form}
-      submitLabel={useSubmitLabel(t('common.button.save'))}
+      submitLabel={useSubmitLabel(t('common.button.save'), 'access.roles')}
       extra={<CancelButton onCancel={onCancel} />}
       onSubmit={withFieldErrors(async (v) => {
         sentRef.current = false;
         const saved = await save.mutateAsync(v);
-        savedToast(t('org.toast.saved'));
+        savedToast(t('org.toast.saved'), 'access.roles');
         if (saved) onSaved(saved);
         else if (sentRef.current) onSent?.();
       })}
     >
-      <ChangeNotice />
+      <ChangeNotice code="access.roles" />
       <FormField<RoleValues>
         name="code"
         label={t('org.field.code')}

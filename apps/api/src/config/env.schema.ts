@@ -43,6 +43,14 @@ export const envSchema = z
       .default('info'),
     TRUST_PROXY: int(0),
     PROCESS_ROLE: z.enum(['api', 'worker']).default('api'),
+    /** Phases enabled for this deployment, comma list of 1, 2, 3 (D-96). Switches of other phases cannot be turned on. */
+    LICENSED_PHASES: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .regex(/^\s*[123]\s*(,\s*[123]\s*)*$/, 'use a comma list of 1, 2, 3, e.g. 1 or 1,2,3')
+        .default('1'),
+    ),
 
     DATABASE_URL: z.string().min(1),
     DATABASE_URL_RO: optStr,

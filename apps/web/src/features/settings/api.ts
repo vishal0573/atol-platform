@@ -145,7 +145,7 @@ export const CHANGE_SENT = Symbol('CHANGE_SENT');
 export function useSettingWrites(scope: SettingScope, branchId?: string) {
   const qc = useQueryClient();
   const idem = useIdempotencyKey();
-  const viaApproval = useNeedsChangeApproval();
+  const viaApproval = useNeedsChangeApproval('config.manage');
   const { t } = useTranslation();
   const scopeBody = scope === 'BRANCH' ? { scope, scopeId: branchId } : { scope };
   const save = useCallback(

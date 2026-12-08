@@ -303,6 +303,11 @@ export const SPECS: Record<string, Spec> = {
   '/approvals/:id/approve': sc({ id: 'approvalId' }, { positive: false }),
   '/approvals/:id/reject': sc({ id: 'approvalId' }, { positive: false }),
   '/approvals/:id/cancel': sc({ id: 'approvalId' }, { positive: false }),
+  // releases a stuck change-request claim; any other approval type is a 404 for everyone, so nothing leaks
+  '/approvals/:id/release-claim': sc(
+    { id: 'approvalId' },
+    { positive: false, body: () => ({ reason: 'idor probe' }) },
+  ),
   '/blacklist/:id/approve': sc({ id: 'blacklistId' }),
   '/blacklist/:id/reinstate': sc({ id: 'blacklistId' }),
   '/blacklist/:id/reinstate/reject': sc(

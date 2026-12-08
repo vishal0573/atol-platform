@@ -5,13 +5,25 @@
  * the ones every setting has.
  *
  * Phase comes from the module documents (the story that owns the feature), never from code. A Phase 2 or 3 feature is
- * licensed only when its phase is in `LICENSED_PHASES`; until then it is shown greyed and the server refuses to switch it
+ * licensed only when its phase is in the deployment's `LICENSED_PHASES`; until then it is shown greyed and the server refuses to switch it
  * (`FLAG_NOT_LICENSED`).
  */
+import { AppException } from '../../common/exceptions/app.exception';
+import { licensedPhasesRaw } from '../../config/licensed-phases';
+
 export type FlagPhase = 1 | 2 | 3;
 
-/** Phases ATOL has licensed. Phase 2 and 3 are added here, with a decision-log row, when they are licensed. */
-export const LICENSED_PHASES: readonly FlagPhase[] = [1];
+/**
+ * Phases enabled for this deployment (D-96): the env var `LICENSED_PHASES`, a comma list, default `1`. It is a
+ * deployment setting, not a constant and not an administrator-editable setting; it is validated at boot by the env schema.
+ */
+export function licensedPhases(raw: string | undefined = licensedPhasesRaw()): FlagPhase[] {
+  const list = (raw ?? '')
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n): n is FlagPhase => n === 1 || n === 2 || n === 3);
+  return list.length ? [...new Set(list)] : [1];
+}
 
 export interface FeatureFlagDef {
   /** Stable id used by the API and the locale files (camelCase). */
@@ -90,4 +102,30 @@ export const FLAG_SETTING_KEYS: ReadonlySet<string> = new Set(
 /** Upper bound for a flag change to show on every API node, even when a cache invalidation is lost (US-M16-10 AC1: 5 s). */
 export const FLAG_CACHE_TTL_SEC = 3;
 
-export const isLicensed = (phase: FlagPhase): boolean => LICENSED_PHASES.includes(phase);
+export const isLicensed = (phase: FlagPhase): boolean => licensedPhases().includes(phase);
+
+const switchOf = (def: FeatureFlagDef, value: unknown): boolean =>
+  def.field ? (value as Record<string, unknown> | null)?.[def.field] === true : value === true;
+
+/** Flags held by one setting key that are in an unlicensed phase. */
+const lockedFlagsOf = (key: string): FeatureFlagDef[] =>
+  FEATURE_FLAGS.filter((f) => f.settingKey === key && !isLicensed(f.phase));
+
+/**
+ * One rule for every write path (D-96): turning ON a switch of an unlicensed phase is refused with `FLAG_NOT_LICENSED`.
+ * Off is always allowed, and so is a write that leaves the switch where it is (other fields of the same object).
+ * `before` and `after` are the values of the whole setting.
+ */
+export function assertSwitchesLicensed(key: string, before: unknown, after: unknown): void {
+  for (const def of lockedFlagsOf(key)) {
+    if (switchOf(def, after) && !switchOf(def, before))
+      throw new AppException('FLAG_NOT_LICENSED', { phase: def.phase });
+  }
+}
+
+/** A reset is refused only when the value it falls back to (the default) has an unlicensed switch on. */
+export function assertResetLicensed(key: string, fallback: unknown): void {
+  for (const def of lockedFlagsOf(key)) {
+    if (switchOf(def, fallback)) throw new AppException('FLAG_NOT_LICENSED', { phase: def.phase });
+  }
+}

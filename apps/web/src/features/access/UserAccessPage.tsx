@@ -98,7 +98,7 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<boolean | null>(null);
   const isSelf = me?.id === userId;
-  const saveLabel = useSubmitLabel(t('common.button.save'));
+  const saveLabel = useSubmitLabel(t('common.button.save'), 'access.roles');
   // MD / Director: `orgWrite` sends a change request instead of saving (D-95); `sent` is false when the dialog was closed
   const save = useIdempotentMutation<Row[], { sessionsRevoked?: boolean; sent?: boolean }>({
     mutationFn: async (v, config) => {
@@ -144,7 +144,7 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
       );
       if (res.sent !== undefined) return; // sent for approval, or the dialog was closed: nothing was saved
       setDone(!!res.sessionsRevoked);
-      savedToast(t('org.toast.saved'));
+      savedToast(t('org.toast.saved'), 'access.roles');
     } catch (e) {
       setError(describeError(e));
     }
@@ -153,7 +153,7 @@ function UserRolesEditor({ userId, current }: { userId: string; current: UserRol
   return (
     <Card style={{ maxWidth: 820 }}>
       <Flex vertical gap={12}>
-        <ChangeNotice />
+        <ChangeNotice code="access.roles" />
         {isSelf && <Alert type="warning" showIcon message={t('access.user.self_note')} />}
         <Typography.Text type="secondary">{t('access.user.roles_hint')}</Typography.Text>
         {error && <Alert type="error" showIcon role="alert" message={error} />}

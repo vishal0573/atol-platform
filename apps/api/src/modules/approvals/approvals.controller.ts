@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth-user';
 import { Authenticated, CurrentUser } from '../../common/decorators/auth.decorators';
 import { UuidParam } from '../../common/decorators/uuid-param';
-import { ApprovalDecisionDto, ApprovalListQueryDto } from './approvals.dto';
+import { ApprovalDecisionDto, ApprovalListQueryDto, ReleaseClaimDto } from './approvals.dto';
 import { ApprovalsService } from './approvals.service';
 
 @ApiTags('approvals')
@@ -50,6 +50,21 @@ export class ApprovalsController {
   })
   reject(@UuidParam() id: string, @Body() dto: ApprovalDecisionDto, @CurrentUser() user: AuthUser) {
     return this.svc.reject(id, dto, user);
+  }
+
+  @Post(':id/release-claim')
+  @HttpCode(200)
+  @Authenticated() // access.approvals (administrator, MD, Director) is checked in the service
+  @ApiOperation({
+    summary:
+      'Release a change request that has been claimed for more than 10 minutes without being applied (reason mandatory, audited)',
+  })
+  releaseClaim(
+    @UuidParam() id: string,
+    @Body() dto: ReleaseClaimDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.svc.releaseClaim(id, dto, user);
   }
 
   @Post(':id/cancel')

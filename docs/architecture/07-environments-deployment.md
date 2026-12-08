@@ -129,6 +129,9 @@ GIT_SHA=dev                          # injected at deploy
 THROTTLE_DEFAULT_PER_MIN=300
 THROTTLE_LOGIN_PER_MIN=10
 THROTTLE_OTP_PER_10MIN=3
+
+# Feature phases (D-96)
+LICENSED_PHASES=1                    # comma list of the phases enabled on this deployment (1, 2, 3)
 ```
 
 `apps/web/.env.example`: `VITE_API_BASE_URL=/api/v1`, `VITE_SOCKET_URL=` (same origin), `VITE_SENTRY_DSN=`, `VITE_GOOGLE_MAPS_BROWSER_KEY=`, `VITE_APP_ENV=local`, `VITE_GIT_SHA=`. `apps/desktop/.env.example`: `DESKTOP_APP_URL=https://app.<domain>`, `DESKTOP_UPDATE_URL=https://app.<domain>/desktop`, `SENTRY_DSN=`. Mobile: `--dart-define-from-file=env/{flavor}.{env}.json` (`API_BASE_URL`, `SENTRY_DSN`, `ENV`), Firebase `google-services.json` / `GoogleService-Info.plist` per flavor under `apps/mobile/android/app/src/{flavor}/` and `ios/config/{flavor}/` (not committed for production; injected in CI).

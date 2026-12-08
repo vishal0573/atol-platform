@@ -88,7 +88,10 @@ abstract final class ErrorCodes {
   static const String legacyTokenNotFound = 'LEGACY_TOKEN_NOT_FOUND';
   static const String legacyTokenUnusable = 'LEGACY_TOKEN_UNUSABLE';
   static const String legacyDisabled = 'LEGACY_DISABLED';
+  static const String flagNotLicensed = 'FLAG_NOT_LICENSED';
+  static const String scopeRequestClosed = 'SCOPE_REQUEST_CLOSED';
   static const String legacySyncNotRetryable = 'LEGACY_SYNC_NOT_RETRYABLE';
+  static const String claimNotStuck = 'CLAIM_NOT_STUCK';
 
   /// All codes with their HTTP status.
   static const Map<String, int> statusByCode = {
@@ -176,6 +179,9 @@ abstract final class ErrorCodes {
     'LEGACY_TOKEN_NOT_FOUND': 404,
     'LEGACY_TOKEN_UNUSABLE': 409,
     'LEGACY_DISABLED': 409,
+    'FLAG_NOT_LICENSED': 403,
+    'SCOPE_REQUEST_CLOSED': 409,
     'LEGACY_SYNC_NOT_RETRYABLE': 409,
+    'CLAIM_NOT_STUCK': 409,
   };
 }

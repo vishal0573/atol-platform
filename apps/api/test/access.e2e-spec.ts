@@ -14,10 +14,14 @@ import {
   login,
 } from './helpers';
 
+const MD = { identifier: 'md@atol.local', password: 'Demo@12345' };
+
 describe('Access control admin API (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let admin: Awaited<ReturnType<typeof login>>;
+  let md: Awaited<ReturnType<typeof login>>;
+  const requestIds: string[] = [];
   const userIds: string[] = [];
   const roleIds: string[] = [];
   const employeeIds: string[] = [];
@@ -28,30 +32,117 @@ describe('Access control admin API (e2e)', () => {
     app = await createApp();
     prisma = app.get(PrismaService);
     admin = await login(app, ADMIN);
+    md = await login(app, MD);
   });
 
   afterAll(async () => {
     await deleteUsers(app, userIds);
+    await prisma.auditLog
+      .deleteMany({ where: { entityId: { in: requestIds } } })
+      .catch(() => undefined);
+    await prisma.approvalRequest
+      .deleteMany({ where: { id: { in: requestIds } } })
+      .catch(() => undefined);
     await prisma.employee.deleteMany({ where: { id: { in: employeeIds } } }).catch(() => undefined);
     await prisma.role.deleteMany({ where: { id: { in: roleIds } } });
     await app.close();
   });
 
-  const createRole = async (extra: Record<string, unknown> = {}) => {
-    const res = await http()
-      .post('/api/v1/roles')
-      .set(bearer(admin))
-      .send({
-        code: code(),
-        name: 'Test role',
-        dataScope: 'BRANCH',
-        permissions: ['tasks.view'],
-        ...extra,
-      })
-      .expect(201);
-    roleIds.push(res.body.id);
-    return res.body as { id: string; code: string };
+  /**
+   * D-97: the administrator's role and field-group changes are sent as change requests and decided by an MD or Director.
+   * `send` is the submit step (validation errors come back here, with the codes the direct route used to give);
+   * `approved` also lets the MD decide it, which applies the change.
+   */
+  const send = (kind: string, payload: object, reason = 'Access e2e change') =>
+    http().post('/api/v1/change-requests').set(bearer(admin)).send({ kind, payload, reason });
+  const approved = async (kind: string, payload: object) => {
+    const sent = await send(kind, payload).expect(201);
+    requestIds.push(sent.body.id);
+    await http()
+      .post(`/api/v1/approvals/${sent.body.id}/approve`)
+      .set(bearer(md))
+      .send({})
+      .expect(200);
+    return sent.body as { id: string };
   };
+  const putPerms = (roleId: string, codes: string[]) =>
+    approved('ROLE_PERMISSIONS', { roleId, codes });
+  const putGroups = (roleId: string, codes: string[]) =>
+    approved('ROLE_FIELD_GROUPS', { roleId, codes });
+  const putUserRoles = (userId: string, roles: object[]) =>
+    approved('ROLE_ADMIN', { op: 'USER_ROLES', id: userId, body: { roles } });
+  const createRole = async (extra: Record<string, unknown> = {}) => {
+    const body = {
+      code: code(),
+      name: 'Test role',
+      dataScope: 'BRANCH',
+      permissions: ['tasks.view'],
+      ...extra,
+    };
+    await approved('ROLE_ADMIN', { op: 'ROLE_CREATE', body });
+    const row = await prisma.role.findUniqueOrThrow({ where: { code: body.code } });
+    roleIds.push(row.id);
+    return { id: row.id, code: row.code };
+  };
+
+  it('the administrator cannot write roles or field groups directly (D-97); other admin routes stay direct', async () => {
+    const role = await createRole();
+    for (const req of [
+      http().post('/api/v1/roles').send({ code: code(), name: 'x', dataScope: 'OWN' }),
+      http().patch(`/api/v1/roles/${role.id}`).send({ name: 'Renamed directly' }),
+      http().delete(`/api/v1/roles/${role.id}`),
+      http()
+        .put(`/api/v1/roles/${role.id}/permissions`)
+        .send({ codes: ['tasks.view'] }),
+      http().put(`/api/v1/roles/${role.id}/field-groups`).send({ codes: [] }),
+      http().put(`/api/v1/users/${admin.user.id}/roles`).send({ roles: [] }),
+    ]) {
+      const res = await req.set(bearer(admin)).expect(403);
+      expect(res.body.code).toBe('FORBIDDEN');
+      expect(res.body.params).toEqual({ reason: 'APPROVAL_REQUIRED' });
+    }
+    expect((await prisma.role.findUniqueOrThrow({ where: { id: role.id } })).name).toBe(
+      'Test role',
+    );
+    // /me tells the screens which writes are requests for this user
+    const me = await http().get('/api/v1/me').set(bearer(admin)).expect(200);
+    expect(me.body.changeApproval).toEqual(['access.roles', 'access.field_groups']);
+    // a request the administrator sends is decided only by an MD or Director, never by another administrator
+    const sent = await send('ROLE_ADMIN', {
+      op: 'ROLE_UPDATE',
+      id: role.id,
+      body: { name: 'Renamed by request' },
+    }).expect(201);
+    requestIds.push(sent.body.id);
+    const self = await http()
+      .post(`/api/v1/approvals/${sent.body.id}/approve`)
+      .set(bearer(admin))
+      .send({})
+      .expect(403);
+    expect(self.body.code).toBe('SELF_APPROVAL_FORBIDDEN');
+    expect((await prisma.role.findUniqueOrThrow({ where: { id: role.id } })).name).toBe(
+      'Test role',
+    );
+    await http()
+      .post(`/api/v1/approvals/${sent.body.id}/approve`)
+      .set(bearer(md))
+      .send({})
+      .expect(200);
+    const renamed = await prisma.role.findUniqueOrThrow({ where: { id: role.id } });
+    expect(renamed.name).toBe('Renamed by request');
+    const audit = await prisma.auditLog.findFirst({
+      where: { entity: 'Role', entityId: role.id, action: 'UPDATE' },
+      orderBy: { at: 'desc' },
+    });
+    expect(audit?.actorId).toBe(md.user.id); // applied by the decider, requested by the administrator
+    // the administrator's other writes are unchanged
+    await http()
+      .patch('/api/v1/settings/quote.maxRatePaise')
+      .set(bearer(admin))
+      .send({ value: 5_000_000, reason: 'still direct' })
+      .expect(200);
+    await http().delete('/api/v1/settings/quote.maxRatePaise').set(bearer(admin)).expect(200);
+  });
 
   it('denies unauthenticated and non-admin callers (deny by default)', async () => {
     await http().get('/api/v1/roles').expect(401);
@@ -120,26 +211,24 @@ describe('Access control admin API (e2e)', () => {
     const audit = await prisma.auditLog.findFirst({
       where: { entity: 'Role', entityId: role.id, action: 'CREATE' },
     });
-    expect(audit?.actorId).toBe(admin.user.id);
+    expect(audit?.actorId).toBe(md.user.id); // created by the MD's decision, asked for by the administrator
 
-    const dup = await http()
-      .post('/api/v1/roles')
-      .set(bearer(admin))
-      .send({ code: role.code, name: 'x', dataScope: 'OWN' });
+    const dup = await send('ROLE_ADMIN', {
+      op: 'ROLE_CREATE',
+      body: { code: role.code, name: 'x', dataScope: 'OWN' },
+    });
     expect(dup.status).toBe(409);
     expect(dup.body.code).toBe('DUPLICATE');
 
-    const bad = await http()
-      .post('/api/v1/roles')
-      .set(bearer(admin))
-      .send({ code: code(), name: 'x', dataScope: 'OWN', permissions: ['nope.nothing'] })
-      .expect(422);
-    expect(bad.body.errors[0]).toMatchObject({ field: 'permissions', code: 'ENUM' });
-    await http()
-      .post('/api/v1/roles')
-      .set(bearer(admin))
-      .send({ code: 'lower', name: 'x', dataScope: 'OWN' })
-      .expect(422);
+    const bad = await send('ROLE_ADMIN', {
+      op: 'ROLE_CREATE',
+      body: { code: code(), name: 'x', dataScope: 'OWN', permissions: ['nope.nothing'] },
+    }).expect(422);
+    expect(bad.body.errors[0]).toMatchObject({ code: 'ENUM' });
+    await send('ROLE_ADMIN', {
+      op: 'ROLE_CREATE',
+      body: { code: 'lower', name: 'x', dataScope: 'OWN' },
+    }).expect(422);
   });
 
   it('replaces permissions, reports affected users, audits, and applies to holders on their next request', async () => {
@@ -151,12 +240,7 @@ describe('Access control admin API (e2e)', () => {
     const before = await http().get('/api/v1/me').set(bearer(s)).expect(200);
     expect(before.body.permissions).toEqual(['tasks.view']);
 
-    const res = await http()
-      .put(`/api/v1/roles/${role.id}/permissions`)
-      .set(bearer(admin))
-      .send({ codes: ['tasks.view', 'tasks.ack'] })
-      .expect(200);
-    expect(res.body).toMatchObject({ added: ['tasks.ack'], removed: [], affectedUsers: 1 });
+    await putPerms(role.id, ['tasks.view', 'tasks.ack']);
 
     const after = await http().get('/api/v1/me').set(bearer(s)).expect(200);
     expect(after.body.permissions).toEqual(['tasks.ack', 'tasks.view']);
@@ -169,18 +253,13 @@ describe('Access control admin API (e2e)', () => {
     expect(row?.after).toMatchObject({ added: ['tasks.ack'], affectedUsers: 1 });
 
     // unknown code -> 422 and nothing changes
-    await http()
-      .put(`/api/v1/roles/${role.id}/permissions`)
-      .set(bearer(admin))
-      .send({ codes: ['bogus.code'] })
-      .expect(422);
-    // idempotent no-op
-    const same = await http()
-      .put(`/api/v1/roles/${role.id}/permissions`)
-      .set(bearer(admin))
-      .send({ codes: ['tasks.view', 'tasks.ack'] })
-      .expect(200);
-    expect(same.body.added).toEqual([]);
+    await send('ROLE_PERMISSIONS', { roleId: role.id, codes: ['bogus.code'] }).expect(422);
+    // a request that changes nothing is refused when sent
+    const same = await send('ROLE_PERMISSIONS', {
+      roleId: role.id,
+      codes: ['tasks.view', 'tasks.ack'],
+    }).expect(422);
+    expect(same.body.errors[0]).toMatchObject({ code: 'NO_CHANGE' });
   });
 
   it('field groups: replaced and visible in /me of holders', async () => {
@@ -190,12 +269,7 @@ describe('Access control admin API (e2e)', () => {
     await prisma.userRole.create({ data: { userId: u.id, roleId: role.id } });
     const s = await login(app, u);
     expect((await http().get('/api/v1/me').set(bearer(s))).body.fieldGroups).toEqual([]);
-    const res = await http()
-      .put(`/api/v1/roles/${role.id}/field-groups`)
-      .set(bearer(admin))
-      .send({ codes: ['client_rate', 'margin'] })
-      .expect(200);
-    expect(res.body).toMatchObject({ added: ['client_rate', 'margin'], affectedUsers: 1 });
+    await putGroups(role.id, ['client_rate', 'margin']);
     expect((await http().get('/api/v1/me').set(bearer(s))).body.fieldGroups).toEqual([
       'client_rate',
       'margin',
@@ -209,12 +283,7 @@ describe('Access control admin API (e2e)', () => {
     const s = await login(app, u);
     await http().get('/api/v1/me').set(bearer(s)).expect(200);
 
-    const res = await http()
-      .put(`/api/v1/users/${u.id}/roles`)
-      .set(bearer(admin))
-      .send({ roles: [{ roleId: role.id }] })
-      .expect(200);
-    expect(res.body).toMatchObject({ roles: [role.code], sessionsRevoked: true });
+    await putUserRoles(u.id, [{ roleId: role.id }]);
 
     // old access token and refresh token no longer work
     const me = await http().get('/api/v1/me').set(bearer(s)).expect(401);
@@ -234,59 +303,57 @@ describe('Access control admin API (e2e)', () => {
     });
     expect(audit?.after).toMatchObject({ roles: [role.code] });
 
-    // same set again does not log the user out
-    const noop = await http()
-      .put(`/api/v1/users/${u.id}/roles`)
-      .set(bearer(admin))
-      .send({ roles: [{ roleId: role.id }] })
-      .expect(200);
-    expect(noop.body.sessionsRevoked).toBe(false);
+    // same set again is refused when sent (nothing to change), and nobody is logged out
+    await send('ROLE_ADMIN', {
+      op: 'USER_ROLES',
+      id: u.id,
+      body: { roles: [{ roleId: role.id }] },
+    }).expect(422);
     await http().get('/api/v1/me').set(bearer(again)).expect(200);
   });
 
   it('refuses self role change, unknown/inactive roles, unknown users', async () => {
-    await http()
-      .put(`/api/v1/users/${admin.user.id}/roles`)
-      .set(bearer(admin))
-      .send({ roles: [] })
-      .expect(403);
+    await send('ROLE_ADMIN', { op: 'USER_ROLES', id: admin.user.id, body: { roles: [] } }).expect(
+      403,
+    );
     const u = await createStaffUser(app, []);
     userIds.push(u.id);
-    await http()
-      .put(`/api/v1/users/${u.id}/roles`)
-      .set(bearer(admin))
-      .send({ roles: [{ roleId: '11111111-1111-4111-8111-111111111111' }] })
-      .expect(422);
-    await http()
-      .put('/api/v1/users/11111111-1111-4111-8111-111111111111/roles')
-      .set(bearer(admin))
-      .send({ roles: [] })
-      .expect(404);
-    await http()
-      .put(`/api/v1/users/not-a-uuid/roles`)
-      .set(bearer(admin))
-      .send({ roles: [] })
-      .expect(400);
+    await send('ROLE_ADMIN', {
+      op: 'USER_ROLES',
+      id: u.id,
+      body: { roles: [{ roleId: '11111111-1111-4111-8111-111111111111' }] },
+    }).expect(422);
+    await send('ROLE_ADMIN', {
+      op: 'USER_ROLES',
+      id: '11111111-1111-4111-8111-111111111111',
+      body: { roles: [] },
+    }).expect(404);
+    await send('ROLE_ADMIN', {
+      op: 'USER_ROLES',
+      id: 'not-a-uuid',
+      body: { roles: [] },
+    }).expect(422);
   });
 
   it('protects system roles and roles in use; deactivates unused ones (soft)', async () => {
     const adminRole = await prisma.role.findUniqueOrThrow({ where: { code: 'ADMIN' } });
-    const sys = await http().delete(`/api/v1/roles/${adminRole.id}`).set(bearer(admin)).expect(409);
+    const sys = await send('ROLE_ADMIN', {
+      op: 'ROLE_DEACTIVATE',
+      id: adminRole.id,
+      body: {},
+    }).expect(409);
     expect(sys.body.code).toBe('SYSTEM_ROLE_PROTECTED');
-    const lock = await http()
-      .put(`/api/v1/roles/${adminRole.id}/permissions`)
-      .set(bearer(admin))
-      .send({ codes: ['tasks.view'] })
-      .expect(409);
+    const lock = await send('ROLE_PERMISSIONS', {
+      roleId: adminRole.id,
+      codes: ['tasks.view'],
+    }).expect(409);
     expect(lock.body.code).toBe('SYSTEM_ROLE_PROTECTED');
 
     const role = await createRole();
     const u = await createStaffUser(app, []);
     userIds.push(u.id);
     await prisma.userRole.create({ data: { userId: u.id, roleId: role.id } });
-    const inUse = await http()
-      .delete(`/api/v1/roles/${role.id}`)
-      .set(bearer(admin))
+    const inUse = await send('ROLE_ADMIN', { op: 'ROLE_DEACTIVATE', id: role.id, body: {} })
       .set('Accept-Language', 'hi')
       .expect(409);
     expect(inUse.body.code).toBe('ROLE_IN_USE');
@@ -294,8 +361,8 @@ describe('Access control admin API (e2e)', () => {
     expect(inUse.body.title).toBe('यह रोल कुछ यूज़र को दिया गया है। पहले उनसे हटाएँ');
 
     await prisma.userRole.deleteMany({ where: { roleId: role.id } });
-    const done = await http().delete(`/api/v1/roles/${role.id}`).set(bearer(admin)).expect(200);
-    expect(done.body.isActive).toBe(false);
+    await approved('ROLE_ADMIN', { op: 'ROLE_DEACTIVATE', id: role.id, body: {} });
+    expect((await prisma.role.findUniqueOrThrow({ where: { id: role.id } })).isActive).toBe(false);
     const list = await http().get(`/api/v1/roles?q=${role.code}`).set(bearer(admin)).expect(200);
     expect(list.body.data).toHaveLength(0);
     const withInactive = await http()
@@ -468,17 +535,13 @@ describe('Access control admin API (e2e)', () => {
       fieldGroups: ['client_rate'],
       permissions: ['enquiries.view'],
     });
-    await http()
-      .put(`/api/v1/roles/${role.id}/field-groups`)
-      .set(bearer(admin))
-      .send({ codes: ['client_rate', 'margin'] })
-      .expect(200);
+    await putGroups(role.id, ['client_rate', 'margin']);
     const adminRole = await prisma.role.findUniqueOrThrow({ where: { code: 'ADMIN' } });
-    const res = await http()
-      .patch(`/api/v1/roles/${adminRole.id}`)
-      .set(bearer(admin))
-      .send({ dataScope: 'BRANCH' })
-      .expect(403);
+    const res = await send('ROLE_ADMIN', {
+      op: 'ROLE_UPDATE',
+      id: adminRole.id,
+      body: { dataScope: 'BRANCH' },
+    }).expect(403);
     expect(res.body.code).toBe('ROLE_SELF_EDIT_FORBIDDEN');
     expect((await prisma.role.findUniqueOrThrow({ where: { id: adminRole.id } })).dataScope).toBe(
       'COMPANY',
@@ -487,47 +550,54 @@ describe('Access control admin API (e2e)', () => {
 
   it('Idempotency-Key: replay returns the stored response; different body is 422; required keys are enforced elsewhere', async () => {
     const key = `e2e-${Math.random().toString(36).slice(2)}-key-0001`;
-    const body = { code: code(), name: 'Idem', dataScope: 'OWN' };
+    const body = {
+      kind: 'ROLE_ADMIN',
+      payload: { op: 'ROLE_CREATE', body: { code: code(), name: 'Idem', dataScope: 'OWN' } },
+      reason: 'Idempotency check',
+    };
     const first = await http()
-      .post('/api/v1/roles')
+      .post('/api/v1/change-requests')
       .set(bearer(admin))
       .set('Idempotency-Key', key)
       .send(body)
       .expect(201);
-    roleIds.push(first.body.id);
+    requestIds.push(first.body.id);
     expect(first.headers['idempotent-replay']).toBeUndefined();
     const replay = await http()
-      .post('/api/v1/roles')
+      .post('/api/v1/change-requests')
       .set(bearer(admin))
       .set('Idempotency-Key', key)
       .send(body)
       .expect(201);
     expect(replay.headers['idempotent-replay']).toBe('true');
     expect(replay.body).toEqual(first.body);
-    expect(await prisma.role.count({ where: { code: body.code } })).toBe(1);
+    expect(await prisma.approvalRequest.count({ where: { id: first.body.id } })).toBe(1);
 
     const reused = await http()
-      .post('/api/v1/roles')
+      .post('/api/v1/change-requests')
       .set(bearer(admin))
       .set('Idempotency-Key', key)
-      .send({ ...body, name: 'Other' })
+      .send({ ...body, reason: 'Other reason entirely' })
       .expect(422);
     expect(reused.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
 
     // a failed call releases the key so the client can retry with a corrected body
     const key2 = `e2e-${Math.random().toString(36).slice(2)}-key-0002`;
     await http()
-      .post('/api/v1/roles')
+      .post('/api/v1/change-requests')
       .set(bearer(admin))
       .set('Idempotency-Key', key2)
-      .send({ code: 'bad' })
+      .send({ ...body, payload: { op: 'ROLE_CREATE', body: { code: 'bad' } } })
       .expect(422);
     const retry = await http()
-      .post('/api/v1/roles')
+      .post('/api/v1/change-requests')
       .set(bearer(admin))
       .set('Idempotency-Key', key2)
-      .send({ ...body, code: code() })
+      .send({
+        ...body,
+        payload: { op: 'ROLE_CREATE', body: { code: code(), name: 'Idem', dataScope: 'OWN' } },
+      })
       .expect(201);
-    roleIds.push(retry.body.id);
+    requestIds.push(retry.body.id);
   });
 });

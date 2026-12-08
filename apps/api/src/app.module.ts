@@ -13,6 +13,7 @@ import { FieldMaskInterceptor } from './common/field-mask/field-mask.interceptor
 import { IdempotencyInterceptor } from './common/idempotency/idempotency.interceptor';
 import { ScopeModule } from './common/scope/scope.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { AdminApprovalGuard } from './common/guards/admin-approval.guard';
 import { PermissionsGuard } from './common/guards/permissions.guard';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule, RedisService } from './common/redis/redis.service';
@@ -214,6 +215,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
+    { provide: APP_GUARD, useClass: AdminApprovalGuard }, // D-97, after the permission check
     // Outermost first: idempotency stores the already-masked response; field masking runs inside it.
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
     { provide: APP_INTERCEPTOR, useClass: FieldMaskInterceptor },

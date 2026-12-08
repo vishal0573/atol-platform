@@ -182,6 +182,8 @@ export class RolesService {
 
   /** The checks of `create` without writing (permission to set field groups, grant limits, codes exist). */
   async previewCreate(actor: AuthUser, dto: CreateRoleDto) {
+    if (await this.prisma.role.findUnique({ where: { code: dto.code }, select: { id: true } }))
+      throw new AppException('DUPLICATE');
     if (dto.fieldGroups?.length && !actor.permissions.has('access.field_groups')) {
       throw new AppException('FORBIDDEN');
     }
@@ -504,11 +506,13 @@ export class RolesService {
     };
   }
 
-  /**
-   * Replaces a user's roles. A changed set signs the user out everywhere (ATOL-209) so no stale token carries
-   * the old rights. Users cannot change their own roles.
-   */
-  async setUserRoles(actor: AuthUser, userId: string, dto: SetUserRolesDto) {
+  /** The checks of `setUserRoles` without writing (own roles, target, roles exist and may be granted, areas). */
+  async previewUserRoles(
+    actor: AuthUser,
+    userId: string,
+    dto: SetUserRolesDto,
+    opts: { grants?: boolean } = {},
+  ) {
     if (actor.id === userId) throw new AppException('FORBIDDEN');
     await this.requireTarget(actor, userId);
     const roleIds = dto.roles.map((r) => r.roleId);
@@ -547,14 +551,17 @@ export class RolesService {
     }
 
     // only roles whose rights the actor could grant themselves (blocks handing out a stronger role)
-    const rights = await this.prisma.role.findMany({
-      where: { id: { in: roleIds } },
-      select: {
-        dataScope: true,
-        rolePermissions: { select: { permission: { select: { code: true } } } },
-        roleFieldGroups: { select: { fieldGroup: { select: { code: true } } } },
-      },
-    });
+    const rights =
+      opts.grants === false
+        ? []
+        : await this.prisma.role.findMany({
+            where: { id: { in: roleIds } },
+            select: {
+              dataScope: true,
+              rolePermissions: { select: { permission: { select: { code: true } } } },
+              roleFieldGroups: { select: { fieldGroup: { select: { code: true } } } },
+            },
+          });
     for (const r of rights) {
       this.assertGrantable(actor, {
         permissions: r.rolePermissions.map((p) => p.permission.code),
@@ -562,6 +569,15 @@ export class RolesService {
         dataScope: r.dataScope,
       });
     }
+    return { roles, roleIds };
+  }
+
+  /**
+   * Replaces a user's roles. A changed set signs the user out everywhere (ATOL-209) so no stale token carries
+   * the old rights. Users cannot change their own roles.
+   */
+  async setUserRoles(actor: AuthUser, userId: string, dto: SetUserRolesDto) {
+    const { roles } = await this.previewUserRoles(actor, userId, dto);
 
     const before = await this.prisma.userRole.findMany({
       where: { userId },

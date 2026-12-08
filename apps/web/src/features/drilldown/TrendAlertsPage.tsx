@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
+import { PhaseTag, useFlagLock } from '@/features/flags/FlagLock';
 import { FormDrawer } from '@/features/masters/shared';
 import { ChangeNotice, OrgChangeHost, savedToast, useSubmitLabel } from '@/features/org/orgWrite';
 import { RoleSelect } from '@/features/schedules/RoleSelect';
@@ -62,6 +63,7 @@ function ConfigForm({
 }) {
   const { t } = useTranslation();
   const save = useSaveTrendConfig();
+  const lock = useFlagLock('analytics.trendAlerts', 'enabled');
   const form = useZodForm(trendConfigSchema, cfg);
   useEffect(() => setDirty(form.formState.isDirty), [form.formState.isDirty, setDirty]);
   const num = (name: keyof CfgIn, label: string, hint?: string) => (
@@ -87,29 +89,33 @@ function ConfigForm({
       name="trend-config"
       form={form}
       guardUnsaved={false}
-      submitLabel={useSubmitLabel(t('common.button.save'))}
+      submitLabel={useSubmitLabel(t('common.button.save'), 'analytics.config')}
       extra={<Button onClick={onDone}>{t('common.button.cancel')}</Button>}
       onSubmit={async (v) => {
         const res = await save.mutateAsync(v);
         if (res.sent === false) return; // the approval dialog was closed: nothing was sent
         // MD / Director: the dialog already said "sent for approval"; the settings in force do not change yet
-        if (res.sent === undefined) savedToast(t('trend.saved'));
+        if (res.sent === undefined) savedToast(t('trend.saved'), 'analytics.config');
         setDirty(false);
         onDone();
       }}
     >
-      <ChangeNotice />
+      <ChangeNotice code="analytics.config" />
       <FormField<CfgIn>
         name="enabled"
         label={t('trend.cfg.enabled')}
         render={(f, _i, id) => (
-          <Switch
-            id={id}
-            checked={f.value === true}
-            onChange={f.onChange}
-            checkedChildren={t('schedules.on')}
-            unCheckedChildren={t('schedules.off')}
-          />
+          <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+            <Switch
+              id={id}
+              checked={f.value === true}
+              onChange={f.onChange}
+              disabled={!!lock && f.value !== true}
+              checkedChildren={t('schedules.on')}
+              unCheckedChildren={t('schedules.off')}
+            />
+            {lock && <PhaseTag flag={lock} />}
+          </span>
         )}
       />
       {num('thresholdPct', t('trend.cfg.threshold'), t('trend.cfg.threshold_hint'))}

@@ -66,7 +66,7 @@ function LadderEditor({ view }: { view: LadderView }) {
   const [serverErrors, setServerErrors] = useState<LadderIssue[]>([]);
   const [conflict, setConflict] = useState(false);
   const [sent, setSent] = useState(false);
-  const saveLabel = useSubmitLabel(t('settings.ladder.save'));
+  const saveLabel = useSubmitLabel(t('settings.ladder.save'), 'config.manage');
   const [showErrors, setShowErrors] = useState(false);
   const [branchId, setBranchId] = useState<string>();
 
@@ -148,7 +148,7 @@ function LadderEditor({ view }: { view: LadderView }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <ChangeNotice />
+      <ChangeNotice code="config.manage" />
       {sent && (
         <Alert type="info" showIcon role="status" message={t('approvals.change.sent_notice')} />
       )}

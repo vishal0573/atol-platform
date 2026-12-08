@@ -4,6 +4,7 @@ import type { LadderConfig } from '@atol/shared';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { CreateRoleDto, SetUserRolesDto, UpdateRoleDto } from '../../access/dto/access.dto';
 import { RolesService } from '../../access/roles.service';
+import { assertResetLicensed, assertSwitchesLicensed } from '../../config/feature-flags.catalogue';
 import { SettingTargetQueryDto } from '../../config/dto/settings.dto';
 import { LADDER_KEY } from '../../config/ladder-settings';
 import { SettingsService } from '../../config/settings.service';
@@ -93,6 +94,13 @@ export class RoleAdminKind extends OpKind {
           } as Row;
         },
         label: (_b, c) => str(c?.['name']),
+        // nobody changes their own roles: refused when sent, not only when applied
+        check: async (user, id, body) => {
+          // structure only: the grant limits of a user's roles were checked when applied, as before (D-95)
+          await roles.previewUserRoles(user, id as string, body as unknown as SetUserRolesDto, {
+            grants: false,
+          });
+        },
         diff: (b, c) => {
           const codes = (c?.['codes'] ?? {}) as Record<string, string>;
           const show = (i: Row) => {
@@ -165,6 +173,9 @@ export class TrendAlertsKind extends OpKind {
         key: () => 'trend-alerts',
         label: () => 'trend-alerts',
         loadFor: async () => ({ ...(await trend.config()) }) as unknown as Row,
+        // the licence lock (D-96) applies to the switch of this setting like on every other path
+        check: async (_u, _id, plain, current) =>
+          assertSwitchesLicensed('analytics.trendAlerts', current, plain),
         run: (u, _id, d) => trend.setConfig(u, d as SetTrendConfigDto),
       },
     };
@@ -199,6 +210,7 @@ export class SettingResetKind extends OpKind {
           const key = str(b['key']);
           const target = targetOf(b);
           const now = await settings.getOne(key, target);
+          assertResetLicensed(key, now.default);
           // an override exists at this scope only when the value in force comes from it
           const exists = now.source === target.scope;
           const next = exists

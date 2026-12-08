@@ -28,6 +28,7 @@ export default tseslint.config(
   {
     files: [
       'src/config/**/*.ts',
+      'src/**/*.spec.ts',
       'test/**/*.ts',
       'prisma/**/*.ts',
       'src/scripts/**/*.ts',

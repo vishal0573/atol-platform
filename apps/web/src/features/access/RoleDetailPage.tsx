@@ -88,7 +88,7 @@ function DetailsTab({ role }: { role: RoleDetail }) {
     // MD / Director: sent for approval instead (D-95)
     mutationFn: (isActive, config) => orgWrite('patch', `/roles/${role.id}`, { isActive }, config),
     invalidate: [accessKeys.all],
-    onSuccess: () => savedToast(t('org.toast.saved')),
+    onSuccess: () => savedToast(t('org.toast.saved'), 'access.roles'),
   });
   const run = async (next: boolean) => {
     setError(null);
@@ -173,7 +173,7 @@ function PermissionsEditor({ role, all }: { role: RoleDetail; all: Permission[] 
     invalidate: [accessKeys.all],
   });
   // MD / Director: the change is proposed, not saved (doc 03 "A" cells, G1)
-  const viaApproval = useNeedsChangeApproval();
+  const viaApproval = useNeedsChangeApproval('access.roles');
   const proposal = useSendForApproval(() => setSent(true));
   const [sent, setSent] = useState(false);
 
@@ -329,7 +329,7 @@ function FieldGroupsEditor({
       (await api.put<SetResult>(`/roles/${role.id}/field-groups`, { codes }, config)).data,
     invalidate: [accessKeys.all],
   });
-  const viaApproval = useNeedsChangeApproval();
+  const viaApproval = useNeedsChangeApproval('access.field_groups');
   const proposal = useSendForApproval(() => setSent(true));
   const [sent, setSent] = useState(false);
   const dirty =

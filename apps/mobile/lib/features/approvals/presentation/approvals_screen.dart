@@ -57,7 +57,8 @@ class ApprovalsScreen extends ConsumerWidget {
                   ),
                 ),
                 data: (cached) => ApprovalsList(
-                  items: cached.value,
+                  items: cached.value.items,
+                  cappedAt: cached.value.cappedAt,
                   fromCache: cached.fromCache,
                   updatedAt: cached.updatedAt,
                   now: DateTime.now(),
@@ -80,6 +81,7 @@ class ApprovalsList extends StatelessWidget {
     required this.onOpen,
     this.fromCache = false,
     this.updatedAt,
+    this.cappedAt,
     super.key,
   });
 
@@ -87,6 +89,9 @@ class ApprovalsList extends StatelessWidget {
   final DateTime now;
   final bool fromCache;
   final DateTime? updatedAt;
+
+  /// Set when the server sent only the newest N of each kind.
+  final int? cappedAt;
   final void Function(PendingApproval) onOpen;
 
   @override
@@ -116,6 +121,24 @@ class ApprovalsList extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
+          if (cappedAt case final n?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                key: const Key('approvals-capped'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l.apr_capped(n),
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           for (final a in sorted)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),

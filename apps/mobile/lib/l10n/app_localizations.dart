@@ -806,10 +806,16 @@ abstract class AppLocalizations {
   /// **'The legacy integration is switched off'**
   String get err_legacy_disabled;
 
+  /// No description provided for @err_claim_not_stuck.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is not stuck: it is not claimed, was already applied, or was claimed less than 10 minutes ago.'**
+  String get err_claim_not_stuck;
+
   /// No description provided for @err_flag_not_licensed.
   ///
   /// In en, this message translates to:
-  /// **'This feature belongs to a later phase that is not licensed yet, so it cannot be switched.'**
+  /// **'This feature belongs to a later phase that is not licensed yet, so it cannot be switched on.'**
   String get err_flag_not_licensed;
 
   /// No description provided for @err_scope_request_closed.
@@ -4483,6 +4489,12 @@ abstract class AppLocalizations {
   /// **'New approvals will show up here.'**
   String get apr_empty_body;
 
+  /// No description provided for @apr_capped.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the newest {count} of each kind. Decide some to see the rest.'**
+  String apr_capped(int count);
+
   /// No description provided for @apr_count.
   ///
   /// In en, this message translates to:
@@ -5566,6 +5578,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This vehicle is waiting for ATOL to confirm it'**
   String get err_vehicle_not_verified;
+
+  /// No description provided for @err_onboarding_branch_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the branch that onboards this vendor'**
+  String get err_onboarding_branch_required;
+
+  /// No description provided for @err_no_change.
+  ///
+  /// In en, this message translates to:
+  /// **'This request changes nothing'**
+  String get err_no_change;
+
+  /// No description provided for @err_unsupported_entity.
+  ///
+  /// In en, this message translates to:
+  /// **'History is not available for this kind of record'**
+  String get err_unsupported_entity;
 
   /// No description provided for @apr_kind_org_structure.
   ///

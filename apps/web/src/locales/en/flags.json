@@ -14,7 +14,7 @@
     "state_off": "Off",
     "changed": "Changed from the built-in position",
     "locked": "Not licensed yet",
-    "locked_hint": "A Phase {{n}} feature that is not licensed yet cannot be switched.",
+    "locked_hint": "A Phase {{n}} feature that is not licensed yet cannot be switched on.",
     "switch_aria": "{{name}}: on or off",
     "toast": {
       "on": "{{name}} switched on.",

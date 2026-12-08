@@ -12,19 +12,28 @@ class ApprovalsRepository {
   final Dio dio;
   final JsonCacheStore cache;
 
-  Future<Cached<List<PendingApproval>>> pending() => cache.fetch(
+  Future<Cached<PendingApprovals>> pending() => cache.fetch(
     key: 'approvals:pending',
-    load: () => guardApi(
-      () => fetchAllPages(
-        (page) async => (await dio.get<dynamic>(
+    load: () => guardApi(() async {
+      Object? meta;
+      final all = await fetchAllPages((page) async {
+        final body = (await dio.get<dynamic>(
           '/approvals/pending',
           queryParameters: {'page': page, 'pageSize': 100},
-        )).data,
-      ),
-    ),
-    parse: (j) => [
+        )).data;
+        if (body is Map) meta = body['meta'];
+        return body;
+      });
+      final m = meta;
+      return {
+        ...all,
+        if (m is Map && m['truncated'] == true)
+          'cappedAt': (m['limit'] as num?)?.toInt() ?? 100,
+      };
+    }),
+    parse: (j) => PendingApprovals([
       for (final m in asJsonList(j)) ?PendingApproval.tryParse(m),
-    ],
+    ], cappedAt: j is Map ? (j['cappedAt'] as num?)?.toInt() : null),
   );
 
   Future<void> approve(PendingApproval a) => guardApi(

@@ -6,6 +6,8 @@ import { readProblem } from '@/features/registers/api';
 export interface FeatureFlag {
   id: string;
   settingKey: string;
+  /** Field of an object setting that holds the switch; null when the setting itself is the switch. */
+  field: string | null;
   phase: 1 | 2 | 3;
   story: string;
   enabled: boolean;

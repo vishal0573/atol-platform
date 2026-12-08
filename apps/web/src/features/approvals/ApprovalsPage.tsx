@@ -1,6 +1,7 @@
-import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
+import { CheckOutlined, CloseOutlined, UnlockOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Button, Input, Select, Space, Tabs, Tag, Typography } from 'antd';
+import { Alert, Button, Input, Select, Space, Tabs, Tag, Typography } from 'antd';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -23,6 +24,14 @@ import {
   type PendingApproval,
 } from './api';
 
+const releaseSchema = z.object({
+  note: z
+    .string({ required_error: 'val.required' })
+    .trim()
+    .min(5, vmsg('val.min_length', { n: 5 }))
+    .max(300, vmsg('val.max_length', { n: 300 })),
+});
+
 type Decision = { item: PendingApproval; kind: 'approve' | 'reject' };
 
 /** Everything waiting for my decision in my scope, with Approve / Reject (reject reason mandatory where required). */
@@ -31,7 +40,9 @@ function DecideTab() {
   const [page, setPage] = useState(1);
   const [type, setType] = useState<ApprovalType>();
   const [decision, setDecision] = useState<Decision | null>(null);
+  const [releasing, setReleasing] = useState<PendingApproval | null>(null);
   const query = usePendingApprovals(page, type);
+  const qc = useQueryClient();
 
   const decide = useIdempotentMutation<{ path: string; note?: string }, unknown>({
     mutationFn: async ({ path, note }, config) =>
@@ -88,6 +99,11 @@ function DecideTab() {
       card: 'actions',
       render: (r) => (
         <Space wrap>
+          {r.detail?.stuck && (
+            <Button icon={<UnlockOutlined />} onClick={() => setReleasing(r)}>
+              {t('approvals.action.release')}
+            </Button>
+          )}
           <Button
             type="primary"
             icon={<CheckOutlined />}
@@ -127,6 +143,15 @@ function DecideTab() {
           }))}
         />
       </div>
+      {query.data?.meta?.truncated && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          data-testid="approvals-truncated"
+          message={t('approvals.truncated', { n: query.data.meta.limit ?? 100 })}
+        />
+      )}
       <AdminTable
         query={query}
         columns={columns}
@@ -137,6 +162,38 @@ function DecideTab() {
         ariaLabel={t('approvals.title')}
         empty={{ title: t('approvals.empty.title') }}
       />
+      <ActionDialog
+        open={!!releasing}
+        title={releasing ? t('approvals.release.title', { title: releasing.title }) : ''}
+        intro={t('approvals.release.intro')}
+        okText={t('approvals.action.release')}
+        schema={releaseSchema}
+        defaults={{ note: '' }}
+        onClose={() => setReleasing(null)}
+        onSubmit={async (v) => {
+          if (!releasing) return;
+          await api.post(`/approvals/${releasing.entityId}/release-claim`, { reason: v.note });
+          await qc.invalidateQueries({ queryKey: approvalKeys.all });
+          notify.success(t('approvals.msg.released'));
+        }}
+      >
+        {() => (
+          <FormField
+            name="note"
+            label={t('approvals.field.reason_required')}
+            render={(f, invalid, id) => (
+              <Input.TextArea
+                id={id}
+                rows={3}
+                maxLength={300}
+                value={f.value ?? ''}
+                onChange={f.onChange}
+                status={invalid ? 'error' : undefined}
+              />
+            )}
+          />
+        )}
+      </ActionDialog>
       <ActionDialog
         open={!!decision}
         title={
@@ -214,6 +271,11 @@ function Detail({ item }: { item: PendingApproval }) {
         </Typography.Text>
       )}
       {item.type === 'CHANGE_REQUEST' && <ChangeDiff detail={d} />}
+      {d?.stuck && d.claimedSince && (
+        <Tag color="warning" data-testid="approvals-stuck">
+          {t('approvals.detail.stuck', { at: formatDateTime(d.claimedSince) })}
+        </Tag>
+      )}
       {item.note && <Typography.Text type="secondary">{item.note}</Typography.Text>}
     </Space>
   );

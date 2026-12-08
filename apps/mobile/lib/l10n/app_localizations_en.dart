@@ -402,8 +402,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get err_legacy_disabled => 'The legacy integration is switched off';
 
   @override
+  String get err_claim_not_stuck =>
+      'This request is not stuck: it is not claimed, was already applied, or was claimed less than 10 minutes ago.';
+
+  @override
   String get err_flag_not_licensed =>
-      'This feature belongs to a later phase that is not licensed yet, so it cannot be switched.';
+      'This feature belongs to a later phase that is not licensed yet, so it cannot be switched on.';
 
   @override
   String get err_scope_request_closed =>
@@ -2533,6 +2537,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apr_empty_body => 'New approvals will show up here.';
 
   @override
+  String apr_capped(int count) {
+    return 'Showing the newest $count of each kind. Decide some to see the rest.';
+  }
+
+  @override
   String apr_count(int count) {
     return '$count waiting for your decision';
   }
@@ -3158,6 +3167,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get err_vehicle_not_verified =>
       'This vehicle is waiting for ATOL to confirm it';
+
+  @override
+  String get err_onboarding_branch_required =>
+      'Choose the branch that onboards this vendor';
+
+  @override
+  String get err_no_change => 'This request changes nothing';
+
+  @override
+  String get err_unsupported_entity =>
+      'History is not available for this kind of record';
 
   @override
   String get apr_kind_org_structure => 'Organisation structure';

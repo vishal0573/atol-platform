@@ -170,7 +170,8 @@
   "err_legacy_token_not_found": "This token is not recognised",
   "err_legacy_token_unusable": "This token cannot be used",
   "err_legacy_disabled": "The legacy integration is switched off",
-  "err_flag_not_licensed": "This feature belongs to a later phase that is not licensed yet, so it cannot be switched.",
+  "err_claim_not_stuck": "This request is not stuck: it is not claimed, was already applied, or was claimed less than 10 minutes ago.",
+  "err_flag_not_licensed": "This feature belongs to a later phase that is not licensed yet, so it cannot be switched on.",
   "err_scope_request_closed": "This request for new scope is already closed.",
   "err_legacy_sync_not_retryable": "Only a failed sync can be retried",
   "nav_profile": "Profile",
@@ -1475,6 +1476,14 @@
   "apr_title": "Approvals",
   "apr_empty_title": "Nothing is waiting for you",
   "apr_empty_body": "New approvals will show up here.",
+  "apr_capped": "Showing the newest {count} of each kind. Decide some to see the rest.",
+  "@apr_capped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "apr_count": "{count} waiting for your decision",
   "@apr_count": {
     "placeholders": {
@@ -1827,6 +1836,9 @@
   "hist_action_reject": "Rejected",
   "avail_pending_note": "ATOL will confirm this vehicle first. After that you can tell when it is free.",
   "err_vehicle_not_verified": "This vehicle is waiting for ATOL to confirm it",
+  "err_onboarding_branch_required": "Choose the branch that onboards this vendor",
+  "err_no_change": "This request changes nothing",
+  "err_unsupported_entity": "History is not available for this kind of record",
   "apr_kind_org_structure": "Organisation structure",
   "apr_kind_org_levels": "Levels and designations",
   "apr_kind_employees": "Employees",

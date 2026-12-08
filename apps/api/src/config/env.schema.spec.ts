@@ -77,3 +77,16 @@ describe('env schema: production guards', () => {
     ).not.toThrow();
   });
 });
+
+describe('env schema: LICENSED_PHASES (D-96)', () => {
+  it('defaults to phase 1 and accepts a comma list', () => {
+    expect(validateEnv({ ...base }).LICENSED_PHASES).toBe('1');
+    expect(validateEnv({ ...base, LICENSED_PHASES: '' }).LICENSED_PHASES).toBe('1');
+    expect(validateEnv({ ...base, LICENSED_PHASES: '1, 2,3' }).LICENSED_PHASES).toBe('1, 2,3');
+  });
+
+  it('refuses anything that is not a list of 1, 2, 3', () => {
+    for (const bad of ['4', '0', 'all', '1,,2', '1;2'])
+      expect(() => validateEnv({ ...base, LICENSED_PHASES: bad })).toThrow(/LICENSED_PHASES/);
+  });
+});

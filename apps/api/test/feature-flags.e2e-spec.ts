@@ -10,13 +10,17 @@ describe('Feature flags and scope requests (e2e)', () => {
   let admin: Awaited<ReturnType<typeof login>>;
   const http = () => request(app.getHttpServer());
 
+  const prevPhases = process.env['LICENSED_PHASES'];
   beforeAll(async () => {
+    process.env['LICENSED_PHASES'] = '1'; // this suite is about the lock itself
     app = await createApp();
     prisma = app.get(PrismaService);
     admin = await login(app, ADMIN);
   });
   afterAll(async () => {
     await http().delete('/api/v1/settings/matching.ownFleetFirst').set(bearer(admin));
+    if (prevPhases === undefined) delete process.env['LICENSED_PHASES'];
+    else process.env['LICENSED_PHASES'] = prevPhases;
     await app.close();
   });
 

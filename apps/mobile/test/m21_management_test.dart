@@ -217,6 +217,29 @@ void main() {
       expect(find.text('1 पर आपके फैसले का इंतज़ार है'), findsOneWidget);
     });
 
+    testWidgets('says so when the server sent only the newest of each kind', (
+      t,
+    ) async {
+      await _open(t, const ApprovalsScreen(), {
+        'GET /approvals/pending': _ok({
+          ..._page([_approval()]),
+          'meta': {'totalPages': 1, 'truncated': true, 'limit': 100},
+        }),
+      });
+      expect(find.byKey(const Key('approvals-capped')), findsOneWidget);
+      expect(find.textContaining('newest 100'), findsOneWidget);
+    });
+
+    testWidgets('no capped notice for a complete list', (t) async {
+      await _open(t, const ApprovalsScreen(), {
+        'GET /approvals/pending': _ok({
+          ..._page([_approval()]),
+          'meta': {'totalPages': 1, 'truncated': false, 'limit': 100},
+        }),
+      });
+      expect(find.byKey(const Key('approvals-capped')), findsNothing);
+    });
+
     testWidgets('empty state', (t) async {
       await _open(t, const ApprovalsScreen(), {
         'GET /approvals/pending': _ok(_page([])),

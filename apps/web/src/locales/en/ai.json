@@ -100,6 +100,8 @@
       "daily_quota": "Calls per feature per day",
       "daily_quota_hint": "0 means no daily limit.",
       "features": "Switch features on or off",
+      "extras": "Later-phase AI features",
+      "extras_note": "Shown for information. A feature of a phase that is not enabled here cannot be switched on; change the rest on the Feature flags screen.",
       "sources": "What AI may read",
       "sources_note": "Everything is off until ATOL decides. Email also needs permission on each mailbox.",
       "source_email": "Emails",

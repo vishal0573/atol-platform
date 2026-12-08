@@ -6,7 +6,12 @@ import { AuditService } from '../../common/audit/audit.service';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
-import { FLAG_CACHE_TTL_SEC, FLAG_SETTING_KEYS } from './feature-flags.catalogue';
+import {
+  assertResetLicensed,
+  assertSwitchesLicensed,
+  FLAG_CACHE_TTL_SEC,
+  FLAG_SETTING_KEYS,
+} from './feature-flags.catalogue';
 import { SETTING_DEFS, SettingDef, SettingKey, SettingValues } from './settings.registry';
 
 /** Cache TTL: a change is visible everywhere within one minute even if an invalidation is lost (ATOL-220). */
@@ -211,6 +216,8 @@ export class SettingsService {
     }
     const ctx = target.scope === 'BRANCH' ? { branchId: target.scopeId } : {};
     const before = (await this.resolve(key, ctx)).value;
+    // change requests are refused at submit and again at approval (D-96)
+    assertSwitchesLicensed(key, before, after);
     return { before, after, description: def.description };
   }
 
@@ -229,6 +236,8 @@ export class SettingsService {
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.setting.findFirst({ where: { key, scope: target.scope, scopeId } });
       if (def.normalize) clean = def.normalize(clean, existing?.value ?? def.default);
+      // the licence lock of every switch lives here, so every write path reaches it (D-96)
+      assertSwitchesLicensed(key, existing ? existing.value : def.default, clean);
       const jsonValue = clean === null ? Prisma.JsonNull : (clean as Prisma.InputJsonValue);
       const row = existing
         ? await tx.setting.update({
@@ -270,6 +279,7 @@ export class SettingsService {
     const def = this.def(key);
     this.assertTarget(def, target);
     const scopeId = target.scope === 'GLOBAL' ? null : (target.scopeId as string);
+    assertResetLicensed(key, def.default);
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.setting.findFirst({ where: { key, scope: target.scope, scopeId } });
       if (!existing) return;

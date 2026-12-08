@@ -49,7 +49,8 @@ You hold configuration, not business data. This is on purpose.
 2. To give a person a role: **User access**, search by name, email or mobile, tab **Roles**, tap **Add role**, choose the role and the area, then save.
 3. The screen warns: saving signs the person out of every device. Confirm. They sign in again with the new rights.
 4. You cannot edit your own roles.
-5. ATOL rule: role changes need the MD or a Director to agree first. Keep their message as proof.
+5. Role changes are not applied at once. The button says **Send for approval**. Write the reason and send. An MD or a Director decides it under **Approvals**, and only then does the change apply. You cannot approve your own request. Until ATOL has an active MD or Director (first set-up), you save directly and the reason is kept in the audit log.
+6. A request that stays claimed for more than 10 minutes without being applied shows **Stuck since**. Open it, read the explanation, and use **Release claim** with a reason. First check the record history, because the change may already have been applied.
 
 ### 4.3 Sign out, deactivate and reset a password
 
@@ -84,7 +85,7 @@ This works for active staff only, not for partners, and not for your own account
 
 1. **Administration**, then **Confidential fields**.
 2. The table shows each field group against each role: client rate, margin, outstanding, others' performance.
-3. Change only after MD or Director approval. Each change is audited. The server removes the field from replies, exports and notices.
+3. Changes are sent with **Send for approval** and apply after an MD or a Director approves. Each change is audited. The server removes the field from replies, exports and notices.
 
 ### 4.5 Masters and Excel import (W-MST-07)
 

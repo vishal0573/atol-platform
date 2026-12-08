@@ -61,8 +61,8 @@ Marketing today: executives report directly to Directors / head office; the Mark
 | Edit masters (`masters.manage`) | - | - | - | - | - | - | - | - | S (branch) | - | - | - | Y | - |
 | Client master view (`clients.view`) | Y | Y | Y | Y | Y | Y | Y | Y | Y | R | Y | R | Y | - |
 | Client master create/edit (`clients.manage`) | - | - | Y | - | - | - | - | - | - | - | S (own clients) | - | Y | - |
-| Roles and permissions (`access.roles`) | A | A | - | - | - | - | - | - | - | - | - | - | Y | - |
-| Confidential field groups per role (`access.field_groups`) | A | A | - | - | - | - | - | - | - | - | - | - | Y | - |
+| Roles and permissions (`access.roles`) | A | A | - | - | - | - | - | - | - | - | - | - | A | - |
+| Confidential field groups per role (`access.field_groups`) | A | A | - | - | - | - | - | - | - | - | - | - | A | - |
 | Sessions, devices, remote logout (`access.sessions`) | - | - | - | - | - | - | - | - | S (branch) | - | - | - | Y | - |
 | Approval rules (`access.approvals`) | A | A | - | - | - | - | - | - | - | - | - | - | Y | - |
 | System settings, timers, matching limits, channels (`config.manage`) | A | A | - | - | - | - | - | - | - | - | - | - | Y | - |
@@ -195,7 +195,7 @@ Further field-level rules (Assumed unless stated):
 | Reopen a closed enquiry | MKT | CMO or Director | Reason mandatory |
 | Deadline extension beyond limit (default 2 hours for placement, 24 hours for enquiry, Assumed) | MKT, BM | RM / ZH | |
 | Costlier-vendor selection above variance | MKT, BM | CMO / Director | Off by default (Q-06) |
-| Role and field group changes | ADM | MD or Director | Audited |
+| Role and field group changes (role create, edit, deactivate, a user's roles, role permissions, field groups) | ADM; MD / Director propose too and the administrator or the other of the two decides | MD or Director (for an administrator's request); administrator or the other of MD / Director (for an MD / Director request) | Audited; nobody decides their own request (D-97). Exception while no active MD or Director exists: the administrator writes directly and the audit entry says so |
 
 ## 7. Login and session rules (summary)
 

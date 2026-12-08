@@ -210,7 +210,7 @@
       "empty": "Nothing to show yet."
     },
     "change": {
-      "notice": "As MD or Director you do not save this directly. It is sent for approval and the current values stay in force until it is approved."
+      "notice": "You do not save this directly. It is sent for approval and the current values stay in force until it is approved."
     }
   }
 }

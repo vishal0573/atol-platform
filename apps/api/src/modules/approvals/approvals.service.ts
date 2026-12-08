@@ -14,7 +14,7 @@ import { BlacklistService } from '../blacklist/blacklist.service';
 import { BlacklistListQueryDto } from '../blacklist/dto/blacklist.dto';
 import { VendorsService } from '../supply/vendors.service';
 import { VendorListQueryDto } from '../supply/dto/supply.dto';
-import type { ApprovalDecisionDto, ApprovalListQueryDto } from './approvals.dto';
+import type { ApprovalDecisionDto, ApprovalListQueryDto, ReleaseClaimDto } from './approvals.dto';
 import { ChangeRequestService } from './change-requests/change-requests.service';
 
 export type PendingApprovalType =
@@ -75,7 +75,15 @@ export class ApprovalsService {
     private readonly changes: ChangeRequestService,
   ) {}
 
-  async pending(q: ApprovalListQueryDto, user: AuthUser): Promise<Page<PendingApproval>> {
+  /**
+   * Change requests are counted and paged in the database when the list is only about them (any number of pending
+   * requests is reachable). The mixed list merges several sources, so each of those is read up to `SOURCE_CAP` newest
+   * rows; when any source has more than that, `meta.truncated` says so and the screens show "Showing the newest N".
+   */
+  async pending(
+    q: ApprovalListQueryDto,
+    user: AuthUser,
+  ): Promise<Page<PendingApproval> & { meta: { truncated: boolean; limit: number } }> {
     const cap = approvalCapabilities(user);
     const canVendors = cap.vendors;
     const canBlacklist = cap.blacklist;
@@ -83,22 +91,47 @@ export class ApprovalsService {
     const canCostlier = cap.costlierSelection;
     if (!canDecideAnyApproval(user)) throw new AppException('FORBIDDEN');
 
+    if (cap.changeRequests && q.type === 'CHANGE_REQUEST') return this.changePage(q, user);
+
+    const capped = { value: false };
     const items: PendingApproval[] = [];
     if (canVendors && (!q.type || q.type === 'VENDOR_ONBOARD'))
-      items.push(...(await this.vendorItems(user)));
+      items.push(...(await this.vendorItems(user, capped)));
     if (canBlacklist && (!q.type || q.type === 'BLACKLIST' || q.type === 'BLACKLIST_LIFT')) {
-      const all = await this.blacklistItems(user);
+      const all = await this.blacklistItems(user, capped);
       items.push(...all.filter((i) => !q.type || i.type === q.type));
     }
     if (canExtension && (!q.type || q.type === 'DEADLINE_EXTENSION'))
-      items.push(...(await this.requestItems('DEADLINE_EXTENSION', user)));
+      items.push(...(await this.requestItems('DEADLINE_EXTENSION', user, capped)));
     if (canCostlier && (!q.type || q.type === 'COSTLIER_SELECTION'))
-      items.push(...(await this.requestItems('COSTLIER_SELECTION', user)));
+      items.push(...(await this.requestItems('COSTLIER_SELECTION', user, capped)));
     if (cap.changeRequests && (!q.type || q.type === 'CHANGE_REQUEST'))
-      items.push(...(await this.changeItems(user)));
+      items.push(...(await this.changeItems(user, capped)));
     items.sort((a, b) => b.requestedAt.localeCompare(a.requestedAt) || a.key.localeCompare(b.key));
     const start = (q.page - 1) * q.pageSize;
-    return toPage(items.slice(start, start + q.pageSize), items.length, q);
+    const page = toPage(items.slice(start, start + q.pageSize), items.length, q);
+    return { ...page, meta: { ...page.meta, truncated: capped.value, limit: SOURCE_CAP } };
+  }
+
+  /** Pending change requests only: counted and paged by the database, nothing is hidden. */
+  private async changePage(q: ApprovalListQueryDto, user: AuthUser) {
+    const eligible = this.workflow.changeRequestFilter(user);
+    const where = eligible ? { ...eligible, status: 'PENDING' as const } : null;
+    const [total, rows] = where
+      ? await Promise.all([
+          this.prisma.approvalRequest.count({ where }),
+          this.prisma.approvalRequest.findMany({
+            where,
+            orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+            skip: (q.page - 1) * q.pageSize,
+            take: q.pageSize,
+            include: { requestedBy: { select: { name: true } } },
+          }),
+        ])
+      : [0, []];
+    const data = await this.changeRows(rows);
+    const page = toPage(data, total, q);
+    return { ...page, meta: { ...page.meta, truncated: false, limit: SOURCE_CAP } };
   }
 
   // ------------------------------------------------------------------ deadline extension / costlier selection
@@ -132,6 +165,7 @@ export class ApprovalsService {
   private async requestItems(
     type: 'DEADLINE_EXTENSION' | 'COSTLIER_SELECTION',
     user: AuthUser,
+    capped: { value: boolean },
   ): Promise<PendingApproval[]> {
     const rows = await this.prisma.approvalRequest.findMany({
       where: { type, status: 'PENDING' },
@@ -140,6 +174,7 @@ export class ApprovalsService {
       include: { requestedBy: { select: { name: true } } },
     });
     const canRates = user.permissions.has('quotes.view_all');
+    if (rows.length === SOURCE_CAP * 3) capped.value = true;
     const out: PendingApproval[] = [];
     for (const r of rows) {
       if ((await this.workflow.check(user, type, r.requestedById)) !== 'OK') continue;
@@ -181,7 +216,10 @@ export class ApprovalsService {
         reasonRequiredOnReject: type === 'COSTLIER_SELECTION',
         detail,
       });
-      if (out.length >= SOURCE_CAP) break;
+      if (out.length >= SOURCE_CAP) {
+        capped.value = true;
+        break;
+      }
     }
     return out;
   }
@@ -191,17 +229,32 @@ export class ApprovalsService {
    * `access.approvals` (administrator, MD, Director) other than the requester. The diff is recomputed against the
    * current state so the approver never decides on a stale picture.
    */
-  private async changeItems(user: AuthUser): Promise<PendingApproval[]> {
+  private async changeItems(
+    user: AuthUser,
+    capped: { value: boolean },
+  ): Promise<PendingApproval[]> {
     // eligibility is part of the query, so the newest SOURCE_CAP rows are all ones this user may decide
     const eligible = this.workflow.changeRequestFilter(user);
     if (!eligible) return [];
-    const rows = await this.prisma.approvalRequest.findMany({
-      where: { ...eligible, status: 'PENDING' },
-      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-      take: SOURCE_CAP,
-      include: { requestedBy: { select: { name: true } } },
-    });
+    const where = { ...eligible, status: 'PENDING' as const };
+    const [total, rows] = await Promise.all([
+      this.prisma.approvalRequest.count({ where }),
+      this.prisma.approvalRequest.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        take: SOURCE_CAP,
+        include: { requestedBy: { select: { name: true } } },
+      }),
+    ]);
+    if (total > rows.length) capped.value = true;
+    return this.changeRows(rows);
+  }
+
+  private async changeRows(
+    rows: (ApprovalRequest & { requestedBy: { name: string } })[],
+  ): Promise<PendingApproval[]> {
     const out: PendingApproval[] = [];
+    const now = Date.now();
     for (const r of rows) {
       const d = await this.changes.describe(r);
       if (!d) continue;
@@ -222,6 +275,13 @@ export class ApprovalsService {
           ...opOf(this.changes.payloadOf(r)?.data),
           diff: d.diff,
           ...(d.stale ? { stale: d.stale } : {}),
+          // claimed by a decider and never applied: the person may release it after ten minutes (administrator, MD, Director)
+          ...(r.approverId && !this.changes.payloadOf(r)?.appliedAt
+            ? {
+                claimedSince: r.updatedAt.toISOString(),
+                stuck: now - r.updatedAt.getTime() > ChangeRequestService.STUCK_AFTER_MS,
+              }
+            : {}),
         },
       });
     }
@@ -322,6 +382,20 @@ export class ApprovalsService {
     return { id: r.id, status: 'REJECTED' as const };
   }
 
+  /**
+   * Releases a stuck change request (claimed more than 10 minutes, never marked applied). Administrator, MD or Director
+   * (`access.approvals`); anything that is not a change request is a 404, so nothing is learned about other approvals.
+   */
+  async releaseClaim(id: string, dto: ReleaseClaimDto, user: AuthUser) {
+    if (user.type !== 'STAFF' || !user.permissions.has('access.approvals'))
+      throw new AppException('FORBIDDEN');
+    const r = await this.prisma.approvalRequest.findFirst({
+      where: { id, type: 'CHANGE_REQUEST' },
+    });
+    if (!r) throw new AppException('NOT_FOUND');
+    return this.changes.releaseClaim(r, user, dto.reason);
+  }
+
   /** The requester withdraws their own open request. */
   async cancel(id: string, user: AuthUser) {
     if (user.type !== 'STAFF' || !user.employeeId) throw new AppException('FORBIDDEN');
@@ -375,7 +449,10 @@ export class ApprovalsService {
     });
   }
 
-  private async vendorItems(user: AuthUser): Promise<PendingApproval[]> {
+  private async vendorItems(
+    user: AuthUser,
+    capped: { value: boolean },
+  ): Promise<PendingApproval[]> {
     const page = await this.vendors.list(
       Object.assign(new VendorListQueryDto(), {
         status: 'PENDING_APPROVAL',
@@ -384,6 +461,7 @@ export class ApprovalsService {
       }),
       user,
     );
+    if (page.meta.total > SOURCE_CAP) capped.value = true;
     const rows = page.data as {
       id: string;
       firm: string;
@@ -409,7 +487,10 @@ export class ApprovalsService {
       }));
   }
 
-  private async blacklistItems(user: AuthUser): Promise<PendingApproval[]> {
+  private async blacklistItems(
+    user: AuthUser,
+    capped: { value: boolean },
+  ): Promise<PendingApproval[]> {
     const page = await this.blacklist.list(
       Object.assign(new BlacklistListQueryDto(), {
         pendingMine: true,
@@ -418,6 +499,7 @@ export class ApprovalsService {
       }),
       user,
     );
+    if (page.meta.total > SOURCE_CAP) capped.value = true;
     const rows = page.data as {
       id: string;
       status: string;

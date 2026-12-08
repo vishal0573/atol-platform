@@ -134,3 +134,31 @@ export const CHANGE_APPROVAL_CODES: readonly PermissionCode[] = [
 export function needsChangeApproval(roleCodes: readonly string[]): boolean {
   return roleCodes.some((r) => r === 'MD' || r === 'DIRECTOR') && !roleCodes.includes('ADMIN');
 }
+
+/**
+ * Role and field-group changes (D-97, doc 03 section 6 "ADM -> MD or Director"): the administrator sends these as a change
+ * request too, decided by an MD or Director. Its other writes stay direct. Bootstrap exception: while no active MD or
+ * Director exists nobody could decide, so the administrator writes directly (audited with that reason).
+ */
+export const ADMIN_APPROVAL_CODES: readonly PermissionCode[] = [
+  'access.roles',
+  'access.field_groups',
+];
+
+/** A user with the administrator role, who does not send everything for approval like an MD / Director. */
+export function isAdminOnly(roleCodes: readonly string[]): boolean {
+  return roleCodes.includes('ADMIN') && !needsChangeApproval(roleCodes);
+}
+
+/**
+ * Permission codes whose writes this user sends as a change request, for the screens (`/me`). `hasApprover` = an active
+ * MD or Director exists; without one the administrator's exception applies and the list is empty.
+ */
+export function changeApprovalCodesFor(
+  roleCodes: readonly string[],
+  hasApprover: boolean,
+): PermissionCode[] {
+  if (needsChangeApproval(roleCodes)) return [...CHANGE_APPROVAL_CODES];
+  if (isAdminOnly(roleCodes) && hasApprover) return [...ADMIN_APPROVAL_CODES];
+  return [];
+}
