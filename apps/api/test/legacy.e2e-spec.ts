@@ -175,16 +175,31 @@ describe('Legacy integration (e2e)', () => {
       }
     });
 
-    it('shows staff the readable tokens with status', async () => {
+    it('lists tokens masked only, and reveals one full token on request (audited, no-store)', async () => {
       const res = await http()
         .get(`/api/v1/placements/${placementId}/tokens`)
         .set(bearer(bm))
         .expect(200);
       expect(res.body).toHaveLength(2);
-      issued = res.body[0].token as string;
-      expect(issued).toMatch(/^ATOL(-[0-9A-Z]{4}){7}$/);
+      expect(res.body[0].token).toBeUndefined();
+      expect(res.body[0].hint).toMatch(/^ATOL-\*{4}-/);
       expect(res.body[0].status).toBe('ISSUED');
+      const rev = await http()
+        .post(`/api/v1/placements/${placementId}/tokens/${res.body[0].id}/reveal`)
+        .set(bearer(bm))
+        .expect(200);
+      expect(rev.headers['cache-control']).toContain('no-store');
+      issued = rev.body.token as string;
+      expect(issued).toMatch(/^ATOL(-[0-9A-Z]{4}){7}$/);
+      const log = await prisma.auditLog.findFirst({
+        where: { entity: 'PlacementToken', entityId: res.body[0].id, reason: 'REVEAL_SECRET' },
+      });
+      expect(log).not.toBeNull();
+      expect(JSON.stringify(log)).not.toContain(issued);
       await http().get(`/api/v1/placements/${placementId}/tokens`).expect(401);
+      await http()
+        .post(`/api/v1/placements/${placementId}/tokens/${res.body[0].id}/reveal`)
+        .expect(401);
     });
 
     it('rejects calls without a valid key (401) and logs them', async () => {
@@ -262,8 +277,11 @@ describe('Legacy integration (e2e)', () => {
         await prisma.placementToken.findMany({ where: { placementId, status: 'ISSUED' } })
       )[0]!;
       const readable = (
-        await http().get(`/api/v1/placements/${placementId}/tokens`).set(bearer(bm)).expect(200)
-      ).body.find((t: { id: string }) => t.id === t2.id).token as string;
+        await http()
+          .post(`/api/v1/placements/${placementId}/tokens/${t2.id}/reveal`)
+          .set(bearer(bm))
+          .expect(200)
+      ).body.token as string;
       await prisma.placementToken.update({
         where: { id: t2.id },
         data: { expiresAt: new Date(Date.now() - 1000) },

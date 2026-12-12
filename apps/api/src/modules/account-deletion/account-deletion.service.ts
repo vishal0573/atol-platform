@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AccountDeletionStatus, Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
@@ -6,7 +6,9 @@ import { paginate } from '../../common/dto/paginate';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { FileStoreService } from '../files/file-store.service';
 import { SessionsService } from '../sessions/sessions.service';
+import { classifyPersonalDocument, personalEntityTypes } from './personal-files';
 import type { AccountDeletionListQueryDto } from './dto/account-deletion.dto';
 
 const OWN_SELECT = {
@@ -23,11 +25,14 @@ const DELETED_NAME = 'Deleted user';
  */
 @Injectable()
 export class AccountDeletionService {
+  private readonly logger = new Logger(AccountDeletionService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly sessions: SessionsService,
     private readonly notifications: NotificationsService,
+    private readonly files: FileStoreService,
   ) {}
 
   /** Creates a request, or returns the one already waiting (idempotent). */
@@ -170,12 +175,13 @@ export class AccountDeletionService {
     // Last administrator / last MD or Director guards, session revocation and task flagging live in one place.
     await this.sessions.setUserActive(actor, req.userId, false, 'ACCOUNT_DELETION');
     const now = new Date();
+    const storageKeys: string[] = [];
     await this.prisma.$transaction(async (tx) => {
       const fresh = await tx.accountDeletionRequest.findUnique({ where: { id } });
       if (!fresh || fresh.status !== 'REQUESTED') throw this.notPending();
       const user = await tx.user.findUniqueOrThrow({
         where: { id: req.userId },
-        select: { id: true, employeeId: true, vendorContactId: true },
+        select: { id: true, type: true, employeeId: true, vendorContactId: true },
       });
       const placeholder = `del${user.id.replace(/-/g, '').slice(0, 12)}`; // 15 chars, unique per user
       await tx.user.update({
@@ -205,6 +211,7 @@ export class AccountDeletionService {
         data: { fcmToken: null, name: null },
       });
       await tx.otpChallenge.deleteMany({ where: { userId: user.id } });
+      storageKeys.push(...(await this.markPersonalFilesDeleted(tx, user, now)));
       await tx.accountDeletionRequest.update({
         where: { id },
         data: {
@@ -221,13 +228,92 @@ export class AccountDeletionService {
           entityId: id,
           actorId: actor.id,
           before: { status: 'REQUESTED' },
-          after: { status: 'COMPLETED', userId: user.id, anonymised: true },
+          after: {
+            status: 'COMPLETED',
+            userId: user.id,
+            anonymised: true,
+            personalFilesRemoved: storageKeys.length,
+          },
           reason: 'ACCOUNT_DELETION_COMPLETED',
         },
         tx,
       );
     });
+    await this.removeStoredObjects(storageKeys);
     return { id, status: 'COMPLETED' as AccountDeletionStatus, processedAt: now };
+  }
+
+  /** Marks the person's own files deleted (inside the transaction) and returns their storage keys. */
+  private async markPersonalFilesDeleted(
+    tx: Prisma.TransactionClient,
+    user: {
+      id: string;
+      type: string;
+      employeeId: string | null;
+      vendorContactId: string | null;
+    },
+    now: Date,
+  ): Promise<string[]> {
+    const ids = {
+      userId: user.id,
+      employeeId: user.employeeId,
+      vendorContactId: user.vendorContactId,
+      isPartner: user.type === 'VENDOR',
+    };
+    const entityOr: Prisma.FileObjectWhereInput[] = personalEntityTypes(ids).map((e) => ({
+      entityType: e.entityType,
+      entityId: e.entityId,
+    }));
+    const docs = await tx.document.findMany({
+      where: {
+        OR: [
+          { uploadedById: user.id },
+          ...(user.employeeId ? [{ ownerEmployeeId: user.employeeId }] : []),
+        ],
+      },
+      select: {
+        id: true,
+        docType: true,
+        vendorId: true,
+        clientId: true,
+        uploadedById: true,
+        ownerEmployeeId: true,
+        file: { select: { id: true, storageKey: true, deletedAt: true } },
+      },
+    });
+    const personalDocs = docs.filter((d) => !d.file.deletedAt && classifyPersonalDocument(d, ids));
+    const direct = await tx.fileObject.findMany({
+      where: { deletedAt: null, OR: entityOr },
+      select: { id: true, storageKey: true },
+    });
+    const files = new Map<string, string>();
+    for (const d of personalDocs) files.set(d.file.id, d.file.storageKey);
+    for (const f of direct) files.set(f.id, f.storageKey);
+    if (!files.size) return [];
+    await tx.fileObject.updateMany({
+      where: { id: { in: [...files.keys()] } },
+      data: { deletedAt: now },
+    });
+    if (personalDocs.length)
+      await tx.document.updateMany({
+        where: { id: { in: personalDocs.map((d) => d.id) }, archivedAt: null },
+        data: { archivedAt: now },
+      });
+    return [...files.values()];
+  }
+
+  /** Best-effort, after commit: a failed delete is logged by key only and never undoes the anonymisation. */
+  async removeStoredObjects(storageKeys: string[]): Promise<number> {
+    let removed = 0;
+    for (const key of storageKeys) {
+      try {
+        if (await this.files.removeBytes(key)) removed += 1;
+        else this.logger.warn(`Personal file delete failed: ${key}`);
+      } catch {
+        this.logger.warn(`Personal file delete failed: ${key}`);
+      }
+    }
+    return removed;
   }
 
   async reject(actor: AuthUser, id: string, note: string) {

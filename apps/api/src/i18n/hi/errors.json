@@ -60,6 +60,8 @@
   "AI_NOT_CONSENTED": "इस स्रोत के लिए AI की मंज़ूरी अभी नहीं है",
   "AI_OUTPUT_INVALID": "AI उपयोग लायक जवाब नहीं दे सका",
   "MAILBOX_NOT_CONNECTED": "यह मेलबॉक्स जुड़ा नहीं है। पहले इसे दोबारा जोड़ें",
+  "REAUTH_FAILED": "आपका पासवर्ड गलत है",
+  "SECRET_NOT_REVEALABLE": "यह जानकारी दिखाई नहीं जा सकती",
   "EMAIL_DOMAIN_NOT_ALLOWED": "केवल ATOL के अपने डोमेन के मेलबॉक्स जोड़े जा सकते हैं",
   "LANGUAGE_NOT_SUPPORTED": "केवल अंग्रेज़ी और हिंदी उपलब्ध हैं",
   "DRAFT_ALREADY_SENT": "यह ईमेल पहले ही भेजा जा चुका है",

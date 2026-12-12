@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FilesModule } from '../files/files.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { SessionsModule } from '../sessions/sessions.module';
 import {
@@ -8,7 +9,7 @@ import {
 import { AccountDeletionService } from './account-deletion.service';
 
 @Module({
-  imports: [SessionsModule, NotificationsModule],
+  imports: [SessionsModule, NotificationsModule, FilesModule],
   controllers: [MeAccountDeletionController, AdminAccountDeletionController],
   providers: [AccountDeletionService],
 })

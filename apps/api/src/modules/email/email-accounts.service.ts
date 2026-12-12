@@ -8,6 +8,7 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
 import type { Env } from '../../config/env.schema';
+import { AuthService } from '../auth/auth.service';
 import { SettingsService } from '../config/settings.service';
 import { fieldError } from '../requirements/guards';
 import { ConnectAccountDto, DisconnectAccountDto, UpdateAccountDto } from './dto/email.dto';
@@ -52,6 +53,7 @@ export class EmailAccountsService {
     private readonly access: EmailAccess,
     private readonly providers: MailProviders,
     private readonly secrets: SecretBox,
+    private readonly auth: AuthService,
     private readonly redis: RedisService,
     private readonly config: ConfigService<Env, true>,
     private readonly audit: AuditService,
@@ -88,6 +90,35 @@ export class EmailAccountsService {
         ? { ...r, autoAckGlobal }
         : { ...r, accessGrants: [], lastSyncError: null, autoAckGlobal },
     );
+  }
+
+  /**
+   * Show the stored password of an IMAP/SMTP mailbox to the administrator who re-entered their own password. OAuth (Zoho) tokens are
+   * never shown. The audit entry records who looked, never the secret.
+   */
+  async revealSecret(
+    id: string,
+    currentPassword: string,
+    user: AuthUser,
+  ): Promise<{ secret: string }> {
+    const acc = await this.prisma.emailAccount.findUnique({
+      where: { id },
+      select: { id: true, address: true, provider: true, passwordEnc: true },
+    });
+    if (!acc) throw new AppException('NOT_FOUND');
+    if (acc.provider !== 'IMAP_SMTP' || !acc.passwordEnc)
+      throw new AppException('SECRET_NOT_REVEALABLE');
+    await this.auth.reauthenticate(user.id, currentPassword);
+    const secret = this.secrets.decrypt(acc.passwordEnc);
+    await this.audit.record({
+      action: 'READ_CONFIDENTIAL',
+      entity: 'EmailAccount',
+      entityId: acc.id,
+      actorId: user.id,
+      reason: 'REVEAL_SECRET',
+      after: { address: acc.address, field: 'password' },
+    });
+    return { secret };
   }
 
   /** Step 1: consent URL for Zoho (state kept 10 minutes), or direct creation for the IMAP/SMTP fallback. */

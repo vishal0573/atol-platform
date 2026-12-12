@@ -60,6 +60,6 @@ import { TokenService } from './token.service';
         }),
     },
   ],
-  exports: [AccessService, PasswordService, JwtModule, VendorAppStatusService],
+  exports: [AuthService, AccessService, PasswordService, JwtModule, VendorAppStatusService],
 })
 export class AuthModule {}

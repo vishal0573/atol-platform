@@ -251,3 +251,8 @@ export class DigestQueryDto {
   @MaxLength(10)
   date?: string;
 }
+
+/** Re-enter the caller's own password to reveal a stored mailbox secret. Never logged (pino redacts `currentPassword`). */
+export class RevealSecretDto {
+  @ApiProperty() @IsString() @MinLength(1) @MaxLength(200) currentPassword!: string;
+}

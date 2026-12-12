@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Patch,
   Post,
@@ -10,6 +11,7 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { AuthUser } from '../../common/auth-user';
@@ -33,6 +35,7 @@ import {
   ManualDraftDto,
   NoteDto,
   PauseThreadDto,
+  RevealSecretDto,
   ScorecardQueryDto,
   SetCategoryDto,
   ThreadListQueryDto,
@@ -117,6 +120,24 @@ export class EmailController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.accounts.disconnect(id, dto, user);
+  }
+
+  @Post('accounts/:id/reveal-secret')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 5, ttl: 600_000 } })
+  @RequirePermissions('email.connect')
+  @StaffOnly()
+  @ApiOperation({
+    summary:
+      'Show the stored password of an IMAP/SMTP mailbox after re-entering the caller password (audited, throttled); 422 SECRET_NOT_REVEALABLE for OAuth mailboxes',
+  })
+  revealSecret(
+    @UuidParam() id: string,
+    @Body() dto: RevealSecretDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.accounts.revealSecret(id, dto.currentPassword, user);
   }
 
   @Post('accounts/:id/sync')

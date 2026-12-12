@@ -235,6 +235,7 @@ export const SPECS: Record<string, Spec> = {
   }),
   '/placements/:id/timeline': sc({ id: 'placementId' }),
   '/placements/:id/tokens': sc({ id: 'placementId' }, { alsoOk: [409] }),
+  '/placements/:id/tokens/:tokenId/reveal': sc({ id: 'placementId', tokenId: 'placementTokenId' }),
   '/placements/by-number/:number': sc({ number: 'placementNumber' }),
   '/placements/:id/cancel': sc(
     { id: 'placementId' },
@@ -362,6 +363,11 @@ export const SPECS: Record<string, Spec> = {
     MAILBOX_ADMIN,
     { id: 'emailAccountId' },
     { body: () => ({ reason: 'idor probe' }) },
+  ),
+  '/email/accounts/:id/reveal-secret': sh(
+    MAILBOX_ADMIN,
+    { id: 'emailAccountId' },
+    { body: () => ({ currentPassword: 'idor probe' }) },
   ),
   '/email/accounts/:id/sync': sh(MAILBOX_ADMIN, { id: 'emailAccountId' }),
   '/email/attachments/:id/download': sc({ id: 'emailAttachmentId' }, { positive: false }),

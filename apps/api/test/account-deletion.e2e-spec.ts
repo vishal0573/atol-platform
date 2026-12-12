@@ -1,5 +1,9 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { FileStoreService } from '../src/modules/files/file-store.service';
 import { PrismaService } from '../src/common/prisma/prisma.service';
 import { ADMIN, bearer, createApp, createStaffUser, deleteUsers, login } from './helpers';
 
@@ -157,6 +161,92 @@ describe('Account deletion (e2e)', () => {
       .set(bearer(admin))
       .send({})
       .expect(422);
+  });
+
+  it('completing removes personal files and keeps business documents', async () => {
+    const u = await fresh();
+    const s = await login(app, u);
+    const store = app.get(FileStoreService);
+    const root = resolve(app.get(ConfigService).get<string>('STORAGE_LOCAL_ROOT')!);
+    const save = (fileKind: 'ATTACHMENT' | 'VENDOR_DOC', entityType: string, entityId?: string) =>
+      store.save({
+        buffer: Buffer.from('%PDF-1.4 test'),
+        fileName: 'x.pdf',
+        kind: 'pdf',
+        fileKind,
+        folder: 'docs',
+        entityType,
+        entityId,
+        createdBy: u.id,
+      });
+    const photo = await save('ATTACHMENT', 'User', u.id);
+    const kyc = await save('VENDOR_DOC', 'Document');
+    const rc = await save('VENDOR_DOC', 'Document');
+    const other = await save('VENDOR_DOC', 'Document');
+    // give the user an employee record so a document can be "their own" (D-112)
+    const exe = await prisma.employee.findUniqueOrThrow({
+      where: { email: 'exec.mumbai@atol.local' },
+    });
+    const emp = await prisma.employee.create({
+      data: {
+        code: `E2E-DEL-${u.id.slice(0, 8)}`,
+        name: 'Deletion Test',
+        mobile: `917${Math.floor(10000000 + Math.random() * 89999999)}`,
+        verticalId: exe.verticalId,
+        designationId: exe.designationId,
+        scopeType: 'BRANCH',
+        scopeId: exe.scopeId,
+        homeBranchId: exe.homeBranchId,
+      },
+    });
+    await prisma.user.update({ where: { id: u.id }, data: { employeeId: emp.id } });
+    const employeeId = emp.id;
+    const mk = (fileId: string, docType: string, ownerEmployeeId: string | null) =>
+      prisma.document.create({
+        data: { fileId, docType, title: 'T', uploadedById: u.id, ownerEmployeeId, createdBy: u.id },
+      });
+    const kycDoc = await mk(kyc.id, 'KYC', employeeId); // the person's own paper
+    const rcDoc = await mk(rc.id, 'RC', null); // business document
+    await mk(other.id, 'DL', null); // a licence this staff member only uploaded for someone else
+    expect(existsSync(resolve(root, photo.storageKey))).toBe(true);
+
+    const r = await http().post('/api/v1/me/account-deletion').set(bearer(s)).send({}).expect(201);
+    const admin = await login(app, ADMIN);
+    await http()
+      .post(`/api/v1/admin/account-deletion-requests/${r.body.id}/complete`)
+      .set(bearer(admin))
+      .send({})
+      .expect(200);
+
+    const files = await prisma.fileObject.findMany({
+      where: { id: { in: [photo.id, kyc.id, rc.id, other.id] } },
+    });
+    const del = (id: string) => files.find((f) => f.id === id)!.deletedAt;
+    expect(del(photo.id)).not.toBeNull();
+    expect(del(kyc.id)).not.toBeNull();
+    expect(del(rc.id)).toBeNull();
+    expect(del(other.id)).toBeNull();
+    expect(existsSync(resolve(root, photo.storageKey))).toBe(false);
+    expect(existsSync(resolve(root, kyc.storageKey))).toBe(false);
+    expect(existsSync(resolve(root, rc.storageKey))).toBe(true);
+    expect(
+      (await prisma.document.findUniqueOrThrow({ where: { id: kycDoc.id } })).archivedAt,
+    ).not.toBeNull();
+    expect(
+      (await prisma.document.findUniqueOrThrow({ where: { id: rcDoc.id } })).archivedAt,
+    ).toBeNull();
+    const audit = await prisma.auditLog.findFirst({
+      where: {
+        entity: 'AccountDeletionRequest',
+        entityId: r.body.id,
+        reason: 'ACCOUNT_DELETION_COMPLETED',
+      },
+    });
+    expect(JSON.stringify(audit?.after)).toContain('"personalFilesRemoved":2');
+
+    await store.removeBytes(rc.storageKey);
+    await prisma.document.deleteMany({ where: { id: { in: [kycDoc.id, rcDoc.id] } } });
+    await prisma.fileObject.deleteMany({ where: { id: { in: [photo.id, kyc.id, rc.id] } } });
   });
 
   it('admin rejects with a note (required) and the user may ask again', async () => {

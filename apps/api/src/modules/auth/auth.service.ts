@@ -342,6 +342,29 @@ export class AuthService {
     });
   }
 
+  /**
+   * Re-check the signed-in staff member's own password before a sensitive action (revealing a stored secret). Same verifier and
+   * lockout counter as login: a wrong password counts as a failed login and a locked account is refused.
+   */
+  async reauthenticate(userId: string, password: string): Promise<void> {
+    const now = new Date();
+    const user = await this.access.loadUser(userId);
+    if (!user || user.type !== 'STAFF' || !user.passwordHash || user.status !== 'ACTIVE') {
+      throw new AppException('FORBIDDEN');
+    }
+    if (isLocked(user, now)) {
+      await this.auditFailure(user, 'ACCOUNT_LOCKED');
+      throw new AppException('ACCOUNT_LOCKED', {
+        minutes: minutesRemaining(user.lockedUntil as Date, now),
+      });
+    }
+    if (!(await this.passwords.verify(user.passwordHash, password))) {
+      await this.recordFailedLogin(user, now);
+      await this.auditFailure(user, 'REAUTH_BAD_PASSWORD');
+      throw new AppException('REAUTH_FAILED');
+    }
+  }
+
   /** Atomic failed-attempt counter: concurrent bad passwords cannot overwrite each other's increment. */
   private async recordFailedLogin(user: UserWithAccess, now: Date): Promise<void> {
     const policy = this.lockoutPolicy;

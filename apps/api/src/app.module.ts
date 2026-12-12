@@ -121,6 +121,8 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
                 '*.*.token',
                 '*.secret',
                 '*.*.secret',
+                '*.currentPassword',
+                '*.*.currentPassword',
                 '*.otp',
                 '*.code',
                 '*.refreshToken',

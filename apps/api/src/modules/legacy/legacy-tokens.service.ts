@@ -13,8 +13,7 @@ import { LegacyConfig } from './legacy.config';
 
 export interface TokenView {
   id: string;
-  /** Typed form for staff; null when the caller may not see it or integration is off. */
-  token: string | null;
+  /** Masked form only. The full token comes from `revealForPlacement` (audited, throttled). */
   hint: string | null;
   status: TokenStatus;
   allocationId: string | null;
@@ -137,7 +136,7 @@ export class LegacyTokensService {
     return r.count;
   }
 
-  /** Tokens of a placement the caller can see (404 outside the data scope). Typed token only with `placements.confirm` or `integration.view`. */
+  /** Tokens of a placement the caller can see (404 outside the data scope). Masked hint only. */
   async listForPlacement(user: AuthUser, placementId: string): Promise<TokenView[]> {
     await this.scope.requireVisible(
       user,
@@ -150,20 +149,11 @@ export class LegacyTokensService {
       include: { allocation: { select: { lineNo: true } } },
       orderBy: { createdAt: 'asc' },
     });
-    const mayRead =
-      user.permissions.has('placements.confirm') || user.permissions.has('integration.view');
     const now = Date.now();
     const out: TokenView[] = [];
-    let revealed = 0;
     for (const t of rows) {
-      let token: string | null = null;
-      if (mayRead && t.tokenEnc && t.status === 'ISSUED') {
-        token = this.box.decrypt(t.tokenEnc);
-        revealed++;
-      }
       out.push({
         id: t.id,
-        token,
         hint: t.token,
         status:
           t.status === 'ISSUED' && t.expiresAt && t.expiresAt.getTime() < now
@@ -180,15 +170,41 @@ export class LegacyTokensService {
         revokedReason: t.revokedReason,
       });
     }
-    if (revealed) {
-      await this.audit.record({
-        action: 'READ_CONFIDENTIAL',
-        entity: 'PlacementToken',
-        entityId: placementId,
-        after: { revealed },
-      });
-    }
     return out;
+  }
+
+  /**
+   * The full token of one ISSUED line, for staff who clicked "show". Same data scope as the list (404 outside it); every reveal
+   * is audited with the token id, never the token.
+   */
+  async revealForPlacement(
+    user: AuthUser,
+    placementId: string,
+    tokenId: string,
+  ): Promise<{ token: string }> {
+    await this.scope.requireVisible(
+      user,
+      'Placement',
+      (where) => this.prisma.placement.findFirst({ where, select: { id: true } }),
+      { id: placementId, deletedAt: null },
+    );
+    const t = await this.prisma.placementToken.findFirst({
+      where: { id: tokenId, placementId },
+      select: { id: true, tokenEnc: true, status: true, expiresAt: true },
+    });
+    if (!t) throw new AppException('NOT_FOUND');
+    if (!t.tokenEnc || t.status !== 'ISSUED' || (t.expiresAt && t.expiresAt.getTime() < Date.now()))
+      throw new AppException('SECRET_NOT_REVEALABLE');
+    const token = this.box.decrypt(t.tokenEnc);
+    await this.audit.record({
+      action: 'READ_CONFIDENTIAL',
+      entity: 'PlacementToken',
+      entityId: t.id,
+      actorId: user.id,
+      reason: 'REVEAL_SECRET',
+      after: { placementId },
+    });
+    return { token };
   }
 
   /** Staff repair: issue the missing tokens of a completed placement (for example after the integration was switched on). */

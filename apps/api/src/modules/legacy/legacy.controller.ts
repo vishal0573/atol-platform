@@ -5,6 +5,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   HttpCode,
   Param,
@@ -16,6 +17,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import {
   ApiBearerAuth,
   ApiConsumes,
@@ -263,6 +265,20 @@ export class PlacementTokensController {
   })
   list(@UuidParam('id') id: string, @CurrentUser() user: AuthUser) {
     return this.tokens.listForPlacement(user, id);
+  }
+
+  @Post(':id/tokens/:tokenId/reveal')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 30, ttl: 600_000 } })
+  @RequirePermissions('placements.view')
+  @ApiOperation({ summary: 'Show one issued token in full (audited, throttled, never cached)' })
+  reveal(
+    @UuidParam('id') id: string,
+    @UuidParam('tokenId') tokenId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.tokens.revealForPlacement(user, id, tokenId);
   }
 
   @Post(':id/tokens')
