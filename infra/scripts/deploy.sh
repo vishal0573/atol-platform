@@ -124,6 +124,10 @@ pm2_reload
 log "waiting for /health and /version to report $SHA"
 if ! wait_healthy "$SHA" "${ATOL_HEALTH_WAIT:-90}"; then
   warn "release $SHA is not healthy after ${ATOL_HEALTH_WAIT:-90}s: rolling back"
+  warn "health: $(curl -sS --max-time 5 "$ATOL_HEALTH_URL" 2>&1 | head -c 400)"
+  warn "version: $(curl -sS --max-time 5 "$ATOL_VERSION_URL" 2>&1 | head -c 400)"
+  warn "last API log lines:"
+  pm2 logs atol-api --lines 40 --nostream 2>&1 | tail -n 60 >&2 || true
   if [ -n "$PREVIOUS" ] && [ -d "$PREVIOUS" ]; then
     "$HERE/rollback.sh" "$PREVIOUS" --reason "auto: $SHA failed health check" || warn "rollback failed too: act manually (docs/runbooks/rollback.md)"
   else

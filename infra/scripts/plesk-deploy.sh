@@ -41,19 +41,40 @@ export ATOL_HEALTH_URL="http://127.0.0.1:$ATOL_API_PORT/api/v1/health"
 export ATOL_VERSION_URL="http://127.0.0.1:$ATOL_API_PORT/api/v1/version"
 mkdir -p "$ATOL_ROOT/releases" "$ATOL_ROOT/shared" "$ATOL_BACKUP_DIR" "$ATOL_LOG_DIR"
 
-# Release id: date and time, plus the commit when the Plesk repository can be read.
-GIT_DIR_GUESS="${ATOL_GIT_DIR:-$HOME/git/atol-platform.git}"
-COMMIT=""
-if command -v git >/dev/null 2>&1 && [ -d "$GIT_DIR_GUESS" ]; then
-  COMMIT="$(git --git-dir="$GIT_DIR_GUESS" rev-parse --short=10 HEAD 2>/dev/null || true)"
+# Files must be readable by the web server user (Plesk's nginx is not the site user): the web build is served from
+# the release folder. Secrets keep their own modes (shared/ 700, .env 600; backup.sh sets umask 077 itself).
+umask 022
+chmod o+x "$ATOL_ROOT" "$ATOL_ROOT/releases" 2>/dev/null || true
+
+# One deploy at a time. A push that arrives while a deploy runs leaves a "pending" mark and exits; the running deploy
+# then goes again once with the newest code, so a burst of pushes becomes one or two deploys.
+need flock
+exec 8>"$ATOL_LOCK_DIR/atol-plesk-deploy.lock"
+if ! flock -n 8; then
+  touch "$ATOL_ROOT/deploy.pending"
+  log "a deploy is already running: this push will be deployed when it finishes"
+  exit 0
 fi
-ID="$(date +%Y%m%d-%H%M%S)${COMMIT:+-$COMMIT}"
-REL="$ATOL_ROOT/releases/$ID"
 
-log "copying $SRC into $REL"
-mkdir -p "$REL"
-# node_modules and build output of the source folder are never copied: deploy.sh installs and builds in the release.
-tar -C "$SRC" --exclude=./.git --exclude=./node_modules --exclude='./apps/*/node_modules' --exclude='./packages/*/node_modules' \
-  --exclude=./apps/api/dist --exclude=./apps/web/dist -cf - . | tar -C "$REL" -xf -
-
-exec bash "$SRC/infra/scripts/deploy.sh" "$ID" "$@"
+GIT_DIR_GUESS="${ATOL_GIT_DIR:-$HOME/git/atol-platform.git}"
+STATUS=0
+while :; do
+  rm -f "$ATOL_ROOT/deploy.pending"
+  # Release id: date and time, plus the commit when the Plesk repository can be read.
+  COMMIT=""
+  if command -v git >/dev/null 2>&1 && [ -d "$GIT_DIR_GUESS" ]; then
+    COMMIT="$(git --git-dir="$GIT_DIR_GUESS" rev-parse --short=10 HEAD 2>/dev/null || true)"
+  fi
+  ID="$(date +%Y%m%d-%H%M%S)${COMMIT:+-$COMMIT}"
+  REL="$ATOL_ROOT/releases/$ID"
+  log "copying $SRC into $REL"
+  mkdir -p "$REL"
+  # node_modules and build output of the source folder are never copied: deploy.sh installs and builds in the release.
+  tar -C "$SRC" --exclude=./.git --exclude=./node_modules --exclude='./apps/*/node_modules' --exclude='./packages/*/node_modules' \
+    --exclude=./apps/api/dist --exclude=./apps/web/dist -cf - . | tar -C "$REL" -xf -
+  STATUS=0
+  bash "$SRC/infra/scripts/deploy.sh" "$ID" "$@" || STATUS=$?
+  [ -e "$ATOL_ROOT/deploy.pending" ] || break
+  log "new code arrived during the deploy: deploying again"
+done
+exit "$STATUS"
