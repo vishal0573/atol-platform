@@ -1,6 +1,7 @@
 import { Button, Empty } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import truckOnRoad from '../assets/illustrations/truck-on-road.svg';
 
 export interface EmptyStateProps {
   /** `filtered` shows the "no results" copy and a clear-filters action. */
@@ -15,7 +16,11 @@ export function EmptyState({ filtered = false, title, action, onClearFilters }: 
   const { t } = useTranslation();
   const text = title ?? t(filtered ? 'state.empty.no_results' : 'state.empty.generic');
   return (
-    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={text}>
+    <Empty
+      image={filtered ? Empty.PRESENTED_IMAGE_SIMPLE : truckOnRoad}
+      styles={filtered ? undefined : { image: { height: 96 } }}
+      description={text}
+    >
       {action ??
         (filtered && onClearFilters ? (
           <Button onClick={onClearFilters}>{t('state.empty.clear_filters')}</Button>

@@ -25,6 +25,9 @@ nsis:
   perMachine: false # per-user install under %LOCALAPPDATA%: no admin rights, in-place updates
   allowElevation: false
   allowToChangeInstallationDirectory: false
+  installerHeader: resources/installerHeader.bmp # 150x57, from scripts/brand/apply-brand-assets.mjs
+  installerSidebar: resources/installerSidebar.bmp # 164x314
+  uninstallerSidebar: resources/installerSidebar.bmp
   deleteAppDataOnUninstall: false
   artifactName: ATOL-Setup-${version}.${ext}
 # Code signing: set CSC_LINK / CSC_KEY_PASSWORD in the environment (never in git).

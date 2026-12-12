@@ -95,7 +95,8 @@ if [ "$SKIP_BACKUP" = 0 ]; then
 fi
 
 # 4) migrations (forward-only) ----------------------------------------------------------------------------------------
-PREVIOUS="$(readlink -f "$ATOL_ROOT/current" 2>/dev/null || true)"
+PREVIOUS=""
+[ -L "$ATOL_ROOT/current" ] && PREVIOUS="$(readlink -f "$ATOL_ROOT/current" 2>/dev/null || true)" # empty on the first deploy
 if [ "$SKIP_MIGRATE" = 0 ]; then
   MIGRATE_URL="${ATOL_MIGRATE_DATABASE_URL:-}"
   if [ -z "$MIGRATE_URL" ]; then

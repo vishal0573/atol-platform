@@ -95,7 +95,7 @@ export function AppLayout() {
   return (
     <ProLayout
       title={t('app.name')}
-      logo="/atol-logo.png"
+      logo="/atol-mark.svg"
       layout="mix"
       fixSiderbar
       fixedHeader

@@ -1,39 +1,21 @@
-// Generates every icon the desktop app needs from assets/brand/atol-logo.png.
-//  - sharp: upscale/resize + render the unread-count overlay badges from SVG
-//  - icon-gen: multi-size Windows .ico (16..256) and the PNG set
-// Output goes to resources/ (committed, so builds do not need to regenerate).
-// NOTE: the brand PNG is 128px; ask for a vector/1024px master to get crisp large icons.
-import { mkdir } from 'node:fs/promises';
+// Desktop icons. The app icon, .ico, tray icons and installer images come from the brand pack
+// (assets/brand/generated/windows, placed by scripts/brand/apply-brand-assets.mjs); this script copies them and
+// renders the unread-count overlay badges. Output goes to resources/ (committed, so builds do not need to regenerate).
+import { copyFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import icongen from 'icon-gen';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const logo = join(root, '../../assets/brand/atol-logo.png');
+const brand = join(root, '../../assets/brand/generated/windows');
 const res = join(root, 'resources');
-const icons = join(res, 'icons');
-await mkdir(icons, { recursive: true });
-
-const master = join(res, 'icon.png');
-await sharp(logo)
-  .resize(1024, 1024, { fit: 'contain', background: '#ffffff', kernel: 'lanczos3' })
-  .png()
-  .toFile(master);
-
-await icongen(master, icons, {
-  report: false,
-  ico: { name: 'icon', sizes: [16, 24, 32, 48, 64, 128, 256] },
-  favicon: false,
-  png: { name: 'icon', sizes: [32, 64, 128, 256, 512] },
-});
-
-for (const s of [16, 32]) {
-  await sharp(logo)
-    .resize(s, s, { fit: 'contain', background: '#ffffff' })
-    .png()
-    .toFile(join(res, `tray-${s}.png`));
-}
+await mkdir(join(res, 'icons'), { recursive: true });
+await copyFile(join(brand, 'icon.ico'), join(res, 'icons/icon.ico'));
+await copyFile(join(brand, 'icon.png'), join(res, 'icon.png'));
+await copyFile(join(brand, 'tray-16.png'), join(res, 'tray-16.png'));
+await copyFile(join(brand, 'tray-32.png'), join(res, 'tray-32.png'));
+await copyFile(join(brand, 'installer-header.bmp'), join(res, 'installerHeader.bmp'));
+await copyFile(join(brand, 'installer-sidebar.bmp'), join(res, 'installerSidebar.bmp'));
 
 // Taskbar overlay badges (Windows setOverlayIcon): red disc with the count, 9+ above nine.
 const badge = (label) => {
