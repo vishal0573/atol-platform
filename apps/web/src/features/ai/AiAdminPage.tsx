@@ -31,6 +31,7 @@ import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { useNeedsChangeApproval, useSendForApproval } from '@/features/approvals/changeRequest';
 import { QueryState } from '@/components/QueryState';
 import { PhaseTag, useAllFlags } from '@/features/flags/FlagLock';
+import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { formatDate, formatMonthYear } from '@/lib/dates';
 import { brand, neutral, statusColours } from '@/theme';
@@ -419,14 +420,12 @@ export function SettingsForm({ s }: { s: AiSettings }) {
                     })
               }
               render={(f, inv, id) => (
-                <UnitInputNumber
+                <MoneyInput
                   id={id}
                   value={f.value as number | null}
                   onChange={f.onChange}
                   onBlur={f.onBlur}
                   status={inv ? 'error' : undefined}
-                  addonBefore={'₹'}
-                  inputMode="numeric"
                 />
               )}
             />

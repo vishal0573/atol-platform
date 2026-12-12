@@ -1,3 +1,4 @@
+import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -503,15 +504,13 @@ function MaxRateCard({ ctx }: { ctx: PanelCtx }) {
                   })
             }
             render={(f, inv, id) => (
-              <UnitInputNumber
+              <MoneyInput
                 id={id}
                 value={f.value as number | null}
                 onChange={f.onChange}
                 onBlur={f.onBlur}
                 disabled={locked}
                 status={inv ? 'error' : undefined}
-                addonBefore={'₹'}
-                inputMode="numeric"
                 style={{ width: '100%' }}
               />
             )}

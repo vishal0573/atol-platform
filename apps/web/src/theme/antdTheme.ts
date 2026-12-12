@@ -1,5 +1,13 @@
 import type { ThemeConfig } from 'antd';
-import { breakpoints, brand, fontFamily, layout, neutral, primaryScale } from './tokens';
+import {
+  breakpoints,
+  brand,
+  fontFamily,
+  layout,
+  neutral,
+  primaryScale,
+  statusColours,
+} from './tokens';
 
 export type Locale = 'en' | 'hi';
 export type Density = 'comfortable' | 'compact';
@@ -10,9 +18,9 @@ export function atolTheme(locale: Locale, density: Density = 'comfortable'): The
     token: {
       colorPrimary: brand.blueAction,
       colorInfo: brand.blueAction,
-      colorSuccess: '#1A7F46',
-      colorWarning: '#E39B2D',
-      colorError: '#C62F2F',
+      colorSuccess: statusColours.green.solid,
+      colorWarning: statusColours.amber.solid,
+      colorError: statusColours.red.solid,
       colorLink: brand.blueAction,
       colorLinkHover: brand.blue,
       colorLinkActive: primaryScale[700],
@@ -36,7 +44,8 @@ export function atolTheme(locale: Locale, density: Density = 'comfortable'): The
       controlHeight: density === 'compact' ? 36 : 40,
       controlHeightLG: 48,
       controlOutlineWidth: 2,
-      controlOutline: 'rgba(0,140,209,0.35)',
+      // focus halo in action blue: about 3:1 on white with the 2 px width (WCAG 2.2 focus appearance)
+      controlOutline: 'rgba(0,120,180,0.55)',
       wireframe: false,
       boxShadow: '0 1px 2px rgba(36,84,132,0.08)',
       boxShadowSecondary: '0 4px 12px rgba(36,84,132,0.12)',
@@ -72,9 +81,10 @@ export function atolTheme(locale: Locale, density: Density = 'comfortable'): The
         darkSubMenuItemBg: brand.navyDeep,
         darkItemColor: neutral.white,
         darkItemHoverBg: brand.navy,
-        darkItemSelectedBg: brand.blue,
+        // white text on #008CD1 is 3.7:1 (design 03 s1 forbids it for small text); action blue is 4.9:1
+        darkItemSelectedBg: brand.blueAction,
         darkItemSelectedColor: neutral.white,
-        itemHeight: 44,
+        itemHeight: 40,
         iconSize: 18,
       },
       Button: { primaryShadow: 'none', fontWeight: 500, paddingInline: 16, contentFontSizeLG: 16 },
@@ -94,7 +104,7 @@ export function atolTheme(locale: Locale, density: Density = 'comfortable'): The
       Input: {
         activeBorderColor: brand.blueAction,
         hoverBorderColor: brand.blue,
-        activeShadow: '0 0 0 2px rgba(0,140,209,0.25)',
+        activeShadow: '0 0 0 2px rgba(0,120,180,0.3)',
       },
       Select: { optionSelectedBg: primaryScale[100] },
       Modal: { borderRadiusLG: 16, titleFontSize: 18 },

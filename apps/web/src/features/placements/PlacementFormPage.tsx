@@ -26,7 +26,7 @@ import { toAppError } from '@/api/problem';
 import { FormField, useZodForm } from '@/components/Form';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { ErrorState } from '@/components/ErrorState';
-import { UnitInputNumber } from '@/components/UnitInputNumber';
+import { MoneyInput } from '@/components/MoneyInput';
 import { PRIORITIES, demandKeys, ifMatch, type RecipientPreview } from '@/features/enquiries/api';
 import { DateTimeInput } from '@/features/enquiries/fields';
 import { applyDemandErrors } from '@/features/enquiries/formErrors';
@@ -322,15 +322,13 @@ export default function PlacementFormPage() {
                     name="clientRate"
                     label={t('enq.field.client_rate')}
                     render={(f, invalid, id) => (
-                      <UnitInputNumber
+                      <MoneyInput
                         id={id}
                         min={1}
                         precision={0}
-                        inputMode="numeric"
                         value={f.value as number | null}
                         onChange={(v) => f.onChange(v)}
                         status={invalid ? 'error' : undefined}
-                        unit={t('enq.unit.rupees')}
                       />
                     )}
                   />

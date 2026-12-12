@@ -63,7 +63,7 @@ export function SendQuoteLinkButton({
         onCancel={() => setLink(null)}
         footer={null}
         title={t('quotelink.title')}
-        destroyOnClose
+        destroyOnHidden
       >
         {link && (
           <Flex vertical gap={12}>

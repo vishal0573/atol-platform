@@ -102,7 +102,7 @@ export const fontFamily = "'Noto Sans', 'Noto Sans Devanagari', 'Segoe UI', syst
 export const breakpoints = { xs: 360, sm: 768, md: 1024, lg: 1280, xl: 1600 } as const;
 
 export const layout = {
-  siderWidth: 232,
+  siderWidth: 256, // D-108: 232 cut "Zones, regions, branches" and longer Hindi labels
   siderCollapsedWidth: 64,
   headerHeight: 56,
 } as const;
@@ -124,6 +124,9 @@ export function cssVariables(): string {
     `--atol-ink:${brand.ink}`,
     `--atol-bg:${neutral.grey50}`,
     `--atol-border:${neutral.grey300}`,
+    `--atol-navy:${brand.navy}`,
+    `--atol-on-navy:${neutral.white}`,
+    `--atol-sider-scroll:rgba(255,255,255,0.28)`,
   );
   return `:root{${lines.join(';')}}`;
 }

@@ -58,7 +58,8 @@ export default defineConfig({
     },
   },
   build: {
-    sourcemap: true,
+    // Maps are written for debugging on the server but not linked from the bundles; nginx returns 404 for *.map.
+    sourcemap: 'hidden',
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {

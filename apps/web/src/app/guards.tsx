@@ -19,7 +19,10 @@ export function loginUrl(from: string): string {
 
 /** Only same-origin paths are accepted as a return URL (open-redirect guard). */
 export function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  // same-site paths only: `//host` and `/\host` are read as another host by browsers
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
+    ? next
+    : '/';
 }
 
 /** Protects a route tree: restores the session on first load, redirects to /login when signed out. */

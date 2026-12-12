@@ -1,30 +1,23 @@
-import { DatePicker, Input, Radio, Switch } from 'antd';
+import { DatePicker, Radio, Switch } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm } from '@/components/Form';
+import { VehicleNoInput } from '@/components/VehicleNoInput';
 import { pickerDateFormat } from '@/lib/dates';
+import { normalizeRegNo, vehicleRegNo } from '@/lib/validation';
 import { LocationSelect } from '../masters/shared';
 import { useSupplySave, type VehicleRow } from './api';
 import { applySupplyErrors } from './forms';
 import { BranchSelect, VehicleTypeSelect, VendorSelect } from './ui';
 
-const STANDARD = /^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$/;
-const BH_SERIES = /^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$/;
-export const normalizeRegNo = (s: string) => s.replace(/[\s-]+/g, '').toUpperCase();
+export { normalizeRegNo };
 
 export const vehicleSchema = z
   .object({
-    regNo: z
-      .string()
-      .trim()
-      .min(1, 'val.required')
-      .refine((v) => {
-        const n = normalizeRegNo(v);
-        return STANDARD.test(n) || BH_SERIES.test(n);
-      }, 'val.invalid_reg_no'),
+    regNo: vehicleRegNo,
     vehicleTypeId: z.string().min(1, 'val.select_required'),
     source: z.enum(['VENDOR', 'OWN']),
     ownerVendorId: z.string().optional(),
@@ -109,15 +102,13 @@ export function VehicleForm({
         label={t('supply.vehicle.field.reg_no')}
         extra={t('supply.vehicle.reg_no_hint')}
         render={(f, invalid, id) => (
-          <Input
+          <VehicleNoInput
             id={id}
-            {...f}
             value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             disabled={!!editing}
-            maxLength={20}
-            autoCapitalize="characters"
             status={invalid ? 'error' : undefined}
-            onChange={(e) => f.onChange(e.target.value.toUpperCase())}
           />
         )}
       />

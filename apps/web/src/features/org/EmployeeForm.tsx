@@ -5,6 +5,7 @@ import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppError, isAppError } from '@/api/problem';
 import { Form, FormField, useZodForm } from '@/components/Form';
+import { PhoneInput } from '@/components/PhoneInput';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import {
   orgKeys,
@@ -178,13 +179,12 @@ export function EmployeeForm({
         name="mobile"
         label={t('org.employee.mobile')}
         render={(f, invalid, id) => (
-          <Input
-            {...textProps(f)}
+          <PhoneInput
             id={id}
-            inputMode="tel"
-            autoComplete="off"
+            value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             status={invalid ? 'error' : undefined}
-            addonBefore="+91"
           />
         )}
       />

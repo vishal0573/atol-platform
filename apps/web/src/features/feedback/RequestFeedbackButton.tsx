@@ -64,7 +64,7 @@ export function RequestFeedbackButton({
           setConfirming(false);
         }}
         maskClosable={!create.isPending}
-        destroyOnClose
+        destroyOnHidden
       >
         <Flex vertical gap={12}>
           <span>{t('fbreq.confirm_body')}</span>
@@ -83,7 +83,7 @@ export function RequestFeedbackButton({
         onCancel={() => setLink(null)}
         footer={null}
         title={t('fbreq.title')}
-        destroyOnClose
+        destroyOnHidden
       >
         {link && (
           <Flex vertical gap={12}>

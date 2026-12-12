@@ -30,7 +30,7 @@ export function HelpButton() {
         onClose={() => setOpen(false)}
         title={t('help.this_screen')}
         width={bp === 'xs' ? '100%' : 480}
-        destroyOnClose
+        destroyOnHidden
       >
         {q.isPending ? (
           <Skeleton active />

@@ -28,7 +28,7 @@ export function ShareLinkModal({
       onCancel={onClose}
       footer={null}
       title={t('documents.share.title')}
-      destroyOnClose
+      destroyOnHidden
     >
       {link && (
         <Flex vertical gap={12}>

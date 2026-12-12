@@ -5,6 +5,7 @@ import {
   SendOutlined,
 } from '@ant-design/icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { MoneyInput } from '@/components/MoneyInput';
 import { Button, Descriptions, Input, InputNumber, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -227,10 +228,9 @@ export default function QuotePage() {
           <label htmlFor="pq-rate" style={{ fontSize: 18, fontWeight: 600 }}>
             {t('public.quote.rate_label')}
           </label>
-          <InputNumber
+          <MoneyInput
             id="pq-rate"
             size="large"
-            prefix={'₹'}
             controls={false}
             inputMode="numeric"
             min={0}
@@ -239,8 +239,6 @@ export default function QuotePage() {
             value={rate}
             status={errors['rate'] ? 'error' : undefined}
             onChange={(v) => setRate(typeof v === 'number' ? v : null)}
-            formatter={(v) => (v === undefined ? '' : formatIndianNumber(Number(v)))}
-            parser={(v) => Number((v ?? '').replace(/\D/g, ''))}
             style={{ ...BIG, fontSize: 28 }}
             aria-describedby="pq-rate-help"
           />

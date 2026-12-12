@@ -1,9 +1,10 @@
-import { DatePicker, Input, Radio, Switch } from 'antd';
+import { DatePicker, Radio, Switch } from 'antd';
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
+import { PhoneInput, UpperInput } from '@/components';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { pickerDateFormat } from '@/lib/dates';
 import { useSupplySave, type DriverRow } from './api';
@@ -96,13 +97,11 @@ export function DriverForm({
         name="mobile"
         label={t('supply.driver.field.mobile')}
         render={(f, invalid, id) => (
-          <Input
+          <PhoneInput
             id={id}
-            {...f}
             value={f.value as string}
-            inputMode="tel"
-            maxLength={16}
-            prefix="+91"
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             status={invalid ? 'error' : undefined}
           />
         )}
@@ -111,14 +110,13 @@ export function DriverForm({
         name="licenceNo"
         label={t('supply.driver.field.licence_no')}
         render={(f, invalid, id) => (
-          <Input
+          <UpperInput
             id={id}
-            {...f}
             value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             maxLength={30}
-            autoCapitalize="characters"
             status={invalid ? 'error' : undefined}
-            onChange={(e) => f.onChange(e.target.value.toUpperCase())}
           />
         )}
       />

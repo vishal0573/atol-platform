@@ -245,7 +245,7 @@ export function FormDrawer({ open, title, onClose, children }: FormDrawerProps) 
       title={title}
       width={width}
       onClose={requestClose}
-      destroyOnClose
+      destroyOnHidden
       maskClosable={!dirty}
     >
       {open ? children(setDirty) : null}

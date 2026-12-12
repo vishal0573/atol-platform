@@ -4,13 +4,14 @@ import {
   DeleteOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { App, Button, Card, Checkbox, Flex, Input, Tag, Typography } from 'antd';
+import { App, Button, Card, Checkbox, Flex, Tag, Typography } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type z } from 'zod';
 import { notify } from '@/app/notify';
 import { toAppError } from '@/api/problem';
 import { errorMessage } from '@/api/errorHandler';
+import { PhoneInput } from '@/components';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { statusColours } from '@/theme';
 import { FormDrawer } from '../masters/shared';
@@ -88,13 +89,11 @@ function ContactForm({
         name="mobile"
         label={t('supply.field.mobile')}
         render={(f, invalid, id) => (
-          <Input
+          <PhoneInput
             id={id}
-            {...f}
             value={f.value as string}
-            inputMode="tel"
-            maxLength={16}
-            prefix="+91"
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             status={invalid ? 'error' : undefined}
           />
         )}
@@ -104,13 +103,11 @@ function ContactForm({
         label={t('supply.field.whatsapp')}
         extra={t('supply.field.whatsapp_hint')}
         render={(f, invalid, id) => (
-          <Input
+          <PhoneInput
             id={id}
-            {...f}
             value={f.value as string}
-            inputMode="tel"
-            maxLength={16}
-            prefix="+91"
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             status={invalid ? 'error' : undefined}
           />
         )}

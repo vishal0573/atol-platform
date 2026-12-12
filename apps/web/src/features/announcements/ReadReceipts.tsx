@@ -99,7 +99,7 @@ export function ReadReceiptsDrawer({
       onClose={onClose}
       width={bp === 'xs' ? '100%' : 720}
       title={t('announcements.reads.title')}
-      destroyOnClose
+      destroyOnHidden
     >
       {title && (
         <Typography.Title level={5} style={{ marginTop: 0, overflowWrap: 'anywhere' }}>

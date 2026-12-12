@@ -44,6 +44,7 @@ import { FormField, vmsg } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
 import { RateCell } from '@/components/RateCell';
 import { StatusChip } from '@/components/StatusChip';
+import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
@@ -580,15 +581,13 @@ function Detail({ e, refetch }: { e: Enquiry; refetch: () => void }) {
                 name="clientRate"
                 label={t('enq.field.client_rate')}
                 render={(f, invalid, id) => (
-                  <UnitInputNumber
+                  <MoneyInput
                     id={id}
                     min={1}
                     precision={0}
-                    inputMode="numeric"
                     value={f.value as number | null}
                     onChange={(v) => f.onChange(v)}
                     status={invalid ? 'error' : undefined}
-                    unit={t('enq.unit.rupees')}
                   />
                 )}
               />

@@ -81,7 +81,7 @@ export function AnnouncementDrawer({
       onClose={onClose}
       width={bp === 'xs' ? '100%' : 560}
       title={t('announcements.detail')}
-      destroyOnClose
+      destroyOnHidden
     >
       <QueryState query={q}>
         {(d) => (

@@ -204,7 +204,7 @@ html[data-lang='hi'] body {
 /* Scorecards: a subject with no activity is muted (the "No activity" tag carries the meaning). */
 .row-muted td,
 .row-muted {
-  color: #5b6b7f;
+  color: var(--ant-color-text-tertiary);
 }
 
 /* Public token pages: the EN / Hindi switch needs a 48px touch target (vendors use phones). */
@@ -212,4 +212,83 @@ html[data-lang='hi'] body {
   min-height: 44px;
   line-height: 44px;
   font-size: 16px;
+}
+
+/* ---- App shell (design 03 s1, decision D-108) ---- */
+
+/* Sidebar: the menu scrolls inside the navy panel. A thin translucent bar instead of the browser's light
+   default, which looked like a white stripe on navy. Firefox and Chromium 121+ read the standard properties. */
+.ant-pro-sider,
+.ant-pro-sider * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--atol-sider-scroll) transparent;
+}
+
+/* The open group that holds the current page: white label (the kit's default was blue on navy, 2.4:1)
+   with a lime icon, the brand's accent. */
+.ant-pro-sider .ant-menu-submenu-selected > .ant-menu-submenu-title,
+.ant-pro-sider .ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-title-content,
+.ant-pro-sider .ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-submenu-arrow {
+  color: var(--atol-on-navy) !important;
+}
+.ant-pro-sider .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon,
+.ant-pro-sider .ant-menu-item-selected .anticon {
+  color: var(--atol-lime) !important;
+}
+/* Current page: a lime edge on the left of the selected item (shape, not colour alone). */
+.ant-pro-sider .ant-menu-item-selected {
+  box-shadow: inset 4px 0 0 var(--atol-lime);
+}
+
+/* Header: thin blue-to-lime road line under the top bar, the motif of the logo (design 03 s10). */
+.ant-pro-layout .ant-layout-header.ant-pro-layout-header {
+  box-shadow: none;
+}
+.ant-pro-layout .ant-layout-header.ant-pro-layout-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--atol-brand) 0%,
+    var(--atol-brand) 55%,
+    var(--atol-lime) 100%
+  );
+  pointer-events: none;
+}
+
+/* Skip link: hidden until focused by keyboard, then a clear high-contrast chip. */
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 8px;
+  z-index: 1100;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--atol-navy);
+  color: var(--atol-on-navy);
+  font-weight: 500;
+}
+.skip-link:focus {
+  inset-inline-start: 8px;
+}
+main#main-content:focus {
+  outline: none;
+}
+
+/* Keyboard focus on non-kit elements: 2 px action blue, 3:1 or better on white (WCAG 2.2 focus appearance). */
+a:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible {
+  outline: 2px solid var(--atol-action);
+  outline-offset: 2px;
+}
+
+/* Numbers line up in tables, KPI tiles and rate fields (design 03 s7 rule 4). */
+.ant-table,
+.ant-statistic-content,
+.ant-input-number-input {
+  font-variant-numeric: tabular-nums;
 }

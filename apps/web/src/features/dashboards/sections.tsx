@@ -79,6 +79,8 @@ export function LiveRequirements({ data }: { data: Record<string, Record<string,
       ))}
     </Flex>
   );
+  // a role that sees neither list (the system administrator) gets no empty card
+  if (!data['enquiries'] && !data['placements']) return null;
   return (
     <Block title={t('dashboards.sec.live')} testId="sec-live">
       <Row gutter={[16, 16]}>

@@ -1,11 +1,12 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, Checkbox, Flex, Input, Radio, Select, Typography } from 'antd';
+import { Alert, Button, Card, Checkbox, Flex, Radio, Select, Typography } from 'antd';
 import { isValidGSTIN, normalizeGSTIN } from 'gstin-utils';
 import { useEffect } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { notify } from '@/app/notify';
+import { PhoneInput, UpperInput } from '@/components';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { LocationSelect } from '../masters/shared';
 import { VENDOR_TYPES, useSupplySave, type VendorDetail } from './api';
@@ -63,13 +64,11 @@ function ContactRows() {
             name={`contacts.${i}.mobile`}
             label={t('supply.field.mobile')}
             render={(fld, invalid, id) => (
-              <Input
+              <PhoneInput
                 id={id}
-                {...fld}
                 value={fld.value as string}
-                inputMode="tel"
-                maxLength={16}
-                prefix="+91"
+                onChange={fld.onChange}
+                onBlur={fld.onBlur}
                 status={invalid ? 'error' : undefined}
               />
             )}
@@ -79,13 +78,11 @@ function ContactRows() {
             label={t('supply.field.whatsapp')}
             extra={t('supply.field.whatsapp_hint')}
             render={(fld, invalid, id) => (
-              <Input
+              <PhoneInput
                 id={id}
-                {...fld}
                 value={fld.value as string}
-                inputMode="tel"
-                maxLength={16}
-                prefix="+91"
+                onChange={fld.onChange}
+                onBlur={fld.onBlur}
                 status={invalid ? 'error' : undefined}
               />
             )}
@@ -136,14 +133,13 @@ function BaseFields({ seed }: { seed: VendorDetail | null }) {
         name="gstin"
         label={t('supply.field.gstin')}
         render={(f, invalid, id) => (
-          <Input
+          <UpperInput
             id={id}
-            {...f}
             value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             maxLength={15}
-            autoCapitalize="characters"
             status={invalid ? 'error' : undefined}
-            onChange={(e) => f.onChange(e.target.value.toUpperCase())}
           />
         )}
       />
@@ -151,14 +147,13 @@ function BaseFields({ seed }: { seed: VendorDetail | null }) {
         name="pan"
         label={t('supply.field.pan')}
         render={(f, invalid, id) => (
-          <Input
+          <UpperInput
             id={id}
-            {...f}
             value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             maxLength={10}
-            autoCapitalize="characters"
             status={invalid ? 'error' : undefined}
-            onChange={(e) => f.onChange(e.target.value.toUpperCase())}
           />
         )}
       />

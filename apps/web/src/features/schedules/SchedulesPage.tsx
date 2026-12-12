@@ -65,7 +65,7 @@ function RunsDrawer({ schedule, onClose }: { schedule: Schedule | null; onClose:
       onClose={onClose}
       width={640}
       title={t('schedules.runs_title', { name: schedule?.name ?? '' })}
-      destroyOnClose
+      destroyOnHidden
     >
       <AdminTable<RunRow>
         query={q}

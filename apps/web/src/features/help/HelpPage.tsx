@@ -169,7 +169,7 @@ export default function HelpPage() {
         onCancel={() => setPlaying(null)}
         footer={null}
         title={playing?.title}
-        destroyOnClose
+        destroyOnHidden
         width={640}
       >
         {playing && <VideoPlayer video={playing} />}

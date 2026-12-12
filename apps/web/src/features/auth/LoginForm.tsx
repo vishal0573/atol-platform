@@ -37,8 +37,8 @@ export function LoginForm({ onLogin }: LoginFormProps) {
             status={invalid ? 'error' : undefined}
             prefix={<UserOutlined />}
             placeholder={t('auth.login.identifier.placeholder')}
+            // email, mobile number or employee code: the plain keyboard has letters, digits and @
             autoComplete="username"
-            inputMode="email"
           />
         )}
       />

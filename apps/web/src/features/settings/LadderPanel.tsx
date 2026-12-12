@@ -1,3 +1,4 @@
+import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,7 +9,6 @@ import {
   Descriptions,
   Empty,
   Input,
-  InputNumber,
   Select,
   Space,
   Table,
@@ -253,12 +253,12 @@ function LadderEditor({ view }: { view: LadderView }) {
                   <Tag>{t('settings.ladder.at_deadline')}</Tag>
                 ) : (
                   <>
-                    <InputNumber
+                    <UnitInputNumber
                       min={LADDER_OFFSET_RANGE.min}
                       max={LADDER_OFFSET_RANGE.max}
                       precision={0}
                       value={s.offsetMin}
-                      addonAfter={t('settings.ladder.min')}
+                      unit={t('settings.ladder.min')}
                       aria-label={t('settings.ladder.offset_for', {
                         level: t(`settings.ladder.level.${s.level}`),
                       })}

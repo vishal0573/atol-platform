@@ -10,7 +10,9 @@ import { toAppError } from '@/api/problem';
 import { FormField, vmsg } from '@/components/Form';
 import { RateCell } from '@/components/RateCell';
 import { StatusChip } from '@/components/StatusChip';
+import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
+import { VehicleNoInput } from '@/components/VehicleNoInput';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { demandKeys } from '@/features/enquiries/api';
 import { DateTimeInput } from '@/features/enquiries/fields';
@@ -397,13 +399,11 @@ function DetailFields({ canRate, needsOverride }: { canRate: boolean; needsOverr
           label={t('plc.line.vehicle')}
           extra={t('plc.line.vehicle_help')}
           render={(f, invalid, id) => (
-            <Input
+            <VehicleNoInput
               id={id}
               value={f.value ?? ''}
-              onChange={(e) => f.onChange(e.target.value.toUpperCase())}
+              onChange={f.onChange}
               onBlur={f.onBlur}
-              maxLength={20}
-              autoCapitalize="characters"
               status={invalid ? 'error' : undefined}
             />
           )}
@@ -448,15 +448,13 @@ function DetailFields({ canRate, needsOverride }: { canRate: boolean; needsOverr
             name="rate"
             label={t('plc.line.rate')}
             render={(f, invalid, id) => (
-              <UnitInputNumber
+              <MoneyInput
                 id={id}
                 min={1}
                 precision={0}
-                inputMode="numeric"
                 value={f.value as number | null}
                 onChange={(v) => f.onChange(v)}
                 status={invalid ? 'error' : undefined}
-                unit={t('enq.unit.rupees')}
               />
             )}
           />

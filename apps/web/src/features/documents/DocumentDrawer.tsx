@@ -84,7 +84,7 @@ export function DocumentDrawer({ id, onClose }: { id: string | undefined; onClos
       onClose={onClose}
       width={bp === 'xs' ? '100%' : 520}
       title={t('documents.detail')}
-      destroyOnClose
+      destroyOnHidden
     >
       <QueryState query={q}>
         {(d) => (

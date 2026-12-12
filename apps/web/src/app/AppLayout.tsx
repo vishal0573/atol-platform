@@ -9,7 +9,7 @@ import {
 import { ProLayout } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
 import { App, Button, Dropdown, Tag } from 'antd';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -78,6 +78,19 @@ export function AppLayout() {
     return [...visible, ...hidden];
   }, [me, t]);
 
+  // Page title per route ("Employees · ATOL") and, after a navigation, focus on the page so screen readers
+  // announce it and the keyboard starts in the content (WCAG 2.4.2, 2.4.3). The longest matching menu path wins.
+  // ProLayout writes document.title itself, so the title goes through its pageTitleRender.
+  const pageName = useMemo(() => pageTitleFor(pathname, routes), [pathname, routes]);
+  const docTitle = pageName ? `${pageName} · ${t('app.name')}` : t('app.name');
+  const mainRef = useRef<HTMLElement>(null);
+  const firstPath = useRef(pathname);
+  useEffect(() => {
+    if (pathname === firstPath.current) return;
+    firstPath.current = '';
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
   const menuPaths = useMemo(() => routes.filter((r) => !r.hideInMenu).map((r) => r.path), [routes]);
 
   const onLogout = async (idle = false) => {
@@ -100,6 +113,7 @@ export function AppLayout() {
       fixSiderbar
       fixedHeader
       siderWidth={layout.siderWidth}
+      pageTitleRender={() => docTitle}
       breakpoint="lg"
       collapsed={collapsed}
       onCollapse={setCollapsed}
@@ -112,7 +126,8 @@ export function AppLayout() {
           colorMenuBackground: brand.navySidebar,
           colorTextMenu: neutral.white,
           colorTextMenuSelected: neutral.white,
-          colorBgMenuItemSelected: brand.blue,
+          // action blue: white text on it is 4.9:1 (brand blue is 3.7:1, too low for menu text)
+          colorBgMenuItemSelected: brand.blueAction,
           colorTextMenuActive: neutral.white,
           colorBgMenuItemHover: brand.navy,
           colorTextMenuSecondary: neutral.white,
@@ -209,12 +224,7 @@ export function AppLayout() {
         ),
       }}
     >
-      <a
-        href="#main-content"
-        style={{ position: 'absolute', insetInlineStart: -9999 }}
-        onFocus={(e) => (e.currentTarget.style.insetInlineStart = '8px')}
-        onBlur={(e) => (e.currentTarget.style.insetInlineStart = '-9999px')}
-      >
+      <a href="#main-content" className="skip-link">
         {t('nav.skip_to_content')}
       </a>
       <IdleGuard onExpire={() => void onLogout(true)} />
@@ -222,7 +232,7 @@ export function AppLayout() {
       <OfflineBanner />
       <GuidedTour />
       <AnnouncementBanner />
-      <main id="main-content">
+      <main id="main-content" ref={mainRef} tabIndex={-1}>
         <ErrorBoundary
           resetKeys={[pathname]}
           fallbackRender={({ error, resetErrorBoundary }) => (
@@ -234,4 +244,19 @@ export function AppLayout() {
       </main>
     </ProLayout>
   );
+}
+
+/** Name of the menu entry that best matches the path (longest path prefix), for the browser tab title. */
+export function pageTitleFor(pathname: string, routes: RouteItem[]): string | undefined {
+  let best: { len: number; name: string } | undefined;
+  const walk = (items: RouteItem[]) => {
+    for (const r of items) {
+      const p = r.path;
+      const hit = p === '/' ? pathname === '/' : pathname === p || pathname.startsWith(`${p}/`);
+      if (hit && (!best || p.length > best.len)) best = { len: p.length, name: r.name };
+      if (r.routes) walk(r.routes);
+    }
+  };
+  walk(routes);
+  return best?.name;
 }

@@ -1,3 +1,4 @@
+import { MoneyInput } from '@/components/MoneyInput';
 import { brand } from '@/theme';
 import { CheckOutlined, CloseOutlined, WarningOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
@@ -7,7 +8,6 @@ import {
   Button,
   Card,
   Flex,
-  InputNumber,
   Modal,
   Pagination,
   Radio,
@@ -252,13 +252,12 @@ function DraftCard({ d, focused }: { d: RateDraft; focused: boolean }) {
           {canConfirm && (
             <Flex gap={8} align="center" wrap style={{ marginTop: 8 }}>
               <label htmlFor={`rate-${d.id}`}>{t('ratedrafts.correct_rate')}</label>
-              <InputNumber
+              <MoneyInput
                 id={`rate-${d.id}`}
                 min={1}
                 max={100_000_000}
                 value={rupees}
                 onChange={setRupees}
-                prefix="₹"
                 style={{ width: 160 }}
               />
             </Flex>

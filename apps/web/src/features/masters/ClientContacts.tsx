@@ -1,12 +1,13 @@
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Checkbox, Empty, Input, List, Space, Tag, Typography } from 'antd';
+import { App, Button, Checkbox, Empty, List, Space, Tag, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { ErrorState } from '@/components/ErrorState';
+import { PhoneInput } from '@/components/PhoneInput';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { isIndianMobile } from '@/features/auth/schemas';
 import { usePermission } from '@/hooks/usePermission';
@@ -84,10 +85,8 @@ function ContactForm({
         name="mobile"
         label={t('masters.client.contact.mobile')}
         render={(f, invalid, id) => (
-          <Input
+          <PhoneInput
             id={id}
-            inputMode="tel"
-            autoComplete="tel"
             status={invalid ? 'error' : undefined}
             value={(f.value as string) ?? ''}
             onChange={f.onChange}

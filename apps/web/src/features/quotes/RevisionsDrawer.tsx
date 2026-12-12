@@ -46,7 +46,7 @@ export function RevisionsDrawer({
     <Drawer
       open={!!quoteId}
       onClose={onClose}
-      destroyOnClose
+      destroyOnHidden
       width={bp === 'xs' ? '100%' : 440}
       title={t('quotes.revisions.title', { vendor: vendor ?? '' })}
     >

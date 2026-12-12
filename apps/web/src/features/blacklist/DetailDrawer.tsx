@@ -264,7 +264,7 @@ export function DetailDrawer({ id, onClose }: { id: string | null; onClose: () =
     <Drawer
       open={!!id}
       onClose={onClose}
-      destroyOnClose
+      destroyOnHidden
       width={bp === 'xs' ? '100%' : 520}
       title={t('blacklist.detail.title')}
     >

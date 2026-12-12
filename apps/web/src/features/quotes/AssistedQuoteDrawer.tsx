@@ -8,6 +8,7 @@ import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
+import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { fieldErrorText } from '@/features/enquiries/formErrors';
 import { toAppError } from '@/api/problem';
@@ -281,12 +282,9 @@ function AssistedForm({ onClose, kind, requirementId, grid, presetVendorId }: Om
               : t('quotes.assisted.rate_hint')
           }
           render={(f, invalid, id) => (
-            <UnitInputNumber
+            <MoneyInput
               id={id}
-              unit="₹"
-              inputMode="decimal"
               controls={false}
-              min={0}
               precision={2}
               value={f.value as number | null | undefined}
               onChange={(v) => f.onChange(v ?? undefined)}

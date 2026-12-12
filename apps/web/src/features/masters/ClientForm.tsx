@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
+import { UpperInput } from '@/components';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { PIN_PATTERN, PinField, type PinLookup } from '@/components/PinField';
 import { fetchPage, type Client, type EmployeeLite } from './api';
@@ -208,14 +209,13 @@ export function ClientForm({
         name="gstin"
         label={t('masters.client.field.gstin')}
         render={(f, invalid, id) => (
-          <Input
+          <UpperInput
             id={id}
-            {...f}
             value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
             maxLength={15}
-            autoCapitalize="characters"
             status={invalid ? 'error' : undefined}
-            onChange={(e) => f.onChange(e.target.value.toUpperCase())}
           />
         )}
       />

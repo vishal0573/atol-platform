@@ -14,7 +14,7 @@ export function FormDrawer({ open, title, onClose, children }: FormDrawerProps) 
   const bp = useBp();
   const width = bp === 'xl' || bp === 'lg' ? 560 : bp === 'md' ? 480 : '100%';
   return (
-    <Drawer open={open} title={title} onClose={onClose} width={width} destroyOnClose>
+    <Drawer open={open} title={title} onClose={onClose} width={width} destroyOnHidden>
       {children}
     </Drawer>
   );

@@ -55,7 +55,7 @@ export function ShortcutsHost({ menuPaths }: { menuPaths: string[] }) {
       onCancel={() => setOpen(false)}
       footer={null}
       title={t('shell.keys.title')}
-      destroyOnClose
+      destroyOnHidden
     >
       <Table
         size="small"

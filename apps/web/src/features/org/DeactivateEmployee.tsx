@@ -56,7 +56,7 @@ export function DeactivateButton({ employee }: { employee: Employee }) {
         okText={okLabel}
         okButtonProps={{ danger: true, loading: save.isPending }}
         cancelText={t('common.button.cancel')}
-        destroyOnClose
+        destroyOnHidden
       >
         <Flex vertical gap={12}>
           <Typography.Text>{t('org.employee.deactivate_hint')}</Typography.Text>

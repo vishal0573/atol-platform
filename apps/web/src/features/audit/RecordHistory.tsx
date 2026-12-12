@@ -92,7 +92,7 @@ export function RecordHistoryButton({ entity, id }: { entity: HistoryEntity; id:
         onClose={() => setOpen(false)}
         title={t('audit.history.title')}
         width={bp === 'xs' ? '100%' : 640}
-        destroyOnClose
+        destroyOnHidden
       >
         <RecordHistoryPanel entity={entity} id={id} />
       </Drawer>

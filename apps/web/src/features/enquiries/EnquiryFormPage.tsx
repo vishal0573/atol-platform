@@ -24,6 +24,7 @@ import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, useZodForm } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
+import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
@@ -839,15 +840,13 @@ function LineEditor({
               name={`${n}.targetRupees`}
               label={t('enq.field.target_rate')}
               render={(field, invalid, id) => (
-                <UnitInputNumber
+                <MoneyInput
                   id={id}
                   min={1}
                   precision={0}
-                  inputMode="numeric"
                   value={field.value as number | null}
                   onChange={(v) => field.onChange(v)}
                   status={invalid ? 'error' : undefined}
-                  unit={t('enq.unit.rupees')}
                 />
               )}
             />
