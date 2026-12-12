@@ -65,8 +65,13 @@ export const isLanguage = (v: unknown): v is Language => v === 'en' || v === 'hi
  * Strict CSP for the packaged app. `connect` lists the API/socket origins explicitly.
  * AntD injects inline styles, hence style-src 'unsafe-inline' (scripts stay strict).
  */
+export const SENTRY_CONNECT_ORIGINS = [
+  'https://*.ingest.sentry.io',
+  'https://*.ingest.de.sentry.io',
+];
+
 export function buildCsp(opts: { connectOrigins: string[]; dev?: boolean }): string {
-  const connect = ["'self'", ...opts.connectOrigins].join(' ');
+  const connect = ["'self'", ...opts.connectOrigins, ...SENTRY_CONNECT_ORIGINS].join(' ');
   const script = opts.dev ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self'";
   return [
     "default-src 'self'",

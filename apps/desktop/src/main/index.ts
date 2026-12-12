@@ -5,6 +5,7 @@ import { resolveChannelConfig, resolveRemoteUrl, webRoot } from './config';
 import { loadLanguage } from './i18n';
 import { startIdleReporter } from './idle';
 import { registerIpc } from './ipc';
+import { initSentry } from './sentry';
 import { applyRemoteCsp, registerAppProtocol, registerAppScheme } from './protocol';
 import { APP_ORIGIN, originOf } from './security';
 import { createTray } from './tray';
@@ -21,6 +22,10 @@ registerAppScheme();
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // Sentry must initialise before app 'ready'.
+  const early = resolveChannelConfig();
+  if (initSentry(early.channel, early.sentryDsn)) log.info('error reporting on');
+
   app.on('second-instance', () => showMainWindow());
 
   app.whenReady().then(() => {

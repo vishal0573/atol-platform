@@ -9,6 +9,8 @@ interface ChannelConfig {
   apiBaseUrl: string;
   socketUrl: string;
   updateUrl: string;
+  /** Optional; empty/absent = error reporting off. SENTRY_DSN env overrides. */
+  sentryDsn?: string;
 }
 
 /** Shipped placeholders (resources/channels.json). Real hosts come from env/deploy config, never git. */
@@ -34,6 +36,7 @@ export function resolveChannelConfig(): ChannelConfig & { channel: Channel } {
     apiBaseUrl: process.env.ATOL_API_BASE_URL?.trim() || base.apiBaseUrl,
     socketUrl: process.env.ATOL_SOCKET_URL?.trim() || base.socketUrl,
     updateUrl: process.env.ATOL_UPDATE_URL?.trim() || base.updateUrl,
+    sentryDsn: process.env.SENTRY_DSN?.trim() || base.sentryDsn,
   };
 }
 

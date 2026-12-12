@@ -67,9 +67,30 @@ else
   [ -d "$REL" ] || die "release directory $REL does not exist (use --artifact or --git)"
 fi
 
+# Optional Sentry symbol upload (skipped silently unless SENTRY_AUTH_TOKEN and SENTRY_ORG are set). The token is only
+# passed through the environment, never echoed. Never fails the deploy.
+for v in SENTRY_AUTH_TOKEN SENTRY_ORG SENTRY_PROJECT_API SENTRY_PROJECT_WEB; do # also read from the settings file
+  [ -n "${!v:-}" ] || export "$v=$(env_get "$v")"
+done
+SENTRY_CLI_VERSION="${SENTRY_CLI_VERSION:-4.8.0}"
+sentry_upload() { # <label> <project> <release> <dir>
+  local label="$1" project="$2" release="$3" dir="$4"
+  [ -n "${SENTRY_AUTH_TOKEN:-}" ] && [ -n "${SENTRY_ORG:-}" ] && [ -n "$project" ] && [ -d "$dir" ] || return 0
+  log "uploading $label source maps to Sentry (release $release)"
+  if (SENTRY_PROJECT="$project" npx --yes "@sentry/cli@$SENTRY_CLI_VERSION" sourcemaps inject "$dir" >/dev/null &&
+    SENTRY_PROJECT="$project" npx --yes "@sentry/cli@$SENTRY_CLI_VERSION" sourcemaps upload --release "$release" "$dir" >/dev/null); then
+    log "$label source maps uploaded"
+  else
+    warn "$label source map upload failed (deploy continues)"
+  fi
+}
+
 # 2) install and build ---------------------------------------------------------------------------------------------
 if [ "$DRY" = 0 ]; then
   cd "$REL"
+  # Release id and environment the web bundle reports to Sentry (the web adds the "atol-web@" prefix itself).
+  export VITE_APP_VERSION="${VITE_APP_VERSION:-$SHA}"
+  export VITE_APP_ENV="${VITE_APP_ENV:-$(env_get APP_ENV)}"
   if [ ! -f apps/api/dist/main.js ]; then
     log "no build in the release: installing with the frozen lockfile and building on the server"
     pnpm install --frozen-lockfile
@@ -82,6 +103,14 @@ if [ "$DRY" = 0 ]; then
     pnpm --filter @atol/api exec prisma generate
   fi
   [ -f apps/api/dist/main.js ] && [ -f apps/api/dist/worker.js ] || die "build incomplete: apps/api/dist/main.js or worker.js missing"
+  sentry_upload api "${SENTRY_PROJECT_API:-}" "$SHA" apps/api/dist
+  if [ -d apps/web/dist ]; then
+    sentry_upload web "${SENTRY_PROJECT_WEB:-}" "atol-web@${VITE_APP_VERSION}" apps/web/dist
+    # Source maps must never be served: remove them once uploaded (or when there was nothing to upload to).
+    if [ -n "${SENTRY_AUTH_TOKEN:-}" ] && [ -n "${SENTRY_ORG:-}" ] && [ -n "${SENTRY_PROJECT_WEB:-}" ]; then
+      find apps/web/dist -name '*.map' -type f -delete
+    fi
+  fi
   ln -sfn "$ATOL_ENV_FILE" apps/api/.env
   printf 'GIT_SHA=%s\nBUILD_TIME=%s\nDEPLOYED_AT=%s\n' "$SHA" "$(date -u +%FT%TZ)" "$(date -u +%FT%TZ)" > .release-info
 else

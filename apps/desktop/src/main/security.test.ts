@@ -69,6 +69,10 @@ describe('buildCsp', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
   });
+  it('allows Sentry ingest origins', () => {
+    const csp = buildCsp({ connectOrigins: [] });
+    expect(csp).toContain('https://*.ingest.sentry.io https://*.ingest.de.sentry.io');
+  });
   it('only dev relaxes scripts', () => {
     expect(buildCsp({ connectOrigins: [], dev: true })).toContain('unsafe-eval');
   });
