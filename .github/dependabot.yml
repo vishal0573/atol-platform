@@ -22,6 +22,9 @@ updates:
       # @ant-design/pro-components supports Ant Design 5 at most
       - dependency-name: antd
         versions: ['>=6.0.0']
+      # type definitions follow the Node version in .nvmrc (22), not the newest Node
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: weekly }
