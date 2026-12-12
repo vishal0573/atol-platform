@@ -49,10 +49,10 @@ Priority key:
 | Redirect after login | Fixed | `/\host` accepted | Rejected | `app/guards.tsx` | P3 |
 | UI states (loading, empty, error with retry, offline, no access, 404) | Passed | Shared components used across pages | - | `components/*State*`, `router.tsx` | - |
 | Breakpoints and phone layout | Passed | Match design 08; phone screens checked | - | `theme/antdTheme.ts` | - |
-| Tables on phones | Open | Horizontal scroll | Card list at xs, column priority at md (design 08 s3) | `components/AdminTable.tsx` | P2 |
-| Main bundle size | Open | 2.27 MB entry chunk | Lazy-load feature routes; split antd/pro-components/icons; restore the 500 kB warning | `vite.config.ts`, `router.tsx` | P2 |
-| Large components | Open | `EnquiryDetailPage` 1,124 lines; 7 more over 600 | Split into sections and a data hook | `features/enquiries/*` | P3 |
-| Refresh token in sessionStorage | Open | Kept as a fallback next to the httpOnly cookie | Cookie only for web | `api/axios.ts`, auth API | P2 |
+| Tables on phones | Fixed | Horizontal scroll | Card list at xs, column priority at md (design 08 s3) | `components/AdminTable.tsx` | P2 |
+| Main bundle size | Fixed | 2.27 MB entry chunk | Lazy-load feature routes; split antd/pro-components/icons; restore the 500 kB warning | `vite.config.ts`, `router.tsx` | P2 |
+| Large components | Partly fixed | `EnquiryDetailPage` 1,124 lines; 7 more over 600 | Split into sections and a data hook | `features/enquiries/*` | P3 |
+| Refresh token in sessionStorage | Fixed | Kept as a fallback next to the httpOnly cookie | Cookie only for web | `api/axios.ts`, auth API | P2 |
 
 **System administrator menu.** The system administrator sees no Enquiries, Placements or Rates. This is by design: doc 03 defines the role as configuration only. Business screens need an MD, Director or other business role. Create those users in Administration > Employees.
 
@@ -75,9 +75,9 @@ Priority key:
 | Permission guard deny-by-default; data scope on list and by-id; confidential-field masking | Passed (spot check) | - | - | `common/guards`, `common/scope`, `common/field-mask` | - |
 | Uploads: size, magic-byte check, path safety, signed links | Passed | - | Add a zip-bomb guard before Excel parsing | `modules/files/*` | P2 |
 | Webhook signatures and idempotency | Passed | - | - | `modules/whatsapp/*` | - |
-| Error monitoring (`SENTRY_DSN`) | Open | Setting exists, nothing reports | Add the SDK (catalog entry first) or drop the setting | `main.ts`, `worker.ts` | P1 |
-| Unbounded `findMany` on lists | Open | About 299 of 384 calls have no `take` (most are lookups) | Cap list endpoints in vendors, enquiries, tasks, placements, analytics | `modules/*` | P2 |
-| Scope review of rates, imports, report schedules, vendor finder | Open | Not spot-checked | Read the by-id endpoints; add one IDOR e2e test per model | `modules/*` | P2 |
+| Error monitoring (`SENTRY_DSN`) | Fixed | Setting exists, nothing reports | Add the SDK (catalog entry first) or drop the setting | `main.ts`, `worker.ts` | P1 |
+| Unbounded `findMany` on lists | Fixed | About 299 of 384 calls have no `take` (most are lookups) | Cap list endpoints in vendors, enquiries, tasks, placements, analytics | `modules/*` | P2 |
+| Scope review of rates, imports, report schedules, vendor finder | Fixed | Not spot-checked | Read the by-id endpoints; add one IDOR e2e test per model | `modules/*` | P2 |
 
 ## 3. Build, deploy and CI
 
@@ -93,7 +93,7 @@ Priority key:
 | PM2 log rotation | Open | Not in the Plesk runbook | `pm2 install pm2-logrotate` with 20 MB / 14 files | runbook s1 | P2 |
 | Monitoring task | Open | `check-system.mjs` not scheduled | 5-minute Plesk task with `--notify`; monthly restore test | runbook s7 | P2 |
 | Disk and memory during builds | Open | Full `node_modules` per release; 2 API instances on a shared server | Shared pnpm store; `ATOL_API_INSTANCES=1` on UAT | `plesk-deploy.sh` | P2 |
-| Browser end-to-end on pull requests | Open | Nightly only; 2 specs | Login, one form and the no-access smoke subset on PRs | `ci.yml`, `apps/web/e2e` | P3 |
+| Browser end-to-end on pull requests | Fixed | Nightly only; 2 specs | Login, one form and the no-access smoke subset on PRs | `ci.yml`, `apps/web/e2e` | P3 |
 
 ## 4. Mobile apps (Flutter checklist)
 
@@ -110,12 +110,12 @@ Priority key:
 | Insecure API address | Fixed | A non-local build could use `http://` | The app stops at start-up | `core/config/env.dart` | P1 |
 | iOS deep links | Fixed | `atol://` not registered on iOS | URL type added | `Info.plist` | P2 |
 | Tokens in secure storage; single-flight refresh; forced update; idempotent outbox with a "Not sent" state; EN/HI parity (952 keys); goldens at 100%/130% text | Passed | - | - | `core/*`, `test/goldens` | - |
-| Code shrinking (R8) | Open | Off | Turn on after keep rules are verified on a release build | `build.gradle.kts` | P1 |
-| Crash reporting | Open | Seam only | Choose a package (catalog entry) and connect it to `reportError` | `app/error_reporting.dart` | P1 |
-| Privacy policy link and account deletion | Open | Not in the app | Profile row (store policy) | `profile_screen.dart` | P1 |
-| iOS flavors, push entitlements, Hindi permission texts | Open | One iOS target | Needed only if iOS ships | `ios/` | P2 |
-| Minimum OS versions | Open | Android min SDK and iOS 13 vs docs (Android 8 / iOS 15) | Pick one matrix and set it explicitly | `build.gradle.kts`, `project.pbxproj` | P2 |
-| Integration tests on a device | Open | None | Login, offline quote, flush | `integration_test/` | P2 |
+| Code shrinking (R8) | Fixed | Off | Turn on after keep rules are verified on a release build | `build.gradle.kts` | P1 |
+| Crash reporting | Fixed | Seam only | Choose a package (catalog entry) and connect it to `reportError` | `app/error_reporting.dart` | P1 |
+| Privacy policy link and account deletion | Fixed | Not in the app | Profile row (store policy) | `profile_screen.dart` | P1 |
+| iOS flavors, push entitlements, Hindi permission texts | Partly fixed | One iOS target | Needed only if iOS ships | `ios/` | P2 |
+| Minimum OS versions | Fixed | Android min SDK and iOS 13 vs docs (Android 8 / iOS 15) | Pick one matrix and set it explicitly | `build.gradle.kts`, `project.pbxproj` | P2 |
+| Integration tests on a device | Fixed | None | Login, offline quote, flush | `integration_test/` | P2 |
 | Material package migration | Open (owner decision) | 228 deprecation infos | Separate change, needs approval | - | P3 |
 
 ## 5. Test results after the fixes
@@ -151,3 +151,24 @@ Priority key:
   - turn on R8;
   - add crash reporting;
   - add the privacy and account-deletion row.
+
+## 7. Follow-up on 2026-12-13 (D-112)
+
+The open P1 and P2 items above were closed in one pass:
+
+| Item | What was done |
+| --- | --- |
+| Error monitoring | API, web and mobile report crashes to Sentry or GlitchTip when a DSN is set. Request bodies, cookies, tokens, phone numbers and emails are scrubbed. 4xx errors are not sent. Failed background jobs are reported on their last attempt. |
+| Account deletion | `POST/GET/DELETE /me/account-deletion`, admin list with complete and reject, 30-day due date. Completing deactivates the user, revokes sessions and devices and anonymises personal fields; business records and the audit trail stay. Public `/privacy` and `/account-deletion` pages; profile rows in all three mobile apps. The privacy contact email is a placeholder until the client confirms it. |
+| Refresh token | Web uses an httpOnly, SameSite=Strict `atol_rt` cookie only. Mobile is unchanged. The packaged desktop app keeps the token in memory (it runs on its own origin). |
+| Bundle | Entry chunk 2.5 MB to 437 kB; library chunks are cached across releases. |
+| List caps | Detail sub-lists capped at 1,000 rows, report queries at 50,000; importers, the reporting-line check and notification recipients stay uncapped on purpose. |
+| Scope review | Fixed: rate history had no data scope (now branch or own), import types leaked the latest batch of other branches, vendor finder now refuses partner tokens. New e2e `scope-review.e2e-spec.ts`. Vendor finder without a branch filter still returns company-wide aggregates, per R-27. |
+| Android release | R8 and resource shrinking on, with keep rules. The build tools were also behind Flutter 3.50.2: Gradle 9.3.1, Android Gradle plugin 9.1.1 and compile SDK 37. The partner release APK builds. A smoke test on a phone (push, voice input, offline save, biometric unlock) is still to do. |
+| Minimum versions | Android 8 (min SDK 26), iOS 15. |
+| iOS | Hindi permission texts and the push entitlement file are in; schemes and the push capability need Xcode (see `docs/runbooks/mobile-release.md`). |
+| Tests | New mobile integration test (staff sign-in; offline quote, "not sent", then flush). Browser e2e now runs on every pull request and push, with a new no-access check. |
+| Large components | `EnquiryDetailPage` split from 1,123 to 47 lines plus section files. Seven files over 600 lines remain (P3). |
+
+Still open: the Material package migration (owner decision), a release-APK smoke test on a phone, and the Xcode steps.
+

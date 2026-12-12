@@ -99,14 +99,16 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 
 ### 6.1 Auth and session (`auth`)
 
+**Refresh token delivery.** Mobile clients keep the refresh token in the JSON body (secure storage). The web portal and the desktop shell send `X-Client: web` on every request; for those clients `POST /auth/login` and `POST /auth/refresh` omit `refreshToken` from the body and set an httpOnly cookie instead: `atol_rt=<token>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-Age=<refresh TTL>` (`Secure` is dropped only when `NODE_ENV` is `development` or `test`). `POST /auth/refresh` and `POST /auth/logout` read the cookie, and logout (or a failed refresh) clears it. CORS allows credentials for the origins in `CORS_ORIGINS`, and `X-Client` is an allowed request header. Partner OTP verify always returns the token in the body (mobile only).
+
 | Method | Path | Permission | Request -> Response |
 |---|---|---|---|
 | POST | /auth/login | public | `{identifier (mobile or email), password, deviceId, platform, appFlavor?, fcmToken?}` -> `{accessToken, refreshToken, expiresIn, user, requires2fa?:true, challengeId?}` |
 | POST | /auth/2fa/verify | public | `{challengeId, code}` -> tokens |
 | POST | /auth/otp/request | public | `{mobile, purpose:'LOGIN', deviceId}` -> `{challengeId, resendAfterSec, expiresInSec}`; sends WhatsApp AUTHENTICATION template, SMS fallback; always 200 (no account enumeration) |
 | POST | /auth/otp/verify | public | `{challengeId, code, deviceId, platform, appFlavor, fcmToken?}` -> tokens (vendor 90-day refresh) |
-| POST | /auth/refresh | public | `{refreshToken, deviceId}` -> new token pair (rotation; reuse revokes family) |
-| POST | /auth/logout | auth | `{refreshToken?, allDevices?}` -> 204 |
+| POST | /auth/refresh | public | `{refreshToken?, deviceId}` -> new token pair (rotation; reuse revokes family). The token comes from the body or, if absent, the `atol_rt` cookie (body wins). 401 `UNAUTHENTICATED` if neither is present |
+| POST | /auth/logout | auth | `{refreshToken?, allDevices?}` -> 204; also clears the `atol_rt` cookie (the cookie token is used when the body has none) |
 | POST | /auth/password/change | auth | `{currentPassword, newPassword}` -> 204 |
 | POST | /auth/password/forgot | public | `{identifier (staff mobile or email)}` -> `200 {challengeId, resendAfterSec, expiresInSec}`. If an ACTIVE, unlocked staff user matches, a 6-digit OTP (purpose `PASSWORD_RESET`) is sent to the user's registered mobile; the answer is the same 200 shape for unknown, vendor, inactive or locked identifiers (no account enumeration). Limits: `THROTTLE_OTP_PER_10MIN` per IP and `OTP_RESENDS_PER_HOUR` per account (429 `OTP_THROTTLED`, `Retry-After`). OTP uses `OTP_TTL_SEC` and `OTP_MAX_ATTEMPTS` |
 | POST | /auth/password/reset | public | `{identifier, code (6 digits), newPassword}` -> `204`. Password policy: 10-128 characters with at least one lower-case letter, one upper-case letter and one digit (422 `VALIDATION_FAILED`, `errors[]` on `newPassword`). Errors: 401 `OTP_INVALID` (wrong code, unknown identifier, no pending code), 401 `OTP_EXPIRED`, 429 `OTP_THROTTLED` (attempts exhausted, 5 per code). On success all refresh tokens and devices of the user are revoked (every session ends), the failed-login counter and lock are cleared, the user gets an in-app notification `password.changed`, and must log in again with the new password. Audit: `UPDATE User` with reason `PASSWORD_RESET_REQUESTED` / `PASSWORD_RESET` (never the code or the password) |
@@ -115,6 +117,12 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | PUT | /me/devices/current | auth | `{fcmToken, appVersion, name}` -> 204 (token refresh) |
 | GET | /me/devices | auth | list own devices |
 | DELETE | /me/devices/{id} | auth | revoke own device |
+| POST | /me/account-deletion | auth | `{reason?: string<=500}` -> `201 {id, status:'REQUESTED', requestedAt}`; idempotent: if one is already REQUESTED it is returned with `200`. Notifies administrators (`account.deletion_requested`). Audit `CREATE AccountDeletionRequest` |
+| GET | /me/account-deletion | auth | latest request `{id, status, requestedAt, reason, processedAt, note}` or `204` when none |
+| DELETE | /me/account-deletion | auth | cancel while REQUESTED -> `204`; `404` when nothing is pending. Audit `UPDATE` |
+| GET | /admin/account-deletion-requests | `access.sessions` | offset page; `?status=REQUESTED\|CANCELLED\|COMPLETED\|REJECTED`; rows `{id, status, reason, requestedAt, dueBy (requestedAt + 30 days), processedAt, processedById, note, user:{id, type, name, mobile, email, status}}` |
+| POST | /admin/account-deletion-requests/{id}/complete | `access.sessions` | `{note?}` -> `200 {id, status:'COMPLETED', processedAt}`. Deactivates the user, revokes all sessions, refresh tokens and devices, anonymises name / mobile / email / password and push tokens (employee or vendor contact too); business history and audit are kept. 422 `INVALID_STATE_TRANSITION` if not REQUESTED; 403 on your own request; last administrator / last MD or Director cannot be removed. Audit `DEACTIVATE` |
+| POST | /admin/account-deletion-requests/{id}/reject | `access.sessions` | `{note}` (required, <=500) -> `200 {id, status:'REJECTED', processedAt}`. Audit `REJECT` |
 | GET | /me/notifications | auth | cursor feed; `?unread=true` |
 | POST | /me/notifications/{id}/read, /me/notifications/read-all, /me/notifications/{id}/ack | auth | 204 |
 | GET/PUT | /me/notification-preferences | auth | mute non-critical per channel (critical cannot be muted) |

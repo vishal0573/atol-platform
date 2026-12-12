@@ -5,7 +5,7 @@ on:
   push:
     branches: [develop, main]
   schedule:
-    - cron: '30 20 * * *' # 02:00 IST: nightly browser e2e (job web-e2e)
+    - cron: '30 20 * * *' # 02:00 IST: nightly run of everything, browser e2e included
   workflow_dispatch:
 
 concurrency:
@@ -62,12 +62,11 @@ jobs:
         run: pnpm --filter @atol/api test:e2e
       - run: pnpm build
 
-  # ATOL-433 stub: Playwright critical flows against a throw-away stack on the runner (own database atol_pw, API on
-  # 3100, web on 5273). Nightly and on demand only. Pointing it at staging is a later step (needs a staging base URL and
-  # seeded test users instead of the webServer block in apps/web/playwright.config.ts).
+  # ATOL-433: Playwright critical flows (login, placement form and quotes, Hindi switch, no-access page) against a
+  # throw-away stack on the runner (own database atol_pw, API on 3100, web on 5273). Runs on every pull request, every
+  # push to develop/main, nightly and on demand (D-112). Pointing it at staging is a later step.
   web-e2e:
     name: Web e2e (Playwright)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:

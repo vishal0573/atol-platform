@@ -36,6 +36,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Rate limiting | `@nestjs/throttler` + `@nest-lab/throttler-storage-redis` | ^6 / ^1 | Redis-backed per-route/user limits | `express-rate-limit` (not Nest-native) |
 | Security headers | `helmet` | ^8 | OWASP headers | manual headers |
 | Compression | `compression` | ^1.7 | gzip fallback behind Nginx | - |
+| Cookies | `cookie-parser` | ^1.4 | reads the httpOnly `atol_rt` refresh cookie (web) | hand-parsing the Cookie header |
 | i18n (errors/text) | `nestjs-i18n` | ^10 | Accept-Language resolution, typed keys, EN/HI files | `i18next` on server (more setup) |
 | Logging | `nestjs-pino`, `pino`, `pino-pretty` (dev) | ^4 / ^9 | structured JSON, request ids, redaction | winston (slower, less structured) |
 | Error tracking | `@sentry/nestjs` | ^8 | stack traces + release health | self-built alerting (GlitchTip uses the same SDK) |
@@ -187,7 +188,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Version compare | `pub_semver` | ^2 | minimum app version check on the phone (`X-Min-App-Version`) | hand-written split |
 | Device info | `device_info_plus` | ^10 | device name for device list | - |
 | Permissions | `permission_handler` | ^11 | mic/notification permissions | - |
-| Error tracking | `sentry_flutter` | ^8 | crashes, breadcrumbs, release health | Crashlytics only |
+| Error tracking | `sentry_flutter` | ^10 | crashes, breadcrumbs, release health | Crashlytics only |
 | Logging | `logger` | ^2 | dev logging | print |
 | Flavors | `flutter_flavorizr` | ^2 | generate partner/team/management flavors | manual gradle/xcconfig |
 | Lints | `very_good_analysis` | ^6 | strict lints | `flutter_lints` only |

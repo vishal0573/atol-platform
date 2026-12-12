@@ -12,7 +12,7 @@ Status: draft v0.1. Targets come from the client blueprint service levels; volum
 | Screen load on office internet | < 2 s (p95) | Playwright/Lighthouse |
 | Scale | all branches, few hundred staff, several thousand brokers, no cap on requirements | load profile in section 2 |
 | Availability | 99.5 % monthly in business hours (06:00-22:00 IST) = about 3.6 h/month allowed downtime in a 30-day month during those hours | Uptime Kuma report |
-| Languages/devices | EN + HI; Windows 10/11; Android 8+ (min SDK 24 supports Android 7), iOS 15+ per blueprint (iOS 13 floor in build config) | device matrix test |
+| Languages/devices | EN + HI; Windows 10/11; Android 8+ (min SDK 26), iOS 15+ (D-112; set in build config) | device matrix test |
 
 ## 2. Capacity estimate (assumptions - to be confirmed in discovery)
 

@@ -2551,6 +2551,23 @@ Table `webhook_events`. Raw inbound webhook log + dedupe.
 
 Indexes: `UNIQUE (provider, eventId)`; `idx (status, receivedAt)`
 
+### AccountDeletionRequest
+
+Table `account_deletion_requests` (D-112). A user's request to delete the account; an administrator completes it within 30 days. Completing deactivates the user, revokes sessions and devices and anonymises personal fields (name "Deleted user", mobile a unique `del<12 hex>` placeholder, email and password hash cleared); enquiries, quotes, placements and audit stay. No hard delete.
+
+| Field | Type | Null | Constraints | Notes |
+|---|---|---|---|---|
+| `id` | uuid | no | PK |  |
+| `userId` | uuid FK -> User | no | FK ON DELETE RESTRICT |  |
+| `status` | enum AccountDeletionStatus | no | default REQUESTED | REQUESTED, CANCELLED, COMPLETED, REJECTED |
+| `reason` | varchar(500) | yes |  | user's reason |
+| `requestedAt` | timestamptz | no | default now() |  |
+| `processedAt` | timestamptz | yes |  | set on cancel, complete or reject |
+| `processedById` | uuid | yes |  | user id (no FK) |
+| `note` | varchar(500) | yes |  | administrator's note (required on reject) |
+
+Indexes: `idx (status, requestedAt)`, `idx (userId, requestedAt DESC)`
+
 ### Notification
 
 Table `notifications`. In-app notification inbox. 

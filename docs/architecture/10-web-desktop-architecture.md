@@ -81,8 +81,8 @@ Rules: a feature never imports another feature's internals (only its `index.ts` 
 
 | Concern | Behaviour |
 |---|---|
-| Base | `VITE_API_BASE_URL=/api/v1`, `withCredentials: true` (refresh cookie), `Accept-Language` from i18n, `X-Device-Id`, `X-App-Version`, `X-Request-Id` |
-| Auth | access token in memory (zustand, not localStorage); on 401 `TOKEN_EXPIRED` single-flight refresh via `axios-auth-refresh`; refresh failure -> logout + redirect with return URL |
+| Base | `VITE_API_BASE_URL=/api/v1`, `withCredentials: true` (refresh cookie), `X-Client: web`, `Accept-Language` from i18n, `X-Device-Id`, `X-App-Version`, `X-Request-Id` |
+| Auth | access token in memory (zustand, not localStorage); the refresh token lives only in the httpOnly `atol_rt` cookie (`SameSite=Strict`, `Path=/api/v1/auth`, set by the API for `X-Client: web`; JavaScript never sees it, nothing in sessionStorage). The desktop app loaded from bundled files (`app://atol`, a different site from the API) cannot use a SameSite=Strict cookie, so it asks for the body token (no `X-Client`) and keeps it in memory only: a reload signs the user in again; on 401 `TOKEN_EXPIRED` single-flight refresh via `axios-auth-refresh`; refresh failure -> logout + redirect with return URL |
 | Idempotency | mutation helper adds `Idempotency-Key: uuid` to flagged POSTs (stable per user action; reused on retry) |
 | Errors | response interceptor parses RFC 7807 into `AppError { status, code, params, fieldErrors }`; `422 VALIDATION_FAILED` -> forms (`setError` per field); `409 VERSION_CONFLICT` -> conflict modal ("changed by another user", reload); `426` -> blocking update screen; `429` -> toast with retry-after; `5xx/network` -> retry (queries only) + error state with Retry |
 | Localisation | UI messages come from `errors.<CODE>` i18n keys with `params`; falls back to server `detail` |

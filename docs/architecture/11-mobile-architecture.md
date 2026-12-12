@@ -1,6 +1,6 @@
 # 11 - Mobile Architecture (apps/mobile, Flutter)
 
-Status: draft v0.1. One Flutter project (Flutter 3.22+, Dart 3.4+), three flavors - `partner`, `team`, `management` - Android (min SDK 24) and iOS 13+. Material 3. Packages: [08](./08-package-catalog.md). API: [03](./03-api-spec.md). Low-literacy UX rules from `docs/design/` and CLAUDE.md apply to every screen: one job per screen, touch targets >= 48 dp, icon + colour + text, voice input on rate fields, Indian number format, EN/HI.
+Status: draft v0.1. One Flutter project (Flutter 3.22+, Dart 3.4+), three flavors - `partner`, `team`, `management` - Android 8+ (min SDK 26) and iOS 15+ (D-112). Material 3. Packages: [08](./08-package-catalog.md). API: [03](./03-api-spec.md). Low-literacy UX rules from `docs/design/` and CLAUDE.md apply to every screen: one job per screen, touch targets >= 48 dp, icon + colour + text, voice input on rate fields, Indian number format, EN/HI.
 
 ## 1. Flavors and entry points
 
