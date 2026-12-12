@@ -126,10 +126,10 @@ The build takes a few minutes, so it runs in the background and Plesk does not w
 ```bash
 cd $SITE/atol/current/apps/api
 pnpm db:seed
-read -rs ADMIN_PASSWORD; export ADMIN_PASSWORD        # at least 10 characters, with upper case, lower case and a digit
 ADMIN_NAME="<name>" ADMIN_EMAIL="<email>" ADMIN_MOBILE="91XXXXXXXXXX" pnpm db:create-admin
-unset ADMIN_PASSWORD
 ```
+
+   The script asks for the password twice (shown as `*`): at least 10 characters with an upper case letter, a lower case letter and a digit.
 
    `db:create-admin` runs only while no administrator exists. Further administrators, MD and Directors are added in the app.
 3. `pm2 save` so PM2 restores both apps after a reboot (step 1.3).

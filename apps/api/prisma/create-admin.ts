@@ -1,9 +1,10 @@
 /* Creates the first administrator login on a new server (production skips the demo users of seed.ts).
  * Run once, after `prisma migrate deploy` and `pnpm db:seed`, from apps/api:
  *
- *   read -rs ADMIN_PASSWORD; export ADMIN_PASSWORD      # typed, not echoed, not in shell history
  *   ADMIN_NAME="..." ADMIN_EMAIL="..." ADMIN_MOBILE="91XXXXXXXXXX" pnpm db:create-admin
- *   unset ADMIN_PASSWORD
+ *
+ * The script then asks for the password twice (shown as *, never in shell history). Without a terminal (CI,
+ * scripts) it reads ADMIN_PASSWORD from the environment instead.
  *
  * Refuses to run when any administrator login already exists: later administrators are added in the app, where the
  * change goes through the MD / Director approval (D-97). Writes one audit row. */
@@ -32,6 +33,57 @@ export function passwordProblem(p: string): string | null {
   return null;
 }
 
+/** Reads a line from the terminal showing * for each character. */
+function askHidden(question: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const input = process.stdin;
+    let value = '';
+    process.stdout.write(question);
+    input.setRawMode(true);
+    input.resume();
+    input.setEncoding('utf8');
+    const done = (fn: () => void) => {
+      input.setRawMode(false);
+      input.pause();
+      input.removeListener('data', onData);
+      process.stdout.write('\n');
+      fn();
+    };
+    const onData = (chunk: string) => {
+      for (const ch of chunk) {
+        if (ch === '\r' || ch === '\n') return done(() => resolve(value));
+        if (ch === '\u0003') return done(() => reject(new Error('cancelled')));
+        if (ch === '\u007f' || ch === '\b') {
+          if (value.length > 0) {
+            value = value.slice(0, -1);
+            process.stdout.write('\b \b');
+          }
+          continue;
+        }
+        if (ch >= ' ') {
+          value += ch;
+          process.stdout.write('*');
+        }
+      }
+    };
+    input.on('data', onData);
+  });
+}
+
+async function readPassword(): Promise<string> {
+  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
+  if (!process.stdin.isTTY) return '';
+  console.log(
+    'Password: at least 10 characters, with an upper case letter, a lower case letter and a digit.',
+  );
+  const first = await askHidden('Password: ');
+  const problem = passwordProblem(first);
+  if (problem) throw new Error(problem.replace('ADMIN_PASSWORD', 'the password'));
+  const second = await askHidden('Type it again: ');
+  if (first !== second) throw new Error('the two passwords do not match');
+  return first;
+}
+
 function required(name: string): string {
   const v = process.env[name]?.trim();
   if (!v) throw new Error(`${name} is required`);
@@ -42,11 +94,11 @@ async function main(): Promise<void> {
   const name = required('ADMIN_NAME');
   const email = required('ADMIN_EMAIL').toLowerCase();
   const mobile = required('ADMIN_MOBILE').replace(/\D/g, '');
-  const password = process.env.ADMIN_PASSWORD ?? '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     throw new Error('ADMIN_EMAIL is not an email address');
   if (!/^91[6-9][0-9]{9}$/.test(mobile))
     throw new Error('ADMIN_MOBILE must be an Indian mobile number with 91 in front (12 digits)');
+  const password = await readPassword();
   const problem = passwordProblem(password);
   if (problem) throw new Error(problem);
 
