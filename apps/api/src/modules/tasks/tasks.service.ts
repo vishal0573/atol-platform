@@ -17,6 +17,7 @@ import { selectProfile, type LadderConfig } from '@atol/shared';
 import { ackDueOf, buildConfiguredLadder, buildLadder, TaskPolicy } from './domain/ladder';
 import { ACTIVE_TASK, RUNNING_TASK, TASK_MACHINE } from './domain/task.machine';
 import { TaskListQueryDto } from './dto/tasks.dto';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 /** Branch tasks created concurrently per batch when a requirement is posted. */
 const BRANCH_BATCH = 5;
@@ -455,6 +456,7 @@ export class TasksService {
     const [view] = await this.present(user, [t]);
     const [escalations, events] = await Promise.all([
       this.prisma.taskEscalation.findMany({
+        take: LIST_CAP,
         where: { taskId: id },
         orderBy: { level: 'asc' },
         include: {
@@ -462,7 +464,11 @@ export class TasksService {
           acknowledgedBy: { select: { id: true, name: true } },
         },
       }),
-      this.prisma.taskEvent.findMany({ where: { taskId: id }, orderBy: { createdAt: 'asc' } }),
+      this.prisma.taskEvent.findMany({
+        take: LIST_CAP,
+        where: { taskId: id },
+        orderBy: { createdAt: 'asc' },
+      }),
     ]);
     const actorIds = [...new Set(events.flatMap((e) => (e.actorId ? [e.actorId] : [])))];
     const actors = actorIds.length

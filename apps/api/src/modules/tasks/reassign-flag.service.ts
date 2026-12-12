@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { REPORT_ROW_CAP } from '../../common/dto/query-caps';
 
 const OPEN_STATUSES = ['OPEN', 'ACKNOWLEDGED', 'PAUSED'] as const;
 
@@ -42,6 +43,7 @@ export class ReassignFlagService {
     });
     if (!emp) return { flagged: 0, notified: 0 };
     const tasks = await this.prisma.task.findMany({
+      take: REPORT_ROW_CAP,
       where: {
         assigneeId: employeeId,
         status: { in: [...OPEN_STATUSES] },

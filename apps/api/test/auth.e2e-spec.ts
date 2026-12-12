@@ -155,6 +155,81 @@ describe('Health and auth (e2e)', () => {
     await http().get('/api/v1/me').set('Authorization', `Bearer ${body.accessToken}`).expect(401);
   });
 
+  describe('web refresh cookie (X-Client: web)', () => {
+    const cookieOf = (res: request.Response): string => {
+      const raw = res.headers['set-cookie'] as unknown as string[] | undefined;
+      return (raw ?? []).find((c) => c.startsWith('atol_rt=')) ?? '';
+    };
+
+    it('login sets an httpOnly SameSite=Strict cookie and omits refreshToken from the body', async () => {
+      const res = await login('exec.mumbai@atol.local', 'Demo@12345')
+        .set('X-Client', 'web')
+        .expect(200);
+      expect(res.body.accessToken).toEqual(expect.any(String));
+      expect(res.body.refreshToken).toBeUndefined();
+      const c = cookieOf(res);
+      expect(c).toContain('HttpOnly');
+      expect(c).toContain('SameSite=Strict');
+      expect(c).toContain('Path=/api/v1/auth');
+      expect(c).toMatch(/Max-Age=2592000/); // 30 d staff TTL
+      expect(c).not.toContain('Secure'); // NODE_ENV=test
+    });
+
+    it('refresh reads the cookie, rotates it, and never returns the token in the body', async () => {
+      const first = await login('exec.mumbai@atol.local', 'Demo@12345')
+        .set('X-Client', 'web')
+        .expect(200);
+      const cookie = cookieOf(first).split(';')[0] as string;
+      const res = await http()
+        .post('/api/v1/auth/refresh')
+        .set('X-Client', 'web')
+        .set('Cookie', cookie)
+        .send({ deviceId })
+        .expect(200);
+      expect(res.body.accessToken).toEqual(expect.any(String));
+      expect(res.body.refreshToken).toBeUndefined();
+      expect(cookieOf(res).split(';')[0]).not.toBe(cookie);
+    });
+
+    it('refresh without a body token or cookie -> 401', async () => {
+      await http()
+        .post('/api/v1/auth/refresh')
+        .set('X-Client', 'web')
+        .send({ deviceId })
+        .expect(401);
+    });
+
+    it('a body token wins over the cookie', async () => {
+      const mobile = await login('exec.mumbai@atol.local', 'Demo@12345').expect(200);
+      const res = await http()
+        .post('/api/v1/auth/refresh')
+        .set('Cookie', 'atol_rt=not-a-real-token')
+        .send({ refreshToken: mobile.body.refreshToken, deviceId })
+        .expect(200);
+      expect(res.body.refreshToken).toEqual(expect.any(String)); // no X-Client: body behaviour
+    });
+
+    it('logout clears the cookie and revokes the session', async () => {
+      const first = await login('bm.mumbai@atol.local', 'Demo@12345')
+        .set('X-Client', 'web')
+        .expect(200);
+      const cookie = cookieOf(first).split(';')[0] as string;
+      const out = await http()
+        .post('/api/v1/auth/logout')
+        .set('Authorization', `Bearer ${first.body.accessToken}`)
+        .set('Cookie', cookie)
+        .send({})
+        .expect(204);
+      expect(cookieOf(out)).toMatch(/atol_rt=;/);
+      await http()
+        .post('/api/v1/auth/refresh')
+        .set('X-Client', 'web')
+        .set('Cookie', cookie)
+        .send({ deviceId })
+        .expect(401);
+    });
+  });
+
   it('partner OTP login works with the dev bypass code', async () => {
     const req = await http()
       .post('/api/v1/auth/otp/request')

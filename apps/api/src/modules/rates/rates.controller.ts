@@ -1,6 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { RequirePermissions } from '../../common/decorators/auth.decorators';
+import type { AuthUser } from '../../common/auth-user';
+import { CurrentUser, RequirePermissions } from '../../common/decorators/auth.decorators';
 import { BenchmarkQueryDto, RateHistoryQueryDto } from './dto/rates.dto';
 import { RatesService } from './rates.service';
 
@@ -24,7 +25,7 @@ export class RatesController {
   @Get('history')
   @RequirePermissions('rates.view')
   @ApiOperation({ summary: 'Completed-placement rates, newest first' })
-  history(@Query() q: RateHistoryQueryDto) {
-    return this.svc.history(q);
+  history(@Query() q: RateHistoryQueryDto, @CurrentUser() user: AuthUser) {
+    return this.svc.history(q, user);
   }
 }

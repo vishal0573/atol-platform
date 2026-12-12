@@ -26,6 +26,7 @@ import type {
 } from './dto/reports.dto';
 import { REPORT_KINDS, ReportKind, ReportKindKey } from './report-kinds';
 import { REPORT_MAILER, ReportMailer } from './report-mailer';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 export const REPORT_QUEUE = 'analytics-jobs';
 export const REPORT_JOB = 'report-run';
@@ -152,6 +153,7 @@ export class ReportsSchedulerService {
 
   async list(user: AuthUser) {
     const rows = await this.prisma.reportSchedule.findMany({
+      take: LIST_CAP,
       where: this.owned(user),
       orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }],
     });

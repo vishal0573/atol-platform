@@ -1,3 +1,4 @@
+import './instrument'; // must stay first: Sentry hooks the runtime before anything else loads
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 

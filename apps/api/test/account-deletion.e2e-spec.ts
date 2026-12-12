@@ -1,0 +1,197 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { PrismaService } from '../src/common/prisma/prisma.service';
+import { ADMIN, bearer, createApp, createStaffUser, deleteUsers, login } from './helpers';
+
+describe('Account deletion (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  const userIds: string[] = [];
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    app = await createApp();
+    prisma = app.get(PrismaService);
+  });
+  afterAll(async () => {
+    await prisma.accountDeletionRequest.deleteMany({ where: { userId: { in: userIds } } });
+    await deleteUsers(app, userIds);
+    await app.close();
+  });
+
+  const fresh = async (roles = ['OPS_EXEC']) => {
+    const u = await createStaffUser(app, roles);
+    userIds.push(u.id);
+    return u;
+  };
+
+  it('requires authentication', async () => {
+    await http().post('/api/v1/me/account-deletion').send({}).expect(401);
+    await http().get('/api/v1/admin/account-deletion-requests').expect(401);
+  });
+
+  it('request is idempotent, readable and cancellable; a new one can follow', async () => {
+    const u = await fresh();
+    const s = await login(app, u);
+    await http().get('/api/v1/me/account-deletion').set(bearer(s)).expect(204);
+
+    const a = await http()
+      .post('/api/v1/me/account-deletion')
+      .set(bearer(s))
+      .send({ reason: 'Not using the app' })
+      .expect(201);
+    expect(a.body).toEqual({
+      id: expect.any(String),
+      status: 'REQUESTED',
+      requestedAt: expect.any(String),
+    });
+    const b = await http().post('/api/v1/me/account-deletion').set(bearer(s)).send({}).expect(200);
+    expect(b.body.id).toBe(a.body.id);
+
+    const got = await http().get('/api/v1/me/account-deletion').set(bearer(s)).expect(200);
+    expect(got.body).toMatchObject({
+      id: a.body.id,
+      status: 'REQUESTED',
+      reason: 'Not using the app',
+    });
+
+    await http()
+      .post('/api/v1/me/account-deletion')
+      .set(bearer(s))
+      .send({ reason: 'x'.repeat(501) })
+      .expect(422);
+
+    await http().delete('/api/v1/me/account-deletion').set(bearer(s)).expect(204);
+    await http().delete('/api/v1/me/account-deletion').set(bearer(s)).expect(404);
+    const after = await http().get('/api/v1/me/account-deletion').set(bearer(s)).expect(200);
+    expect(after.body.status).toBe('CANCELLED');
+
+    const again = await http()
+      .post('/api/v1/me/account-deletion')
+      .set(bearer(s))
+      .send({})
+      .expect(201);
+    expect(again.body.id).not.toBe(a.body.id);
+
+    const audit = await prisma.auditLog.findMany({
+      where: { entity: 'AccountDeletionRequest', entityId: { in: [a.body.id, again.body.id] } },
+    });
+    expect(audit.map((x) => x.reason).sort()).toEqual([
+      'ACCOUNT_DELETION_CANCELLED',
+      'ACCOUNT_DELETION_REQUESTED',
+      'ACCOUNT_DELETION_REQUESTED',
+    ]);
+  });
+
+  it('admin endpoints are permission-guarded', async () => {
+    const u = await fresh();
+    const s = await login(app, u);
+    await http().get('/api/v1/admin/account-deletion-requests').set(bearer(s)).expect(403);
+    await http()
+      .post('/api/v1/admin/account-deletion-requests/00000000-0000-4000-8000-000000000000/complete')
+      .set(bearer(s))
+      .send({})
+      .expect(403);
+  });
+
+  it('admin completes: user deactivated, sessions revoked, personal data anonymised, history kept', async () => {
+    const u = await fresh();
+    const s = await login(app, u);
+    const reqRes = await http()
+      .post('/api/v1/me/account-deletion')
+      .set(bearer(s))
+      .send({})
+      .expect(201);
+    const admin = await login(app, ADMIN);
+
+    const list = await http()
+      .get('/api/v1/admin/account-deletion-requests?status=REQUESTED&pageSize=100')
+      .set(bearer(admin))
+      .expect(200);
+    const row = list.body.data.find((r: { id: string }) => r.id === reqRes.body.id);
+    expect(row).toMatchObject({ status: 'REQUESTED', user: { id: u.id, status: 'ACTIVE' } });
+    expect(list.body.meta).toBeDefined();
+
+    const done = await http()
+      .post(`/api/v1/admin/account-deletion-requests/${reqRes.body.id}/complete`)
+      .set(bearer(admin))
+      .send({ note: 'Verified by phone' })
+      .expect(200);
+    expect(done.body).toMatchObject({ id: reqRes.body.id, status: 'COMPLETED' });
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: u.id } });
+    expect(user.status).toBe('DISABLED');
+    expect(user.email).toBeNull();
+    expect(user.passwordHash).toBeNull();
+    expect(user.mobile).toMatch(/^del[0-9a-f]{12}$/);
+    expect(await prisma.refreshToken.count({ where: { userId: u.id, revokedAt: null } })).toBe(0);
+    expect(await prisma.device.count({ where: { userId: u.id, revokedAt: null } })).toBe(0);
+    await http().get('/api/v1/me/account-deletion').set(bearer(s)).expect(401);
+    await http()
+      .post('/api/v1/auth/login')
+      .send({
+        identifier: u.identifier,
+        password: u.password,
+        deviceId: 'd1',
+        platform: 'WEB',
+        appFlavor: 'web',
+      })
+      .expect(401);
+
+    // the request and its audit trail survive; cannot process twice
+    const kept = await prisma.accountDeletionRequest.findUniqueOrThrow({
+      where: { id: reqRes.body.id },
+    });
+    expect(kept).toMatchObject({ status: 'COMPLETED', note: 'Verified by phone' });
+    expect(kept.processedById).not.toBeNull();
+    const audit = await prisma.auditLog.findFirst({
+      where: {
+        entity: 'AccountDeletionRequest',
+        entityId: reqRes.body.id,
+        reason: 'ACCOUNT_DELETION_COMPLETED',
+      },
+    });
+    expect(audit).not.toBeNull();
+    await http()
+      .post(`/api/v1/admin/account-deletion-requests/${reqRes.body.id}/complete`)
+      .set(bearer(admin))
+      .send({})
+      .expect(422);
+  });
+
+  it('admin rejects with a note (required) and the user may ask again', async () => {
+    const u = await fresh();
+    const s = await login(app, u);
+    const r = await http().post('/api/v1/me/account-deletion').set(bearer(s)).send({}).expect(201);
+    const admin = await login(app, ADMIN);
+    await http()
+      .post(`/api/v1/admin/account-deletion-requests/${r.body.id}/reject`)
+      .set(bearer(admin))
+      .send({})
+      .expect(422);
+    await http()
+      .post(`/api/v1/admin/account-deletion-requests/${r.body.id}/reject`)
+      .set(bearer(admin))
+      .send({ note: 'Open dues' })
+      .expect(200);
+    const mine = await http().get('/api/v1/me/account-deletion').set(bearer(s)).expect(200);
+    expect(mine.body).toMatchObject({ status: 'REJECTED', note: 'Open dues' });
+    await http().delete('/api/v1/me/account-deletion').set(bearer(s)).expect(404);
+    await http().post('/api/v1/me/account-deletion').set(bearer(s)).send({}).expect(201);
+  });
+
+  it('an administrator cannot process their own request', async () => {
+    const admin = await login(app, ADMIN);
+    const r = await http()
+      .post('/api/v1/me/account-deletion')
+      .set(bearer(admin))
+      .send({})
+      .expect(201);
+    await http()
+      .post(`/api/v1/admin/account-deletion-requests/${r.body.id}/complete`)
+      .set(bearer(admin))
+      .send({})
+      .expect(403);
+    await http().delete('/api/v1/me/account-deletion').set(bearer(admin)).expect(204);
+  });
+});

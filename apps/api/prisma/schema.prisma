@@ -60,6 +60,13 @@ enum UserStatus {
   DISABLED
 }
 
+enum AccountDeletionStatus {
+  REQUESTED
+  CANCELLED
+  COMPLETED
+  REJECTED
+}
+
 enum DevicePlatform {
   ANDROID
   IOS
@@ -927,6 +934,7 @@ model User {
   aiBriefings               AiBriefing[]             @relation("AiBriefing_user")
   importBatchesAsUploadedBy ImportBatch[]            @relation("ImportBatch_uploadedBy")
   importBatchesAsApprovedBy ImportBatch[]            @relation("ImportBatch_approvedBy")
+  accountDeletionRequests    AccountDeletionRequest[] @relation("AccountDeletionRequest_user")
 
   @@unique([type, mobile])
   @@map("users")
@@ -2537,6 +2545,24 @@ model WebhookEvent {
   @@unique([provider, eventId])
   @@index([status, receivedAt])
   @@map("webhook_events")
+}
+
+/// A user's request to have the account deleted (Play Store requirement, D-112). An administrator completes it within
+/// 30 days: the login is deactivated and personal fields are anonymised; business history and audit are kept.
+model AccountDeletionRequest {
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
+  status        AccountDeletionStatus @default(REQUESTED)
+  reason        String?               @db.VarChar(500)
+  requestedAt   DateTime              @default(now()) @map("requested_at") @db.Timestamptz(3)
+  processedAt   DateTime?             @map("processed_at") @db.Timestamptz(3)
+  processedById String?               @map("processed_by_id") @db.Uuid
+  note          String?               @db.VarChar(500)
+  user          User                  @relation("AccountDeletionRequest_user", fields: [userId], references: [id])
+
+  @@index([status, requestedAt])
+  @@index([userId, requestedAt(sort: Desc)])
+  @@map("account_deletion_requests")
 }
 
 /// In-app notification inbox

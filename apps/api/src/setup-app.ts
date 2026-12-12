@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import type { Express } from 'express';
 import helmet from 'helmet';
 import { RedisIoAdapter } from './modules/realtime/redis-io.adapter';
@@ -44,6 +45,7 @@ export function configureApp(app: INestApplication): void {
   nest.useBodyParser('urlencoded', { limit: '256kb', extended: true });
   app.use(helmet({ contentSecurityPolicy: production ? undefined : false }));
   app.use(compression());
+  app.use(cookieParser());
   app.enableCors({
     origin: config
       .get('CORS_ORIGINS', { infer: true })
@@ -59,6 +61,7 @@ export function configureApp(app: INestApplication): void {
       'X-Device-Id',
       'X-App-Version',
       'X-App-Flavor',
+      'X-Client',
       'X-Action-Reason',
       'Idempotency-Key',
       'If-Match',

@@ -58,6 +58,7 @@ import { AppVersionMiddleware } from './modules/config/app-version.middleware';
 import { ConfigAdminModule } from './modules/config/config-admin.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
+import { AccountDeletionModule } from './modules/account-deletion/account-deletion.module';
 import { AiModule } from './modules/ai/ai.module';
 import { EmailModule } from './modules/email/email.module';
 import { LegacyModule } from './modules/legacy/legacy.module';
@@ -172,6 +173,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     ScopeModule,
     ConfigAdminModule,
     SessionsModule,
+    AccountDeletionModule,
     RealtimeModule,
     AccessAdminModule,
     OrgModule,

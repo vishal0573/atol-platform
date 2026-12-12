@@ -40,6 +40,7 @@ import {
   DecisionNoteDto,
   ReinstatementRequestDto,
 } from './dto/blacklist.dto';
+import { REPORT_ROW_CAP } from '../../common/dto/query-caps';
 
 const INCLUDE = {
   reason: { select: { id: true, code: true, label: true, labelHi: true } },
@@ -269,6 +270,7 @@ export class BlacklistService implements OnModuleInit {
     if (q.pendingMine) {
       const mine = rankOfRoles(user.roles);
       const pending = await this.prisma.approvalRequest.findMany({
+        take: REPORT_ROW_CAP,
         where: { status: 'PENDING', entityType: 'BlacklistEntry' },
         select: { entityId: true, requestedById: true, type: true },
       });

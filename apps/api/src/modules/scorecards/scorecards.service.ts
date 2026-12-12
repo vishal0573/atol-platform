@@ -47,6 +47,7 @@ import {
   workVolume,
 } from './domain/formula';
 import { ScoreQueries } from './score.queries';
+import { REPORT_ROW_CAP } from '../../common/dto/query-caps';
 
 export type SubjectType = 'EMPLOYEE' | 'BRANCH' | 'VENDOR';
 export type SnapshotPeriod = 'DAY' | 'WEEK' | 'MONTH';
@@ -453,6 +454,7 @@ export class ScorecardsService {
       });
       if (any > 0) {
         const stored = await this.prisma.scorecard.findMany({
+          take: REPORT_ROW_CAP,
           where: {
             subjectType: subject,
             periodType: period.type,
@@ -762,6 +764,7 @@ export class ScorecardsService {
     if (period.type !== 'CUSTOM') {
       const prev = snapshotPeriod(period.type, addDays(period.start, -1));
       const prevRows = await this.prisma.scorecard.findMany({
+        take: REPORT_ROW_CAP,
         where: {
           subjectType: subject,
           periodType: period.type,
@@ -937,6 +940,7 @@ export class ScorecardsService {
       ).map((b) => [b.id, b.name]),
     );
     const latest = await this.prisma.scorecard.findMany({
+      take: REPORT_ROW_CAP,
       where: {
         subjectType: 'VENDOR',
         subjectId: { in: rows.map((r) => String(r['id'])) },

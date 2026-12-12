@@ -12,6 +12,7 @@ import { RatesService, benchmarkKey } from '../rates/rates.service';
 import { plain } from '../requirements/plain';
 import { compareRows, isLiveForSummary, totalPaise } from './domain/quote.rules';
 import type { GridQueryDto } from './dto/quotes.dto';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 interface GridLine {
   lineId: string | null;
@@ -194,6 +195,7 @@ export class QuoteReadService {
     const lineKeys = req.lines.map((l) => ({ routeId: l.routeId, vehicleTypeId: l.vehicleTypeId }));
     const [quotes, recipients, lineBenchmarks] = await Promise.all([
       this.prisma.quote.findMany({
+        take: LIST_CAP,
         where: {
           ...where,
           ...(q.includeInactive ? {} : { status: { notIn: ['WITHDRAWN', 'DECLINED'] as never[] } }),
@@ -204,6 +206,7 @@ export class QuoteReadService {
         },
       }),
       this.prisma.requirementRecipient.findMany({
+        take: LIST_CAP,
         where: { ...where, kind: 'VENDOR', deliveryStatus: { not: 'SUPPRESSED' } },
         include: { vendor: { select: vendorSel } },
       }),

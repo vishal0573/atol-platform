@@ -116,6 +116,8 @@ export class VendorFinderService {
   }
 
   async search(user: AuthUser, q: VendorFinderQueryDto, now: Date = new Date()) {
+    // the finder is a staff tool; a partner token must never reach another vendor's history or numbers
+    if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
     const sort = q.rank ?? 'lowest';
     const showRates = canSeeVendorRate(user);
     if (!showRates && ['lowest', 'average', 'last'].includes(sort))
@@ -268,6 +270,7 @@ export class VendorFinderService {
 
   /** Logs a call / WhatsApp tap (US-M20-05.4: each contact action is audited) and returns the number to use. */
   async contact(user: AuthUser, vendorId: string, dto: FinderContactDto) {
+    if (user.type !== 'STAFF') throw new AppException('FORBIDDEN');
     const vendor = await this.prisma.vendor.findFirst({
       where: { id: vendorId, deletedAt: null },
       select: {

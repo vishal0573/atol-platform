@@ -116,6 +116,18 @@ export const SPECS: Record<string, Spec> = {
   '/settings/:key': sh(ADMIN_CFG, { key: '=idor.unknown' }),
   '/feature-flags/:id': sh(ADMIN_CFG, { id: '=idor.unknown' }, { body: () => ({ enabled: true }) }),
   '/scope-requests/:id/close': sh(ADMIN_CFG, { id: '=00000000-0000-4000-8000-000000000000' }),
+  // Account deletion requests are company-wide (D-112): admin only, no branch. No positive control: completing one
+  // would anonymise a fixture user.
+  '/admin/account-deletion-requests/:id/complete': sh(
+    ADMIN_CFG,
+    { id: '=00000000-0000-4000-8000-000000000000' },
+    { positive: false },
+  ),
+  '/admin/account-deletion-requests/:id/reject': sh(
+    ADMIN_CFG,
+    { id: '=00000000-0000-4000-8000-000000000000' },
+    { body: () => ({ note: 'idor probe' }), positive: false },
+  ),
   '/me/devices/:id': sc({ id: 'deviceRowId' }),
   '/me/notifications/:id/ack': sc({ id: 'notificationId' }),
   '/me/notifications/:id/read': sc({ id: 'notificationId' }),

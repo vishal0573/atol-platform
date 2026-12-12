@@ -20,6 +20,7 @@ export const NOTIFICATION_TYPES = {
   'escalation.acknowledged': { mutable: true },
   'approval.requested': { mutable: false },
   'approval.decided': { mutable: false },
+  'account.deletion_requested': { mutable: false },
   'wa.message_assigned': { mutable: true },
   'wa.reply_overdue': { mutable: false },
   'wa.template': { mutable: false },

@@ -119,7 +119,7 @@ export class ImportsService {
       for (const p of imp.prerequisites)
         if (!(await p.satisfied(this.prisma))) missing.push(p.missing);
       const last = await this.prisma.importBatch.findFirst({
-        where: { type: imp.batchType, status: 'COMMITTED' },
+        where: { type: imp.batchType, status: 'COMMITTED', ...importBatchScope(user) },
         orderBy: { committedAt: 'desc' },
         select: { id: true, committedAt: true, validRows: true },
       });

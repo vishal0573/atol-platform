@@ -45,6 +45,7 @@ import {
   UpdatePlacementDto,
 } from './dto/placements.dto';
 import { PLACEMENT_INCLUDE, PlacementRow, presentPlacement } from './placement-view';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 registerScopeRule('Placement', { branch: 'branchId', owner: 'ownerId' });
 
@@ -507,6 +508,7 @@ export class PlacementsService implements OnModuleInit {
   async timeline(id: string, user: AuthUser) {
     const p = await this.loadVisible(user, id);
     const rows = await this.prisma.auditLog.findMany({
+      take: LIST_CAP,
       where: {
         OR: [
           { entity: 'Placement', entityId: p.id },

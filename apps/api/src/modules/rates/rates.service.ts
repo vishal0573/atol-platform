@@ -1,12 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
+import type { AuthUser } from '../../common/auth-user';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import type { ScopeRule } from '../../common/scope/scope.rules';
+import { ScopeService } from '../../common/scope/scope.service';
 import { plain } from '../requirements/plain';
 import { Benchmark, RateSample, computeBenchmark, historyFloor } from './domain/benchmark';
 import type { BenchmarkQueryDto, RateHistoryQueryDto } from './dto/rates.dto';
 
 const SAMPLE_CAP = 20_000;
+/** Same basis as rate analysis: a history row belongs to the branch that placed it (OWN scope: the placement owner). */
+const HISTORY_SCOPE: ScopeRule = { branch: 'branchId', owner: 'placement.ownerId' };
 /**
  * Benchmarks change only when a placement completes, yet every quote grid read (100 open grids re-read on each new
  * quote in the load test) and every quote write recomputed one from up to 13 months of rate history. A short
@@ -32,7 +37,10 @@ export interface CompletedLine {
 export class RatesService {
   private readonly benchmarkCache = new Map<string, { at: number; value: Promise<Benchmark> }>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly scope: ScopeService,
+  ) {}
 
   /**
    * Writes one `rate_history` row per CONFIRMED line of a placement that is completing, inside the caller's
@@ -152,8 +160,9 @@ export class RatesService {
     );
   }
 
-  async history(q: RateHistoryQueryDto): Promise<Page<unknown>> {
-    const where: Prisma.RateHistoryWhereInput = {
+  /** Rows are inside the caller's data scope; benchmarks stay company-wide aggregates (no row or vendor is exposed). */
+  async history(q: RateHistoryQueryDto, user: AuthUser): Promise<Page<unknown>> {
+    const filters: Prisma.RateHistoryWhereInput = {
       ...(q.routeId ? { routeId: q.routeId } : {}),
       ...(q.vehicleTypeId ? { vehicleTypeId: q.vehicleTypeId } : {}),
       ...(q.vendorId ? { vendorId: q.vendorId } : {}),
@@ -168,6 +177,11 @@ export class RatesService {
           }
         : {}),
     };
+    const where = await this.scope.scoped<Prisma.RateHistoryWhereInput>(
+      user,
+      HISTORY_SCOPE,
+      filters,
+    );
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.rateHistory.findMany({
         where,

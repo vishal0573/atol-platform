@@ -2,6 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@n
 import { Prisma } from '@prisma/client';
 import { ERROR_CODES, ErrorCode, FieldError } from '@atol/shared';
 import { AppException, RawFieldError } from '../exceptions/app.exception';
+import { captureServerError } from '../monitoring/sentry';
 
 export type Lang = 'en' | 'hi';
 
@@ -211,6 +212,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const requestId = this.getRequestId();
     if (normalized.cause) {
       this.logger.error({ requestId, err: normalized.cause }, 'Unhandled exception');
+    }
+    if (normalized.status >= 500) {
+      captureServerError(normalized.cause ?? exception, requestId ? { requestId } : undefined);
     }
     if (res.headersSent) return;
 

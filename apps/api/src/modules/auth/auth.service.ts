@@ -205,7 +205,10 @@ export class AuthService {
   }
 
   /** Rotating refresh with family reuse detection (ATOL-101). */
-  async refresh(dto: RefreshDto, ctx: ClientContext): Promise<AuthResult> {
+  async refresh(
+    dto: RefreshDto & { refreshToken: string },
+    ctx: ClientContext,
+  ): Promise<AuthResult> {
     const now = new Date();
     const hash = hashToken(dto.refreshToken);
     const record = await this.prisma.refreshToken.findUnique({

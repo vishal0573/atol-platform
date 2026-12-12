@@ -15,6 +15,7 @@ import {
   UpdateClientContactDto,
   UpdateClientDto,
 } from './dto/masters.dto';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 /**
  * `outstandingPaise` is the confidential field group `outstanding`: the global FieldMaskInterceptor
@@ -273,6 +274,7 @@ export class ClientsService {
   async listContacts(clientId: string, user: AuthUser) {
     await this.ensureClient(clientId, user);
     return this.prisma.clientContact.findMany({
+      take: LIST_CAP,
       where: { clientId },
       orderBy: [{ isPrimary: 'desc' }, { name: 'asc' }],
     });

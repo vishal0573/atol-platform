@@ -27,6 +27,7 @@ import {
   VendorContactInputDto,
   VendorListQueryDto,
 } from './dto/supply.dto';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 // Master list is branch-scoped by onboarding branch (doc 03). Eligible vendors of live requirements are exposed
 // through the requirement's recipients endpoint (R-27), not through this list.
@@ -517,6 +518,7 @@ export class VendorsService {
     await this.visible(vendorId, user);
     return {
       data: await this.prisma.vendorRoute.findMany({
+        take: LIST_CAP,
         where: { vendorId, isActive: true },
         orderBy: { createdAt: 'asc' },
         include: {

@@ -29,6 +29,7 @@ import {
 import { EmailAccess } from './email-access.service';
 import { emailSlaJobId, EmailSlaService } from './email-sla.service';
 import { EmailFileStore } from './email-file.store';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 const VIEWER_TTL_SEC = 60;
 
@@ -530,6 +531,7 @@ export class EmailThreadsService {
   async notes(id: string, user: AuthUser) {
     await this.access.requireThread(user, id);
     return this.prisma.emailNote.findMany({
+      take: LIST_CAP,
       where: { threadId: id },
       orderBy: { createdAt: 'asc' },
       include: { author: { select: { id: true, name: true } } },

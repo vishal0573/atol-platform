@@ -173,6 +173,10 @@ export const envSchema = z
     THROTTLE_OTP_PER_10MIN: int(3),
 
     SENTRY_DSN: optStr,
+    SENTRY_TRACES_SAMPLE_RATE: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().min(0).max(1).default(0.05),
+    ),
     METRICS_ENABLED: bool.default(true),
     /** Bearer token Prometheus presents to /metrics; with none set the endpoint refuses everyone. */
     METRICS_TOKEN: optStr,

@@ -13,6 +13,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { I18nService } from 'nestjs-i18n';
 import { median } from './domain/median';
 import { EmailAccess } from './email-access.service';
+import { REPORT_ROW_CAP } from '../../common/dto/query-caps';
 
 const TZ = 'Asia/Kolkata';
 const OPEN = ['NEW', 'IN_PROGRESS'] as const;
@@ -61,6 +62,7 @@ export class EmailReportService {
     to: Date,
   ): Promise<ScorecardRow[]> {
     const threads = await this.prisma.emailThread.findMany({
+      take: REPORT_ROW_CAP,
       where: {
         AND: [
           where,
@@ -150,6 +152,7 @@ export class EmailReportService {
     });
     const ids = owners.map((o) => o.assignedToId).filter((x): x is string => !!x);
     return this.prisma.emailScorecardDaily.findMany({
+      take: REPORT_ROW_CAP,
       where: {
         date: { gte: from, lt: to },
         employeeId: q.employeeId ? q.employeeId : { in: ids },

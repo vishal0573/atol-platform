@@ -6,6 +6,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { CreateDelegationDto } from './dto/org.dto';
 import { isDelegationActive } from './domain/delegation';
 import { canSeeBranch } from './org-scope';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 @Injectable()
 export class DelegationsService {
@@ -44,6 +45,7 @@ export class DelegationsService {
     await this.authorise(employeeId, user);
     const now = new Date();
     const rows = await this.prisma.delegation.findMany({
+      take: LIST_CAP,
       where: { employeeId },
       orderBy: { fromAt: 'desc' },
       include: { delegate: { select: { id: true, name: true } } },

@@ -63,7 +63,9 @@ export class LoginDto {
 }
 
 export class RefreshDto {
-  @ApiProperty()
+  /** Optional: the web portal sends it as the `atol_rt` cookie instead (body wins when both are present). */
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)

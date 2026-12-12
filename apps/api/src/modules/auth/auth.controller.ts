@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import type { AuthUser } from '../../common/auth-user';
 import {
   AllowPasswordChange,
@@ -10,8 +11,10 @@ import {
   Public,
 } from '../../common/decorators/auth.decorators';
 import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators';
+import type { Env } from '../../config/env.schema';
 import { throttleLimits } from '../../config/throttle-limits';
-import { AuthService, ClientContext } from './auth.service';
+import { AppException } from '../../common/exceptions/app.exception';
+import { AuthResult, AuthService, ClientContext } from './auth.service';
 import {
   ChangePasswordDto,
   LoginDto,
@@ -26,6 +29,13 @@ import {
 import { MeService } from './me.service';
 import { OtpService } from './otp.service';
 import { PasswordResetService } from './password-reset.service';
+import {
+  clearRefreshCookie,
+  isWebClient,
+  readRefreshCookie,
+  setRefreshCookie,
+} from './refresh-cookie';
+import { TokenService } from './token.service';
 
 const ctxOf = (req: Request): ClientContext => ({
   ip: req.ip,
@@ -40,15 +50,43 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly otp: OtpService,
     private readonly reset: PasswordResetService,
+    private readonly tokens: TokenService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
+
+  private secureCookie(): boolean {
+    const env = this.config.get('NODE_ENV', { infer: true });
+    return env !== 'development' && env !== 'test';
+  }
+
+  /** Web clients get the refresh token as an httpOnly cookie only; everyone else keeps it in the body. */
+  private deliver(
+    req: Request,
+    res: Response,
+    result: AuthResult,
+  ): AuthResult | Omit<AuthResult, 'refreshToken'> {
+    if (!isWebClient(req)) return result;
+    setRefreshCookie(
+      res,
+      result.refreshToken,
+      this.tokens.refreshTtlMs(result.user.type),
+      this.secureCookie(),
+    );
+    const { refreshToken: _omit, ...rest } = result;
+    return rest;
+  }
 
   @Post('login')
   @Public()
   @HttpCode(200)
   @Throttle({ default: { limit: () => throttleLimits.login, ttl: 60_000 } })
   @ApiOperation({ summary: 'Staff login with email or mobile and password' })
-  login(@Body() dto: LoginDto, @Req() req: Request) {
-    return this.auth.login(dto, ctxOf(req));
+  async login(
+    @Body() dto: LoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.deliver(req, res, await this.auth.login(dto, ctxOf(req)));
   }
 
   @Post('otp/request')
@@ -96,8 +134,20 @@ export class AuthController {
   @HttpCode(200)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Rotate the refresh token; reuse revokes the whole family' })
-  refresh(@Body() dto: RefreshDto, @Req() req: Request) {
-    return this.auth.refresh(dto, ctxOf(req));
+  async refresh(
+    @Body() dto: RefreshDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    // body wins over the cookie, so the mobile apps (body only) are unchanged
+    const refreshToken = dto.refreshToken || readRefreshCookie(req);
+    if (!refreshToken) throw new AppException('UNAUTHENTICATED');
+    try {
+      return this.deliver(req, res, await this.auth.refresh({ ...dto, refreshToken }, ctxOf(req)));
+    } catch (e) {
+      if (isWebClient(req)) clearRefreshCookie(res, this.secureCookie());
+      throw e;
+    }
   }
 
   @Post('logout')
@@ -105,8 +155,17 @@ export class AuthController {
   @AllowPasswordChange()
   @ApiBearerAuth()
   @HttpCode(204)
-  async logout(@CurrentUser() user: AuthUser, @Body() dto: LogoutDto): Promise<void> {
-    await this.auth.logout(user, dto);
+  async logout(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: LogoutDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.logout(user, {
+      ...dto,
+      refreshToken: dto.refreshToken ?? readRefreshCookie(req),
+    });
+    clearRefreshCookie(res, this.secureCookie());
   }
 }
 

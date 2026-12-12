@@ -12,6 +12,7 @@ import {
   SlaReportQueryDto,
 } from '../tasks/dto/tasks.dto';
 import { ACTIVE_TASK } from '../tasks/domain/task.machine';
+import { REPORT_ROW_CAP } from '../../common/dto/query-caps';
 
 /** Task columns under their SQL names, so the raw SLA aggregates apply the same data scope as the Prisma queries. */
 const TASK_SQL_RULE = { branch: 'branch_id', owner: ['assignee_id', 'backup_id'] };
@@ -83,6 +84,7 @@ export class EscalationQuery {
       status: { in: [...ACTIVE_TASK] },
     });
     const tasks = await this.prisma.task.findMany({
+      take: REPORT_ROW_CAP,
       where,
       select: {
         branchId: true,

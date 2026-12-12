@@ -19,6 +19,7 @@ import type {
   ReadsQueryDto,
   UpdateAnnouncementDto,
 } from './dto/announcements.dto';
+import { REPORT_ROW_CAP } from '../../common/dto/query-caps';
 
 /** An announcement follows the sender's branch (null = company wide); managers see their branches' announcements. */
 registerScopeRule('Announcement', { branch: 'branchId' });
@@ -603,6 +604,7 @@ export class AnnouncementsService implements OnModuleInit {
 
   private async readState(id: string) {
     const readers = await this.prisma.announcementRead.findMany({
+      take: REPORT_ROW_CAP,
       where: { announcementId: id },
       select: {
         readAt: true,
@@ -630,6 +632,7 @@ export class AnnouncementsService implements OnModuleInit {
       branchFilter = { branchId: { in: user.scope.branchIds } };
     }
     const all = await this.prisma.announcementRecipient.findMany({
+      take: REPORT_ROW_CAP,
       where: { announcementId: id, ...branchFilter },
       select: { id: true, userId: true, vendorId: true, branchId: true },
     });
@@ -678,6 +681,7 @@ export class AnnouncementsService implements OnModuleInit {
       ? {}
       : { branchId: { in: user.scope.branchIds } };
     const recipients = await this.prisma.announcementRecipient.findMany({
+      take: REPORT_ROW_CAP,
       where: { announcementId: id, ...branchFilter },
       select: { userId: true, vendorId: true },
     });

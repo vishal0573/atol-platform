@@ -28,6 +28,7 @@ import {
   OutboundEntity,
 } from './legacy.constants';
 import { LegacyConfig } from './legacy.config';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 /** A failure that another attempt cannot fix (bad file, bad configuration): no retries, straight to FAILED and the alert. */
 export class NonRetryable extends Error {}
@@ -429,6 +430,7 @@ export class LegacySyncService implements OnModuleInit {
   /** Safety net: a RETRYING run whose delayed job is overdue (lost with the queue) gets its next attempt queued again (same job id). */
   private async sweepRetries(now: Date): Promise<number> {
     const due = await this.prisma.legacySyncLog.findMany({
+      take: LIST_CAP,
       where: { status: 'RETRYING', nextRetryAt: { lt: new Date(now.getTime() - 120_000) } },
       select: { id: true, attempt: true },
     });

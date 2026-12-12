@@ -68,6 +68,7 @@ import {
   validatePostable,
 } from './domain/enquiry.rules';
 import { ENQUIRY_INCLUDE, EnquiryRow, convertedByLine, presentEnquiry } from './enquiry-view';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 registerScopeRule('Enquiry', { branch: 'branchId', owner: 'ownerId' });
 
@@ -788,6 +789,7 @@ export class EnquiriesService implements OnModuleInit {
   async timeline(id: string, user: AuthUser) {
     const e = await this.loadVisible(user, id);
     const rows = await this.prisma.auditLog.findMany({
+      take: LIST_CAP,
       where: { entity: 'Enquiry', entityId: e.id },
       orderBy: { at: 'asc' },
       select: {
@@ -1561,6 +1563,7 @@ export class EnquiriesService implements OnModuleInit {
       };
     }
     const rows = await this.prisma.requirementRecipient.findMany({
+      take: LIST_CAP,
       where: { enquiryId: id, deliveryStatus: { not: 'SUPPRESSED' } },
       orderBy: [{ rank: 'asc' }, { createdAt: 'asc' }],
       include: {

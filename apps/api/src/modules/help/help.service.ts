@@ -12,6 +12,7 @@ import type {
   UpdateHelpVideoDto,
   VideoQueryDto,
 } from './dto/help.dto';
+import { LIST_CAP } from '../../common/dto/query-caps';
 
 interface TourStep {
   n: number;
@@ -73,6 +74,7 @@ export class HelpService {
 
   async adminVideos() {
     const rows = await this.prisma.helpVideo.findMany({
+      take: LIST_CAP,
       orderBy: [{ screenKey: 'asc' }, { language: 'asc' }],
     });
     return { data: rows.map((v) => this.videoView(v)) };
