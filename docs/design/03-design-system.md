@@ -578,7 +578,7 @@ export const atolTheme = (locale: 'en' | 'hi', density: 'comfortable' | 'compact
 });
 ```
 
-ProLayout props: `siderWidth={232}`, `layout="side"`, `fixSiderbar`, `siderMenuType="group"`, `token={{ sider: { colorMenuBackground: '#1A3F66', colorTextMenu: '#FFFFFF', colorBgMenuItemSelected: '#008CD1', colorTextMenuSelected: '#FFFFFF' }, header: { colorBgHeader: '#FFFFFF', heightLayoutHeader: 56 } }}`; `breakpoint="lg"`, `collapsedWidth={64}` (see 08).
+ProLayout props: `siderWidth={256}`, `layout="side"`, `fixSiderbar`, `siderMenuType="group"`, `token={{ sider: { colorMenuBackground: '#1A3F66', colorTextMenu: '#FFFFFF', colorBgMenuItemSelected: '#0078B4', colorTextMenuSelected: '#FFFFFF' }, header: { colorBgHeader: '#FFFFFF', heightLayoutHeader: 56 } }}`; `breakpoint="lg"`, `collapsedWidth={64}` (see 08).
 
 Status badge CSS variables are generated from the 2.2 legend (`--status-blue-bg`, `--status-blue-solid`, `--status-blue-fg`, and so on for all ten colours).
 

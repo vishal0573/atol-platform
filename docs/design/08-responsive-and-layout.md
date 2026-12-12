@@ -35,8 +35,8 @@ Dashboards: KPI tiles 1 per row on xs, 2 on sm, 4 on md and above. Charts: full 
 | xs | Hidden; opens as a left **drawer** from a hamburger button (`ProLayout` `layout="mix"` with `siderMenuType`, drawer via built-in mobile mode) | 56 px: hamburger, logo mark, bell, language, avatar menu | Page title below header; primary action becomes a floating or sticky bottom button |
 | sm | Drawer as above | 56 px: hamburger, page title, bell, language | |
 | md | **Collapsed** to 64 px (icons only, tooltips), expands on hover or toggle | 56 px with breadcrumb | `breakpoint="lg"`, `collapsedWidth=64` |
-| lg | Expanded 232 px, user can collapse | 56 px with breadcrumb, global search | Default |
-| xl | Expanded 232 px | Same, plus optional right "context" panel on detail pages (summary, timers) | |
+| lg | Expanded 256 px, user can collapse | 56 px with breadcrumb, global search | Default |
+| xl | Expanded 256 px | Same, plus optional right "context" panel on detail pages (summary, timers) | |
 
 Rules:
 - Collapse state is remembered per user.

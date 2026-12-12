@@ -143,7 +143,7 @@ Concept direction (see the Operations command centre image, client-demo 01; colo
 Rule: font size is never below 13 px; density changes row padding, not text size. Desktop operations uses 15 px base.
 
 ### 2.2 Layout
-- Fixed sidebar 232 px (collapsible to 64 px icons with tooltips), top bar 56 px, content max width 1440 px for forms, fluid for tables. Minimum window 1280 x 720.
+- Fixed sidebar 256 px (collapsible to 64 px icons with tooltips), top bar 56 px, content max width 1440 px for forms, fluid for tables. Minimum window 1280 x 720.
 - One **primary action per page header**, top right, ATOL-blue filled (for example "New requirement"). Secondary actions are outlined; destructive actions sit in an overflow menu with confirmation.
 - Detail screens use two columns: left two-thirds form or timeline, right one-third summary card (status, timers, owner, benchmark).
 - Forms: single column, labels above fields; two columns only for short paired fields (loading date and time). Titled sections; sticky footer with Save draft / Post.
