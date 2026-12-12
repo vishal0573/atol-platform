@@ -5,6 +5,8 @@ analyzer:
     - "**/*.g.dart"
     - "lib/l10n/**"
     - "build/**"
+    - android/**
+    - ios/**
   errors:
     # Public API docs are not required for an app (only a package).
     public_member_api_docs: ignore

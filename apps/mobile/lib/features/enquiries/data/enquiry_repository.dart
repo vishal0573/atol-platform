@@ -30,13 +30,10 @@ class EnquiryRepository {
         queryParameters: {'pageSize': 30, 'sort': '-createdAt'},
       )).data,
     );
-    List<EnquiryTemplate> parse(Object? j) =>
-        asJsonList(
-              j,
-            )
-            .map(EnquiryTemplate.fromJson)
-            .where((t) => t.client.id.isNotEmpty)
-            .toList();
+    List<EnquiryTemplate> parse(Object? j) => asJsonList(j)
+        .map(EnquiryTemplate.fromJson)
+        .where((t) => t.client.id.isNotEmpty)
+        .toList();
     if (cache == null) return load().then((j) => Cached(parse(j)));
     return cache.fetch(key: 'team:copy-previous', load: load, parse: parse);
   }
@@ -92,7 +89,7 @@ class EnquiryRepository {
       if (failureFrom(e).code != 'VERSION_CONFLICT') rethrow;
     }
     final cur = await dio.get<dynamic>('/enquiries/$id');
-    return send((asJsonMap(cur.data)['version'] as num?)?.toInt());
+    return await send((asJsonMap(cur.data)['version'] as num?)?.toInt());
   });
 
   /// `POST /enquiries/attachments`: stores the customer's email / RFQ file

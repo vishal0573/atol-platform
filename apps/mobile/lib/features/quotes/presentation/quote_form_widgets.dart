@@ -142,9 +142,7 @@ class AvailabilityPicker extends StatelessWidget {
               minimumSize: const Size.fromHeight(56),
             ),
             onPressed: enabled ? () => _pickDate(context) : null,
-            label: Text(
-              at == null ? l.quote_avail_date : AtolDates.date(at!),
-            ),
+            label: Text(at == null ? l.quote_avail_date : AtolDates.date(at!)),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

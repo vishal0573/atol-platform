@@ -20,10 +20,8 @@ class TeamRequirementsRepository {
   Future<Cached<List<TeamRequirement>>> enquiries() => cache.fetch(
     key: 'team:enquiries',
     load: () => guardApi(
-      () async => (await dio.get<dynamic>(
-        '/enquiries',
-        queryParameters: _page,
-      )).data,
+      () async =>
+          (await dio.get<dynamic>('/enquiries', queryParameters: _page)).data,
     ),
     parse: (j) => asJsonList(j).map(TeamRequirement.fromEnquiry).toList(),
   );
@@ -31,10 +29,8 @@ class TeamRequirementsRepository {
   Future<Cached<List<TeamRequirement>>> placements() => cache.fetch(
     key: 'team:placements',
     load: () => guardApi(
-      () async => (await dio.get<dynamic>(
-        '/placements',
-        queryParameters: _page,
-      )).data,
+      () async =>
+          (await dio.get<dynamic>('/placements', queryParameters: _page)).data,
     ),
     parse: (j) => asJsonList(j).map(TeamRequirement.fromPlacement).toList(),
   );
@@ -63,9 +59,8 @@ class TeamRequirementsRepository {
     if (ok.isEmpty) throw failure!;
     final items = [for (final c in ok) ...c.value]
       ..sort(
-        (a, b) => (b.sortAt ?? DateTime(2000)).compareTo(
-          a.sortAt ?? DateTime(2000),
-        ),
+        (a, b) =>
+            (b.sortAt ?? DateTime(2000)).compareTo(a.sortAt ?? DateTime(2000)),
       );
     return TeamRequirementsResult(
       items: items,
@@ -73,10 +68,7 @@ class TeamRequirementsRepository {
       updatedAt: ok
           .map((c) => c.updatedAt)
           .whereType<DateTime>()
-          .fold<DateTime?>(
-            null,
-            (a, b) => a == null || b.isBefore(a) ? b : a,
-          ),
+          .fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a),
       partialFailure: ok.length != results.length,
     );
   }

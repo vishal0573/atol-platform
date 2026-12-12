@@ -27,7 +27,7 @@ dependencies:
   package_info_plus: ^10.2.2
   path: ^1.9.1
   path_provider: ^2.1.6
-  pinput: 7.0.0
+  pinput: 5.0.1
   pub_semver: ^2.2.1
   shared_preferences: ^2.5.6
   skeletonizer: ^3.0.0
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
-  very_good_analysis: ^10.3.0
+  very_good_analysis: ^11.1.0
   mocktail: ^1.0.5
 
 flutter:

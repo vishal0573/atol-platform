@@ -228,9 +228,7 @@ class _EntryTile extends StatelessWidget {
             child: Column(
               children: [
                 Icon(look.icon, color: look.color, size: 24),
-                Expanded(
-                  child: Container(width: 2, color: AtolColors.border),
-                ),
+                Expanded(child: Container(width: 2, color: AtolColors.border)),
               ],
             ),
           ),

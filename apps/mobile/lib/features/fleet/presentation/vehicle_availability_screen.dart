@@ -60,9 +60,11 @@ class _VehicleAvailabilityScreenState
           ? DateTime(today.year, today.month, today.day)
           : _from,
       firstDate: DateTime(today.year, today.month, today.day),
-      lastDate: DateTime(today.year, today.month, today.day).add(
-        const Duration(days: 60),
-      ),
+      lastDate: DateTime(
+        today.year,
+        today.month,
+        today.day,
+      ).add(const Duration(days: 60)),
     );
     if (d == null || !mounted) return;
     setState(
@@ -114,7 +116,7 @@ class _VehicleAvailabilityScreenState
         ),
       );
       if (r.sent) ref.invalidate(partnerVehiclesProvider);
-      unawaited(nav.maybePop());
+      nav.maybePop();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

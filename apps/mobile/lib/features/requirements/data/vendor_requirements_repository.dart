@@ -69,7 +69,7 @@ class VendorRequirementsRepository {
   }) async {
     final path = linePath(placementId, lineNo);
     await _dropFailed(path);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'PATCH',
       path: path,
       body: {
@@ -86,6 +86,6 @@ class VendorRequirementsRepository {
   }) async {
     final path = '${linePath(placementId, lineNo)}/decline';
     await _dropFailed(path);
-    return submitter.submit(method: 'POST', path: path);
+    return await submitter.submit(method: 'POST', path: path);
   }
 }

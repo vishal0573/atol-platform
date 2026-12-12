@@ -52,10 +52,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   void _toast(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _run(
-    Future<SubmitResult> Function() call,
-    String done,
-  ) async {
+  Future<void> _run(Future<SubmitResult> Function() call, String done) async {
     final l = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
@@ -213,9 +210,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               (ref
                                       .watch(meProvider)
                                       .value
-                                      ?.can(
-                                        'audit.record_history',
-                                      ) ??
+                                      ?.can('audit.record_history') ??
                                   false)
                           ? () => context.push(
                               Routes.recordHistory('Task', widget.id),
@@ -440,9 +435,7 @@ class _EscalationStepCard extends StatelessWidget {
                   ? Icons.check_circle
                   : Icons.hourglass_empty,
               text: step.acknowledged
-                  ? l.task_step_acknowledged(
-                      step.acknowledgedByName ?? '',
-                    )
+                  ? l.task_step_acknowledged(step.acknowledgedByName ?? '')
                   : l.task_step_waiting,
             ),
             if (canAck) ...[

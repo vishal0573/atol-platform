@@ -29,9 +29,7 @@ final announcementDetailProvider = FutureProvider.autoDispose
 // ignore: specify_nonobvious_property_types
 final readQueuedProvider = Provider.autoDispose<Set<String>>((ref) {
   final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
-  return {
-    for (final e in unsent) ?AnnouncementsRepository.idOfRead(e.path),
-  };
+  return {for (final e in unsent) ?AnnouncementsRepository.idOfRead(e.path)};
 });
 
 /// New (unread) announcements for the badge on the home screens; 0 while

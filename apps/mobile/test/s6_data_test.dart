@@ -123,9 +123,7 @@ void main() {
   group('announcements (ATOL-619)', () {
     test('feed: read state, unread count from meta, Hindi title', () async {
       final e = S5Env(
-        routed({
-          'GET /announcements': _ok(announcementFeedJson(hindi: true)),
-        }),
+        routed({'GET /announcements': _ok(announcementFeedJson(hindi: true))}),
       );
       final feed = (await AnnouncementsRepository(
         dio: e.dio,

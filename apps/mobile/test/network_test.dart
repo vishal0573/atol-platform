@@ -26,7 +26,7 @@ class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    return handler(options);
+    return await handler(options);
   }
 
   @override
@@ -188,10 +188,7 @@ void main() {
         isA<UnauthorizedFailure>(),
       );
       expect(await call(403, {'code': 'FORBIDDEN'}), isA<ForbiddenFailure>());
-      expect(
-        await call(500, {'code': 'INTERNAL_ERROR'}),
-        isA<ServerFailure>(),
-      );
+      expect(await call(500, {'code': 'INTERNAL_ERROR'}), isA<ServerFailure>());
       final c = await call(409, {'code': 'VERSION_CONFLICT'});
       expect(c, isA<ClientFailure>());
       expect(c.code, ErrorCodes.versionConflict);

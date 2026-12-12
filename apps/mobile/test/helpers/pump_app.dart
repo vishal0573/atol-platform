@@ -99,6 +99,6 @@ Future<void> loadAppFonts() async {
     final bytes = icons.readAsBytesSync();
     await (FontLoader(
       'MaterialIcons',
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    )..addFont(Future.syncValue(ByteData.sublistView(bytes)))).load();
   }
 }

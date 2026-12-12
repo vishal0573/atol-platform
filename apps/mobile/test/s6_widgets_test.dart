@@ -199,12 +199,9 @@ void main() {
 
   group('announcements (ATOL-619)', () {
     testWidgets('partner sees the announcement in Hindi', (t) async {
-      await _open(
-        t,
-        const AnnouncementsScreen(),
-        {'GET /announcements': _ok(announcementFeedJson(hindi: true))},
-        language: 'hi',
-      );
+      await _open(t, const AnnouncementsScreen(), {
+        'GET /announcements': _ok(announcementFeedJson(hindi: true)),
+      }, language: 'hi');
       expect(find.text('सर्दियों में नई बुकिंग का समय'), findsOneWidget);
       expect(find.text('ज़रूर पढ़ें'), findsOneWidget);
       expect(find.text('नई'), findsNWidgets(2));
@@ -286,12 +283,9 @@ void main() {
     });
 
     testWidgets('offline and never saved: says it needs internet', (t) async {
-      await _open(
-        t,
-        const AnnouncementDetailScreen(id: 'a7'),
-        {'GET /announcements/a7': (o) => throw offline(o)},
-        offlineNow: true,
-      );
+      await _open(t, const AnnouncementDetailScreen(id: 'a7'), {
+        'GET /announcements/a7': (o) => throw offline(o),
+      }, offlineNow: true);
       expect(
         find.text(
           'Not opened yet. Connect to the internet to read this message.',
@@ -442,12 +436,7 @@ void main() {
     };
 
     testWidgets('list fallback says the map is not switched on', (t) async {
-      await _open(
-        t,
-        const MapScreen(),
-        mapRoutes(),
-        flavor: Flavor.team,
-      );
+      await _open(t, const MapScreen(), mapRoutes(), flavor: Flavor.team);
       expect(find.text('Map is not switched on yet'), findsOneWidget);
       expect(find.text('Placement  PL-1042'), findsOneWidget);
       expect(find.text('Enquiry  EN-2081'), findsOneWidget);
@@ -455,15 +444,10 @@ void main() {
     });
 
     testWidgets('403 without maps.view shows permission denied', (t) async {
-      await _open(
-        t,
-        const MapScreen(),
-        {
-          'GET /geo/map-points': (o) =>
-              jsonResponse(403, problem('FORBIDDEN', 403)),
-        },
-        flavor: Flavor.team,
-      );
+      await _open(t, const MapScreen(), {
+        'GET /geo/map-points': (o) =>
+            jsonResponse(403, problem('FORBIDDEN', 403)),
+      }, flavor: Flavor.team);
       expect(find.text('You do not have access'), findsOneWidget);
     });
 

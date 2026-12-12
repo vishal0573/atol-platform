@@ -85,11 +85,7 @@ void main() {
 
     testWidgets('partner sees a simple profile without staff rows', (t) async {
       final api = ProfileApi(type: 'VENDOR');
-      await pumpApp(
-        t,
-        const ProfileScreen(),
-        overrides: profileOverrides(api),
-      );
+      await pumpApp(t, const ProfileScreen(), overrides: profileOverrides(api));
       await _settle(t);
       expect(find.text('Kumar Roadlines'), findsOneWidget);
       expect(find.text('Reporting manager'), findsNothing);

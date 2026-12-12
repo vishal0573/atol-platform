@@ -197,9 +197,7 @@ class MyQuoteCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   Inr.fromPaise(quote.ratePaise),
-                  style: t.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(
                   l.quotes_vehicles_offered(quote.qtyAvailable),

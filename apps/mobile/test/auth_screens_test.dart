@@ -43,10 +43,7 @@ void main() {
       await t.enterText(find.byKey(const Key('mobileField')), '12345');
       await t.tap(find.text('Send OTP'));
       await t.pump();
-      expect(
-        find.text('Enter a valid 10-digit mobile number'),
-        findsOneWidget,
-      );
+      expect(find.text('Enter a valid 10-digit mobile number'), findsOneWidget);
       expect(repo.requestOtpCalls, 0);
     });
 

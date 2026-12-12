@@ -139,10 +139,7 @@ class _RateFieldState extends ConsumerState<RateField> {
               padding: const EdgeInsets.only(top: 4),
               child: IconButton.filledTonal(
                 tooltip: _listening ? l.rate_voice_stop : l.rate_voice_tooltip,
-                constraints: const BoxConstraints(
-                  minWidth: 56,
-                  minHeight: 56,
-                ),
+                constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                 iconSize: 28,
                 isSelected: _listening,
                 icon: const Icon(Icons.mic_none),

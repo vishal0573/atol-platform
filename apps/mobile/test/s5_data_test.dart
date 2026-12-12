@@ -454,10 +454,8 @@ void main() {
     test('blacklisted vendor and missing consent are typed', () async {
       for (final c in ['VENDOR_BLACKLISTED', 'WA_NO_CONSENT']) {
         final e = S5Env(
-          (o) => jsonResponse(
-            c == 'WA_NO_CONSENT' ? 422 : 403,
-            problem(c, 422),
-          ),
+          (o) =>
+              jsonResponse(c == 'WA_NO_CONSENT' ? 422 : 403, problem(c, 422)),
           flavor: 'team',
         );
         await expectLater(
@@ -739,10 +737,7 @@ void main() {
       await e.outbox.flush(e.dio); // asked while running
       await first;
       expect(await e.outbox.pending(), isEmpty);
-      expect(
-        e.adapter.requests.map((q) => q.path),
-        containsAll(['/a', '/b']),
-      );
+      expect(e.adapter.requests.map((q) => q.path), containsAll(['/a', '/b']));
     });
 
     test('a failing entry is not hammered within one flush', () async {

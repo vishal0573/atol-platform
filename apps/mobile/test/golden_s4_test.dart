@@ -101,10 +101,7 @@ QuoteContext _ctx({
   'open': true,
   'quoteDeadlineAt': '2026-12-04T10:00:00.000Z',
   if (hint)
-    'lastRateHint': {
-      'totalPaise': 8200000,
-      'at': '2026-11-20T04:00:00.000Z',
-    },
+    'lastRateHint': {'totalPaise': 8200000, 'at': '2026-11-20T04:00:00.000Z'},
 });
 
 Map<String, dynamic> _quoteJson(
@@ -144,9 +141,7 @@ List<Override> _quoteOverrides(
   vendorRequirementDetailProvider.overrideWith(
     (ref, key) async => Cached(_placement(lang)),
   ),
-  quoteContextProvider.overrideWith(
-    (ref, key) async => Cached(ctx ?? _ctx()),
-  ),
+  quoteContextProvider.overrideWith((ref, key) async => Cached(ctx ?? _ctx())),
   unsentEntriesProvider.overrideWith((ref) => Stream.value(unsent)),
 ];
 
@@ -635,9 +630,7 @@ final _cases = <_Case>[
     Flavor.team,
     () => const WaTemplatePickerScreen(language: 'HI'),
     (lang) => [
-      waTemplatesProvider.overrideWith(
-        (ref, l) async => _templates(lang),
-      ),
+      waTemplatesProvider.overrideWith((ref, l) async => _templates(lang)),
     ],
   ),
   _Case(
@@ -645,9 +638,7 @@ final _cases = <_Case>[
     Flavor.team,
     NotificationsScreen.new,
     (lang) => [
-      notificationsProvider.overrideWith(
-        (ref) async => Cached(_notifs(lang)),
-      ),
+      notificationsProvider.overrideWith((ref) async => Cached(_notifs(lang))),
     ],
     height: 1250,
   ),

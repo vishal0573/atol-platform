@@ -20,7 +20,7 @@ class FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    return handler(options);
+    return await handler(options);
   }
 
   @override

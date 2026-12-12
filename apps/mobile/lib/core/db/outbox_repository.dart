@@ -36,7 +36,9 @@ class OutboxRepository {
       status: OutboxStatus.pending,
     );
     await _db.into(_db.outbox).insert(entry);
-    return (_db.select(_db.outbox)..where((t) => t.id.equals(id))).getSingle();
+    return await (_db.select(
+      _db.outbox,
+    )..where((t) => t.id.equals(id))).getSingle();
   }
 
   /// Entries still to be sent, oldest first.

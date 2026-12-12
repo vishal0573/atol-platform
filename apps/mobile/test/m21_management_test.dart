@@ -334,9 +334,7 @@ void main() {
       expect(post.data, {'note': 'Not enough proof'});
     });
 
-    testWidgets('offline: says nothing was sent and queues nothing', (
-      t,
-    ) async {
+    testWidgets('offline: says nothing was sent and queues nothing', (t) async {
       await _open(t, ApprovalDetailScreen(approval: item()), {
         'POST /blacklist/e1/approve': (o) => throw offline(o),
       });
@@ -448,17 +446,13 @@ void main() {
     testWidgets('last administrator: the server refusal is explained', (
       t,
     ) async {
-      await _open(
-        t,
-        UserDetailScreen(user: ManagedUser.fromJson(_user())),
-        {
-          'GET /users/u2/devices': _ok(_page([])),
-          'POST /users/u2/deactivate': (o) => jsonResponse(422, {
-            ...problem('INVALID_STATE_TRANSITION', 422),
-            'params': {'reason': 'LAST_ADMIN'},
-          }),
-        },
-      );
+      await _open(t, UserDetailScreen(user: ManagedUser.fromJson(_user())), {
+        'GET /users/u2/devices': _ok(_page([])),
+        'POST /users/u2/deactivate': (o) => jsonResponse(422, {
+          ...problem('INVALID_STATE_TRANSITION', 422),
+          'params': {'reason': 'LAST_ADMIN'},
+        }),
+      });
       await t.tap(find.text('Deactivate'));
       await t.pump();
       await t.pump();
@@ -620,10 +614,7 @@ void main() {
       await _settle(t);
       final post = e.adapter.requests.singleWhere((r) => r.method == 'POST');
       expect(post.path, '/tasks/t1/reassign');
-      expect(post.data, {
-        'assigneeId': 'e5',
-        'reason': 'Out of office',
-      });
+      expect(post.data, {'assigneeId': 'e5', 'reason': 'Out of office'});
     });
   });
 
@@ -677,9 +668,7 @@ void main() {
       await _settle(t);
       final post = e.adapter.requests.singleWhere((r) => r.method == 'POST');
       expect(post.path, '/auth/password/forgot');
-      expect(post.data, {
-        'identifier': 'exec@atol.local',
-      });
+      expect(post.data, {'identifier': 'exec@atol.local'});
     });
 
     testWidgets('reset validates the password, then posts OTP and password', (

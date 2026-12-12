@@ -33,11 +33,7 @@ class HelpScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _watch(
-    BuildContext context,
-    WidgetRef ref,
-    HelpVideo v,
-  ) async {
+  Future<void> _watch(BuildContext context, WidgetRef ref, HelpVideo v) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final url = v.url == null ? null : Uri.tryParse(v.url!);

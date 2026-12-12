@@ -71,7 +71,7 @@ class AuthRepositoryImpl implements AuthRepository {
         'appFlavor': flavor.key,
       },
     );
-    return _store(_data(res));
+    return await _store(_data(res));
   });
 
   @override
@@ -89,7 +89,7 @@ class AuthRepositoryImpl implements AuthRepository {
         'appFlavor': flavor.key,
       },
     );
-    return _store(_data(res));
+    return await _store(_data(res));
   });
 
   Future<AuthUser> _store(Map<String, dynamic> d) async {

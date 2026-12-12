@@ -39,11 +39,7 @@ class ShortcutTile extends StatelessWidget {
                 children: [
                   Icon(icon, size: 32, color: AtolColors.blue),
                   const SizedBox(height: 8),
-                  Text(
-                    label,
-                    style: t.titleSmall,
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(label, style: t.titleSmall, textAlign: TextAlign.center),
                   if (badge != null) ...[
                     const SizedBox(height: 6),
                     Container(

@@ -11,10 +11,8 @@ enum QuoteAvailability {
 
   final String api;
 
-  static QuoteAvailability parse(String? v) => values.firstWhere(
-    (e) => e.api == v,
-    orElse: () => QuoteAvailability.now,
-  );
+  static QuoteAvailability parse(String? v) =>
+      values.firstWhere((e) => e.api == v, orElse: () => QuoteAvailability.now);
 }
 
 /// The vendor's own quote (`presentVendorQuote` on the API). Never carries

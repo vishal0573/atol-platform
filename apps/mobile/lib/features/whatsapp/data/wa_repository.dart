@@ -51,17 +51,14 @@ class WaRepository {
   /// Session text (inside the 24-hour window). The API requires an
   /// `Idempotency-Key`; pass the same [idempotencyKey] when retrying the same
   /// text after a lost answer so the reply is never sent twice.
-  Future<void> replyText(
-    String id,
-    String text, {
-    String? idempotencyKey,
-  }) => guardApi(() async {
-    await dio.post<dynamic>(
-      '/wa/conversations/$id/messages',
-      data: {'text': text.trim()},
-      options: _keyed(idempotencyKey),
-    );
-  });
+  Future<void> replyText(String id, String text, {String? idempotencyKey}) =>
+      guardApi(() async {
+        await dio.post<dynamic>(
+          '/wa/conversations/$id/messages',
+          data: {'text': text.trim()},
+          options: _keyed(idempotencyKey),
+        );
+      });
 
   /// Approved template (outside the window).
   Future<void> replyTemplate(

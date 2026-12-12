@@ -87,7 +87,7 @@ class _AddMyVehicleScreenState extends ConsumerState<AddMyVehicleScreen> {
         ),
       );
       if (r.sent) ref.invalidate(partnerVehiclesProvider);
-      unawaited(nav.maybePop());
+      nav.maybePop();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

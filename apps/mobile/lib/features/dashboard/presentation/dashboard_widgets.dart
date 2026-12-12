@@ -174,9 +174,9 @@ class _TargetChip extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: c.text,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: c.text),
             ),
           ),
         ],

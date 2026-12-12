@@ -347,9 +347,7 @@ void main() {
 
   testWidgets(
     'discarding a copied server draft also cancels it on the server',
-    (
-      t,
-    ) async {
+    (t) async {
       final (env, container) = await open(
         t,
         handler: (_) => jsonResponse(200, {'data': <Object>[]}),
@@ -365,9 +363,7 @@ void main() {
 
   testWidgets(
     'a draft made on this phone only (no server copy) sends no delete',
-    (
-      t,
-    ) async {
+    (t) async {
       final (env, _) = await open(
         t,
         handler: (_) => jsonResponse(200, {'data': <Object>[]}),

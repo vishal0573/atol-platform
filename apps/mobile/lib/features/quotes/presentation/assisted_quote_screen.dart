@@ -20,7 +20,6 @@ import 'package:atol_mobile/features/team_requirements/data/team_providers.dart'
 import 'package:atol_mobile/features/team_requirements/domain/team_requirement.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const int _maxRupees = 100000000;
@@ -125,11 +124,7 @@ class _AssistedQuoteScreenState extends ConsumerState<AssistedQuoteScreen> {
     final ok = await confirmDialog(
       context,
       title: l.assist_confirm_title,
-      body: l.assist_confirm_body(
-        _vendor!.label,
-        Inr.format(rupees),
-        _qty,
-      ),
+      body: l.assist_confirm_body(_vendor!.label, Inr.format(rupees), _qty),
       yes: l.assist_confirm_yes,
     );
     if (!ok || !mounted) return;

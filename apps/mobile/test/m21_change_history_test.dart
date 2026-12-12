@@ -237,9 +237,7 @@ void main() {
 
     testWidgets(
       'a request that can no longer be applied can only be rejected',
-      (
-        t,
-      ) async {
+      (t) async {
         await _open(
           t,
           ApprovalDetailScreen(
@@ -327,9 +325,7 @@ void main() {
 
     testWidgets(
       'a role, ladder and trend-alert change show their labels (English)',
-      (
-        t,
-      ) async {
+      (t) async {
         final cases = <List<String>>[
           ['ROLE_ADMIN', 'ROLE_CREATE', 'Roles and user roles', 'Add a role'],
           [
@@ -398,9 +394,7 @@ void main() {
 
     testWidgets(
       'a kind this app does not know still opens as a change request',
-      (
-        t,
-      ) async {
+      (t) async {
         final a = PendingApproval.tryParse(
           _change(
             kind: 'FUTURE_KIND',

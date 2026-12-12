@@ -53,9 +53,8 @@ class QuotesRepository {
       cache.fetch(
         key: contextKey(kind, id),
         load: () => guardApi(
-          () async => (await dio.get<dynamic>(
-            '/vendor/quotes/for/$kind/$id',
-          )).data,
+          () async =>
+              (await dio.get<dynamic>('/vendor/quotes/for/$kind/$id')).data,
         ),
         parse: (j) => QuoteContext.fromJson(asJsonMap(j)),
       );
@@ -77,7 +76,7 @@ class QuotesRepository {
     required String clientRequestId,
   }) async {
     await _dropFailed(submitPath);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'POST',
       path: submitPath,
       body: {
@@ -97,7 +96,7 @@ class QuotesRepository {
     String? reason,
   }) async {
     await _dropFailed(declinePath);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'POST',
       path: declinePath,
       body: {
@@ -118,7 +117,7 @@ class QuotesRepository {
   }) async {
     final path = updatePath(quoteId);
     await _dropFailed(path);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'PATCH',
       path: path,
       body: {...draft.toBody(), 'revisionNo': revisionNo},
@@ -128,7 +127,7 @@ class QuotesRepository {
   Future<SubmitResult> withdraw(String quoteId, {String? reason}) async {
     final path = withdrawPath(quoteId);
     await _dropFailed(path);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'POST',
       path: path,
       body: {if (reason != null && reason.isNotEmpty) 'reason': reason},
@@ -146,7 +145,7 @@ class QuotesRepository {
     String? note,
   }) async {
     await _dropFailed(assistedPath);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'POST',
       path: assistedPath,
       body: {

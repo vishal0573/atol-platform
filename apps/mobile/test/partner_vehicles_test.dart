@@ -83,9 +83,7 @@ List<Override> _overrides(S5Env e) => [
       submitter: e.submitter,
     ),
   ),
-  pinRepositoryProvider.overrideWithValue(
-    PinRepository(dio: e.dio, db: e.db),
-  ),
+  pinRepositoryProvider.overrideWithValue(PinRepository(dio: e.dio, db: e.db)),
 ];
 
 void main() {
@@ -115,9 +113,7 @@ void main() {
 
   testWidgets(
     'lists my vehicles with icon, colour and text; blocked ones cannot be marked free',
-    (
-      t,
-    ) async {
+    (t) async {
       await pumpList(
         t,
         routes: {
@@ -532,9 +528,7 @@ void main() {
 
   testWidgets(
     'a vehicle waiting for ATOL shows the tag and offers no actions',
-    (
-      t,
-    ) async {
+    (t) async {
       await pumpList(
         t,
         routes: {

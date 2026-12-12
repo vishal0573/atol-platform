@@ -33,7 +33,6 @@ Uri? whatsappUri(String? raw) {
 
 /// Opens a link in another app (dialler, WhatsApp). Behind an interface so
 /// widget tests record the link instead of leaving the app.
-// ignore: one_member_abstracts
 abstract class ExternalLauncher {
   /// True when the system accepted the link.
   Future<bool> open(Uri uri);

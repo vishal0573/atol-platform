@@ -205,10 +205,7 @@ List<RouteBase> flavorRoutes(Flavor flavor) => switch (flavor) {
     // Deep links from the email summary and the briefing notification.
     GoRoute(path: '/email', redirect: (_, s) => Routes.emails),
     GoRoute(path: '/briefing', redirect: (_, _) => Routes.home),
-    GoRoute(
-      path: Routes.approvals,
-      builder: (_, _) => const ApprovalsScreen(),
-    ),
+    GoRoute(path: Routes.approvals, builder: (_, _) => const ApprovalsScreen()),
     GoRoute(
       path: Routes.approvalDetail,
       builder: (_, s) =>

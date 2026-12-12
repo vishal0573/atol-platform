@@ -126,10 +126,7 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 12),
             Semantics(
               liveRegion: true,
-              child: Text(
-                l.outbox_pending_count(unsent),
-                style: t.labelMedium,
-              ),
+              child: Text(l.outbox_pending_count(unsent), style: t.labelMedium),
             ),
           ],
           if (showTasks) ...[

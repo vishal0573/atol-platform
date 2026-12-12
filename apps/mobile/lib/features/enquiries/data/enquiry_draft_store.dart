@@ -19,7 +19,7 @@ class EnquiryDraftStore {
   String? get idempotencyKey => _prefs.getString(keyIdempotency);
 
   Future<void> save(EnquiryDraft d, {required String idempotencyKey}) async {
-    if (d.isEmpty) return clear();
+    if (d.isEmpty) return await clear();
     await _prefs.setString(key, d.encode());
     await _prefs.setString(keyIdempotency, idempotencyKey);
   }

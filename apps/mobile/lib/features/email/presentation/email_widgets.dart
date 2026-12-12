@@ -83,7 +83,7 @@ class ThreadChips extends StatelessWidget {
 String? dueText(BuildContext context, EmailThreadRow r) {
   final at = r.slaDueAt;
   if (at == null) return null;
-  return AppLocalizations.of(context).email_reply_due(
-    '${AtolDates.date(at)} ${AtolDates.timeOf(context, at)}',
-  );
+  return AppLocalizations.of(
+    context,
+  ).email_reply_due('${AtolDates.date(at)} ${AtolDates.timeOf(context, at)}');
 }

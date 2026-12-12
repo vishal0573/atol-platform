@@ -30,7 +30,6 @@ import 'package:atol_mobile/features/requirements/presentation/requirement_detai
 import 'package:atol_mobile/features/requirements/presentation/requirement_widgets.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const int _maxRupees = 100000000; // API limit: 10,000,000,000 paise
@@ -296,9 +295,7 @@ class _QuoteScreenState extends ConsumerState<QuoteScreen> {
     final unsent = ref.watch(unsentEntriesProvider).value ?? const [];
     final editing = widget.quoteId != null;
     return Scaffold(
-      appBar: AtolAppBar(
-        title: editing ? l.quote_edit_title : l.quote_title,
-      ),
+      appBar: AtolAppBar(title: editing ? l.quote_edit_title : l.quote_title),
       body: Column(
         children: [
           const OfflineBanner(),

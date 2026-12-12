@@ -19,19 +19,17 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 's5_fixtures.dart';
 
 /// `GET /scorecards/me` for a ranked partner.
-Map<String, dynamic> myScoreJson({
-  bool ranked = true,
-  bool noQuotes = false,
-}) => {
-  'period': {'type': 'MONTH', 'start': '2026-12-01', 'end': '2026-12-31'},
-  'score': ranked ? 72.5 : null,
-  'rank': ranked ? 3 : null,
-  'asOf': ranked ? '2026-12-04T20:30:00.000Z' : null,
-  'quotedPct': noQuotes ? null : 83.3,
-  'medianResponseSec': noQuotes ? null : 1260,
-  'reliabilityPct': noQuotes ? null : 91.7,
-  'trips': ranked ? 12 : 2,
-};
+Map<String, dynamic> myScoreJson({bool ranked = true, bool noQuotes = false}) =>
+    {
+      'period': {'type': 'MONTH', 'start': '2026-12-01', 'end': '2026-12-31'},
+      'score': ranked ? 72.5 : null,
+      'rank': ranked ? 3 : null,
+      'asOf': ranked ? '2026-12-04T20:30:00.000Z' : null,
+      'quotedPct': noQuotes ? null : 83.3,
+      'medianResponseSec': noQuotes ? null : 1260,
+      'reliabilityPct': noQuotes ? null : 91.7,
+      'trips': ranked ? 12 : 2,
+    };
 
 Map<String, dynamic> _row(int rank, String firm, double score, int trips) => {
   'rank': rank,

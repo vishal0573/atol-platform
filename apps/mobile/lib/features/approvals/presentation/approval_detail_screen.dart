@@ -69,7 +69,7 @@ class _State extends ConsumerState<ApprovalDetailScreen> {
       messenger.showSnackBar(
         SnackBar(content: Text(approve ? l.apr_approved : l.apr_rejected)),
       );
-      if (mounted) unawaited(nav.maybePop());
+      if (mounted) nav.maybePop();
     } on Failure catch (f) {
       if (!mounted) return;
       // A request somebody else already decided is gone from the queue.

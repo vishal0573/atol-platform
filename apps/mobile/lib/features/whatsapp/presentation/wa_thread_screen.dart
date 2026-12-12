@@ -123,16 +123,14 @@ class _WaThreadScreenState extends ConsumerState<WaThreadScreen> {
           .replyTemplate(
             widget.id,
             choice,
-            idempotencyKey: _keyFor(
-              'm:${choice.template.code}:${choice.vars}',
-            ),
+            idempotencyKey: _keyFor('m:${choice.template.code}:${choice.vars}'),
           );
       _sendKey = null;
       _sendKeyFor = null;
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.wa_template_sent)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.wa_template_sent)));
       _reload();
     } on Object catch (e) {
       final f = failureFrom(e);
@@ -281,10 +279,7 @@ class WaBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              m.body ?? l.wa_media_message,
-              style: t.bodyLarge,
-            ),
+            Text(m.body ?? l.wa_media_message, style: t.bodyLarge),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
@@ -292,9 +287,7 @@ class WaBubble extends StatelessWidget {
               children: [
                 Text(
                   AtolDates.timeOf(context, m.at),
-                  style: t.bodySmall?.copyWith(
-                    color: AtolColors.textSecondary,
-                  ),
+                  style: t.bodySmall?.copyWith(color: AtolColors.textSecondary),
                 ),
                 if (!m.incoming && token != null) ...[
                   Icon(token.icon, size: 16, color: token.color.solid),

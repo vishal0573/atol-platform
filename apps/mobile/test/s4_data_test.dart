@@ -221,10 +221,8 @@ void main() {
 
     test('QUOTE_DEADLINE_PASSED is a rejection with its code', () async {
       final e = _Env(
-        (o) => jsonResponse(422, {
-          'status': 422,
-          'code': 'QUOTE_DEADLINE_PASSED',
-        }),
+        (o) =>
+            jsonResponse(422, {'status': 422, 'code': 'QUOTE_DEADLINE_PASSED'}),
       );
       final r = await e.quotes.submit(
         kind: 'placement',
@@ -540,10 +538,8 @@ void main() {
 
     test('provider not connected is recognised', () async {
       final e = _Env(
-        (o) => jsonResponse(503, {
-          'status': 503,
-          'code': 'PROVIDER_UNAVAILABLE',
-        }),
+        (o) =>
+            jsonResponse(503, {'status': 503, 'code': 'PROVIDER_UNAVAILABLE'}),
       );
       Object? err;
       try {
@@ -638,10 +634,7 @@ void main() {
         }, Flavor.partner),
         '/quotes',
       );
-      expect(
-        p({'type': 'summary.daily'}, Flavor.management),
-        isNull,
-      );
+      expect(p({'type': 'summary.daily'}, Flavor.management), isNull);
     });
 
     test('read and acknowledge state', () {

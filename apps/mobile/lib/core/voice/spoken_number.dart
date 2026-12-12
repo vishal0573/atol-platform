@@ -220,10 +220,9 @@ String _asciiDigits(String s) {
 /// "सवा लाख" 125000; "1.5 lakh" 150000; "साढ़े तीन हज़ार" 3500; "15,000" 15000.
 int? parseSpokenRupees(String spoken) {
   // "1,25,000": drop thousands separators between digits.
-  var s = _asciiDigits(spoken).replaceAllMapped(
-    RegExp(r'(?<=\d),(?=\d)'),
-    (_) => '',
-  );
+  var s = _asciiDigits(
+    spoken,
+  ).replaceAllMapped(RegExp(r'(?<=\d),(?=\d)'), (_) => '');
   s = s.replaceAll(_splitter, ' ');
   final tokens = s
       .split(RegExp(r'\s+'))

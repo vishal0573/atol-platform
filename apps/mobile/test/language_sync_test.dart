@@ -36,11 +36,8 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  LanguageSync sync({bool signedIn = true}) => LanguageSync(
-    outbox: outbox,
-    dio: dio,
-    isSignedIn: () async => signedIn,
-  );
+  LanguageSync sync({bool signedIn = true}) =>
+      LanguageSync(outbox: outbox, dio: dio, isSignedIn: () async => signedIn);
 
   test('signed in: sends PATCH /me with an idempotency key', () async {
     await sync().push('hi');

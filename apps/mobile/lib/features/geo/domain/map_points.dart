@@ -162,13 +162,10 @@ Uri mapsPlaceUri(double lat, double lng) => Uri.https(
 );
 
 /// Link that opens driving directions between two places in the Maps app.
-Uri mapsRouteUri(GeoSpot from, GeoSpot to) => Uri.https(
-  'www.google.com',
-  '/maps/dir/',
-  {
-    'api': '1',
-    'origin': '${from.lat},${from.lng}',
-    'destination': '${to.lat},${to.lng}',
-    'travelmode': 'driving',
-  },
-);
+Uri mapsRouteUri(GeoSpot from, GeoSpot to) =>
+    Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'origin': '${from.lat},${from.lng}',
+      'destination': '${to.lat},${to.lng}',
+      'travelmode': 'driving',
+    });

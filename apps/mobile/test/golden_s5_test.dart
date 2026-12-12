@@ -142,9 +142,7 @@ final _cases = <_Case>[
     'email_thread',
     Flavor.management,
     () => const EmailThreadScreen(id: 'th-1'),
-    (lang) => {
-      'GET /email/threads/th-1': _ok(_threadHi(lang == 'hi')),
-    },
+    (lang) => {'GET /email/threads/th-1': _ok(_threadHi(lang == 'hi'))},
     height: 1500,
   ),
   _Case(
@@ -216,10 +214,7 @@ void main() {
             ..physicalSize = Size(360 * 2, c.height * 2)
             ..devicePixelRatio = 2;
           addTearDown(t.view.reset);
-          final env = S5Env(
-            routed(c.routes(lang)),
-            flavor: c.flavor.name,
-          );
+          final env = S5Env(routed(c.routes(lang)), flavor: c.flavor.name);
           await pumpApp(
             t,
             c.build(),

@@ -90,10 +90,8 @@ class SessionController extends Notifier<Session> {
   }
 
   /// The new password was saved: the app opens.
-  void passwordChanged() => state = Session(
-    SessionStatus.authenticated,
-    userName: state.userName,
-  );
+  void passwordChanged() =>
+      state = Session(SessionStatus.authenticated, userName: state.userName);
 
   /// Refresh token was rejected: back to login.
   void expire() => _signedOut(SessionNotice.expired);

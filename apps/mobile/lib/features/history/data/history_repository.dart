@@ -10,21 +10,18 @@ class HistoryRepository {
 
   final Dio dio;
 
-  Future<HistoryPage> page(
-    String entity,
-    String id, {
-    String? cursor,
-  }) => guardApi(() async {
-    final res = await dio.get<dynamic>(
-      '/audit/records/$entity/$id',
-      queryParameters: {'limit': 30, 'cursor': ?cursor},
-    );
-    final body = res.data;
-    return HistoryPage(
-      items: asJsonList(body).map(HistoryEntry.fromJson).toList(),
-      next: body is Map
-          ? asString((body['meta'] as Map?)?['nextCursor'])
-          : null,
-    );
-  });
+  Future<HistoryPage> page(String entity, String id, {String? cursor}) =>
+      guardApi(() async {
+        final res = await dio.get<dynamic>(
+          '/audit/records/$entity/$id',
+          queryParameters: {'limit': 30, 'cursor': ?cursor},
+        );
+        final body = res.data;
+        return HistoryPage(
+          items: asJsonList(body).map(HistoryEntry.fromJson).toList(),
+          next: body is Map
+              ? asString((body['meta'] as Map?)?['nextCursor'])
+              : null,
+        );
+      });
 }

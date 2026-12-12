@@ -249,9 +249,7 @@ class WaConversationCard extends StatelessWidget {
                           color: AtolColors.neutral,
                         ),
                         const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(preview, style: t.bodyLarge),
-                        ),
+                        Expanded(child: Text(preview, style: t.bodyLarge)),
                       ],
                     ),
                   ),

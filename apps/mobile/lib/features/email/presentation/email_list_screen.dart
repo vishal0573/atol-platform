@@ -92,9 +92,8 @@ class _EmailListScreenState extends ConsumerState<EmailListScreen> {
                               )
                             : ErrorView(
                                 failure: f,
-                                onRetry: () => ref.invalidate(
-                                  emailListProvider(_filter),
-                                ),
+                                onRetry: () =>
+                                    ref.invalidate(emailListProvider(_filter)),
                               ),
                       ),
                     ),

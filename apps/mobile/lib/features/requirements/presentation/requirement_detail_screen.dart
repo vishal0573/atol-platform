@@ -152,9 +152,8 @@ class _RequirementDetailScreenState
                         Routes.addVehicle(cached.value.id, a.lineNo),
                       ),
                       onDecline: _decline,
-                      onQuote: () => context.push(
-                        Routes.quote(widget.kind, widget.id),
-                      ),
+                      onQuote: () =>
+                          context.push(Routes.quote(widget.kind, widget.id)),
                     ),
                   ],
                 ),
@@ -256,11 +255,7 @@ class DetailBody extends StatelessWidget {
             value: d.unloadingPoint!,
           ),
         if (d.remarks != null)
-          InfoRow(
-            icon: Icons.notes,
-            label: l.req_remarks,
-            value: d.remarks!,
-          ),
+          InfoRow(icon: Icons.notes, label: l.req_remarks, value: d.remarks!),
         if (!d.isEnquiry) ...[
           const SizedBox(height: 16),
           Text(l.req_my_vehicles, style: t.titleLarge),

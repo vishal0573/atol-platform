@@ -8,6 +8,10 @@ updates:
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: weekly }
+    ignore:
+      # pinput 7+ needs the app moved from Flutter's built-in Material library to material_ui first
+      - dependency-name: pinput
+        versions: ['>=7.0.0']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

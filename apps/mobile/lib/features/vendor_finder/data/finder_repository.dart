@@ -55,7 +55,7 @@ class FinderRepository {
     try {
       return await run('lowest');
     } on Failure catch (f) {
-      if (f.code == ErrorCodes.fieldNotAllowed) return run('score');
+      if (f.code == ErrorCodes.fieldNotAllowed) return await run('score');
       rethrow;
     }
   }

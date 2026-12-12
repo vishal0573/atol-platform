@@ -184,9 +184,7 @@ void main() {
         body: Column(
           children: [
             LanguageSwitch(),
-            Expanded(
-              child: ErrorView(failure: ServerFailure(status: 500)),
-            ),
+            Expanded(child: ErrorView(failure: ServerFailure(status: 500))),
           ],
         ),
       ),

@@ -104,9 +104,7 @@ void main() {
       expect(find.text('New enquiry'), findsOneWidget);
     });
 
-    testWidgets('create without post is not enough for New enquiry', (
-      t,
-    ) async {
+    testWidgets('create without post is not enough for New enquiry', (t) async {
       await pumpTeam(t, _me({'enquiries.view', 'enquiries.create'}));
       expect(find.text('New enquiry'), findsNothing);
     });
@@ -252,9 +250,7 @@ void main() {
 
     testWidgets(
       'no approvals flag: no Approvals tile; no tasks.view: no Tasks',
-      (
-        t,
-      ) async {
+      (t) async {
         await pumpMgmt(t, _me({'vendors.approve'}));
         expect(find.text('Approvals'), findsNothing);
         expect(find.text('Tasks'), findsNothing);

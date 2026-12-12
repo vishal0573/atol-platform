@@ -742,10 +742,7 @@ void main() {
   });
 
   group('outbox (ATOL-532)', () {
-    Future<_Outbox> openOutbox(
-      WidgetTester t,
-      List<OutboxEntry> items,
-    ) async {
+    Future<_Outbox> openOutbox(WidgetTester t, List<OutboxEntry> items) async {
       t.view
         ..physicalSize = const Size(720, 2600)
         ..devicePixelRatio = 2;

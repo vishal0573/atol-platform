@@ -90,11 +90,7 @@ class EnquiryFunnel {
 /// Placement funnel `total` row.
 @immutable
 class PlacementFunnel {
-  const PlacementFunnel({
-    required this.bars,
-    this.successPct,
-    this.target,
-  });
+  const PlacementFunnel({required this.bars, this.successPct, this.target});
 
   factory PlacementFunnel.fromJson(Map<String, dynamic> j) => PlacementFunnel(
     bars: [

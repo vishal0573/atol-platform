@@ -36,9 +36,8 @@ class HelpRepository {
   /// Helpdesk phone, null when none is set.
   Future<Cached<String?>> helpdesk() => cache.fetch(
     key: 'help:helpdesk',
-    load: () => guardApi(
-      () async => (await dio.get<dynamic>('/help/helpdesk')).data,
-    ),
+    load: () =>
+        guardApi(() async => (await dio.get<dynamic>('/help/helpdesk')).data),
     parse: (j) => asString(asJsonMap(j)['phone']),
   );
 
@@ -66,7 +65,7 @@ class HelpRepository {
   /// server through the outbox (queued when offline).
   Future<SubmitResult> finishTour(HelpTour t, {required bool skipped}) async {
     await prefs.setBool(_doneKey(t.code, t.version), true);
-    return submitter.submit(
+    return await submitter.submit(
       method: 'POST',
       path: '/help/tour/${Uri.encodeComponent(t.code)}/finish',
       body: {'status': skipped ? 'SKIPPED' : 'DONE'},

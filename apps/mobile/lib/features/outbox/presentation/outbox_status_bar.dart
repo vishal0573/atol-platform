@@ -75,9 +75,9 @@ class OutboxStatusBarView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         text,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: c.text,
-                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleSmall?.copyWith(color: c.text),
                       ),
                     ),
                     Icon(Icons.chevron_right, color: c.text),

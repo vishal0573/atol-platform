@@ -168,9 +168,7 @@ class PartnerRequirementsScreen extends ConsumerWidget {
                               itemBuilder: (context, i) {
                                 final r = cached.value[i];
                                 final notSent = unsent.any(
-                                  (e) => e.path.contains(
-                                    '/placement/${r.id}/',
-                                  ),
+                                  (e) => e.path.contains('/placement/${r.id}/'),
                                 );
                                 return RequirementCard(
                                   item: r,
@@ -238,9 +236,7 @@ class RequirementCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           l.req_new,
-                          style: t.labelLarge?.copyWith(
-                            color: AtolColors.blue,
-                          ),
+                          style: t.labelLarge?.copyWith(color: AtolColors.blue),
                         ),
                       ],
                     ),

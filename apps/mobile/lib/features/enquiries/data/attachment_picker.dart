@@ -19,7 +19,6 @@ class PickedFile {
 
 /// Lets the user choose the customer's email or RFQ file. A seam so tests
 /// need no platform channel.
-// ignore: one_member_abstracts
 abstract class AttachmentPicker {
   Future<PickedFile?> pick();
 }

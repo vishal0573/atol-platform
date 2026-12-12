@@ -55,10 +55,7 @@ class ProfileScreen extends ConsumerWidget {
                   ref.invalidate(meProvider);
                   await ref.read(meProvider.future).catchError((_) => profile);
                 },
-                child: _Body(
-                  profile: profile,
-                  staff: !config.flavor.isPartner,
-                ),
+                child: _Body(profile: profile, staff: !config.flavor.isPartner),
               ),
             ),
           ),
