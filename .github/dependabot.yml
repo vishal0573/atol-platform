@@ -9,6 +9,9 @@ updates:
       # sanitize-html 2.14+ loads an ESM-only HTML parser that the Jest test runner cannot load
       - dependency-name: sanitize-html
         versions: ['>=2.14.0']
+      # ts-jest supports TypeScript below 7 only
+      - dependency-name: typescript
+        versions: ['>=7.0.0']
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: weekly }
