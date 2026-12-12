@@ -121,7 +121,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET | /me/account-deletion | auth | latest request `{id, status, requestedAt, reason, processedAt, note}` or `204` when none |
 | DELETE | /me/account-deletion | auth | cancel while REQUESTED -> `204`; `404` when nothing is pending. Audit `UPDATE` |
 | GET | /admin/account-deletion-requests | `access.sessions` | offset page; `?status=REQUESTED\|CANCELLED\|COMPLETED\|REJECTED`; rows `{id, status, reason, requestedAt, dueBy (requestedAt + 30 days), processedAt, processedById, note, user:{id, type, name, mobile, email, status}}` |
-| POST | /admin/account-deletion-requests/{id}/complete | `access.sessions` | `{note?}` -> `200 {id, status:'COMPLETED', processedAt}`. Deactivates the user, revokes all sessions, refresh tokens and devices, anonymises name / mobile / email / password and push tokens (employee or vendor contact too); business history and audit are kept. 422 `INVALID_STATE_TRANSITION` if not REQUESTED; 403 on your own request; last administrator / last MD or Director cannot be removed. Audit `DEACTIVATE` |
+| GET | /admin/integrations | config.manage | read-only status of WhatsApp, SMS (MSG91), Zoho, system SMTP, Google Maps, Firebase push, AI providers, Sentry, legacy link and storage: `[{key, enabled, configured, fields:[{name, secret, set, hint}]}]`. `hint` is `••••` plus the last 4 characters for secrets (nothing for short ones) and the plain value for non-secret settings. No reveal by design; keys change in the server settings file. `no-store`. D-113 |
+| POST | /admin/account-deletion-requests/{id}/complete | `access.sessions` | `{note?}` -> `200 {id, status:'COMPLETED', processedAt}`. Deactivates the user, revokes all sessions, refresh tokens and devices, anonymises name / mobile / email / password and push tokens (employee or vendor contact too); business history and audit are kept. Personal files are removed: files owned by the person (`FileObject.entityType` User / Employee / VendorContact with their id, e.g. profile photo or selfie) and identity documents (`docType` KYC, DL, PAN) the person uploaded or owns that are linked to no vendor and no client. Their `FileObject` rows get `deletedAt`, those documents are archived, and the stored bytes are deleted after the transaction commits (best effort; a failure is logged by key and never undoes the anonymisation). Documents linked to a vendor or client (RC, insurance, permit, GST, agreements), enquiry attachments, imports, email attachments, WhatsApp media and reports stay. The audit entry carries `personalFilesRemoved`. 422 `INVALID_STATE_TRANSITION` if not REQUESTED; 403 on your own request; last administrator / last MD or Director cannot be removed. Audit `DEACTIVATE` |
 | POST | /admin/account-deletion-requests/{id}/reject | `access.sessions` | `{note}` (required, <=500) -> `200 {id, status:'REJECTED', processedAt}`. Audit `REJECT` |
 | GET | /me/notifications | auth | cursor feed; `?unread=true` |
 | POST | /me/notifications/{id}/read, /me/notifications/read-all, /me/notifications/{id}/ack | auth | 204 |
@@ -268,7 +269,8 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | POST | /placements/{id}/fail, /cancel | placements.fail | `{reasonCodeId, remarks}`; fail escalates |
 | POST | /placements/{id}/extend-deadline | placements.create | |
 | GET | /placements/{id}/timeline | placements.view | |
-| GET | /placements/{id}/tokens | placements.view | issued tokens (Phase 3) |
+| GET | /placements/{id}/tokens | placements.view | issued tokens with the masked `hint` only (never the full token). Status ISSUED / CONSUMED / REVOKED / EXPIRED |
+| POST | /placements/{id}/tokens/{tokenId}/reveal | placements.view (same data scope; 404 outside it) | `200 {token}` for an ISSUED, unexpired token; else 422 `SECRET_NOT_REVEALABLE`. `Cache-Control: no-store`, throttled 30 per 10 min, audit `READ_CONFIDENTIAL PlacementToken` with reason `REVEAL_SECRET` (no token in the log). D-113 |
 | POST | /placements/{id}/feedback-request | placements.view | sends client feedback WhatsApp (Phase 2) |
 
 ### 6.8 Quotes (`quotes`)
@@ -410,6 +412,7 @@ Permission column: `public` = no token, `auth` = any authenticated user, `vendor
 | GET/POST/PATCH | /email/accounts | email.connect | connect mailbox: `POST` returns Zoho OAuth consent URL |
 | GET | /email/accounts/oauth/callback | public (state-verified) | exchanges code, stores encrypted tokens |
 | POST | /email/accounts/{id}/sync | email.connect | force sync |
+| POST | /email/accounts/{id}/reveal-secret | email.connect, staff | `{currentPassword}` -> `200 {secret}`: the stored IMAP/SMTP password. The caller's own password is verified with the login verifier; a wrong one is `422 REAUTH_FAILED` and counts toward the login lockout (`403 ACCOUNT_LOCKED` once locked). Zoho / OAuth mailboxes: `422 SECRET_NOT_REVEALABLE` (tokens are never shown). `Cache-Control: no-store`, throttled 5 per 10 min, audit `READ_CONFIDENTIAL EmailAccount` with reason `REVEAL_SECRET` (no secret or password in the log; pino redacts `secret` and `currentPassword`). D-113 |
 | GET | /email/threads | email.inbox | cursor; `accountId,status,assignedTo=me,clientId,overdue=true,q,category`; scope by mailbox access |
 | GET | /email/threads/{id} | email.inbox | thread + messages + attachments + AI summary |
 | POST | /email/threads/{id}/assign | email.inbox | `{employeeId, slaMinutes?}` |

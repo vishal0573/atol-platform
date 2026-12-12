@@ -140,7 +140,7 @@ Status: draft v0.1. **Rule: no hand-rolled code where a mature, maintained packa
 | Auto-update | `electron-updater` | ^6 | generic provider on our VPS (`/desktop/latest.yml`) | custom updater |
 | Dev bundling | `electron-vite` or `vite-plugin-electron` | latest | main/preload TS builds | webpack |
 | Logging | `electron-log` | ^5 | file logs, crash context | console |
-| Crash/error | `@sentry/electron` | ^5 | main + renderer crashes | - |
+| Crash/error | `@sentry/electron` | ^8 | main-process + native crashes (renderer JS errors via the web app's @sentry/react) | - |
 | Secure storage | Electron `safeStorage` (built in) | - | OS-encrypted refresh token | `keytar` (archived) |
 | Settings | `electron-store` | ^10 | window state, preferences | manual JSON |
 | Notifications | Electron `Notification` + tray | built in | persistent critical alerts | `node-notifier` |

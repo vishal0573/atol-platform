@@ -160,6 +160,8 @@
   "err_ai_not_consented": "Smart suggestions are not approved here.",
   "err_ai_output_invalid": "Smart suggestion failed. Try again.",
   "err_mailbox_not_connected": "Mailbox is not connected.",
+  "err_reauth_failed": "Your password is incorrect.",
+  "err_secret_not_revealable": "This secret cannot be shown.",
   "err_email_domain_not_allowed": "Only ATOL mailboxes can be connected.",
   "err_language_not_supported": "Only English and Hindi are supported.",
   "err_draft_already_sent": "Email was already sent.",

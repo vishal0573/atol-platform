@@ -100,6 +100,19 @@ PUSH_ENABLED=false
 AI_ENABLED=false
 ```
 
+Optional, readable error reports: add these lines to the same settings file (or export them for the deploy). When `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and the project name are set, the deploy uploads the API and web source maps to Sentry after the build, then deletes the web `.map` files so they are never served. Leave them out and nothing changes.
+
+```
+SENTRY_AUTH_TOKEN=      # organisation token with release and source map upload rights (keep secret)
+SENTRY_ORG=             # organisation slug
+SENTRY_PROJECT_API=     # project slug for the API (release = the deploy's git sha)
+SENTRY_PROJECT_WEB=     # project slug for the web app (release = atol-web@<git sha>)
+SENTRY_PROJECT_MOBILE=  # used by infra/scripts/mobile-upload-symbols.sh, see mobile-release.md
+SENTRY_PROJECT_DESKTOP= # reserved for desktop symbol upload (not run by the deploy)
+```
+
+The web bundle gets `VITE_APP_VERSION` (the release id) and `VITE_APP_ENV` (`APP_ENV`) from deploy.sh when it builds on the server. If CI builds the artifact instead, CI must set `VITE_APP_VERSION` to the same sha, or the uploaded maps will not match. The uploader is `@sentry/cli` (version pinned in deploy.sh, override with `SENTRY_CLI_VERSION`), fetched with npx; a failed upload only logs a warning.
+
 Uploads and exchange paths must be absolute: a relative path would sit inside a release folder and disappear on the next deploy. The API refuses to start with a missing or weak value, and the error names the setting.
 
 ## 4. Plesk Git

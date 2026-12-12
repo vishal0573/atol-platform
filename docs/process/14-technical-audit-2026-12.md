@@ -159,7 +159,7 @@ The open P1 and P2 items above were closed in one pass:
 | Item | What was done |
 | --- | --- |
 | Error monitoring | API, web and mobile report crashes to Sentry or GlitchTip when a DSN is set. Request bodies, cookies, tokens, phone numbers and emails are scrubbed. 4xx errors are not sent. Failed background jobs are reported on their last attempt. |
-| Account deletion | `POST/GET/DELETE /me/account-deletion`, admin list with complete and reject, 30-day due date. Completing deactivates the user, revokes sessions and devices and anonymises personal fields; business records and the audit trail stay. Public `/privacy` and `/account-deletion` pages; profile rows in all three mobile apps. The privacy contact email is a placeholder until the client confirms it. |
+| Account deletion | `POST/GET/DELETE /me/account-deletion`, admin list with complete and reject, 30-day due date. Completing deactivates the user, revokes sessions and devices and anonymises personal fields; business records and the audit trail stay. Public `/privacy` and `/account-deletion` pages; profile rows in all three mobile apps. The privacy pages point to the company contact page (D-113). |
 | Refresh token | Web uses an httpOnly, SameSite=Strict `atol_rt` cookie only. Mobile is unchanged. The packaged desktop app keeps the token in memory (it runs on its own origin). |
 | Bundle | Entry chunk 2.5 MB to 437 kB; library chunks are cached across releases. |
 | List caps | Detail sub-lists capped at 1,000 rows, report queries at 50,000; importers, the reporting-line check and notification recipients stay uncapped on purpose. |

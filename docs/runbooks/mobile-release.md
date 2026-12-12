@@ -20,7 +20,19 @@ Crash reporting needs the phones to reach the host in the DSN over `https` (port
 1. Put `android/key.properties` and the upload keystore in place (see `key.properties.example`). Without them the release build is signed with the debug key and must not be published.
 2. Build: `flutter build appbundle --release --flavor partner -t lib/main_partner.dart --dart-define-from-file=env/partner.prod.json` (same for `team` and `management`). For a test APK use `flutter build apk --release --flavor partner ...`.
 3. Release builds use R8 code and resource shrinking. The keep rules are in `android/app/proguard-rules.pro`. After every plugin upgrade, install the release APK and check: sign in, a push notification, voice input on a rate field, an offline save (database), biometric unlock (management). A crash that shows only in release is almost always a missing keep rule.
-4. Keep `build/app/outputs/mapping/<flavor>Release/mapping.txt` with each release; upload it to Sentry so stack traces are readable.
+4. Readable crash reports (optional, needs a Sentry auth token): build with obfuscation and keep the symbols, then upload them.
+   ```
+   flutter build appbundle --release --flavor partner -t lib/main_partner.dart \
+     --dart-define-from-file=env/partner.prod.json \
+     --obfuscate --split-debug-info=build/symbols
+   export SENTRY_AUTH_TOKEN=... SENTRY_ORG=<org> SENTRY_PROJECT_MOBILE=<project>   # never commit the token
+   infra/scripts/mobile-upload-symbols.sh partner        # from the repo root; skips silently when the variables are unset
+   ```
+   The script runs these `@sentry/cli` commands for the release `atol-<flavor>@<version>+<build>` (the name the app sends; the version comes from `pubspec.yaml`):
+   - `sentry-cli debug-files upload --include-sources apps/mobile/build/symbols` (Dart symbols)
+   - `sentry-cli upload-proguard apps/mobile/build/app/outputs/mapping/<flavor>Release/mapping.txt` (Android R8 mapping)
+
+   Keep `build/symbols` and `mapping.txt` with each release even if you do not upload them: without them obfuscated traces cannot be read later. Do the same for `team` and `management`.
 5. Push needs `google-services.json` (see [push notifications](push-notifications.md)).
 6. Play Console: privacy policy URL and the account-deletion page URL are the public `/privacy` and `/account-deletion` pages of the website.
 
