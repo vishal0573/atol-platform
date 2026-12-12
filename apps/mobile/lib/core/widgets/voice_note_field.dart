@@ -91,7 +91,9 @@ class _VoiceNoteFieldState extends ConsumerState<VoiceNoteField> {
       _listening = started;
       if (!started) {
         _noteIsError = true;
-        _note = l.note_voice_unavailable;
+        _note = speech.permissionDenied
+            ? l.voice_mic_blocked
+            : l.note_voice_unavailable;
       }
     });
   }

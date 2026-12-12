@@ -527,6 +527,16 @@
   "rate_voice_heard": "यह सुना। रेट एक बार देख लें।",
   "rate_voice_not_understood": "समझ नहीं आया। रेट फिर से बोलें या लिखें।",
   "rate_voice_unavailable": "इस फ़ोन पर बोलकर लिखना नहीं चल रहा। रेट लिखें।",
+  "voice_mic_blocked": "माइक्रोफ़ोन बंद है। रेट बोलने के लिए सेटिंग में इसे चालू करें।",
+  "logout_unsent_title": "न भेजे गए काम",
+  "logout_unsent_body": "{count, plural, =1{1 न भेजा गया काम हट जाएगा। फिर भी लॉगआउट करें?} other{{count} न भेजे गए काम हट जाएंगे। फिर भी लॉगआउट करें?}}",
+  "@logout_unsent_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rate_words": "शब्दों में: {words} रुपये",
   "@rate_words": {
     "placeholders": {

@@ -4,6 +4,7 @@ import 'package:atol_mobile/core/widgets/big_button.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/auth/domain/password_policy.dart';
 import 'package:atol_mobile/features/auth/presentation/auth_scaffold.dart';
+import 'package:atol_mobile/features/auth/presentation/confirm_logout.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -159,9 +160,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             outlined: true,
             icon: Icons.logout,
             label: l.cp_sign_out,
-            onPressed: _loading
-                ? null
-                : () => ref.read(sessionControllerProvider.notifier).logout(),
+            onPressed: _loading ? null : () => confirmAndLogout(context, ref),
           ),
         ],
       ),

@@ -1179,6 +1179,24 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन पर बोलकर लिखना नहीं चल रहा। रेट लिखें।';
 
   @override
+  String get voice_mic_blocked =>
+      'माइक्रोफ़ोन बंद है। रेट बोलने के लिए सेटिंग में इसे चालू करें।';
+
+  @override
+  String get logout_unsent_title => 'न भेजे गए काम';
+
+  @override
+  String logout_unsent_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count न भेजे गए काम हट जाएंगे। फिर भी लॉगआउट करें?',
+      one: '1 न भेजा गया काम हट जाएगा। फिर भी लॉगआउट करें?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String rate_words(String words) {
     return 'शब्दों में: $words रुपये';
   }

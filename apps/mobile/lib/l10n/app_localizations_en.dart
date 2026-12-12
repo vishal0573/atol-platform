@@ -1174,6 +1174,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Voice is not available on this phone. Please type the rate.';
 
   @override
+  String get voice_mic_blocked =>
+      'Microphone is blocked. Allow it in Settings to speak the rate.';
+
+  @override
+  String get logout_unsent_title => 'Items not sent';
+
+  @override
+  String logout_unsent_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items not sent will be removed. Sign out anyway?',
+      one: '1 item not sent will be removed. Sign out anyway?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String rate_words(String words) {
     return 'In words: $words rupees';
   }

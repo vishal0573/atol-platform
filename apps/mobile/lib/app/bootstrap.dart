@@ -1,4 +1,5 @@
 import 'package:atol_mobile/app/app.dart';
+import 'package:atol_mobile/app/error_reporting.dart';
 import 'package:atol_mobile/core/config/env.dart';
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
@@ -15,6 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Shared start-up for every `main_<flavor>.dart`.
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
+  Env.assertSecure();
   await initializeDateFormatting('en_IN');
   await initializeDateFormatting('hi');
   final prefs = await SharedPreferences.getInstance();

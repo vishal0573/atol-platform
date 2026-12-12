@@ -1,5 +1,6 @@
 import 'package:atol_mobile/core/config/app_config_cache.dart';
 import 'package:atol_mobile/core/config/providers.dart';
+import 'package:atol_mobile/core/db/app_database.dart';
 import 'package:atol_mobile/core/network/dio_client.dart';
 import 'package:atol_mobile/core/storage/token_store.dart';
 import 'package:atol_mobile/features/auth/application/session_controller.dart';
@@ -111,15 +112,20 @@ void main() {
     test('session controller keeps the notice for the login screen', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.memory();
       final c = ProviderContainer(
         overrides: [
+          databaseProvider.overrideWithValue(db),
           sharedPreferencesProvider.overrideWithValue(prefs),
           tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
         ],
       );
       addTearDown(c.dispose);
+      addTearDown(db.close);
       await Future<void>.delayed(Duration.zero);
       c.read(sessionControllerProvider.notifier).deviceRevoked();
+      // Let the background wipe of local data finish before the db closes.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       final s = c.read(sessionControllerProvider);
       expect(s.status, SessionStatus.unauthenticated);
       expect(s.notice, SessionNotice.deviceRevoked);

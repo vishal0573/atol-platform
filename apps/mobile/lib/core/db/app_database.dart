@@ -80,6 +80,16 @@ class AppDatabase extends _$AppDatabase {
   /// Throw-away in-memory database for tests.
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
 
+  /// Wipes everything that belongs to the signed-in person: unsent writes and
+  /// the offline answer cache. The postal PIN lookups are public data and stay.
+  Future<void> clearUserData() => transaction(() async {
+    await delete(outbox).go();
+    await delete(jsonCache).go();
+  });
+
+  /// Wipes only the offline answer cache (the unsent writes stay queued).
+  Future<void> clearJsonCache() => delete(jsonCache).go();
+
   @override
   int get schemaVersion => 2;
 

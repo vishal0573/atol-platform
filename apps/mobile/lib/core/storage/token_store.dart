@@ -20,6 +20,10 @@ abstract class TokenStore {
   /// Clears tokens and the user name; the device id survives logout.
   Future<void> clear();
 
+  /// Id of the user whose unsent work is on this phone (survives a session expiry, not a logout).
+  Future<String?> readOwner();
+  Future<void> writeOwner(String? userId);
+
   /// Stable per-install UUID sent as `X-Device-Id`.
   Future<String> deviceId();
 }
@@ -33,6 +37,15 @@ class SecureTokenStore implements TokenStore {
   static const _refresh = 'refresh_token';
   static const _name = 'user_name';
   static const _device = 'device_id';
+  static const _owner = 'data_owner';
+
+  @override
+  Future<String?> readOwner() => _s.read(key: _owner);
+
+  @override
+  Future<void> writeOwner(String? userId) => userId == null
+      ? _s.delete(key: _owner)
+      : _s.write(key: _owner, value: userId);
 
   @override
   Future<String?> readAccessToken() => _s.read(key: _access);
@@ -84,7 +97,14 @@ class MemoryTokenStore implements TokenStore {
   String? access;
   String? refresh;
   String? name;
+  String? owner;
   String? _device;
+
+  @override
+  Future<String?> readOwner() async => owner;
+
+  @override
+  Future<void> writeOwner(String? userId) async => owner = userId;
 
   @override
   Future<String?> readAccessToken() async => access;

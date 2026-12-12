@@ -34,7 +34,14 @@ class FakeLauncher implements ExternalLauncher {
 
 /// Speech engine that "hears" a scripted phrase.
 class FakeSpeech implements SpeechInput {
-  FakeSpeech({this.phrase = '', this.available = true});
+  FakeSpeech({
+    this.phrase = '',
+    this.available = true,
+    this.permissionDenied = false,
+  });
+
+  @override
+  final bool permissionDenied;
 
   String phrase;
   final bool available;

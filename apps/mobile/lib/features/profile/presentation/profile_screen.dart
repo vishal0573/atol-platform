@@ -12,9 +12,9 @@ import 'package:atol_mobile/core/widgets/language_switch.dart';
 import 'package:atol_mobile/core/widgets/offline_banner.dart';
 import 'package:atol_mobile/core/widgets/skeleton_list.dart';
 import 'package:atol_mobile/core/widgets/state_views.dart';
-import 'package:atol_mobile/features/auth/application/session_controller.dart';
 import 'package:atol_mobile/features/auth/domain/validators.dart';
 import 'package:atol_mobile/features/auth/presentation/biometric_gate.dart';
+import 'package:atol_mobile/features/auth/presentation/confirm_logout.dart';
 import 'package:atol_mobile/features/profile/application/me_providers.dart';
 import 'package:atol_mobile/features/profile/domain/models.dart';
 import 'package:atol_mobile/l10n/app_localizations.dart';
@@ -200,8 +200,7 @@ class _Body extends ConsumerWidget {
           label: l.common_logout,
           icon: Icons.logout,
           outlined: true,
-          onPressed: () =>
-              ref.read(sessionControllerProvider.notifier).logout(),
+          onPressed: () => confirmAndLogout(context, ref),
         ),
         const SizedBox(height: 16),
         Center(

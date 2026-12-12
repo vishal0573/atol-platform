@@ -81,7 +81,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       final user = await ref
           .read(authRepositoryProvider)
           .verifyOtp(challengeId: _challenge.challengeId, code: _pin.text);
-      ref.read(sessionControllerProvider.notifier).signedIn(user);
+      final session = ref.read(sessionControllerProvider.notifier);
+      await session.claimDevice();
+      session.signedIn(user);
       // The router redirect moves to home once the session is authenticated.
     } on Failure catch (f) {
       if (!mounted) return;

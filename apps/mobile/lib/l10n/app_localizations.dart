@@ -2123,6 +2123,24 @@ abstract class AppLocalizations {
   /// **'Voice is not available on this phone. Please type the rate.'**
   String get rate_voice_unavailable;
 
+  /// No description provided for @voice_mic_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is blocked. Allow it in Settings to speak the rate.'**
+  String get voice_mic_blocked;
+
+  /// No description provided for @logout_unsent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Items not sent'**
+  String get logout_unsent_title;
+
+  /// No description provided for @logout_unsent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item not sent will be removed. Sign out anyway?} other{{count} items not sent will be removed. Sign out anyway?}}'**
+  String logout_unsent_body(int count);
+
   /// No description provided for @rate_words.
   ///
   /// In en, this message translates to:

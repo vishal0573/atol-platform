@@ -14,12 +14,20 @@ abstract class SpeechInput {
   });
 
   Future<void> stop();
+
+  /// True when the last [start] failed because the microphone or speech
+  /// permission is blocked (the person must allow it in Settings).
+  bool get permissionDenied;
 }
 
 /// `speech_to_text` (catalog: on-device STT, en-IN and hi-IN).
 class PluginSpeechInput implements SpeechInput {
   final SpeechToText _stt = SpeechToText();
   bool _ready = false;
+  bool _denied = false;
+
+  @override
+  bool get permissionDenied => _denied;
   void Function()? _onDone;
 
   @override
@@ -29,6 +37,7 @@ class PluginSpeechInput implements SpeechInput {
     void Function()? onDone,
   }) async {
     _onDone = onDone;
+    _denied = false;
     try {
       if (!_ready) {
         _ready = await _stt.initialize(
@@ -38,7 +47,10 @@ class PluginSpeechInput implements SpeechInput {
           onError: (_) => _onDone?.call(),
         );
       }
-      if (!_ready) return false;
+      if (!_ready) {
+        _denied = await _isDenied();
+        return false;
+      }
       await _stt.listen(
         listenOptions: SpeechListenOptions(
           localeId: localeId,
@@ -50,6 +62,15 @@ class PluginSpeechInput implements SpeechInput {
       return true;
     } on Object {
       // No plugin (tests, desktop) or the recogniser failed to start.
+      return false;
+    }
+  }
+
+  Future<bool> _isDenied() async {
+    try {
+      if (_stt.lastError?.errorMsg == 'error_permission') return true;
+      return !await _stt.hasPermission;
+    } on Object {
       return false;
     }
   }

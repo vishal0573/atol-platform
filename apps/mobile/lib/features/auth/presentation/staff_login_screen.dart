@@ -42,7 +42,9 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       final user = await ref
           .read(authRepositoryProvider)
           .login(identifier: _id.text.trim(), password: _password.text);
-      ref.read(sessionControllerProvider.notifier).signedIn(user);
+      final session = ref.read(sessionControllerProvider.notifier);
+      await session.claimDevice();
+      session.signedIn(user);
     } on Failure catch (f) {
       if (mounted) setState(() => _error = failureMessage(l, f));
     } finally {

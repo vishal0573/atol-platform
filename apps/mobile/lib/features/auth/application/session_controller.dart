@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:atol_mobile/app/error_reporting.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/features/auth/data/auth_repository_impl.dart';
 import 'package:atol_mobile/features/auth/data/password_reset_repository.dart';
 import 'package:atol_mobile/features/auth/domain/auth_repository.dart';
+import 'package:atol_mobile/features/enquiries/data/enquiry_draft_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,12 +66,26 @@ class SessionController extends Notifier<Session> {
   Future<void> _restore() async {
     final store = ref.read(tokenStoreProvider);
     final refresh = await store.readRefreshToken();
+    final userName = refresh == null ? null : await store.readUserName();
+    // A sign-in or a forced sign-out may have happened while the store was
+    // read: never overwrite it (it would drop the "logged out" notice).
+    if (state.status != SessionStatus.unknown) return;
     state = refresh == null
         ? const Session(SessionStatus.unauthenticated)
-        : Session(
-            SessionStatus.authenticated,
-            userName: await store.readUserName(),
-          );
+        : Session(SessionStatus.authenticated, userName: userName);
+  }
+
+  /// Call after a successful login, before [signedIn]: when the person who
+  /// signed in is not the one whose unsent work is on this phone, that work
+  /// and the offline answers are removed first, so nothing is sent under the
+  /// wrong account. The same person gets their queue back (offline-first).
+  Future<void> claimDevice() async {
+    final store = ref.read(tokenStoreProvider);
+    final userId = subjectOf(await store.readAccessToken());
+    if (userId == null) return;
+    final owner = await store.readOwner();
+    if (owner != null && owner != userId) await _wipeUserData();
+    await store.writeOwner(userId);
   }
 
   /// Called after a successful login (tokens already stored).
@@ -100,22 +117,71 @@ class SessionController extends Notifier<Session> {
   /// clear message.
   void deviceRevoked() => _signedOut(SessionNotice.deviceRevoked);
 
+  /// Removes everything of the person who is leaving, so the next sign-in on
+  /// this phone (possibly someone else) sees none of it: unsent writes, offline
+  /// answers, the saved /me, and the unsent Post form.
+  Future<void> _wipeUserData() async {
+    await _bestEffort('wipe local database', () async {
+      await ref.read(databaseProvider).clearUserData();
+    });
+    await _bestEffort('clear saved profile', () async {
+      await ref.read(appConfigCacheProvider).clearUserData();
+    });
+    await _bestEffort('clear unsent Post form', () async {
+      await ref.read(enquiryDraftStoreProvider).clear();
+    });
+    await _bestEffort('forget data owner', () async {
+      await ref.read(tokenStoreProvider).writeOwner(null);
+    });
+  }
+
+  /// Local clean-up on sign-out never blocks the sign-out itself.
+  Future<void> _bestEffort(String what, Future<void> Function() step) async {
+    try {
+      await step();
+    } on Object catch (e, st) {
+      reportError(e, st, context: what);
+    }
+  }
+
+  /// Session ended by the server. Device revoked: someone took this phone
+  /// out of service, so everything goes. Expired: the same person usually
+  /// signs in again, so the unsent queue and the Post form stay (offline-
+  /// first) and only the cached answers go; [claimDevice] removes the queue
+  /// if a different person signs in.
   void _signedOut(SessionNotice notice) {
-    unawaited(ref.read(appConfigCacheProvider).clearUserData());
+    unawaited(
+      notice == SessionNotice.deviceRevoked
+          ? _wipeUserData()
+          : _clearCachedAnswers(),
+    );
     state = Session(SessionStatus.unauthenticated, notice: notice);
+  }
+
+  Future<void> _clearCachedAnswers() async {
+    await _bestEffort('clear offline answers', () async {
+      await ref.read(databaseProvider).clearJsonCache();
+    });
+    await _bestEffort('clear saved profile', () async {
+      await ref.read(appConfigCacheProvider).clearUserData();
+    });
   }
 
   /// Biometric unlock gave up: end this session (server logout, tokens
   /// cleared) so the password screen shows. Unsent items stay on the phone
   /// and go out after the next sign-in.
+  /// The offline answer cache is cleared (the next person may differ); the
+  /// unsent writes and the Post form stay by design.
   Future<void> requirePassword(SessionNotice notice) async {
     await ref.read(authRepositoryProvider).logout();
     state = Session(SessionStatus.unauthenticated, notice: notice);
+    // the password screen shows at once; the clean-up follows
+    unawaited(_clearCachedAnswers());
   }
 
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
-    await ref.read(appConfigCacheProvider).clearUserData();
+    await _wipeUserData();
     state = const Session(SessionStatus.unauthenticated);
   }
 }
@@ -123,3 +189,19 @@ class SessionController extends Notifier<Session> {
 final sessionControllerProvider = NotifierProvider<SessionController, Session>(
   SessionController.new,
 );
+
+/// The `sub` (user id) of a JWT, read without verifying it (the server does
+/// that); null when the token is missing or malformed.
+String? subjectOf(String? jwt) {
+  final parts = jwt?.split('.');
+  if (parts == null || parts.length != 3) return null;
+  try {
+    final payload = utf8.decode(
+      base64Url.decode(base64Url.normalize(parts[1])),
+    );
+    final sub = (jsonDecode(payload) as Map<String, dynamic>)['sub'];
+    return sub is String && sub.isNotEmpty ? sub : null;
+  } on Object {
+    return null;
+  }
+}

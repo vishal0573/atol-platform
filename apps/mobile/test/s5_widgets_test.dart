@@ -952,6 +952,18 @@ void main() {
       );
     });
 
+    testWidgets('blocked microphone says to allow it in Settings', (t) async {
+      await pumpField(t, FakeSpeech(available: false, permissionDenied: true));
+      await t.tap(find.byTooltip('Say the note'));
+      await _settle(t);
+      expect(
+        find.text(
+          'Microphone is blocked. Allow it in Settings to speak the rate.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('no voice on this phone: typing still works', (t) async {
       final (c, _) = await pumpField(t, FakeSpeech(available: false));
       await t.tap(find.byTooltip('Say the note'));

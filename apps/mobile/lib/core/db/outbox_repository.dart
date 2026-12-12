@@ -55,6 +55,18 @@ class OutboxRepository {
             ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
           .get();
 
+  /// Number of entries not yet sent (pending + failed).
+  Future<int> unsentCount() {
+    final count = _db.outbox.id.count();
+    final q = _db.selectOnly(_db.outbox)
+      ..addColumns([count])
+      ..where(
+        _db.outbox.status.equalsValue(OutboxStatus.pending) |
+            _db.outbox.status.equalsValue(OutboxStatus.failed),
+      );
+    return q.map((r) => r.read(count) ?? 0).getSingle();
+  }
+
   /// Live count of unsent entries (pending + failed) for the status bar.
   Stream<int> watchUnsentCount() {
     final count = _db.outbox.id.count();

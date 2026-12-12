@@ -879,9 +879,16 @@ void main() {
         ..enabled = enabled
         ..signature = 'fingerprint';
       now = DateTime(2026, 12, 5, 10);
+      // sign-out clears local data, so the session needs a database and prefs
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.memory();
+      addTearDown(db.close);
       c = ProviderContainer(
         retry: (_, _) => null,
         overrides: [
+          databaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
           flavorConfigProvider.overrideWithValue(
             FlavorConfig(flavor: flavor, apiBaseUrl: 'http://x', env: 'test'),
           ),

@@ -97,7 +97,9 @@ class _RateFieldState extends ConsumerState<RateField> {
       _listening = started;
       if (!started) {
         _noteIsError = true;
-        _note = l.rate_voice_unavailable;
+        _note = speech.permissionDenied
+            ? l.voice_mic_blocked
+            : l.rate_voice_unavailable;
       }
     });
   }

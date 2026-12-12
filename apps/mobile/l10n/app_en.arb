@@ -579,6 +579,16 @@
   "rate_voice_heard": "Heard this. Please check the rate.",
   "rate_voice_not_understood": "Could not understand. Say the rate again or type it.",
   "rate_voice_unavailable": "Voice is not available on this phone. Please type the rate.",
+  "voice_mic_blocked": "Microphone is blocked. Allow it in Settings to speak the rate.",
+  "logout_unsent_title": "Items not sent",
+  "logout_unsent_body": "{count, plural, =1{1 item not sent will be removed. Sign out anyway?} other{{count} items not sent will be removed. Sign out anyway?}}",
+  "@logout_unsent_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rate_words": "In words: {words} rupees",
   "@rate_words": {
     "placeholders": {
