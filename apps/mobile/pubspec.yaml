@@ -27,7 +27,7 @@ dependencies:
   package_info_plus: ^10.2.2
   path: ^1.9.1
   path_provider: ^2.1.6
-  pinput: 5.0.1
+  pinput: 7.0.0
   pub_semver: ^2.2.1
   shared_preferences: ^2.5.6
   skeletonizer: ^3.0.0
