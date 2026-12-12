@@ -65,6 +65,15 @@ while :; do
   if command -v git >/dev/null 2>&1 && [ -d "$GIT_DIR_GUESS" ]; then
     COMMIT="$(git --git-dir="$GIT_DIR_GUESS" rev-parse --short=10 HEAD 2>/dev/null || true)"
   fi
+  # Plesk may run the post-deployment action several times for one push: a commit that is already live is skipped
+  # (set ATOL_FORCE=1 to deploy it again on purpose).
+  LIVE_COMMIT="$(cat "$ATOL_ROOT/shared/live_commit" 2>/dev/null || true)"
+  if [ -n "$COMMIT" ] && [ "$COMMIT" = "$LIVE_COMMIT" ] && [ "${ATOL_FORCE:-0}" != 1 ]; then
+    log "commit $COMMIT is already live: nothing to deploy"
+    STATUS=0
+    [ -e "$ATOL_ROOT/deploy.pending" ] && continue
+    break
+  fi
   ID="$(date +%Y%m%d-%H%M%S)${COMMIT:+-$COMMIT}"
   REL="$ATOL_ROOT/releases/$ID"
   log "copying $SRC into $REL"
@@ -74,6 +83,11 @@ while :; do
     --exclude=./apps/api/dist --exclude=./apps/web/dist -cf - . | tar -C "$REL" -xf -
   STATUS=0
   bash "$SRC/infra/scripts/deploy.sh" "$ID" "$@" || STATUS=$?
+  if [ "$STATUS" = 0 ] && [ -n "$COMMIT" ]; then printf '%s\n' "$COMMIT" > "$ATOL_ROOT/shared/live_commit"; fi
+  # a release that is not live (deploy.sh stopped or rolled back) is removed; never the one current points to
+  if [ "$STATUS" != 0 ] && [ "$(readlink -f "$ATOL_ROOT/current" 2>/dev/null)" != "$(readlink -f "$REL")" ]; then
+    rm -rf "$REL"
+  fi
   [ -e "$ATOL_ROOT/deploy.pending" ] || break
   log "new code arrived during the deploy: deploying again"
 done
