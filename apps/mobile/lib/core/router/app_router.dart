@@ -11,6 +11,7 @@ import 'package:atol_mobile/features/help/presentation/tour_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notification_permission_screen.dart';
 import 'package:atol_mobile/features/notifications/presentation/notifications_screen.dart';
 import 'package:atol_mobile/features/outbox/presentation/outbox_screen.dart';
+import 'package:atol_mobile/features/profile/presentation/account_deletion_screen.dart';
 import 'package:atol_mobile/features/profile/presentation/profile_screen.dart';
 import 'package:atol_mobile/features/requirements/presentation/partner_requirements_screen.dart';
 import 'package:atol_mobile/features/team_requirements/presentation/team_home_screen.dart';
@@ -25,6 +26,9 @@ abstract final class Routes {
   static const home = '/home';
   static const profile = '/profile';
   static const devices = '/devices';
+
+  /// Delete my account (all flavors; online only).
+  static const accountDeletion = '/profile/delete-account';
 
   /// Staff "Forgot password" (team and management): identifier, then OTP and
   /// a new password.
@@ -241,6 +245,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ChangePasswordScreen(),
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: Routes.accountDeletion,
+        builder: (_, _) => const AccountDeletionScreen(),
+      ),
       ...flavorRoutes(config.flavor),
     ],
   );

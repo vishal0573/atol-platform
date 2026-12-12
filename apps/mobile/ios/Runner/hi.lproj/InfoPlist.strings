@@ -1,0 +1,4 @@
+/* Hindi permission texts (shown in the iOS permission dialogs). */
+"NSMicrophoneUsageDescription" = "ATOL माइक्रोफ़ोन का उपयोग करता है ताकि आप रेट या नोट टाइप करने की जगह बोलकर बता सकें।";
+"NSSpeechRecognitionUsageDescription" = "ATOL आपकी बोली को रेट और नोट के लिए टेक्स्ट में बदलता है।";
+"NSFaceIDUsageDescription" = "पासवर्ड की जगह चेहरे से ATOL मैनेजमेंट ऐप खोलें।";

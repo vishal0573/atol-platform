@@ -1,7 +1,9 @@
+import 'package:atol_mobile/core/config/env.dart';
 import 'package:atol_mobile/core/config/flavor_config.dart';
 import 'package:atol_mobile/core/config/providers.dart';
 import 'package:atol_mobile/core/errors/error_mapper.dart';
 import 'package:atol_mobile/core/errors/failure.dart';
+import 'package:atol_mobile/core/launch/contact_launcher.dart';
 import 'package:atol_mobile/core/router/app_router.dart';
 import 'package:atol_mobile/core/theme/colors.dart';
 import 'package:atol_mobile/core/utils/formatters.dart';
@@ -61,6 +63,19 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Opens `<web base>/privacy` in the browser.
+Future<void> _openPrivacy(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final uri = Uri.parse('${Env.webBaseUrl}/privacy');
+  final ok = await ref.read(externalLauncherProvider).open(uri);
+  if (!ok) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l.profile_privacy_open_failed)),
     );
   }
 }
@@ -195,6 +210,36 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ],
+        const SizedBox(height: 12),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            minTileHeight: 64,
+            leading: const Icon(
+              Icons.privacy_tip_outlined,
+              color: AtolColors.blue,
+            ),
+            title: Text(l.profile_privacy),
+            subtitle: Text(l.profile_privacy_hint),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _openPrivacy(context, ref),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            minTileHeight: 64,
+            leading: const Icon(
+              Icons.person_remove_outlined,
+              color: AtolColors.danger,
+            ),
+            title: Text(l.profile_delete_account),
+            subtitle: Text(l.profile_delete_account_hint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.accountDeletion),
+          ),
+        ),
         const SizedBox(height: 24),
         BigButton(
           label: l.common_logout,

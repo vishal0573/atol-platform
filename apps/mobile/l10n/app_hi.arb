@@ -1571,5 +1571,36 @@
   "apr_op_user_roles": "यूज़र की भूमिकाएँ बदलें",
   "apr_op_ladder_save": "एस्केलेशन सीढ़ी सेव करें",
   "apr_op_trend_config": "रुझान अलर्ट की सेटिंग बदलें",
-  "apr_op_setting_reset": "सेटिंग का बदलाव हटाएँ"
+  "apr_op_setting_reset": "सेटिंग का बदलाव हटाएँ",
+  "profile_privacy": "प्राइवेसी पॉलिसी",
+  "profile_privacy_hint": "पढ़ें कि हम आपकी जानकारी कैसे इस्तेमाल करते हैं",
+  "profile_privacy_open_failed": "पेज नहीं खुला। थोड़ी देर बाद फिर से कोशिश करें।",
+  "profile_delete_account": "मेरा अकाउंट हटाएँ",
+  "profile_delete_account_hint": "अपनी जानकारी हटाने का अनुरोध करें",
+  "account_delete_title": "मेरा अकाउंट हटाएँ",
+  "account_delete_intro": "अकाउंट हटाने पर:",
+  "account_delete_point_personal": "आपकी निजी जानकारी 30 दिन के अंदर हटा दी जाएगी।",
+  "account_delete_point_business": "कंपनी के हिसाब के लिए कोटेशन, ट्रिप और पेमेंट जैसे बिज़नेस रिकॉर्ड रखे जाते हैं।",
+  "account_delete_point_logout": "आप लॉगआउट हो जाएँगे और दोबारा लॉगिन नहीं कर पाएँगे।",
+  "account_delete_reason_label": "कारण (ज़रूरी नहीं)",
+  "account_delete_reason_hint": "बताइए, आप क्यों जा रहे हैं",
+  "account_delete_button": "मेरा अकाउंट हटाएँ",
+  "account_delete_confirm_title": "अकाउंट हटाना है?",
+  "account_delete_confirm_body": "आपकी निजी जानकारी 30 दिन के अंदर हटा दी जाएगी। तब तक आप अनुरोध रद्द कर सकते हैं।",
+  "account_delete_confirm_yes": "हाँ, हटाएँ",
+  "account_delete_requested": "अनुरोध भेज दिया गया। हम 30 दिन के अंदर आपकी जानकारी हटा देंगे।",
+  "account_delete_status_title": "हटाने का अनुरोध किया गया है",
+  "account_delete_status_body": "अनुरोध के 30 दिन के अंदर आपकी निजी जानकारी हटा दी जाएगी। बिज़नेस रिकॉर्ड रखे जाते हैं।",
+  "account_delete_status_since": "अनुरोध की तारीख: {date}",
+  "@account_delete_status_since": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "account_delete_cancel_button": "अनुरोध रद्द करें",
+  "account_delete_cancelled": "अनुरोध रद्द हो गया। आपका अकाउंट चालू रहेगा।",
+  "account_delete_offline_title": "इंटरनेट नहीं है",
+  "account_delete_offline_body": "इसके लिए इंटरनेट चाहिए। इसे बाद के लिए सेव नहीं किया जा सकता। इंटरनेट जोड़कर फिर कोशिश करें।"
 }

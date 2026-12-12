@@ -16,12 +16,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Shared start-up for every `main_<flavor>.dart`.
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
-  installErrorHandlers();
   Env.assertSecure();
+  final info = await PackageInfo.fromPlatform();
+  // Sentry first, then our handlers, which replace Sentry's so each error is
+  // reported once, through reportError.
+  await initCrashReporting(
+    dsn: Env.sentryDsn,
+    flavorKey: flavor.key,
+    appEnv: Env.env,
+    release: 'atol-${flavor.key}@${info.version}+${info.buildNumber}',
+  );
+  installErrorHandlers();
   await initializeDateFormatting('en_IN');
   await initializeDateFormatting('hi');
   final prefs = await SharedPreferences.getInstance();
-  final info = await PackageInfo.fromPlatform();
   // Push starts only when the Firebase config files are in the build; without
   // them this is the no-op service and the app runs as before.
   final lang =

@@ -5821,6 +5821,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove a setting override'**
   String get apr_op_setting_reset;
+
+  /// No description provided for @profile_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get profile_privacy;
+
+  /// No description provided for @profile_privacy_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read how we use your details'**
+  String get profile_privacy_hint;
+
+  /// No description provided for @profile_privacy_open_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the page. Try again later.'**
+  String get profile_privacy_open_failed;
+
+  /// No description provided for @profile_delete_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get profile_delete_account;
+
+  /// No description provided for @profile_delete_account_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask us to remove your details'**
+  String get profile_delete_account_hint;
+
+  /// No description provided for @account_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get account_delete_title;
+
+  /// No description provided for @account_delete_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'If you delete your account:'**
+  String get account_delete_intro;
+
+  /// No description provided for @account_delete_point_personal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal details are removed within 30 days.'**
+  String get account_delete_point_personal;
+
+  /// No description provided for @account_delete_point_business.
+  ///
+  /// In en, this message translates to:
+  /// **'Business records such as quotes, trips and payments are kept for the company\'s accounts.'**
+  String get account_delete_point_business;
+
+  /// No description provided for @account_delete_point_logout.
+  ///
+  /// In en, this message translates to:
+  /// **'You are logged out and cannot log in again.'**
+  String get account_delete_point_logout;
+
+  /// No description provided for @account_delete_reason_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get account_delete_reason_label;
+
+  /// No description provided for @account_delete_reason_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us why you are leaving'**
+  String get account_delete_reason_hint;
+
+  /// No description provided for @account_delete_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get account_delete_button;
+
+  /// No description provided for @account_delete_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get account_delete_confirm_title;
+
+  /// No description provided for @account_delete_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal details will be removed within 30 days. You can cancel until then.'**
+  String get account_delete_confirm_body;
+
+  /// No description provided for @account_delete_confirm_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, delete'**
+  String get account_delete_confirm_yes;
+
+  /// No description provided for @account_delete_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. We will remove your details within 30 days.'**
+  String get account_delete_requested;
+
+  /// No description provided for @account_delete_status_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion requested'**
+  String get account_delete_status_title;
+
+  /// No description provided for @account_delete_status_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal details will be removed within 30 days of the request. Business records are kept.'**
+  String get account_delete_status_body;
+
+  /// No description provided for @account_delete_status_since.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested on {date}'**
+  String account_delete_status_since(String date);
+
+  /// No description provided for @account_delete_cancel_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get account_delete_cancel_button;
+
+  /// No description provided for @account_delete_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled. Your account stays active.'**
+  String get account_delete_cancelled;
+
+  /// No description provided for @account_delete_offline_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet'**
+  String get account_delete_offline_title;
+
+  /// No description provided for @account_delete_offline_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an internet connection. It cannot be saved for later. Connect and try again.'**
+  String get account_delete_offline_body;
 }
 
 class _AppLocalizationsDelegate

@@ -3302,4 +3302,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apr_op_setting_reset => 'Remove a setting override';
+
+  @override
+  String get profile_privacy => 'Privacy policy';
+
+  @override
+  String get profile_privacy_hint => 'Read how we use your details';
+
+  @override
+  String get profile_privacy_open_failed =>
+      'Could not open the page. Try again later.';
+
+  @override
+  String get profile_delete_account => 'Delete my account';
+
+  @override
+  String get profile_delete_account_hint => 'Ask us to remove your details';
+
+  @override
+  String get account_delete_title => 'Delete my account';
+
+  @override
+  String get account_delete_intro => 'If you delete your account:';
+
+  @override
+  String get account_delete_point_personal =>
+      'Your personal details are removed within 30 days.';
+
+  @override
+  String get account_delete_point_business =>
+      'Business records such as quotes, trips and payments are kept for the company\'s accounts.';
+
+  @override
+  String get account_delete_point_logout =>
+      'You are logged out and cannot log in again.';
+
+  @override
+  String get account_delete_reason_label => 'Reason (optional)';
+
+  @override
+  String get account_delete_reason_hint => 'Tell us why you are leaving';
+
+  @override
+  String get account_delete_button => 'Delete my account';
+
+  @override
+  String get account_delete_confirm_title => 'Delete your account?';
+
+  @override
+  String get account_delete_confirm_body =>
+      'Your personal details will be removed within 30 days. You can cancel until then.';
+
+  @override
+  String get account_delete_confirm_yes => 'Yes, delete';
+
+  @override
+  String get account_delete_requested =>
+      'Request sent. We will remove your details within 30 days.';
+
+  @override
+  String get account_delete_status_title => 'Deletion requested';
+
+  @override
+  String get account_delete_status_body =>
+      'Your personal details will be removed within 30 days of the request. Business records are kept.';
+
+  @override
+  String account_delete_status_since(String date) {
+    return 'Requested on $date';
+  }
+
+  @override
+  String get account_delete_cancel_button => 'Cancel request';
+
+  @override
+  String get account_delete_cancelled =>
+      'Request cancelled. Your account stays active.';
+
+  @override
+  String get account_delete_offline_title => 'No internet';
+
+  @override
+  String get account_delete_offline_body =>
+      'This needs an internet connection. It cannot be saved for later. Connect and try again.';
 }

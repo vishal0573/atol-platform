@@ -3307,4 +3307,88 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get apr_op_setting_reset => 'सेटिंग का बदलाव हटाएँ';
+
+  @override
+  String get profile_privacy => 'प्राइवेसी पॉलिसी';
+
+  @override
+  String get profile_privacy_hint =>
+      'पढ़ें कि हम आपकी जानकारी कैसे इस्तेमाल करते हैं';
+
+  @override
+  String get profile_privacy_open_failed =>
+      'पेज नहीं खुला। थोड़ी देर बाद फिर से कोशिश करें।';
+
+  @override
+  String get profile_delete_account => 'मेरा अकाउंट हटाएँ';
+
+  @override
+  String get profile_delete_account_hint => 'अपनी जानकारी हटाने का अनुरोध करें';
+
+  @override
+  String get account_delete_title => 'मेरा अकाउंट हटाएँ';
+
+  @override
+  String get account_delete_intro => 'अकाउंट हटाने पर:';
+
+  @override
+  String get account_delete_point_personal =>
+      'आपकी निजी जानकारी 30 दिन के अंदर हटा दी जाएगी।';
+
+  @override
+  String get account_delete_point_business =>
+      'कंपनी के हिसाब के लिए कोटेशन, ट्रिप और पेमेंट जैसे बिज़नेस रिकॉर्ड रखे जाते हैं।';
+
+  @override
+  String get account_delete_point_logout =>
+      'आप लॉगआउट हो जाएँगे और दोबारा लॉगिन नहीं कर पाएँगे।';
+
+  @override
+  String get account_delete_reason_label => 'कारण (ज़रूरी नहीं)';
+
+  @override
+  String get account_delete_reason_hint => 'बताइए, आप क्यों जा रहे हैं';
+
+  @override
+  String get account_delete_button => 'मेरा अकाउंट हटाएँ';
+
+  @override
+  String get account_delete_confirm_title => 'अकाउंट हटाना है?';
+
+  @override
+  String get account_delete_confirm_body =>
+      'आपकी निजी जानकारी 30 दिन के अंदर हटा दी जाएगी। तब तक आप अनुरोध रद्द कर सकते हैं।';
+
+  @override
+  String get account_delete_confirm_yes => 'हाँ, हटाएँ';
+
+  @override
+  String get account_delete_requested =>
+      'अनुरोध भेज दिया गया। हम 30 दिन के अंदर आपकी जानकारी हटा देंगे।';
+
+  @override
+  String get account_delete_status_title => 'हटाने का अनुरोध किया गया है';
+
+  @override
+  String get account_delete_status_body =>
+      'अनुरोध के 30 दिन के अंदर आपकी निजी जानकारी हटा दी जाएगी। बिज़नेस रिकॉर्ड रखे जाते हैं।';
+
+  @override
+  String account_delete_status_since(String date) {
+    return 'अनुरोध की तारीख: $date';
+  }
+
+  @override
+  String get account_delete_cancel_button => 'अनुरोध रद्द करें';
+
+  @override
+  String get account_delete_cancelled =>
+      'अनुरोध रद्द हो गया। आपका अकाउंट चालू रहेगा।';
+
+  @override
+  String get account_delete_offline_title => 'इंटरनेट नहीं है';
+
+  @override
+  String get account_delete_offline_body =>
+      'इसके लिए इंटरनेट चाहिए। इसे बाद के लिए सेव नहीं किया जा सकता। इंटरनेट जोड़कर फिर कोशिश करें।';
 }

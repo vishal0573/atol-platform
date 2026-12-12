@@ -1883,5 +1883,36 @@
   "apr_op_user_roles": "Change the roles of a user",
   "apr_op_ladder_save": "Save the escalation ladder",
   "apr_op_trend_config": "Change the trend alert settings",
-  "apr_op_setting_reset": "Remove a setting override"
+  "apr_op_setting_reset": "Remove a setting override",
+  "profile_privacy": "Privacy policy",
+  "profile_privacy_hint": "Read how we use your details",
+  "profile_privacy_open_failed": "Could not open the page. Try again later.",
+  "profile_delete_account": "Delete my account",
+  "profile_delete_account_hint": "Ask us to remove your details",
+  "account_delete_title": "Delete my account",
+  "account_delete_intro": "If you delete your account:",
+  "account_delete_point_personal": "Your personal details are removed within 30 days.",
+  "account_delete_point_business": "Business records such as quotes, trips and payments are kept for the company's accounts.",
+  "account_delete_point_logout": "You are logged out and cannot log in again.",
+  "account_delete_reason_label": "Reason (optional)",
+  "account_delete_reason_hint": "Tell us why you are leaving",
+  "account_delete_button": "Delete my account",
+  "account_delete_confirm_title": "Delete your account?",
+  "account_delete_confirm_body": "Your personal details will be removed within 30 days. You can cancel until then.",
+  "account_delete_confirm_yes": "Yes, delete",
+  "account_delete_requested": "Request sent. We will remove your details within 30 days.",
+  "account_delete_status_title": "Deletion requested",
+  "account_delete_status_body": "Your personal details will be removed within 30 days of the request. Business records are kept.",
+  "account_delete_status_since": "Requested on {date}",
+  "@account_delete_status_since": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "account_delete_cancel_button": "Cancel request",
+  "account_delete_cancelled": "Request cancelled. Your account stays active.",
+  "account_delete_offline_title": "No internet",
+  "account_delete_offline_body": "This needs an internet connection. It cannot be saved for later. Connect and try again."
 }
