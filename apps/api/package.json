@@ -72,7 +72,7 @@
     "nanoid": "^3.3.20",
     "nestjs-cls": "^4.5.0",
     "nestjs-i18n": "^10.8.5",
-    "nestjs-pino": "^4.6.1",
+    "nestjs-pino": "^5.3.2",
     "nodemailer": "^10.6.5",
     "openai": "^5.23.2",
     "passport": "^0.7.0",
