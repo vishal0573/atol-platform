@@ -116,7 +116,7 @@ Websites & Domains, then atolsoftware.splicity-dynamics.com, then Git, then the 
 cd /var/www/vhosts/splicity-dynamics.com/atolsoftware.splicity-dynamics.com/source && nohup bash -lc 'bash infra/scripts/plesk-deploy.sh' >> ../atol/logs/deploy.log 2>&1 &
 ```
 
-The build takes a few minutes, so it runs in the background and Plesk does not wait for it. Follow it with `tail -f $SITE/atol/logs/deploy.log`. Only one deploy runs at a time. If you push while one is running, the second stops with "another deploy is running": press "Deploy now" in Plesk afterwards.
+The build takes a few minutes, so it runs in the background and Plesk does not wait for it. Follow it with `tail -f $SITE/atol/logs/deploy.log`. Only one deploy runs at a time. If you push while one is running, the push is queued ("a deploy is already running: this push will be deployed when it finishes") and deployed automatically when the running one ends. A commit that is already live is skipped; `ATOL_FORCE=1 bash infra/scripts/plesk-deploy.sh` deploys it again on purpose.
 
 ## 5. First deploy
 
@@ -149,7 +149,7 @@ location ^~ /api/ {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_read_timeout 120s;
-    client_max_body_size 20m;
+    client_max_body_size 30m;
 }
 location ^~ /socket.io/ {
     proxy_pass http://127.0.0.1:3107;
@@ -161,18 +161,35 @@ location ^~ /socket.io/ {
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_read_timeout 600s;
 }
+location ~* \.map$ {
+    return 404;
+}
 location ~* ^/assets/ {
     expires 1y;
     add_header Cache-Control "public, immutable";
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; frame-src https://*.google.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
     try_files $uri =404;
 }
-location ~ / {
+location / {
     add_header Cache-Control "no-cache";
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; frame-src https://*.google.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
     try_files $uri $uri/ /index.html;
 }
 ```
 
-   The last block serves the web app's pages (client routes such as `/requirements` fall back to `index.html`). `/metrics` is deliberately not proxied: it stays on the server.
+   The last block serves the web app's pages (client routes such as `/requirements` fall back to `index.html`). The security headers are repeated in both page blocks on purpose: nginx drops inherited `add_header` lines in any block that sets its own. They are the same set the web build is tested with (`apps/web/vite.config.ts`). `client_max_body_size` is above the largest upload the API accepts (26 MB). Source maps (`*.map`) are never served. `/metrics` is deliberately not proxied: it stays on the server.
 
 ## 7. Backups (Plesk Scheduled Tasks)
 

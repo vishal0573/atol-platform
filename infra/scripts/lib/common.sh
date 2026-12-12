@@ -79,9 +79,15 @@ export_release_info() {
   export GIT_SHA BUILD_TIME
 }
 
+# Run pm2 without the deploy/backup lock descriptors (8 and 9). If this call starts the pm2 daemon, the daemon would
+# otherwise inherit them and hold the locks for ever, so every later deploy would report "already running".
+pm2_cmd() {
+  pm2 "$@" 8>&- 9>&-
+}
+
 pm2_reload() {
   need pm2
-  ATOL_ROOT="$ATOL_ROOT/current" pm2 reload "$ATOL_ROOT/current/$ATOL_PM2_FILE_REL" --update-env
+  ATOL_ROOT="$ATOL_ROOT/current" pm2_cmd reload "$ATOL_ROOT/current/$ATOL_PM2_FILE_REL" --update-env
 }
 
 # Parse a postgres:// URL into PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE (the password never appears in a process list).

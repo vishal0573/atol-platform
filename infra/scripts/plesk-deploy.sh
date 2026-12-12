@@ -82,7 +82,8 @@ while :; do
   tar -C "$SRC" --exclude=./.git --exclude=./node_modules --exclude='./apps/*/node_modules' --exclude='./packages/*/node_modules' \
     --exclude=./apps/api/dist --exclude=./apps/web/dist -cf - . | tar -C "$REL" -xf -
   STATUS=0
-  bash "$SRC/infra/scripts/deploy.sh" "$ID" "$@" || STATUS=$?
+  # fd 8 (this lock) stays here: the deploy and anything it starts (pm2) must not inherit it
+  bash "$SRC/infra/scripts/deploy.sh" "$ID" "$@" 8>&- || STATUS=$?
   if [ "$STATUS" = 0 ] && [ -n "$COMMIT" ]; then printf '%s\n' "$COMMIT" > "$ATOL_ROOT/shared/live_commit"; fi
   # a release that is not live (deploy.sh stopped or rolled back) is removed; never the one current points to
   if [ "$STATUS" != 0 ] && [ "$(readlink -f "$ATOL_ROOT/current" 2>/dev/null)" != "$(readlink -f "$REL")" ]; then

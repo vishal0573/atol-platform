@@ -62,7 +62,7 @@ if ! wait_healthy "$WANT_SHA" "${ATOL_HEALTH_WAIT:-90}"; then
   wait_healthy "" 30 || die "rolled back to $TARGET but /health still fails: check pm2 logs (docs/runbooks/rollback.md)"
   warn "/version does not report $WANT_SHA but /health is OK"
 fi
-pm2 save >/dev/null 2>&1 || true
+pm2_cmd save >/dev/null 2>&1 || true
 
 ELAPSED=$(($(date +%s) - START))
 log "rollback complete in ${ELAPSED}s: live release is now $TARGET"

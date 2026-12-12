@@ -154,6 +154,7 @@ jobs:
         if: steps.check.outputs.present == 'true'
         with:
           channel: stable
+          flutter-version: 3.50.2
           cache: true
       - if: steps.check.outputs.present == 'true'
         run: flutter pub get
@@ -162,6 +163,8 @@ jobs:
       - if: steps.check.outputs.present == 'true'
         run: dart run tool/check_l10n.dart
       - if: steps.check.outputs.present == 'true'
-        run: flutter analyze
+        # Infos are the material.dart deprecations (Material moving to its own package, D-108): reported, not fatal.
+        # Warnings and errors still fail the job.
+        run: flutter analyze --no-fatal-infos
       - if: steps.check.outputs.present == 'true'
         run: flutter test
