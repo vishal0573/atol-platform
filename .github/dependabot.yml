@@ -19,6 +19,9 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: nestjs-pino
         versions: ['>=5.0.0']
+      # @ant-design/pro-components supports Ant Design 5 at most
+      - dependency-name: antd
+        versions: ['>=6.0.0']
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: weekly }
