@@ -25,12 +25,12 @@ try {
 }
 
 const prisma = new PrismaClient();
-const ARGON: argon2.Options = {
+const ARGON = {
   type: argon2.argon2id,
   memoryCost: 65536,
   timeCost: 3,
   parallelism: 1,
-};
+} satisfies argon2.HashOptions;
 
 // ---------------------------------------------------------------- hierarchy (docs/product/03 section 1)
 const LEVELS = [

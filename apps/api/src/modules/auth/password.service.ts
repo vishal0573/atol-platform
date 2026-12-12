@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 
 /** argon2id, memory 64 MB, t=3, p=1 (doc 06 section 2). */
-const OPTIONS: argon2.Options = {
+const OPTIONS = {
   type: argon2.argon2id,
   memoryCost: 65536,
   timeCost: 3,
   parallelism: 1,
-};
+} satisfies argon2.HashOptions;
 
 @Injectable()
 export class PasswordService {
