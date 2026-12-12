@@ -314,6 +314,12 @@
         "title": "Possible duplicate of your enquiry",
         "body": "{{who}} posted {{number}} although it looks like your enquiry {{existing}}."
       }
+    },
+    "account": {
+      "deletion_requested": {
+        "title": "Account deletion requested",
+        "body": "A user asked to delete their account. Complete or reject it within 30 days."
+      }
     }
   }
 }

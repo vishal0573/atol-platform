@@ -86,7 +86,7 @@ beforeEach(async () => {
 describe('public routes', () => {
   it('are registered at the router root, outside the authenticated layout', () => {
     const paths = publicRoutes[0]!.children!.map((c) => c.path);
-    expect(paths).toEqual(['/q/:token', '/feedback/:token']);
+    expect(paths).toEqual(['/q/:token', '/privacy', '/account-deletion', '/feedback/:token']);
     expect(publicRoutes[0]!.path).toBeUndefined();
   });
 

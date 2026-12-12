@@ -18,7 +18,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com",
+    "connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io",
     'frame-src https://*.google.com',
     "worker-src 'self' blob:",
     "media-src 'self' blob:",
@@ -60,16 +60,48 @@ export default defineConfig({
   build: {
     // Maps are written for debugging on the server but not linked from the bundles; nginx returns 404 for *.map.
     sourcemap: 'hidden',
-    chunkSizeWarningLimit: 1500,
+    // antd (1.3 MB, 410 kB gzip) and pro-components (590 kB) are single library chunks that every page needs; they
+    // cache across releases. The entry chunk is under the default limit; 1400 only silences these two.
+    chunkSizeWarningLimit: 1400,
     rollupOptions: {
       output: {
         // The object form of manualChunks made vendor <-> antd import each other (shared helpers
-        // landed in antd), so React was undefined at load and the built app rendered blank. Only the
-        // heavy UI kits get their own chunk; Rollup places React and shared helpers acyclically.
+        // landed in antd), so React was undefined at load and the built app rendered blank. The function
+        // form below only names the heavy UI kits; the dependency order is one way (pro-components -> antd,
+        // icons) and Rollup places React and shared helpers acyclically.
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
-          if (/[\\/]node_modules[\\/](\.pnpm[\\/][^\\/]*[\\/]node_modules[\\/])?echarts/.test(id))
+          const pkg =
+            /[\\/]node_modules[\\/](?:\.pnpm[\\/][^\\/]*[\\/]node_modules[\\/])?((?:@[^\\/]+[\\/])?[^\\/]+)/.exec(
+              id,
+            )?.[1];
+          if (!pkg) return undefined;
+          if (pkg === 'echarts' || pkg === 'zrender' || pkg === 'echarts-for-react')
             return 'echarts';
+          // icons must not import antd: its helper deps (colors, rc-util, classnames) live in this chunk so the
+          // order stays antd -> icons (a separate home for them made antd <-> icons circular)
+          if (
+            pkg === '@ant-design/icons' ||
+            pkg === '@ant-design/icons-svg' ||
+            pkg === '@ant-design/colors' ||
+            pkg === 'rc-util' ||
+            pkg === 'classnames' ||
+            pkg === '@babel/runtime'
+          )
+            return 'antd-icons';
+          if (pkg.startsWith('@sentry')) return 'sentry';
+          if (
+            /^(react|react-dom|react-router|react-router-dom|@remix-run\/router|scheduler|axios|axios-auth-refresh|zod|react-hook-form|@hookform\/resolvers|i18next|react-i18next|zustand|socket\.io-client|socket\.io-parser|engine\.io-client|engine\.io-parser|@socket\.io\/component-emitter|@tanstack\/(react-query|query-core))$/.test(
+              pkg,
+            )
+          )
+            return 'vendor';
+          if (pkg === 'libphonenumber-js') return 'phone';
+          if (pkg === '@googlemaps/markerclusterer' || pkg === '@vis.gl/react-google-maps')
+            return 'maps';
+          if (pkg.startsWith('@ant-design/pro-')) return 'pro-components';
+          if (pkg === 'antd' || pkg.startsWith('rc-') || pkg === '@ant-design/cssinjs')
+            return 'antd';
           return undefined;
         },
       },

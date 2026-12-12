@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { App, Button, Dropdown, Tag } from 'antd';
 import { useEffect, useMemo, useRef } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
+import { reportBoundaryError } from '@/lib/sentry';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { logout } from '@/api/auth';
@@ -234,6 +235,7 @@ export function AppLayout() {
       <AnnouncementBanner />
       <main id="main-content" ref={mainRef} tabIndex={-1}>
         <ErrorBoundary
+          onError={reportBoundaryError}
           resetKeys={[pathname]}
           fallbackRender={({ error, resetErrorBoundary }) => (
             <ErrorState error={error} onRetry={resetErrorBoundary} />

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { RouterProvider } from 'react-router-dom';
 import { createQueryClient } from '@/api/queryClient';
 import { ErrorState } from '@/components/ErrorState';
+import { reportBoundaryError } from '@/lib/sentry';
 import { useUiStore } from '@/stores/uiStore';
 import { atolTheme } from '@/theme';
 import { NotifyBridge } from './notify';
@@ -23,6 +24,7 @@ export function App() {
 
   return (
     <ErrorBoundary
+      onError={reportBoundaryError}
       fallbackRender={({ error }) => (
         <ErrorState error={error} onRetry={() => window.location.reload()} />
       )}

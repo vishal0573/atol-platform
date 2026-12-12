@@ -1,0 +1,48 @@
+{
+  "deletion": {
+    "title": "Account deletion requests",
+    "hint": "People who asked to delete their account. Completing a request deactivates the user and anonymises their personal details; business history is kept.",
+    "col": {
+      "user": "User",
+      "role": "Account type",
+      "phone": "Mobile",
+      "reason": "Reason",
+      "requested": "Requested",
+      "processed": "Processed",
+      "status": "Status",
+      "actions": "Actions",
+      "due": "Due by"
+    },
+    "status": {
+      "all": "All",
+      "REQUESTED": "Requested",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected"
+    },
+    "no_reason": "No reason given",
+    "complete": {
+      "action": "Complete",
+      "title": "Complete this deletion?",
+      "body": "{{name}} will be signed out everywhere and their personal details anonymised. This cannot be undone.",
+      "note": "Note (optional)",
+      "ok": "Delete account",
+      "done": "Deletion completed"
+    },
+    "reject": {
+      "action": "Reject",
+      "title": "Reject this request?",
+      "body": "Tell {{name}} why the account cannot be deleted. The note is saved in the audit log.",
+      "note": "Reason for rejecting",
+      "note_required": "Enter a reason for rejecting.",
+      "ok": "Reject request",
+      "done": "Request rejected"
+    },
+    "empty": "No deletion requests",
+    "cancel": "Cancel",
+    "user_type": {
+      "STAFF": "Staff",
+      "VENDOR": "Partner"
+    }
+  }
+}

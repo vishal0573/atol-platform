@@ -6,6 +6,7 @@ import { ComingSoonPage, NotFoundPage } from '@/pages/SimplePages';
 import { ErrorState } from '@/components/ErrorState';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { accessRoutes } from '@/features/access/routes';
+import { accountDeletionRoutes } from '@/features/accountDeletion/routes';
 import { auditRoutes } from '@/features/audit/routes';
 import { flagRoutes } from '@/features/flags/routes';
 import { legacyRoutes } from '@/features/legacy/routes';
@@ -122,6 +123,7 @@ export const routes: RouteObject[] = [
       { path: 'admin', lazy: lazyDefault(() => import('./AdminHome')) },
       ...orgRoutes,
       ...accessRoutes,
+      ...accountDeletionRoutes,
       ...sessionsRoutes,
       ...mastersRoutes,
       ...supplyRoutes,

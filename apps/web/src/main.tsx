@@ -10,7 +10,10 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import './i18n';
 import './styles.css';
+import { initSentry } from './lib/sentry';
 import { cssVariables } from './theme';
+
+initSentry();
 
 // Status colour CSS variables (--status-<colour>-bg/-solid/-fg) generated from the token file.
 const style = document.createElement('style');

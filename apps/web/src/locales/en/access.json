@@ -3,7 +3,8 @@
     "nav": {
       "roles": "Roles and permissions",
       "matrix": "Confidential fields",
-      "users": "User access"
+      "users": "User access",
+      "deletion": "Deletion requests"
     },
     "module": {
       "access": "Access control",

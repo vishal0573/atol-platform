@@ -1,0 +1,114 @@
+{
+  "legal": {
+    "contact": {
+      "email": "privacy@atol.example",
+      "label": "E-mail"
+    },
+    "nav": {
+      "privacy": "Privacy policy",
+      "deletion": "Delete account"
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "updated": "Last updated: December 2026",
+      "intro": "This policy explains how Adhunik Transport Organisation Ltd (\"ATOL\", \"we\") handles personal data in the ATOL apps and web portal used by our staff and transport partners.",
+      "sections": [
+        {
+          "title": "What we collect",
+          "body": [
+            "Your name, mobile number and e-mail address.",
+            "Business details you give us: company name, GSTIN, branch, vehicles (number, type, capacity), routes and documents you upload.",
+            "Your quotes, trips and messages with us.",
+            "A device push-notification token and basic device information (app version, phone model) so we can send alerts and keep your account safe.",
+            "Voice input: if you tap the microphone to speak a rate, your phone's speech service turns it into text. We do not record or store your voice.",
+            "Location: the apps do not collect your phone's location."
+          ]
+        },
+        {
+          "title": "Why we use it",
+          "body": [
+            "To sign you in, match transport requests with your vehicles, record quotes and trips, and send you updates about them.",
+            "To keep a record of business activity, prevent fraud and meet legal and accounting duties."
+          ]
+        },
+        {
+          "title": "Who we share it with",
+          "body": [
+            "We never sell your personal data.",
+            "We share it only with service providers who help us run the service (for example hosting, messaging and notifications), and only as needed for that purpose.",
+            "We share it with authorities when the law requires it."
+          ]
+        },
+        {
+          "title": "How long we keep it",
+          "body": [
+            "We keep your account data while your account is active.",
+            "Business records such as quotes, trips and invoices are kept for the period required by law and for accounting, even after you leave.",
+            "Device tokens and sign-in sessions are removed when you sign out or delete your account."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "body": [
+            "You can ask to see, correct or delete your personal data.",
+            "You can sign out of any device and turn off notifications in your phone settings.",
+            "To delete your account, see the account deletion page."
+          ]
+        },
+        {
+          "title": "Security",
+          "body": [
+            "Data is sent over encrypted connections and access is limited to people who need it for their work."
+          ]
+        },
+        {
+          "title": "Contact us",
+          "body": [
+            "Adhunik Transport Organisation Ltd. For any privacy question or request, write to the e-mail address below."
+          ]
+        }
+      ],
+      "delete_link": "How to delete your account"
+    },
+    "deletion": {
+      "title": "Delete your ATOL account",
+      "intro": "You can ask us to delete your ATOL account and personal data at any time.",
+      "sections": [
+        {
+          "title": "In the app",
+          "body": [
+            "Open the ATOL app and sign in.",
+            "Go to Profile, then Delete account.",
+            "Confirm. We will confirm by notification once it is done."
+          ]
+        },
+        {
+          "title": "Through our office",
+          "body": [
+            "If you cannot open the app, contact your ATOL branch office or write to the e-mail address below from the mobile number or e-mail registered on your account. We may ask you to confirm your identity."
+          ]
+        },
+        {
+          "title": "What is deleted",
+          "body": [
+            "Your sign-in is closed and all devices are signed out.",
+            "Your name, mobile number, e-mail address and push-notification tokens are removed or made anonymous.",
+            "Uploaded personal documents are deleted."
+          ]
+        },
+        {
+          "title": "What we keep",
+          "body": [
+            "Business records such as quotes, trips, placements and invoices are kept for legal and accounting reasons. Personal details in them are anonymised so they no longer identify you."
+          ]
+        },
+        {
+          "title": "How long it takes",
+          "body": [
+            "We complete deletion requests within 30 days. You can cancel a pending request from the app before it is completed."
+          ]
+        }
+      ]
+    }
+  }
+}
