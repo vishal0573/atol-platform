@@ -7,6 +7,7 @@ Sources: [ADR-007 hosting](../adr/ADR-007-aapanel-pm2-hosting.md), [ADR-008 back
 | Runbook | Who | When |
 |---|---|---|
 | [Deploy a release](deploy.md) | Developer | Every release to staging or production |
+| [Deploy on a Plesk server](deploy-plesk.md) | Developer | UAT at atolsoftware.splicity-dynamics.com (Plesk Git, automatic) |
 | [Roll back a release](rollback.md) | Developer (ops can run the script) | A release is unhealthy |
 | [Backup and restore](backup-and-restore.md) | Ops, developer for restores | Daily checks, monthly restore test, real restores |
 | [Certificate renewal](certificate-renewal.md) | Ops | Expiry warning, or the renewal failed |

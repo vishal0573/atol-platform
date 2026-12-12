@@ -6,8 +6,9 @@
 ATOL_ROOT="${ATOL_ROOT:-/srv/atol}"
 ATOL_ENV_FILE="${ATOL_ENV_FILE:-$ATOL_ROOT/shared/.env}"
 ATOL_BACKUP_DIR="${ATOL_BACKUP_DIR:-/data/backups}"
-ATOL_HEALTH_URL="${ATOL_HEALTH_URL:-http://127.0.0.1:3000/api/v1/health}"
-ATOL_VERSION_URL="${ATOL_VERSION_URL:-http://127.0.0.1:3000/api/v1/version}"
+ATOL_API_PORT="${ATOL_API_PORT:-3000}"
+ATOL_HEALTH_URL="${ATOL_HEALTH_URL:-http://127.0.0.1:$ATOL_API_PORT/api/v1/health}"
+ATOL_VERSION_URL="${ATOL_VERSION_URL:-http://127.0.0.1:$ATOL_API_PORT/api/v1/version}"
 ATOL_PM2_FILE_REL="infra/pm2/ecosystem.config.js"
 
 ts() { date '+%Y-%m-%dT%H:%M:%S%z'; }

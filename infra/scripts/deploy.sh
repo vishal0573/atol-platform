@@ -73,6 +73,7 @@ if [ "$DRY" = 0 ]; then
   if [ ! -f apps/api/dist/main.js ]; then
     log "no build in the release: installing with the frozen lockfile and building on the server"
     pnpm install --frozen-lockfile
+    pnpm --filter @atol/shared build # api and web import its dist/
     pnpm --filter @atol/api build
     [ ! -d apps/web ] || pnpm --filter @atol/web build
   else

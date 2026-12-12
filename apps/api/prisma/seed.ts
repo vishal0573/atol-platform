@@ -533,7 +533,9 @@ async function main(): Promise<void> {
   await seedS6(prisma);
   // Demo users have published passwords: never create them in production.
   if (process.env.NODE_ENV === 'production') {
-    console.log('NODE_ENV=production: skipping demo users. Create the first admin manually.');
+    console.log(
+      'NODE_ENV=production: skipping demo users. Create the first admin with `pnpm db:create-admin` (see docs/runbooks/deploy-plesk.md).',
+    );
   } else {
     await seedUsers(roleIds, org);
     await seedSupply(prisma, org);

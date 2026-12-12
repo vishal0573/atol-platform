@@ -5,6 +5,7 @@
 //   ATOL_WORKER_INSTANCES worker cluster size (2 on production, 1 on staging)
 //   ATOL_ENV_FILE        env file read with `node --env-file` (does not override variables set below)
 //   ATOL_LOG_DIR         PM2 log directory
+//   ATOL_API_PORT        local port of the API (default 3000; pick a free one on a shared server)
 const root = process.env.ATOL_ROOT || '/srv/atol/current';
 const envFile = process.env.ATOL_ENV_FILE || '/srv/atol/shared/.env';
 const logDir = process.env.ATOL_LOG_DIR || '/data/logs/pm2';
@@ -40,7 +41,12 @@ module.exports = {
       error_file: `${logDir}/api-err.log`,
       // WORKERS_ENABLED=false: the API serves HTTP and the `timers` consumer only; every other queue consumer and job
       // scheduler runs in atol-worker. Setting it to true here would run those jobs in both processes.
-      env: { NODE_ENV: 'production', PROCESS_ROLE: 'api', PORT: 3000, WORKERS_ENABLED: 'false' },
+      env: {
+        NODE_ENV: 'production',
+        PROCESS_ROLE: 'api',
+        PORT: Number(process.env.ATOL_API_PORT || 3000),
+        WORKERS_ENABLED: 'false',
+      },
     },
     {
       ...common,
