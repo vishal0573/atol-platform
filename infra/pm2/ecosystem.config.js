@@ -10,6 +10,14 @@ const root = process.env.ATOL_ROOT || '/srv/atol/current';
 const envFile = process.env.ATOL_ENV_FILE || '/srv/atol/shared/.env';
 const logDir = process.env.ATOL_LOG_DIR || '/data/logs/pm2';
 
+// Release id and build time are set by deploy.sh / rollback.sh (export_release_info). They are declared here because
+// `pm2 reload --update-env` only refreshes what the app's env block names: without this a reloaded API keeps reporting
+// the first release's id on /api/v1/version and the deploy health check never sees the new release.
+const release = {
+  GIT_SHA: process.env.GIT_SHA || 'unknown',
+  BUILD_TIME: process.env.BUILD_TIME || '',
+};
+
 const common = {
   cwd: `${root}/apps/api`,
   interpreter: 'node',
@@ -42,6 +50,7 @@ module.exports = {
       // WORKERS_ENABLED=false: the API serves HTTP and the `timers` consumer only; every other queue consumer and job
       // scheduler runs in atol-worker. Setting it to true here would run those jobs in both processes.
       env: {
+        ...release,
         NODE_ENV: 'production',
         PROCESS_ROLE: 'api',
         PORT: Number(process.env.ATOL_API_PORT || 3000),
@@ -57,7 +66,7 @@ module.exports = {
       kill_timeout: 30000, // lets BullMQ finish active jobs (worker.close() on SIGTERM)
       out_file: `${logDir}/worker-out.log`,
       error_file: `${logDir}/worker-err.log`,
-      env: { NODE_ENV: 'production', PROCESS_ROLE: 'worker' },
+      env: { ...release, NODE_ENV: 'production', PROCESS_ROLE: 'worker' },
     },
   ],
 };
