@@ -25,11 +25,23 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix(API_PREFIX, { exclude: ['metrics'] });
   // Webhook signatures are computed over the exact bytes Meta sent: keep the raw body for /webhooks/* only
   // (replaces Nest's default JSON parser; every other route is parsed exactly as before).
-  (app as NestExpressApplication).useBodyParser('json', {
+  // Webhook payloads (WhatsApp media metadata, batches) get 5mb; everything else 256kb (forms and JSON never come close; files are multipart). Both parsers are registered
+  // explicitly, so Nest does not add its default 100kb one.
+  const isWebhook = (req: IncomingMessage) => (req.url ?? '').includes('/webhooks/');
+  const nest = app as NestExpressApplication;
+  nest.useBodyParser('json', {
+    limit: '256kb',
+    type: (req: IncomingMessage) =>
+      !isWebhook(req) && /json/i.test(String(req.headers['content-type'] ?? '')),
+  });
+  nest.useBodyParser('json', {
+    limit: '5mb',
+    type: isWebhook,
     verify: (req: IncomingMessage & { rawBody?: Buffer }, _res: unknown, buf: Buffer) => {
-      if ((req.url ?? '').includes('/webhooks/')) req.rawBody = buf;
+      req.rawBody = buf;
     },
   });
+  nest.useBodyParser('urlencoded', { limit: '256kb', extended: true });
   app.use(helmet({ contentSecurityPolicy: production ? undefined : false }));
   app.use(compression());
   app.enableCors({

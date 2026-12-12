@@ -54,6 +54,7 @@ export class AuthController {
   @Post('otp/request')
   @Public()
   @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 600_000 } })
   @ApiOperation({ summary: 'Partner OTP request (always 200; no account enumeration)' })
   otpRequest(@Body() dto: OtpRequestDto, @Req() req: Request) {
     return this.otp.request(dto, ctxOf(req));
@@ -93,6 +94,7 @@ export class AuthController {
   @Post('refresh')
   @Public()
   @HttpCode(200)
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Rotate the refresh token; reuse revokes the whole family' })
   refresh(@Body() dto: RefreshDto, @Req() req: Request) {
     return this.auth.refresh(dto, ctxOf(req));

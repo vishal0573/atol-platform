@@ -8,7 +8,7 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AccessService, UserWithAccess } from './access.service';
 import { LoginDto, LogoutDto, RefreshDto } from './dto/auth.dto';
-import { isLocked, minutesRemaining, onLoginFailure, onLoginSuccess } from './domain/lockout';
+import { isLocked, minutesRemaining, onLoginSuccess } from './domain/lockout';
 import { parseIdentifier } from './domain/identifier';
 import { classifyRefresh } from './domain/refresh-token.policy';
 import { PasswordService } from './password.service';
@@ -101,8 +101,7 @@ export class AuthService {
     const passwordOk = await this.passwords.verify(user.passwordHash, dto.password);
     if (!usable || !passwordOk) {
       if (!passwordOk) {
-        const next = onLoginFailure(user, now, this.lockoutPolicy);
-        await this.prisma.user.update({ where: { id: user.id }, data: next });
+        await this.recordFailedLogin(user, now);
       }
       await this.auditFailure(user, usable ? 'BAD_PASSWORD' : 'USER_NOT_ACTIVE');
       throw new AppException('INVALID_CREDENTIALS');
@@ -338,6 +337,24 @@ export class AuthService {
       actorId: user.id,
       after: { allDevices: !!dto.allDevices },
     });
+  }
+
+  /** Atomic failed-attempt counter: concurrent bad passwords cannot overwrite each other's increment. */
+  private async recordFailedLogin(user: UserWithAccess, now: Date): Promise<void> {
+    const policy = this.lockoutPolicy;
+    const expired = user.lockedUntil !== null && user.lockedUntil.getTime() <= now.getTime();
+    // an expired lock starts a fresh count (set, not incremented); otherwise increment atomically in the database
+    const { failedLogins } = await this.prisma.user.update({
+      where: { id: user.id },
+      data: expired ? { failedLogins: 1, lockedUntil: null } : { failedLogins: { increment: 1 } },
+      select: { failedLogins: true },
+    });
+    if (failedLogins >= policy.maxFailures) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { lockedUntil: new Date(now.getTime() + policy.lockMinutes * 60_000) },
+      });
+    }
   }
 
   private async auditFailure(user: UserWithAccess | null, reason: string): Promise<void> {

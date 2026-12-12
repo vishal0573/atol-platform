@@ -12,6 +12,7 @@ const prod = {
   JWT_PRIVATE_KEY_PATH: '/keys/private.pem',
   JWT_PUBLIC_KEY_PATH: '/keys/public.pem',
   SECRETS_ENC_KEY: 's'.repeat(44),
+  TRUST_PROXY: '1',
 };
 
 describe('env schema: production guards', () => {
@@ -88,5 +89,22 @@ describe('env schema: LICENSED_PHASES (D-96)', () => {
   it('refuses anything that is not a list of 1, 2, 3', () => {
     for (const bad of ['4', '0', 'all', '1,,2', '1;2'])
       expect(() => validateEnv({ ...base, LICENSED_PHASES: bad })).toThrow(/LICENSED_PHASES/);
+  });
+});
+
+describe('env schema: staging and proxy guards', () => {
+  it('refuses the OTP bypass in staging but allows it in development and test', () => {
+    const stg = { ...base, NODE_ENV: 'staging', TRUST_PROXY: '1' };
+    expect(() => validateEnv({ ...stg, OTP_DEV_BYPASS: '000000' })).toThrow(/OTP_DEV_BYPASS/);
+    expect(() => validateEnv(stg)).not.toThrow();
+    for (const NODE_ENV of ['development', 'test']) {
+      expect(() => validateEnv({ ...base, NODE_ENV, OTP_DEV_BYPASS: '000000' })).not.toThrow();
+    }
+  });
+
+  it('requires TRUST_PROXY >= 1 in production and staging', () => {
+    expect(() => validateEnv({ ...prod, TRUST_PROXY: '0' })).toThrow(/TRUST_PROXY/);
+    expect(() => validateEnv({ ...base, NODE_ENV: 'staging' })).toThrow(/TRUST_PROXY/);
+    expect(() => validateEnv({ ...base, NODE_ENV: 'development' })).not.toThrow();
   });
 });

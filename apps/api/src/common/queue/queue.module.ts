@@ -27,6 +27,11 @@ export function bullConnection(url: string): ConnectionOptions {
       useFactory: (config: ConfigService<Env, true>) => ({
         connection: bullConnection(config.get('REDIS_URL', { infer: true })),
         prefix: config.get('BULL_PREFIX', { infer: true }),
+        // Queues that pass their own job options keep them; these only stop Redis filling up with finished jobs.
+        defaultJobOptions: {
+          removeOnComplete: { age: 7 * 86_400, count: 1000 },
+          removeOnFail: { age: 30 * 86_400 },
+        },
       }),
     }),
   ],

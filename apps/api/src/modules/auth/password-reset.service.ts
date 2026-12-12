@@ -14,7 +14,7 @@ import type { AuthUser } from '../../common/auth-user';
 import { ChangePasswordDto, PasswordForgotDto, PasswordResetDto } from './dto/auth.dto';
 import { OtpRequestResult, OtpService } from './otp.service';
 import { PasswordService } from './password.service';
-import { dispatchOtp, SmsSender } from './sms-sender';
+import { dispatchOtp, otpBypassAllowed, SmsSender } from './sms-sender';
 
 /**
  * Roles that need a second factor (doc 06 s2: MD, Directors, CFO, administrators). There is no role flag in the schema
@@ -175,7 +175,7 @@ export class PasswordResetService {
     const bypass = this.config.get('OTP_DEV_BYPASS', { infer: true });
     const bypassOk =
       !!bypass &&
-      this.config.get('NODE_ENV', { infer: true }) !== 'production' &&
+      otpBypassAllowed(this.config.get('NODE_ENV', { infer: true })) &&
       dto.code === bypass;
     const expected = Buffer.from(this.otp.hmac(challenge.id, dto.code));
     const actual = Buffer.from(challenge.codeHash);

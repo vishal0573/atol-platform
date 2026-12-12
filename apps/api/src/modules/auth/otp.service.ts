@@ -9,7 +9,7 @@ import { AccessService } from './access.service';
 import { AuthResult, AuthService, ClientContext } from './auth.service';
 import { OtpRequestDto, OtpVerifyDto } from './dto/auth.dto';
 import { normalizeMobile } from './domain/identifier';
-import { dispatchOtp, SmsSender } from './sms-sender';
+import { dispatchOtp, otpBypassAllowed, SmsSender } from './sms-sender';
 
 export interface OtpRequestResult {
   challengeId: string;
@@ -116,7 +116,7 @@ export class OtpService {
     const bypass = this.config.get('OTP_DEV_BYPASS', { infer: true });
     const bypassOk =
       !!bypass &&
-      this.config.get('NODE_ENV', { infer: true }) !== 'production' &&
+      otpBypassAllowed(this.config.get('NODE_ENV', { infer: true })) &&
       dto.code === bypass;
     const expected = Buffer.from(this.hmac(challenge.id, dto.code));
     const actual = Buffer.from(challenge.codeHash);

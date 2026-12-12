@@ -142,6 +142,8 @@ export const envSchema = z
     MSG91_AUTH_KEY: optStr,
     /** DLT header (sender id), e.g. ATOLTR. */
     MSG91_SENDER_ID: optStr,
+    /** DLT-approved OTP template id (code in ##VAR1##). Needed for partner OTP login over SMS. */
+    MSG91_TEMPLATE_OTP_ID: optStr,
     MSG91_DLT_ENTITY_ID: optStr,
     /** Shared secret of the delivery-report webhook (/webhooks/msg91); the webhook is refused while empty. */
     MSG91_WEBHOOK_SECRET: optStr,
@@ -177,7 +179,6 @@ export const envSchema = z
     GIT_SHA: z.string().default('dev'),
     /** ISO timestamp of the build, injected by infra/scripts/deploy.sh. */
     BUILD_TIME: optStr,
-    SWAGGER_ENABLED: optStr,
     STORAGE_LOCAL_ROOT: z.string().default('./uploads'),
   })
   .superRefine((env, ctx) => {
@@ -191,14 +192,24 @@ export const envSchema = z
           'Set JWT_SECRET (>= 32 chars) or both JWT_PRIVATE_KEY_PATH and JWT_PUBLIC_KEY_PATH',
       });
     }
-    if (env.NODE_ENV === 'production') {
+    if (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') {
       if (env.OTP_DEV_BYPASS) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['OTP_DEV_BYPASS'],
-          message: 'must be empty in production',
+          message: 'must be empty in production and staging',
         });
       }
+      if (env.TRUST_PROXY < 1) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['TRUST_PROXY'],
+          message:
+            'must be >= 1 behind the reverse proxy (otherwise every client shares the proxy IP for throttling and audit)',
+        });
+      }
+    }
+    if (env.NODE_ENV === 'production') {
       if (!hasRs) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
