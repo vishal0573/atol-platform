@@ -1,4 +1,4 @@
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -7,8 +7,6 @@ import {
   Card,
   Col,
   Form as AntForm,
-  Input,
-  InputNumber,
   Radio,
   Row,
   Select,
@@ -19,43 +17,38 @@ import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, useZodForm } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
-import { MoneyInput } from '@/components/MoneyInput';
-import { UnitInputNumber } from '@/components/UnitInputNumber';
-import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
 import { useAuthStore } from '@/stores/authStore';
 import {
-  DURATIONS,
   ENQUIRY_TYPES,
   PRIORITIES,
-  demandKeys,
-  ifMatch,
   useDuplicateCheck,
   useEnquiry,
   useVehicleTypes,
   type Enquiry,
   type EnquiryType,
 } from './api';
-import { emailKeys } from '@/features/email/api';
-import { DateInput, DateTimeInput } from './fields';
 import { applyDemandErrors } from './formErrors';
-import { ClientSelect, RoutePicker, VehicleTypeSelect } from './pickers';
+import { ClientSelect } from './pickers';
 import {
   MAX_LINES,
   defaultsFor,
   emptyLine,
   enquirySchema,
-  monthsOf,
   toEnquiryBody,
   type EnquiryFormValues,
 } from './schemas';
 import { AttachmentUploader, isUploading, newFileIds, type AttachItem } from './AttachmentUploader';
-import { EnquiryStatus } from './shared';
+import { ContractCard, NotesCard, RfqCard } from './EnquiryFormCards';
+import { DuplicateAlert } from './DuplicateAlert';
+import { useEnquirySave } from './useEnquirySave';
+import { toFormValues } from './enquiryFormValues';
+import { LineEditor } from './EnquiryLineEditor';
 import { readPrefillState, resolvePrefill, type EmailPrefillState } from './prefill';
 import { formatMobile } from '@/lib/phone';
 
@@ -67,40 +60,6 @@ const UNMATCHED_LABEL = {
 } as const;
 
 const isImmediate = (t: EnquiryType) => t === 'SINGLE' || t === 'MULTIPLE';
-
-export function toFormValues(e: Enquiry, canClientRate: boolean): EnquiryFormValues {
-  return {
-    type: e.type,
-    priority: e.priority,
-    duration: e.duration,
-    clientId: e.clientId,
-    clientContactId: e.clientContact?.id,
-    lines: e.enquiryLines.map((l) => ({
-      route: {
-        originId: l.route.origin.id,
-        destinationId: l.route.destination.id,
-        routeId: l.routeId,
-      },
-      vehicleTypeId: l.vehicleTypeId,
-      qty: l.qty,
-      loadingAt: l.loadingAt ?? undefined,
-      material: l.material ?? '',
-      weightT: l.weightT == null ? null : Number(l.weightT),
-      targetRupees: canClientRate && l.targetRatePaise ? l.targetRatePaise / 100 : null,
-    })),
-    contract:
-      e.type === 'CONTRACT'
-        ? {
-            months: e.contractMonths,
-            monthlyQty: e.contractMonthlyQty,
-            startOn: e.contractStartOn?.slice(0, 10),
-          }
-        : undefined,
-    quoteDeadlineAt: e.quoteDeadlineAt ?? undefined,
-    remarks: e.remarks ?? '',
-    internalRemarks: e.internalRemarks ?? '',
-  };
-}
 
 /** W-ENQ-02..04: new enquiry (single, multiple, RFQ, contractual) or edit of a draft. */
 export default function EnquiryFormPage() {
@@ -228,31 +187,7 @@ export function EnquiryForm({
       ).data,
   });
 
-  const save = useIdempotentMutation<Record<string, unknown>, Enquiry>({
-    mutationFn: async (body, config) =>
-      fromEmail && !enquiry
-        ? // the documented path: creates the enquiry and links the thread in one idempotent call
-          (
-            await api.post<Enquiry>(
-              `/email/threads/${fromEmail.emailThreadId}/create-enquiry`,
-              body,
-              config,
-            )
-          ).data
-        : enquiry
-          ? (
-              await api.patch<Enquiry>(
-                `/enquiries/${enquiry.id}`,
-                { ...body, version: enquiry.version },
-                ifMatch(enquiry.version, config),
-              )
-            ).data
-          : (await api.post<Enquiry>('/enquiries', body, config)).data,
-    invalidate: [
-      demandKeys.enquiries as unknown as string[],
-      ...(fromEmail ? [emailKeys.all as unknown as string[]] : []),
-    ],
-  });
+  const save = useEnquirySave(enquiry, fromEmail);
 
   const onSubmit = form.handleSubmit(async (values) => {
     setAlertMessages([]);
@@ -450,30 +385,7 @@ export function EnquiryForm({
               {t(formState.errors.lines.message)}
             </Typography.Text>
           )}
-          {dup.data && dup.data.length > 0 && (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ margin: '8px 0' }}
-              message={t('enq.duplicate.title')}
-              description={
-                <Space direction="vertical" size={2}>
-                  {t('enq.duplicate.body')}
-                  {dup.data.map((d) => (
-                    <Link key={d.id} to={`/enquiries/${d.id}`} target="_blank" rel="noreferrer">
-                      {d.number} ·{' '}
-                      <EnquiryStatus
-                        e={{
-                          status: d.status,
-                          flags: { rateNotUpdated: false, rateSentLate: false },
-                        }}
-                      />
-                    </Link>
-                  ))}
-                </Space>
-              }
-            />
-          )}
+          <DuplicateAlert matches={dup.data} />
           {type !== 'SINGLE' && lines.fields.length < MAX_LINES && (
             <Button
               icon={<PlusOutlined />}
@@ -489,104 +401,8 @@ export function EnquiryForm({
           )}
         </Card>
 
-        {type === 'CONTRACT' && (
-          <Card size="small" title={t('enq.form.section_contract')} style={{ marginBottom: 16 }}>
-            <Row gutter={16}>
-              <Col xs={24} md={8}>
-                <FormField
-                  name="duration"
-                  label={t('enq.field.duration')}
-                  render={(field) => (
-                    <Select
-                      value={field.value}
-                      onChange={(v) => {
-                        field.onChange(v);
-                        const m = monthsOf(v);
-                        if (m) setValue('contract.months', m);
-                      }}
-                      options={DURATIONS.filter((d) => d !== 'IMMEDIATE').map((d) => ({
-                        value: d,
-                        label: t(`enq.duration.${d}`),
-                      }))}
-                    />
-                  )}
-                />
-              </Col>
-              {duration === 'CUSTOM' && (
-                <Col xs={24} md={8}>
-                  <FormField
-                    name="contract.months"
-                    label={t('enq.field.months')}
-                    render={(field, invalid, id) => (
-                      <UnitInputNumber
-                        id={id}
-                        min={1}
-                        max={60}
-                        precision={0}
-                        value={field.value as number | null}
-                        onChange={(v) => field.onChange(v)}
-                        status={invalid ? 'error' : undefined}
-                        unit={t('enq.unit.months')}
-                      />
-                    )}
-                  />
-                </Col>
-              )}
-              <Col xs={24} md={8}>
-                <FormField
-                  name="contract.monthlyQty"
-                  label={t('enq.field.monthly_qty')}
-                  render={(field, invalid, id) => (
-                    <UnitInputNumber
-                      id={id}
-                      min={1}
-                      max={500}
-                      precision={0}
-                      value={field.value as number | null}
-                      onChange={(v) => field.onChange(v)}
-                      status={invalid ? 'error' : undefined}
-                      unit={t('enq.unit.vehicles_month')}
-                    />
-                  )}
-                />
-              </Col>
-              <Col xs={24} md={8}>
-                <FormField
-                  name="contract.startOn"
-                  label={t('enq.field.start_on')}
-                  render={(field, invalid, id) => (
-                    <DateInput
-                      id={id}
-                      value={field.value as string | undefined}
-                      onChange={field.onChange}
-                      invalid={invalid}
-                    />
-                  )}
-                />
-              </Col>
-            </Row>
-          </Card>
-        )}
-
-        {type === 'RFQ' && (
-          <Card size="small" title={t('enq.form.section_rfq')} style={{ marginBottom: 16 }}>
-            <Row gutter={16}>
-              <Col xs={24} md={8}>
-                <FormField
-                  name="duration"
-                  label={t('enq.field.duration')}
-                  render={(field) => (
-                    <Select
-                      value={field.value}
-                      onChange={field.onChange}
-                      options={DURATIONS.map((d) => ({ value: d, label: t(`enq.duration.${d}`) }))}
-                    />
-                  )}
-                />
-              </Col>
-            </Row>
-          </Card>
-        )}
+        {type === 'CONTRACT' && <ContractCard duration={duration} />}
+        {type === 'RFQ' && <RfqCard />}
 
         {(type === 'RFQ' || type === 'CONTRACT') && (
           <Card
@@ -608,60 +424,7 @@ export function EnquiryForm({
           </Card>
         )}
 
-        <Card size="small" title={t('enq.form.section_notes')} style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col xs={24} md={12}>
-              <FormField
-                name="quoteDeadlineAt"
-                label={t('enq.field.quote_deadline')}
-                extra={t('enq.form.deadline_help')}
-                render={(field, invalid, id) => (
-                  <DateTimeInput
-                    id={id}
-                    value={field.value}
-                    onChange={field.onChange}
-                    invalid={invalid}
-                  />
-                )}
-              />
-            </Col>
-            <Col xs={24}>
-              <FormField
-                name="remarks"
-                label={t(
-                  type === 'RFQ' || type === 'CONTRACT' ? 'enq.field.summary' : 'enq.field.remarks',
-                )}
-                render={(field, invalid, id) => (
-                  <Input.TextArea
-                    {...field}
-                    id={id}
-                    rows={3}
-                    maxLength={2000}
-                    showCount
-                    status={invalid ? 'error' : undefined}
-                  />
-                )}
-              />
-            </Col>
-            <Col xs={24}>
-              <FormField
-                name="internalRemarks"
-                label={t('enq.field.internal_remarks')}
-                extra={t('enq.form.internal_help')}
-                render={(field, invalid, id) => (
-                  <Input.TextArea
-                    {...field}
-                    id={id}
-                    rows={2}
-                    maxLength={1000}
-                    showCount
-                    status={invalid ? 'error' : undefined}
-                  />
-                )}
-              />
-            </Col>
-          </Row>
-        </Card>
+        <NotesCard type={type} />
 
         <div className="sticky-actions">
           <Button type="primary" htmlType="submit" loading={submitting} size="large">
@@ -692,167 +455,4 @@ export function EnquiryForm({
   );
 }
 
-function LineEditor({
-  index,
-  showLoading,
-  canClientRate,
-  onRemove,
-  enquiry,
-}: {
-  index: number;
-  showLoading: boolean;
-  canClientRate: boolean;
-  onRemove?: () => void;
-  enquiry?: Enquiry;
-}) {
-  const { t } = useTranslation();
-  const line = enquiry?.enquiryLines[index];
-  const seed = line
-    ? [
-        { id: line.route.origin.id, name: line.route.origin.name, state: '' },
-        { id: line.route.destination.id, name: line.route.destination.name, state: '' },
-      ]
-    : undefined;
-  const n = `lines.${index}` as const;
-  return (
-    <Card
-      size="small"
-      type="inner"
-      style={{ marginBottom: 12 }}
-      title={t('enq.form.line_n', { n: index + 1 })}
-      extra={
-        onRemove && (
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={onRemove}
-            aria-label={t('enq.form.remove_line', { n: index + 1 })}
-          >
-            {t('enq.form.remove')}
-          </Button>
-        )
-      }
-    >
-      <FormField
-        name={`${n}.route`}
-        label={t('enq.field.route')}
-        render={(field, invalid) => (
-          <RoutePicker
-            value={field.value as never}
-            onChange={field.onChange}
-            invalid={invalid}
-            seed={seed}
-          />
-        )}
-      />
-      <Row gutter={16}>
-        <Col xs={24} md={12}>
-          <FormField
-            name={`${n}.vehicleTypeId`}
-            label={t('enq.field.vehicle_type')}
-            render={(field, invalid, id) => (
-              <VehicleTypeSelect
-                id={id}
-                value={field.value as string | undefined}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                invalid={invalid}
-              />
-            )}
-          />
-        </Col>
-        <Col xs={12} md={6}>
-          <FormField
-            name={`${n}.qty`}
-            label={t('enq.field.vehicles')}
-            render={(field, invalid, id) => (
-              <InputNumber
-                id={id}
-                min={1}
-                max={99}
-                precision={0}
-                inputMode="numeric"
-                value={field.value as number | null}
-                onChange={(v) => field.onChange(v)}
-                onBlur={field.onBlur}
-                status={invalid ? 'error' : undefined}
-                style={{ width: '100%' }}
-              />
-            )}
-          />
-        </Col>
-        {showLoading && (
-          <Col xs={24} md={12}>
-            <FormField
-              name={`${n}.loadingAt`}
-              label={t('enq.field.loading_at')}
-              render={(field, invalid, id) => (
-                <DateTimeInput
-                  id={id}
-                  value={field.value as string | undefined}
-                  onChange={field.onChange}
-                  invalid={invalid}
-                />
-              )}
-            />
-          </Col>
-        )}
-        <Col xs={24} md={12}>
-          <FormField
-            name={`${n}.material`}
-            label={t('enq.field.material')}
-            render={(field, invalid, id) => (
-              <Input
-                id={id}
-                value={(field.value as string | undefined) ?? ''}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                maxLength={100}
-                status={invalid ? 'error' : undefined}
-              />
-            )}
-          />
-        </Col>
-        <Col xs={12} md={6}>
-          <FormField
-            name={`${n}.weightT`}
-            label={t('enq.field.weight')}
-            render={(field, invalid, id) => (
-              <UnitInputNumber
-                id={id}
-                min={0.1}
-                max={60}
-                step={0.5}
-                precision={1}
-                inputMode="decimal"
-                value={field.value as number | null}
-                onChange={(v) => field.onChange(v)}
-                status={invalid ? 'error' : undefined}
-                unit={t('enq.unit.tonne')}
-              />
-            )}
-          />
-        </Col>
-        {canClientRate && (
-          <Col xs={12} md={6}>
-            <FormField
-              name={`${n}.targetRupees`}
-              label={t('enq.field.target_rate')}
-              render={(field, invalid, id) => (
-                <MoneyInput
-                  id={id}
-                  min={1}
-                  precision={0}
-                  value={field.value as number | null}
-                  onChange={(v) => field.onChange(v)}
-                  status={invalid ? 'error' : undefined}
-                />
-              )}
-            />
-          </Col>
-        )}
-      </Row>
-    </Card>
-  );
-}
+export { toFormValues };

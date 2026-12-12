@@ -38,3 +38,13 @@ describe('sentry scrubbing', () => {
     expect(out.breadcrumbs?.[0]?.data).toEqual({ url: '/api/v1/me', method: 'POST' });
   });
 });
+
+describe('reportRouteError', () => {
+  it('is a no-op when Sentry is off and skips 4xx route responses', async () => {
+    const { reportRouteError } = await import('./sentry');
+    expect(() => reportRouteError(new Error('x'))).not.toThrow();
+    expect(() =>
+      reportRouteError({ status: 404, statusText: 'Not Found', internal: true, data: null }),
+    ).not.toThrow();
+  });
+});

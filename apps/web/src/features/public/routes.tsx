@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router-dom';
-import { ErrorState } from '@/components/ErrorState';
+import { RouteErrorElement } from '@/app/RouteErrorElement';
 import { PublicLayout } from './PublicLayout';
 
 /**
@@ -9,7 +9,7 @@ import { PublicLayout } from './PublicLayout';
 export const publicRoutes: RouteObject[] = [
   {
     element: <PublicLayout />,
-    errorElement: <ErrorState onRetry={() => window.location.reload()} />,
+    errorElement: <RouteErrorElement />,
     children: [
       {
         path: '/q/:token',

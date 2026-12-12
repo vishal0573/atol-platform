@@ -14,7 +14,7 @@ describe('public legal pages', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { level: 2, name: 'Privacy policy' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /privacy@/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /atol\.co\.in\/contact/ })).toBeInTheDocument();
     unmount();
     await setLanguage('hi');
     render(

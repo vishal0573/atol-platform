@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import { isRouteErrorResponse } from 'react-router-dom';
 
 const PHONE = /(?:\+?91[\s-]?)?[6-9]\d{9}\b/g;
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
@@ -63,4 +64,16 @@ export function reportBoundaryError(
   Sentry.captureException(error, {
     contexts: info?.componentStack ? { react: { componentStack: info.componentStack } } : undefined,
   });
+}
+
+/** Report an error caught by a react-router errorElement (no-op when Sentry is off; 4xx route responses are not errors). */
+export function reportRouteError(error: unknown): void {
+  if (isRouteErrorResponse(error) && error.status < 500) return;
+  if (!Sentry.getClient()) return;
+  Sentry.captureException(error instanceof Error ? error : new Error(describeRouteError(error)));
+}
+
+function describeRouteError(error: unknown): string {
+  if (isRouteErrorResponse(error)) return `Route error ${error.status} ${error.statusText}`;
+  return typeof error === 'string' ? error : 'Unknown route error';
 }

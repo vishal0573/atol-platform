@@ -114,3 +114,29 @@ export const useOutstanding = (
     queryFn: async () =>
       (await api.get<OutstandingPage>('/integration/legacy/outstanding', { params: p })).data,
   });
+
+/** One placement token as the list returns it: masked hint only; the full value comes from the reveal call. */
+export interface PlacementTokenRow {
+  id: string;
+  hint: string | null;
+  status: 'ISSUED' | 'CONSUMED' | 'REVOKED' | 'EXPIRED';
+  lineNo: number | null;
+  issuedAt: string;
+  expiresAt: string | null;
+}
+
+export const placementTokenKeys = {
+  list: (placementId: string) => ['placement-tokens', placementId] as const,
+};
+
+export const usePlacementTokens = (placementId: string) =>
+  useQuery({
+    queryKey: placementTokenKeys.list(placementId),
+    queryFn: async () =>
+      (await api.get<PlacementTokenRow[]>(`/placements/${placementId}/tokens`)).data,
+  });
+
+/** Full token of one line (audited on the server, never cached). */
+export const revealPlacementToken = async (placementId: string, tokenId: string) =>
+  (await api.post<{ token: string }>(`/placements/${placementId}/tokens/${tokenId}/reveal`, {}))
+    .data.token;

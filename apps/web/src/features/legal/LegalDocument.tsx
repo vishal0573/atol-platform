@@ -9,8 +9,7 @@ interface Section {
 
 /**
  * Shared body of the public legal pages (/privacy, /account-deletion): plain headed sections from i18n.
- * The contact address is `legal.contact.email` (one place). TODO(client): confirm the real privacy e-mail
- * before Play Store submission; the value in the locale files is a placeholder.
+ * The contact point is `legal.contact.url` (one place): the company's public contact page (D-113).
  */
 export function LegalDocument({
   ns,
@@ -21,7 +20,7 @@ export function LegalDocument({
 }) {
   const { t } = useTranslation();
   const sections = t(`${ns}.sections`, { returnObjects: true }) as Section[];
-  const email = t('legal.contact.email');
+  const contactUrl = t('legal.contact.url');
   return (
     <article>
       <Typography.Title level={2}>{t(`${ns}.title`)}</Typography.Title>
@@ -45,7 +44,10 @@ export function LegalDocument({
       ))}
       {
         <Typography.Paragraph>
-          {t('legal.contact.label')}: <a href={`mailto:${email}`}>{email}</a>
+          {t('legal.contact.label')}:{' '}
+          <a href={contactUrl} target="_blank" rel="noopener noreferrer">
+            {contactUrl}
+          </a>
         </Typography.Paragraph>
       }
       {extraLink && (

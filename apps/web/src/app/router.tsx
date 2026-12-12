@@ -3,7 +3,7 @@ import { AppLayout } from './AppLayout';
 import { RequireAuth, RequirePermission } from './guards';
 import { MENU_ENTRIES } from './menu';
 import { ComingSoonPage, NotFoundPage } from '@/pages/SimplePages';
-import { ErrorState } from '@/components/ErrorState';
+import { RouteErrorElement } from './RouteErrorElement';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { accessRoutes } from '@/features/access/routes';
 import { accountDeletionRoutes } from '@/features/accountDeletion/routes';
@@ -87,7 +87,7 @@ export const routes: RouteObject[] = [
         <AppLayout />
       </RequireAuth>
     ),
-    errorElement: <ErrorState onRetry={() => window.location.reload()} />,
+    errorElement: <RouteErrorElement />,
     hydrateFallbackElement: <PageSkeleton variant="dashboard" />,
     children: [
       { index: true, lazy: lazyDefault(() => import('@/features/dashboards/DashboardPage')) },

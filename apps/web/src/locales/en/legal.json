@@ -1,8 +1,8 @@
 {
   "legal": {
     "contact": {
-      "email": "privacy@atol.example",
-      "label": "E-mail"
+      "label": "Contact",
+      "url": "https://atol.co.in/contact/"
     },
     "nav": {
       "privacy": "Privacy policy",
@@ -64,7 +64,7 @@
         {
           "title": "Contact us",
           "body": [
-            "Adhunik Transport Organisation Ltd. For any privacy question or request, write to the e-mail address below."
+            "Adhunik Transport Organisation Ltd. For any privacy question or request, use the contact page linked below or contact your ATOL branch office."
           ]
         }
       ],
@@ -85,7 +85,7 @@
         {
           "title": "Through our office",
           "body": [
-            "If you cannot open the app, contact your ATOL branch office or write to the e-mail address below from the mobile number or e-mail registered on your account. We may ask you to confirm your identity."
+            "If you cannot open the app, contact your ATOL branch office or use the contact page linked below, giving the mobile number or e-mail registered on your account. We may ask you to confirm your identity."
           ]
         },
         {

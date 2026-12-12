@@ -1,5 +1,6 @@
 import {
   CheckCircleFilled,
+  EyeOutlined,
   ExclamationCircleFilled,
   PlusOutlined,
   StopOutlined,
@@ -14,6 +15,7 @@ import { z } from 'zod';
 import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { AdminTable, type AdminColumn } from '@/components/AdminTable';
+import { RevealSecretModal } from '@/components/SecretReveal';
 import { Form, FormField, useZodForm } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
@@ -176,6 +178,7 @@ export default function AccountsPage() {
   const accounts = useAccounts();
   const [connect, setConnect] = useState(false);
   const [disconnecting, setDisconnecting] = useState<EmailAccount | null>(null);
+  const [revealing, setRevealing] = useState<EmailAccount | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const patch = async (a: EmailAccount, body: object) => {
@@ -286,6 +289,15 @@ export default function AccountsPage() {
           >
             {t('email.accounts.sync')}
           </Button>
+          {a.provider === 'IMAP_SMTP' && a.isActive && (
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              aria-label={t('secret.show_password')}
+              title={t('secret.show_password')}
+              onClick={() => setRevealing(a)}
+            />
+          )}
           {a.isActive && (
             <Button size="small" danger onClick={() => setDisconnecting(a)}>
               {t('email.accounts.disconnect')}
@@ -324,6 +336,19 @@ export default function AccountsPage() {
             </Button>
           ),
         }}
+      />
+      <RevealSecretModal
+        open={!!revealing}
+        title={t('secret.title_password', { name: revealing?.address ?? '' })}
+        requirePassword
+        onClose={() => setRevealing(null)}
+        reveal={async (currentPassword) =>
+          (
+            await api.post<{ secret: string }>(`/email/accounts/${revealing!.id}/reveal-secret`, {
+              currentPassword,
+            })
+          ).data.secret
+        }
       />
       <ConnectDrawer open={connect} onClose={() => setConnect(false)} />
       <ActionDialog

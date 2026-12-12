@@ -11,4 +11,8 @@ export const flagRoutes: RouteObject[] = [
     path: 'admin/scope-requests',
     ...guardedLazy(['config.flags'], () => import('./ScopeRequestsPage')),
   },
+  {
+    path: 'admin/integrations',
+    ...guardedLazy(['config.manage'], () => import('../integrations/IntegrationsPage')),
+  },
 ];

@@ -57,6 +57,8 @@
     "ai_not_consented": "AI is not approved for this mailbox yet.",
     "ai_output_invalid": "AI could not give a usable answer. Try again or do it manually.",
     "mailbox_not_connected": "This mailbox is not connected. Ask the administrator to reconnect it.",
+    "reauth_failed": "Your password is incorrect.",
+    "secret_not_revealable": "This secret cannot be shown.",
     "email_domain_not_allowed": "Only ATOL's own mailboxes can be connected.",
     "language_not_supported": "Only English and Hindi are supported.",
     "draft_already_sent": "This email was already sent.",
