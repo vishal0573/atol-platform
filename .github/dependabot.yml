@@ -12,6 +12,13 @@ updates:
       # ts-jest supports TypeScript below 7 only
       - dependency-name: typescript
         versions: ['>=7.0.0']
+      # must match the copy @nestjs/platform-socket.io ships with
+      - dependency-name: socket.io
+      # these majors need NestJS 11+; they come with the NestJS upgrade
+      - dependency-name: '@nestjs/config'
+        versions: ['>=4.0.0']
+      - dependency-name: nestjs-pino
+        versions: ['>=5.0.0']
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: weekly }
