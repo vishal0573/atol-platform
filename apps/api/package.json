@@ -32,7 +32,7 @@
     "@bull-board/api": "^9.14.0",
     "@bull-board/express": "^9.14.0",
     "@bull-board/nestjs": "^9.14.0",
-    "@google/genai": "^1.52.0",
+    "@google/genai": "^3.8.0",
     "@googlemaps/google-maps-services-js": "^3.4.2",
     "@nest-lab/throttler-storage-redis": "^1.2.0",
     "@nestjs/bullmq": "^11.0.5",
