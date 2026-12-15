@@ -118,6 +118,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     helperText: l.fp_password_rule,
                     helperMaxLines: 3,
                     prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: toggle,
                   ),
                   validator: (v) => _passwordError(l, v),
                 ),
@@ -130,6 +131,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   decoration: InputDecoration(
                     labelText: l.fp_confirm_password,
                     prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: toggle,
                   ),
                   validator: (v) =>
                       v == _password.text ? null : l.fp_password_mismatch,

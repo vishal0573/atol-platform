@@ -245,6 +245,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 decoration: InputDecoration(
                   labelText: l.fp_confirm_password,
                   prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    tooltip: _obscure
+                        ? l.auth_password_show
+                        : l.auth_password_hide,
+                    icon: Icon(
+                      _obscure ? Icons.visibility : Icons.visibility_off,
+                    ),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
                 ),
                 validator: (v) =>
                     v == _password.text ? null : l.fp_password_mismatch,
