@@ -12,6 +12,8 @@ export async function seedDemand(
   prisma: PrismaClient,
   roleIds: Map<string, string>,
   hash: Hasher,
+  /** Password for the demo sign-in; the UAT demo mode passes its own instead of the published one. */
+  password = 'Demo@12345',
 ): Promise<void> {
   const mumbai = await prisma.branch.findFirstOrThrow({ where: { code: 'MUM' } });
   const ops = await prisma.employee.findUniqueOrThrow({
@@ -29,7 +31,7 @@ export async function seedDemand(
       employeeId: mkt.id,
       mobile: mkt.mobile,
       email: 'mkt.mumbai@atol.local',
-      passwordHash: await hash('Demo@12345'),
+      passwordHash: await hash(password),
       language: 'EN',
     },
     update: { status: 'ACTIVE', failedLogins: 0, lockedUntil: null },

@@ -440,6 +440,10 @@ function arg(name: string): string | undefined {
 }
 
 async function main(): Promise<void> {
+  // eslint-disable-next-line no-restricted-syntax -- standalone script, no Nest config here
+  if (process.env.APP_ENV === 'production' && !process.argv.includes('--clean')) {
+    throw new Error('Synthetic analytics history is refused on APP_ENV=production.');
+  }
   const prisma = new PrismaClient();
   try {
     if (process.argv.includes('--clean')) {

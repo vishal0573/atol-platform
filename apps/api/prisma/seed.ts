@@ -359,7 +359,12 @@ async function designation(name: string, levelId: string, verticalId: string): P
   return (found ?? (await prisma.designation.create({ data: { name, levelId, verticalId } }))).id;
 }
 
-async function seedUsers(roleIds: Map<string, string>, org: Awaited<ReturnType<typeof seedOrg>>) {
+/** Demo sign-ins. `override` (UAT demo mode) replaces the published passwords and leaves out the demo administrator. */
+async function seedUsers(
+  roleIds: Map<string, string>,
+  org: Awaited<ReturnType<typeof seedOrg>>,
+  override?: string,
+) {
   const ops = org.verticalIds.get('OPERATIONS') as string;
   const mumbai = (org.branches['MUM'] as { id: string }).id;
   const lvl = (rank: number) => org.levelIds.get(rank) as string;
@@ -426,6 +431,7 @@ async function seedUsers(roleIds: Map<string, string>, org: Awaited<ReturnType<t
 
   let bmEmployeeId: string | null = null;
   for (const p of people) {
+    if (override && p.role === 'ADMIN') continue;
     const designationId = await designation(p.title, lvl(p.rank), ops);
     const managerId: string | null = p.managerId === 'BM' ? bmEmployeeId : p.managerId;
     const employee: Employee = await prisma.employee.upsert({
@@ -466,7 +472,7 @@ async function seedUsers(roleIds: Map<string, string>, org: Awaited<ReturnType<t
         employeeId: employee.id,
         mobile: p.mobile,
         email: p.email,
-        passwordHash: await hash(p.password),
+        passwordHash: await hash(override ?? p.password),
         language: 'EN',
       },
       // re-seeding unlocks the demo accounts but does not touch an existing password hash
@@ -524,26 +530,43 @@ async function seedUsers(roleIds: Map<string, string>, org: Awaited<ReturnType<t
   });
 }
 
+function demoMode(env: NodeJS.ProcessEnv = process.env): { run: boolean; password?: string } {
+  if (env.NODE_ENV !== 'production') return { run: true };
+  if (env.SEED_DEMO !== 'yes') return { run: false };
+  if (env.APP_ENV === 'production') {
+    throw new Error(
+      'SEED_DEMO=yes is refused on APP_ENV=production: demo data never goes to the live system.',
+    );
+  }
+  const password = env.DEMO_PASSWORD ?? '';
+  if (password.length < 12) {
+    throw new Error('SEED_DEMO=yes needs DEMO_PASSWORD (12+ characters) for the demo sign-ins.');
+  }
+  return { run: true, password };
+}
+
 async function main(): Promise<void> {
+  const demo = demoMode(); // checked first: a refused demo run changes nothing
   const permissionIds = await seedPermissions();
   const roleIds = await seedRoles(permissionIds);
   const org = await seedOrg();
   await seedMasters(prisma, org);
   await seedWhatsAppReference(prisma);
   await seedS6(prisma);
-  // Demo users have published passwords: never create them in production.
-  if (process.env.NODE_ENV === 'production') {
-    console.log(
-      'NODE_ENV=production: skipping demo users. Create the first admin with `pnpm db:create-admin` (see docs/runbooks/deploy-plesk.md).',
-    );
-  } else {
-    await seedUsers(roleIds, org);
+  // Demo users have published passwords: never create them in production. A UAT/demo server (APP_ENV other than
+  // production) can opt in with SEED_DEMO=yes and DEMO_PASSWORD, which replaces the published passwords.
+  if (demo.run) {
+    await seedUsers(roleIds, org, demo.password);
     await seedSupply(prisma, org);
-    await seedDemand(prisma, roleIds, hash);
+    await seedDemand(prisma, roleIds, hash, demo.password);
     await seedWhatsAppDemo(prisma);
     await seedTasks(prisma, roleIds);
     await seedQuotes(prisma);
     await seedEmail(prisma);
+  } else {
+    console.log(
+      'NODE_ENV=production: skipping demo users. Create the first admin with `pnpm db:create-admin` (see docs/runbooks/deploy-plesk.md).',
+    );
   }
   console.log(
     `Seed complete: ${PERMISSIONS.length} permissions, ${ROLES.length} roles, ${LEVELS.length} levels, zones E/N/S/W, demo users ready.`,
