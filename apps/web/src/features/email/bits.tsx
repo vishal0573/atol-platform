@@ -2,6 +2,7 @@ import { ClockCircleOutlined, PauseCircleOutlined, RobotOutlined } from '@ant-de
 import { Space, Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { StatusChip } from '@/components/StatusChip';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { formatDateTime } from '@/lib/dates';
 import { minutesLeft, type EmailCategory, type ThreadRow } from './api';
 
@@ -96,10 +97,11 @@ export function CategoryTag({
   byUser: boolean;
 }) {
   const { t } = useTranslation();
+  const categoryLabel = useOptionLabel('EMAIL_CATEGORY');
   if (!category) return null;
   return (
     <Tag icon={byUser ? undefined : <RobotOutlined />} data-testid="category-tag">
-      {t(`email.category.${category.toLowerCase()}`)}
+      {categoryLabel(category)}
       {byUser ? '' : ` (${t('email.category.ai_short')})`}
     </Tag>
   );

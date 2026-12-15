@@ -1,5 +1,5 @@
 import type { Env } from '../../config/env.schema';
-import { buildIntegrations, maskSecret } from './integrations.service';
+import { buildIntegrations, EDITABLE_KEYS, maskSecret } from './integrations.service';
 
 const cfg = (o: Partial<Record<keyof Env, unknown>>) => (k: keyof Env) => o[k];
 
@@ -58,5 +58,41 @@ describe('integrations status', () => {
   it('maskSecret hides short values completely', () => {
     expect(maskSecret('abcd')).toBe('••••');
     expect(maskSecret('abcdefghijkl')).toBe('••••ijkl');
+  });
+
+  it('marks where a value comes from and lets pasted Firebase JSON configure push (D-114)', () => {
+    const out = buildIntegrations(
+      cfg({ PUSH_ENABLED: true, FIREBASE_SERVICE_ACCOUNT_JSON: '{"client_email":"x"}' }),
+      () => false,
+      (k) => k === 'FIREBASE_SERVICE_ACCOUNT_JSON',
+    );
+    const push = out.find((i) => i.key === 'push')!;
+    expect(push.configured).toBe(true);
+    const field = push.fields.find((f) => f.name === 'FIREBASE_SERVICE_ACCOUNT_JSON')!;
+    expect(field).toMatchObject({
+      source: 'admin',
+      secret: true,
+      type: 'multiline',
+      editable: true,
+    });
+    expect(push.fields.find((f) => f.name === 'FIREBASE_SERVICE_ACCOUNT_PATH')!.editable).toBe(
+      false,
+    );
+  });
+
+  it('never allows server paths or core keys to be saved from the screen', () => {
+    for (const k of [
+      'DATABASE_URL',
+      'JWT_SECRET',
+      'SECRETS_ENC_KEY',
+      'REDIS_URL',
+      'TOKEN_HMAC_KEY',
+      'STORAGE_LOCAL_ROOT',
+      'FIREBASE_SERVICE_ACCOUNT_PATH',
+      'LEGACY_EXCHANGE_DIR',
+      'WHATSAPP_FLOW_PRIVATE_KEY_PATH',
+    ])
+      expect(EDITABLE_KEYS.has(k)).toBe(false);
+    expect(EDITABLE_KEYS.has('WHATSAPP_ACCESS_TOKEN')).toBe(true);
   });
 });

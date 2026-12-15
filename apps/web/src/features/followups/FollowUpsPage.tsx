@@ -26,6 +26,7 @@ import { QueryState } from '@/components/QueryState';
 import { StatusChip } from '@/components/StatusChip';
 import { useBp } from '@/hooks/useBp';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { formatDate, formatTime } from '@/lib/dates';
 import { FollowUpDrawer } from './FollowUpDrawer';
 import {
@@ -43,6 +44,7 @@ const DAY = 'YYYY-MM-DD';
 /** W-FUP-01 / T-FUP: follow-up calendar with reminders; mine or the team's in my scope, one day at a time. */
 export default function FollowUpsPage() {
   const { t } = useTranslation();
+  const kindLabel = useOptionLabel('FOLLOWUP_KIND');
   const { modal } = App.useApp();
   const navigate = useNavigate();
   const { id: deepId } = useParams();
@@ -231,7 +233,7 @@ export default function FollowUpsPage() {
                     >
                       <Flex justify="space-between" gap={8} wrap align="start">
                         <Typography.Text strong>
-                          {formatTime(f.dueAt)} · {t(`followups.kind.${f.kind}`)}
+                          {formatTime(f.dueAt)} · {kindLabel(f.kind)}
                         </Typography.Text>
                         <Space size={4} wrap>
                           {late && (

@@ -13,6 +13,7 @@ import { DateTimeInput } from '@/features/enquiries/fields';
 import { useEmployeeSearch } from '@/features/tasks/api';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { FOLLOWUP_KINDS, fuKeys, type FollowUp } from './api';
 
@@ -63,6 +64,7 @@ function FollowUpForm({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const kindOptions = useOptions('FOLLOWUP_KIND');
   const canAssign = usePermission('tasks.reassign');
   const form = useZodForm(schema, {
     kind: editing?.kind ?? 'CALLBACK',
@@ -124,12 +126,7 @@ function FollowUpForm({
             name="kind"
             label={t('followups.field.kind')}
             render={(f, _i, id) => (
-              <Select
-                id={id}
-                value={f.value}
-                onChange={f.onChange}
-                options={FOLLOWUP_KINDS.map((k) => ({ value: k, label: t(`followups.kind.${k}`) }))}
-              />
+              <Select id={id} value={f.value} onChange={f.onChange} options={kindOptions} />
             )}
           />
         )}

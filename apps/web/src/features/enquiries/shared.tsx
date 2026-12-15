@@ -1,6 +1,7 @@
 import { ClockCircleOutlined, FireOutlined, WarningOutlined } from '@ant-design/icons';
 import { Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { statusColours, type StatusColour } from '@/theme';
 import type { Enquiry, Priority } from './api';
 import { enquiryStatusKey } from './api';
@@ -34,14 +35,14 @@ function Pill({
 
 /** Priority is shown for urgent and critical only (icon + colour + text); normal stays quiet. */
 export function PriorityTag({ priority }: { priority: Priority }) {
-  const { t } = useTranslation();
+  const label = useOptionLabel('PRIORITY');
   if (priority === 'NORMAL') return null;
   return (
     <Pill
       colour={priority === 'CRITICAL' ? 'red' : 'orange'}
       icon={priority === 'CRITICAL' ? <WarningOutlined /> : <FireOutlined />}
     >
-      {t(`enq.priority.${priority}`)}
+      {label(priority)}
     </Pill>
   );
 }

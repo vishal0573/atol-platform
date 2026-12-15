@@ -66,7 +66,8 @@
         "ROLE_ADMIN": "भूमिकाएँ और यूज़र की भूमिकाएँ",
         "ESCALATION_LADDER": "एस्केलेशन सीढ़ी",
         "TREND_ALERTS": "रुझान अलर्ट",
-        "SETTING_RESET": "सेटिंग रीसेट"
+        "SETTING_RESET": "सेटिंग रीसेट",
+        "INTEGRATION_SETTINGS": "इंटीग्रेशन सेटिंग"
       },
       "added": "जोड़े गए",
       "removed": "हटाए गए",

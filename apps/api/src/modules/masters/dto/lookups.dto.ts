@@ -1,9 +1,17 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { PageQueryDto } from '../../../common/dto/pagination.dto';
-import { Trim } from '../../../common/validation/decorators';
-import { ReasonTypeDto, VehicleCategoryDto } from './masters.dto';
+import { Trim, Upper } from '../../../common/validation/decorators';
+import { ReasonTypeDto } from './masters.dto';
 
 const bool = ({ value }: { value: unknown }) =>
   value === 'true' ? true : value === 'false' ? false : value;
@@ -34,10 +42,11 @@ export class LookupBranchQueryDto extends LookupPageQueryDto {
 export class LookupRegionQueryDto extends LookupPageQueryDto {}
 
 export class LookupVehicleTypeQueryDto extends LookupPageQueryDto {
-  @ApiPropertyOptional({ enum: VehicleCategoryDto })
+  @ApiPropertyOptional({ description: 'Code of the VEHICLE_CATEGORY option list' })
   @IsOptional()
-  @IsEnum(VehicleCategoryDto)
-  category?: VehicleCategoryDto;
+  @Upper()
+  @Matches(/^[A-Z0-9_]{2,30}$/)
+  category?: string;
 }
 
 export class LookupReasonQueryDto extends LookupPageQueryDto {

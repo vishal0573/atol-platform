@@ -27,12 +27,13 @@ import { FormField, useZodForm } from '@/components/Form';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { ErrorState } from '@/components/ErrorState';
 import { MoneyInput } from '@/components/MoneyInput';
-import { PRIORITIES, demandKeys, ifMatch, type RecipientPreview } from '@/features/enquiries/api';
+import { demandKeys, ifMatch, type RecipientPreview } from '@/features/enquiries/api';
 import { DateTimeInput } from '@/features/enquiries/fields';
 import { applyDemandErrors } from '@/features/enquiries/formErrors';
 import { ClientSelect, RoutePicker, VehicleTypeSelect } from '@/features/enquiries/pickers';
 import { RecipientReview } from '@/features/enquiries/RecipientReview';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptions } from '@/hooks/useOptions';
 import { formatDateTime } from '@/lib/dates';
 import { useAuthStore } from '@/stores/authStore';
 import { placementBody, placementSchema, type PlacementFormValues } from './schemas';
@@ -49,6 +50,7 @@ interface Pending {
  */
 export default function PlacementFormPage() {
   const { t } = useTranslation();
+  const priorityOptions = useOptions('PRIORITY');
   const navigate = useNavigate();
   const canClientRate = useAuthStore((s) => !!s.me?.fieldGroups?.includes('client_rate'));
   const [draft, setDraft] = useState<Placement | null>(null);
@@ -276,7 +278,7 @@ export default function PlacementFormPage() {
                       optionType="button"
                       value={f.value}
                       onChange={(e) => f.onChange(e.target.value)}
-                      options={PRIORITIES.map((p) => ({ value: p, label: t(`enq.priority.${p}`) }))}
+                      options={priorityOptions}
                     />
                   )}
                 />

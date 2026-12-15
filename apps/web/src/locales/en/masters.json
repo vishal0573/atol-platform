@@ -11,7 +11,8 @@
       "routes": "Routes",
       "vehicle_types": "Vehicle types",
       "clients": "Clients",
-      "reason_codes": "Reason codes"
+      "reason_codes": "Reason codes",
+      "lists": "Lists"
     },
     "field": {
       "status": "Status",
@@ -178,6 +179,51 @@
       "masters": "Masters",
       "imports": "Excel import",
       "settings": "Settings"
+    },
+    "lists": {
+      "title": "Lists",
+      "pick": "Choose a list",
+      "search_placeholder": "Search by code or label",
+      "add": "Add value",
+      "edit": "Edit value",
+      "fixed_note": "The values of this list are fixed because the system depends on them. You can change the labels and the order only.",
+      "open_note": "You can add values, rename them, change the order and hide values you no longer want. Hidden values stay on old records but cannot be picked for new ones.",
+      "suggest_note": "This list gives suggestions in forms. People can still type a different value.",
+      "code_hint": "Capital letters, digits and underscore, like COAL_COKE. Cannot be changed later.",
+      "order_hint": "Smaller numbers show first.",
+      "built_in": "Built in",
+      "count": "{{active}} active",
+      "lists_error": "Could not load the lists.",
+      "kind": {
+        "fixed": "Fixed",
+        "open": "Open"
+      },
+      "field": {
+        "code": "Code",
+        "label_en": "Label (English)",
+        "label_hi": "Label (Hindi)",
+        "order": "Order"
+      },
+      "name": {
+        "ENQUIRY_TYPE": "Enquiry types",
+        "ENQUIRY_DURATION": "Enquiry durations",
+        "PRIORITY": "Priorities",
+        "VENDOR_TYPE": "Vendor types",
+        "FOLLOWUP_KIND": "Follow-up kinds",
+        "BLACKLIST_KIND": "Blacklist kinds",
+        "AVAILABILITY": "Vehicle availability",
+        "EMAIL_CATEGORY": "Email categories",
+        "REASON_TYPE": "Reason types",
+        "STATE": "States",
+        "DOC_TYPE": "Document types",
+        "RATE_SENT_CHANNEL": "Rate sent by",
+        "VEHICLE_CATEGORY": "Vehicle categories",
+        "MATERIAL": "Materials",
+        "VEHICLE_BODY": "Vehicle bodies",
+        "VEHICLE_AXLE": "Vehicle axles"
+      },
+      "move_up": "Move {{name}} up",
+      "move_down": "Move {{name}} down"
     }
   },
   "pin": {

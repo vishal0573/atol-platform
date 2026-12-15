@@ -1,9 +1,10 @@
 import { DeleteOutlined } from '@ant-design/icons';
-import { Button, Card, Col, Input, InputNumber, Row } from 'antd';
+import { AutoComplete, Button, Card, Col, InputNumber, Row } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/Form';
 import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
+import { useOptions } from '@/hooks/useOptions';
 import type { Enquiry } from './api';
 import { DateTimeInput } from './fields';
 import { RoutePicker, VehicleTypeSelect } from './pickers';
@@ -22,6 +23,7 @@ export function LineEditor({
   enquiry?: Enquiry;
 }) {
   const { t } = useTranslation();
+  const materials = useOptions('MATERIAL', { value: 'name' });
   const line = enquiry?.enquiryLines[index];
   const seed = line
     ? [
@@ -119,11 +121,17 @@ export function LineEditor({
             name={`${n}.material`}
             label={t('enq.field.material')}
             render={(field, invalid, id) => (
-              <Input
+              <AutoComplete
                 id={id}
                 value={(field.value as string | undefined) ?? ''}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
+                options={materials}
+                filterOption={(input, o) =>
+                  `${o?.value ?? ''} ${typeof o?.label === 'string' ? o.label : ''}`
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
+                }
                 maxLength={100}
                 status={invalid ? 'error' : undefined}
               />

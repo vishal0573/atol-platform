@@ -10,6 +10,8 @@ import {
   LookupRouteQueryDto,
   LookupVehicleTypeQueryDto,
 } from './dto/lookups.dto';
+import { LookupOptionQueryDto } from './dto/list-options.dto';
+import { ListOptionsService } from './list-options.service';
 import { LookupsService } from './lookups.service';
 
 /** Picker data for every staff user, whatever their masters / org permissions (limited roles need selects too). */
@@ -18,7 +20,10 @@ import { LookupsService } from './lookups.service';
 @StaffOnly()
 @Controller('lookups')
 export class LookupsController {
-  constructor(private readonly svc: LookupsService) {}
+  constructor(
+    private readonly svc: LookupsService,
+    private readonly options: ListOptionsService,
+  ) {}
 
   @Get('branches')
   @ApiOperation({ summary: 'Branches in the caller scope: id, code, name' })
@@ -49,5 +54,11 @@ export class LookupsController {
   @Get('reason-codes')
   reasonCodes(@Query() q: LookupReasonQueryDto) {
     return this.svc.reasonCodes(q);
+  }
+
+  @Get('options')
+  @ApiOperation({ summary: 'Active values of an option list, ordered: id, code, name, nameHi' })
+  listOptions(@Query() q: LookupOptionQueryDto) {
+    return this.options.lookupPage(q.listKey);
   }
 }

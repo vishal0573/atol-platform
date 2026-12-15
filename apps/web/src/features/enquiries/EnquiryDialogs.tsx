@@ -5,6 +5,7 @@ import { notify } from '@/app/notify';
 import { toAppError } from '@/api/problem';
 import { FormField, vmsg } from '@/components/Form';
 import { MoneyInput } from '@/components/MoneyInput';
+import { useOptions } from '@/hooks/useOptions';
 import { formatDateTime } from '@/lib/dates';
 import { ActionDialog } from './ActionDialog';
 import { ConvertDialog } from './ConvertDialog';
@@ -35,6 +36,7 @@ export function EnquiryDialogs({ c }: { c: EnquiryDetailCtl }) {
     conflict,
     done,
   } = c;
+  const channelOptions = useOptions('RATE_SENT_CHANNEL');
   return (
     <>
       <ActionDialog
@@ -172,15 +174,7 @@ export function EnquiryDialogs({ c }: { c: EnquiryDetailCtl }) {
               name="channel"
               label={t('enq.rate_sent.channel')}
               render={(f, _i, id) => (
-                <Select
-                  id={id}
-                  value={f.value}
-                  onChange={f.onChange}
-                  options={['WHATSAPP', 'EMAIL', 'PHONE', 'IN_PERSON'].map((c) => ({
-                    value: c,
-                    label: t(`enq.channel_sent.${c}`),
-                  }))}
-                />
+                <Select id={id} value={f.value} onChange={f.onChange} options={channelOptions} />
               )}
             />
             {canClientRate && (

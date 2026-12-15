@@ -1,3 +1,4 @@
+import { SkipIdempotency } from '../../common/idempotency/idempotency.decorators';
 import {
   Body,
   Controller,
@@ -123,6 +124,7 @@ export class EmailController {
   }
 
   @Post('accounts/:id/reveal-secret')
+  @SkipIdempotency() // the response carries a secret: never stored for replay
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 5, ttl: 600_000 } })

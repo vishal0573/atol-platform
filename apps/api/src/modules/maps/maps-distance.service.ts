@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { overlayVersion } from '../../config/config-overlay';
 import { ClsService } from 'nestjs-cls';
 import { AuditService } from '../../common/audit/audit.service';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -43,6 +44,9 @@ export function distanceJobId(routeId: string, force: boolean, now: Date = new D
 export class MapsDistanceService implements OnModuleInit {
   private readonly logger = new Logger(MapsDistanceService.name);
   private client?: MapsClient;
+  private readonly injected: boolean;
+  /** Overlay version the client was built with: an admin-saved key (D-114) rebuilds it. */
+  private builtAt = -1;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -55,6 +59,7 @@ export class MapsDistanceService implements OnModuleInit {
     @Optional() @Inject(MAPS_CLIENT) injected?: MapsClient,
   ) {
     this.client = injected;
+    this.injected = !!injected;
   }
 
   onModuleInit(): void {
@@ -69,12 +74,15 @@ export class MapsDistanceService implements OnModuleInit {
     return (
       (this.config.get('GOOGLE_MAPS_ENABLED', { infer: true }) === true &&
         !!this.config.get('GOOGLE_MAPS_API_KEY', { infer: true })) ||
-      !!this.client
+      this.injected
     );
   }
 
   private provider(): MapsClient {
-    this.client ??= new GoogleMapsClient(
+    if (this.injected && this.client) return this.client;
+    if (this.client && this.builtAt === overlayVersion()) return this.client;
+    this.builtAt = overlayVersion();
+    this.client = new GoogleMapsClient(
       this.config.get('GOOGLE_MAPS_API_KEY', { infer: true }) as string,
       this.config.get('GOOGLE_MAPS_HTTP_TIMEOUT_MS', { infer: true }),
     );

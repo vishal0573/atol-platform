@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QueryState } from '@/components/QueryState';
 import { usePermission } from '@/hooks/usePermission';
-import { REASON_TYPES, type ReasonCode } from './api';
+import { useOptionLabel, useOptions } from '@/hooks/useOptions';
+import type { ReasonCode } from './api';
 import { ReasonCodeForm } from './ReasonCodeForm';
 import {
   ActiveChip,
@@ -21,13 +22,15 @@ import {
 
 export default function ReasonCodesTab() {
   const { t } = useTranslation();
+  const typeOptions = useOptions('REASON_TYPE');
+  const typeLabel = useOptionLabel('REASON_TYPE');
   const canManage = usePermission('masters.manage');
   const list = useListParams(['q', 'type', 'isActive']);
   const query = useMasterList<ReasonCode>('/reason-codes', list);
   const toggle = useToggleActive('/reason-codes');
   const [drawer, setDrawer] = useState<{ editing: ReasonCode | null } | null>(null);
 
-  const typeTag = (r: ReasonCode) => <Tag>{t(`masters.reason.type.${r.type.toLowerCase()}`)}</Tag>;
+  const typeTag = (r: ReasonCode) => <Tag>{typeLabel(r.type)}</Tag>;
   const columns: MasterColumn<ReasonCode>[] = [
     { key: 'type', title: t('masters.reason.field.type'), priority: 1, render: typeTag },
     {
@@ -100,10 +103,7 @@ export default function ReasonCodesTab() {
           onChange={(v) => list.set({ type: v })}
           placeholder={t('masters.reason.field.type')}
           aria-label={t('masters.reason.field.type')}
-          options={REASON_TYPES.map((r) => ({
-            value: r,
-            label: t(`masters.reason.type.${r.toLowerCase()}`),
-          }))}
+          options={typeOptions}
           style={{ width: 200 }}
         />
         <ActiveFilter

@@ -2,6 +2,7 @@ import {
   createSmsSender,
   dispatchOtp,
   Msg91SmsSender,
+  ReloadingSmsSender,
   otpBypassAllowed,
   SmsSender,
   SmsSenderEnv,
@@ -103,5 +104,26 @@ describe('OTP channel selection', () => {
       ),
     ).toBeInstanceOf(StubSmsSender);
     expect(log.error).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('ReloadingSmsSender (D-114)', () => {
+  it('rebuilds the sender only when the overlay version changes', async () => {
+    let version = 1;
+    const sends: string[] = [];
+    const build = jest.fn(() => {
+      const tag = `v${version}`;
+      return {
+        sendOtp: async (m: string) => void sends.push(`${tag}:${m}`),
+      } as unknown as SmsSender;
+    });
+    const s = new ReloadingSmsSender(build, () => version);
+    await s.sendOtp('9845012345', '1');
+    await s.sendOtp('9845012345', '2');
+    expect(build).toHaveBeenCalledTimes(1);
+    version = 2;
+    await s.sendOtp('9845012345', '3');
+    expect(build).toHaveBeenCalledTimes(2);
+    expect(sends).toEqual(['v1:9845012345', 'v1:9845012345', 'v2:9845012345']);
   });
 });

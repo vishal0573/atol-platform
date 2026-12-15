@@ -11,6 +11,7 @@ import {
   SettingResetKind,
   TrendAlertsKind,
 } from './change-kinds-config';
+import { IntegrationSettingsKind } from './change-kinds-integrations';
 import { EmployeesKind, OrgLevelsKind, OrgStructureKind } from './change-kinds-org';
 
 /**
@@ -30,4 +31,5 @@ export const ALL_CHANGE_KIND_CLASSES = [
   EscalationLadderKind,
   TrendAlertsKind,
   SettingResetKind,
+  IntegrationSettingsKind,
 ] as const;

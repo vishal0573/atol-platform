@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusChip } from '@/components/StatusChip';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { statusColours } from '@/theme';
 import {
   fetchPage,
@@ -32,8 +33,8 @@ export function FleetStatusChip({ status }: { status: FleetStatus }) {
 }
 
 export function VendorTypeTag({ type }: { type: VendorType }) {
-  const { t } = useTranslation();
-  return <Tag style={{ marginInlineEnd: 0 }}>{t(`supply.type.${type}`)}</Tag>;
+  const typeLabel = useOptionLabel('VENDOR_TYPE');
+  return <Tag style={{ marginInlineEnd: 0 }}>{typeLabel(type)}</Tag>;
 }
 
 /** Red banner/tag used wherever a blacklisted vendor, vehicle or broker must stand out (never colour alone). */
@@ -110,6 +111,7 @@ export function VendorSelect({
   seed?: { id: string; firm: string }[];
 }) {
   const { t } = useTranslation();
+  const typeLabel = useOptionLabel('VENDOR_TYPE');
   const [text, setText] = useState('');
   const q = useDebouncedValue(text.trim(), 300);
   const res = useQuery({
@@ -123,9 +125,9 @@ export function VendorSelect({
     seed.forEach((s) => map.set(s.id, s.firm));
     (res.data?.data ?? [])
       .filter((v) => !excludeTypes.includes(v.type) && !excludeIds.includes(v.id))
-      .forEach((v) => map.set(v.id, `${v.firm} (${t(`supply.type.${v.type}`)})`));
+      .forEach((v) => map.set(v.id, `${v.firm} (${typeLabel(v.type)})`));
     return [...map].map(([v, label]) => ({ value: v, label }));
-  }, [res.data, seed, excludeTypes, excludeIds, t]);
+  }, [res.data, seed, excludeTypes, excludeIds, typeLabel]);
   return (
     <Select
       id={id}

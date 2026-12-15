@@ -109,7 +109,8 @@ describe('vendor finder', () => {
     expect(await screen.findByLabelText('From and to route')).toBeInTheDocument();
     expect(screen.getByLabelText('Vehicle type')).toBeInTheDocument();
     expect(screen.getByTestId('pick-both')).toBeInTheDocument();
-    expect(get).not.toHaveBeenCalled();
+    // only the option-list lookup may run before the user picks a route
+    expect(get.mock.calls.filter((c) => c[0] !== '/lookups/options')).toHaveLength(0);
   });
 
   it('shows the ranked list: lowest, average, last rate, trips, last trip date, flags', async () => {

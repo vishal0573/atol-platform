@@ -1,11 +1,12 @@
 import { UnitInputNumber } from '@/components/UnitInputNumber';
-import { Input, Select } from 'antd';
+import { AutoComplete, Select } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
-import { toNumber, VEHICLE_CATEGORIES, type VehicleType } from './api';
+import { useOptions } from '@/hooks/useOptions';
+import { toNumber, type VehicleType } from './api';
 import { applyConflictErrors, useMasterSave, useSimilarConfirm } from './shared';
 
 const opt = (max: number) =>
@@ -16,7 +17,7 @@ const opt = (max: number) =>
     .optional();
 
 export const vehicleTypeSchema = z.object({
-  category: z.enum(VEHICLE_CATEGORIES, { errorMap: () => ({ message: 'val.select_required' }) }),
+  category: z.string({ required_error: 'val.select_required' }).min(1, 'val.select_required'),
   name: z
     .string()
     .trim()
@@ -50,6 +51,9 @@ export function VehicleTypeForm({
   setDirty: (d: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const categoryOptions = useOptions('VEHICLE_CATEGORY', { keep: editing?.category });
+  const bodyOptions = useOptions('VEHICLE_BODY', { value: 'name' });
+  const axleOptions = useOptions('VEHICLE_AXLE', { value: 'name' });
   const save = useMasterSave();
   const confirmSimilar = useSimilarConfirm();
   const form = useZodForm(vehicleTypeSchema, {
@@ -106,10 +110,7 @@ export function VehicleTypeForm({
             onBlur={f.onBlur}
             disabled={!!editing}
             status={invalid ? 'error' : undefined}
-            options={VEHICLE_CATEGORIES.map((c) => ({
-              value: c,
-              label: t(`masters.vehicle.category.${c.toLowerCase()}`),
-            }))}
+            options={categoryOptions}
             placeholder={t('masters.vehicle.category_placeholder')}
           />
         )}
@@ -163,14 +164,38 @@ export function VehicleTypeForm({
         name="body"
         label={t('masters.vehicle.field.body')}
         render={(f, invalid, id) => (
-          <Input id={id} {...f} value={f.value as string} status={invalid ? 'error' : undefined} />
+          <AutoComplete
+            id={id}
+            value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
+            options={bodyOptions}
+            filterOption={(input, o) =>
+              `${o?.value ?? ''} ${typeof o?.label === 'string' ? o.label : ''}`
+                .toLowerCase()
+                .includes(input.toLowerCase())
+            }
+            status={invalid ? 'error' : undefined}
+          />
         )}
       />
       <FormField<Values>
         name="axle"
         label={t('masters.vehicle.field.axle')}
         render={(f, invalid, id) => (
-          <Input id={id} {...f} value={f.value as string} status={invalid ? 'error' : undefined} />
+          <AutoComplete
+            id={id}
+            value={f.value as string}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
+            options={axleOptions}
+            filterOption={(input, o) =>
+              `${o?.value ?? ''} ${typeof o?.label === 'string' ? o.label : ''}`
+                .toLowerCase()
+                .includes(input.toLowerCase())
+            }
+            status={invalid ? 'error' : undefined}
+          />
         )}
       />
     </Form>

@@ -21,17 +21,11 @@ import { ListToolbar } from '@/components/ListToolbar';
 import { QueryState } from '@/components/QueryState';
 import { useLiveEvents } from '@/features/enquiries/live';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDateTime } from '@/lib/dates';
 import { statusColours } from '@/theme';
-import {
-  EMAIL_CATEGORIES,
-  THREAD_STATUSES,
-  emailKeys,
-  useAccounts,
-  useThreads,
-  type ThreadRow,
-} from './api';
+import { THREAD_STATUSES, emailKeys, useAccounts, useThreads, type ThreadRow } from './api';
 import { CategoryTag, senderLabel, SlaBadge, ThreadChips } from './bits';
 import { ThreadView } from './ThreadView';
 
@@ -137,6 +131,7 @@ function Row({ th, active }: { th: ThreadRow; active: boolean }) {
 /** W-EML-01 / 02: shared inbox. List and thread side by side from 1024 px, one pane at a time below. */
 export default function EmailInboxPage() {
   const { t } = useTranslation();
+  const categoryOptions = useOptions('EMAIL_CATEGORY');
   const { id } = useParams();
   const qc = useQueryClient();
   const [sp, setSp] = useSearchParams();
@@ -232,10 +227,7 @@ export default function EmailInboxPage() {
                 onChange={(v) => setParam('category', v)}
                 placeholder={t('email.list.category')}
                 aria-label={t('email.list.category')}
-                options={EMAIL_CATEGORIES.map((c) => ({
-                  value: c,
-                  label: t(`email.category.${c.toLowerCase()}`),
-                }))}
+                options={categoryOptions}
               />
               {(accounts.data?.length ?? 0) > 1 && (
                 <Select

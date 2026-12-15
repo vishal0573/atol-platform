@@ -1,6 +1,7 @@
 import { Alert, Card, Descriptions, Flex, Space, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { RateCell } from '@/components/RateCell';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { formatDateTime } from '@/lib/dates';
 import { formatMobile } from '@/lib/phone';
 import { EnquiryActionBar } from './EnquiryActionBar';
@@ -11,6 +12,7 @@ import type { EnquiryDetailCtl } from './useEnquiryDetail';
 /** Rate alerts plus the summary card (status, actions, key fields). */
 export function EnquiryHeader({ c }: { c: EnquiryDetailCtl }) {
   const { e, t } = c;
+  const typeLabel = useOptionLabel('ENQUIRY_TYPE');
   return (
     <>
       {e.flags.rateNotUpdated && (
@@ -34,7 +36,7 @@ export function EnquiryHeader({ c }: { c: EnquiryDetailCtl }) {
           <Space wrap>
             <EnquiryStatus e={e} />
             <PriorityTag priority={e.priority} />
-            <Tag>{t(`enq.type.${e.type}`)}</Tag>
+            <Tag>{typeLabel(e.type)}</Tag>
           </Space>
           <EnquiryActionBar c={c} />
         </Flex>

@@ -9,12 +9,12 @@ import { QueryState } from '@/components/QueryState';
 import { StatusChip } from '@/components/StatusChip';
 import { useBp } from '@/hooks/useBp';
 import { useListParams } from '@/hooks/useListParams';
+import { useOptionLabel, useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDate } from '@/lib/dates';
 import i18n from '@/i18n';
 import {
   ENTITY_TYPES,
-  KINDS,
   STATUSES,
   entryStatusKey,
   useBlacklistList,
@@ -30,6 +30,8 @@ const reasonText = (e: BlacklistEntry) =>
 /** W-BLK-01: risk register of blacklisted and suspended vendors, vehicles and drivers. */
 export default function BlacklistPage() {
   const { t } = useTranslation();
+  const kindOptions = useOptions('BLACKLIST_KIND');
+  const kindLabel = useOptionLabel('BLACKLIST_KIND');
   const bp = useBp();
   const canRequest = usePermission('blacklist.request');
   const canApprove = usePermission('blacklist.approve');
@@ -95,7 +97,7 @@ export default function BlacklistPage() {
           placeholder={t('blacklist.filter.kind')}
           aria-label={t('blacklist.filter.kind')}
           style={{ width: 170 }}
-          options={KINDS.map((k) => ({ value: k, label: t(`blacklist.kind.${k}`) }))}
+          options={kindOptions}
         />
         <Select
           allowClear
@@ -141,11 +143,9 @@ export default function BlacklistPage() {
                     {chip(e)}
                   </Flex>
                   <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                    {[
-                      t(`blacklist.entity.${e.entityType}`),
-                      t(`blacklist.kind.${e.kind}`),
-                      reasonText(e),
-                    ].join(' · ')}
+                    {[t(`blacklist.entity.${e.entityType}`), kindLabel(e.kind), reasonText(e)].join(
+                      ' · ',
+                    )}
                   </Typography.Text>
                 </Card>
               ))}
@@ -179,7 +179,7 @@ export default function BlacklistPage() {
                 },
                 {
                   title: t('blacklist.col.kind'),
-                  render: (_v, e) => t(`blacklist.kind.${e.kind}`),
+                  render: (_v, e) => kindLabel(e.kind),
                 },
                 { title: t('blacklist.col.status'), render: (_v, e) => chip(e) },
                 { title: t('blacklist.col.reason'), render: (_v, e) => reasonText(e) },

@@ -44,8 +44,8 @@ export interface Route {
   routeStops: { seq: number; location: PlaceRef }[];
 }
 
-export const VEHICLE_CATEGORIES = ['CONTAINER', 'OPEN', 'TRAILER', 'TANKER'] as const;
-export type VehicleCategory = (typeof VEHICLE_CATEGORIES)[number];
+/** Code of the admin-managed VEHICLE_CATEGORY list (Administration > Masters > Lists). */
+export type VehicleCategory = string;
 
 export interface VehicleType {
   id: string;
@@ -122,3 +122,26 @@ export async function fetchPage<T>(path: string, params: ListParams): Promise<Pa
 
 export const toNumber = (v: number | string | null | undefined): number | null =>
   v === null || v === undefined || v === '' ? null : Number(v);
+
+export type OptionListKind = 'fixed' | 'open';
+
+/** One row of Administration > Masters > Lists (GET /list-options). */
+export interface ListOption {
+  id: string;
+  listKey: string;
+  code: string;
+  label: string;
+  labelHi: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  isSystem: boolean;
+  kind: OptionListKind;
+}
+
+export interface OptionListInfo {
+  key: string;
+  kind: OptionListKind;
+  active: number;
+  inactive: number;
+  total: number;
+}

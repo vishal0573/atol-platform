@@ -21,7 +21,8 @@ export type ChangeKind =
   | 'ROLE_ADMIN'
   | 'ESCALATION_LADDER'
   | 'TREND_ALERTS'
-  | 'SETTING_RESET';
+  | 'SETTING_RESET'
+  | 'INTEGRATION_SETTINGS';
 
 /**
  * Operations of the three org / employee kinds (payload `{ op, id?, body }`, body = the body of the direct route).
@@ -32,6 +33,7 @@ export type ChangeKind =
  * ROLE_ADMIN: ROLE_CREATE, ROLE_UPDATE, ROLE_DEACTIVATE (id, empty body), USER_ROLES (id = the user).
  * ESCALATION_LADDER: LADDER_SAVE (`{ config, expectedVersion, reason? }`). TREND_ALERTS: TREND_CONFIG.
  * SETTING_RESET: SETTING_RESET (`{ key, scope, scopeId? }`).
+ * INTEGRATION_SETTINGS: `{ integration, values }` (no op; secrets are sealed by the server).
  */
 export interface OpPayload {
   op: string;

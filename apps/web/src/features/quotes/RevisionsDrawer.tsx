@@ -4,27 +4,34 @@ import { useTranslation } from 'react-i18next';
 import { formatInr } from '@atol/shared';
 import { QueryState } from '@/components/QueryState';
 import { useBp } from '@/hooks/useBp';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { formatDate, formatDateTime } from '@/lib/dates';
 import { useQuoteRevisions, type RevisionChange } from './api';
 
-function show(field: string, v: unknown, t: TFunction): string {
+function show(
+  field: string,
+  v: unknown,
+  t: TFunction,
+  availability: (code: string) => string,
+): string {
   if (v === null || v === undefined || v === '') return t('common.dash');
   if ((field === 'ratePaise' || field === 'rate2Paise') && typeof v === 'number')
     return formatInr(v, { showPaise: v % 100 !== 0 });
-  if (field === 'availability') return t(`quotes.availability.${String(v)}`);
+  if (field === 'availability') return availability(String(v));
   if (field === 'availableAt') return formatDate(String(v));
   return String(v);
 }
 
 function Change({ c }: { c: RevisionChange }) {
   const { t } = useTranslation();
+  const availability = useOptionLabel('AVAILABILITY');
   return (
     <div style={{ overflowWrap: 'anywhere' }}>
       <Typography.Text type="secondary">{t(`quotes.field.${c.field}`)}: </Typography.Text>
       <Typography.Text delete type="secondary">
-        {show(c.field, c.from, t)}
+        {show(c.field, c.from, t, availability)}
       </Typography.Text>{' '}
-      <Typography.Text strong>{show(c.field, c.to, t)}</Typography.Text>
+      <Typography.Text strong>{show(c.field, c.to, t, availability)}</Typography.Text>
     </div>
   );
 }

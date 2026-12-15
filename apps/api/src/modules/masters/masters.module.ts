@@ -9,6 +9,8 @@ import {
   RoutesController,
   VehicleTypesController,
 } from './masters.controller';
+import { ListOptionsController } from './list-options.controller';
+import { ListOptionsModule } from './list-options.module';
 import { LookupsController } from './lookups.controller';
 import { LookupsService } from './lookups.service';
 import { LocationsService } from './locations.service';
@@ -19,7 +21,7 @@ import { VehicleTypesService } from './vehicle-types.service';
 
 /** M02 master data + M22 PIN lookup. */
 @Module({
-  imports: [MapsModule],
+  imports: [MapsModule, ListOptionsModule],
   controllers: [
     LocationsController,
     PincodesController,
@@ -28,6 +30,7 @@ import { VehicleTypesService } from './vehicle-types.service';
     ReasonCodesController,
     ClientsController,
     LookupsController,
+    ListOptionsController,
   ],
   providers: [
     LocationsService,

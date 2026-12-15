@@ -134,13 +134,6 @@ enum FileKind {
   WA_MEDIA
 }
 
-enum VehicleCategory {
-  CONTAINER
-  OPEN
-  TRAILER
-  TANKER
-}
-
 enum VendorType {
   OWNER
   BROKER
@@ -1258,7 +1251,8 @@ model RouteStop {
 /// Category + length/body/axle/capacity
 model VehicleType {
   id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  category             VehicleCategory
+  /// Code from the VEHICLE_CATEGORY option list (admin-managed, D-114)
+  category             String                @db.VarChar(30)
   name                 String                @db.VarChar(60)
   lengthFt             Decimal?              @map("length_ft") @db.Decimal(5, 1)
   body                 String?               @db.VarChar(40)
@@ -3511,4 +3505,37 @@ model MapsApiCall {
   @@index([createdAt])
   @@index([routeId])
   @@map("maps_api_calls")
+}
+
+/// Admin-managed values for dropdowns (D-114). `isSystem` rows are values the code relies on (enum-backed lists):
+/// their code is fixed and they cannot be added or removed, only relabelled and reordered. Open lists take any value.
+model ListOption {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listKey   String   @map("list_key") @db.VarChar(40)
+  code      String   @db.VarChar(40)
+  label     String   @db.VarChar(120)
+  labelHi   String?  @map("label_hi") @db.VarChar(120)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  isSystem  Boolean  @default(false) @map("is_system")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
+
+  @@unique([listKey, code])
+  @@index([listKey, isActive, sortOrder])
+  @@map("list_options")
+}
+
+/// Integration settings saved in Administration > Integrations (D-114). The value is AES-256-GCM encrypted (SecretBox)
+/// and overrides the server env value of the same key; deleting the row falls back to the env value.
+model IntegrationValue {
+  key       String   @id @db.VarChar(80)
+  valueEnc  String   @map("value_enc")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?  @map("created_by") @db.Uuid
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  @@map("integration_values")
 }

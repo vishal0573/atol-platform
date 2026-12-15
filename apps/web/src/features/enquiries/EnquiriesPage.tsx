@@ -7,11 +7,11 @@ import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { ListToolbar } from '@/components/ListToolbar';
 import { toOptions } from '@/features/org/ui';
 import { useListParams } from '@/hooks/useListParams';
+import { useOptionLabel, useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDateTime } from '@/lib/dates';
 import {
   ENQUIRY_STATUSES,
-  ENQUIRY_TYPES,
   POLL_MS,
   enquiryStatusKey,
   useBranchLookup,
@@ -26,6 +26,8 @@ import { EnquiryStatus, PriorityTag, routeSummary } from './shared';
 /** W-ENQ-01: enquiry register with status, type, branch, client and rate-not-updated filters. */
 export default function EnquiriesPage() {
   const { t } = useTranslation();
+  const typeOptions = useOptions('ENQUIRY_TYPE');
+  const typeLabel = useOptionLabel('ENQUIRY_TYPE');
   const navigate = useNavigate();
   const canCreate = usePermission('enquiries.create');
   const copier = useCopyAndEdit();
@@ -53,7 +55,7 @@ export default function EnquiriesPage() {
       priority: 2,
       render: (e) => (
         <span>
-          {t(`enq.type.${e.type}`)} <PriorityTag priority={e.priority} />
+          {typeLabel(e.type)} <PriorityTag priority={e.priority} />
         </span>
       ),
     },
@@ -141,7 +143,7 @@ export default function EnquiriesPage() {
           allowClear
           value={lp.filters.type}
           onChange={(v) => lp.setFilter('type', v)}
-          options={ENQUIRY_TYPES.map((v) => ({ value: v, label: t(`enq.type.${v}`) }))}
+          options={typeOptions}
           placeholder={t('enq.field.type')}
           aria-label={t('enq.field.type')}
           style={{ width: 170 }}

@@ -96,6 +96,7 @@ export const SPECS: Record<string, Spec> = {
   '/routes/:id/stops': sh(MASTER),
   '/vehicle-types/:id': sh(MASTER),
   '/reason-codes/:id': sh(MASTER),
+  '/list-options/:id': sh(MASTER), // admin dropdown values (D-114): company-wide reference data
 
   // ----- access -----
   '/roles/:id': sh(ADMIN_CFG),
@@ -128,6 +129,19 @@ export const SPECS: Record<string, Spec> = {
     { id: '=00000000-0000-4000-8000-000000000000' },
     { body: () => ({ note: 'idor probe' }), positive: false },
   ),
+  // Integrations (D-114): company-level connectors, config.manage only. The probe uses an unknown key, which answers
+  // 404 before any password check, so the probe user is never locked out and nothing is saved or sent.
+  '/admin/integrations/:key': sh(
+    ADMIN_CFG,
+    { key: '=idor-unknown' },
+    { body: () => ({ values: { X: '1' }, currentPassword: 'idor probe' }), positive: false },
+  ),
+  '/admin/integrations/:key/reveal': sh(
+    ADMIN_CFG,
+    { key: '=idor-unknown' },
+    { body: () => ({ currentPassword: 'idor probe' }), positive: false },
+  ),
+  '/admin/integrations/:key/test': sh(ADMIN_CFG, { key: '=idor-unknown' }, { positive: false }),
   '/me/devices/:id': sc({ id: 'deviceRowId' }),
   '/me/notifications/:id/ack': sc({ id: 'notificationId' }),
   '/me/notifications/:id/read': sc({ id: 'notificationId' }),

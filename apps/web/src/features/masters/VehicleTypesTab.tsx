@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatIndianNumber } from '@atol/shared';
 import { QueryState } from '@/components/QueryState';
+import { useOptionLabel, useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
-import { toNumber, VEHICLE_CATEGORIES, type VehicleType } from './api';
+import { toNumber, type VehicleType } from './api';
 import { VehicleTypeForm } from './VehicleTypeForm';
 import {
   ActiveChip,
@@ -22,6 +23,8 @@ import {
 
 export default function VehicleTypesTab() {
   const { t } = useTranslation();
+  const categoryOptions = useOptions('VEHICLE_CATEGORY');
+  const categoryLabel = useOptionLabel('VEHICLE_CATEGORY');
   const canManage = usePermission('masters.manage');
   const list = useListParams(['q', 'category', 'isActive']);
   const query = useMasterList<VehicleType>('/vehicle-types', list);
@@ -32,9 +35,7 @@ export default function VehicleTypesTab() {
     const n = toNumber(v);
     return n == null ? t('common.dash') : `${formatIndianNumber(n)} ${t(unit)}`;
   };
-  const category = (v: VehicleType) => (
-    <Tag>{t(`masters.vehicle.category.${v.category.toLowerCase()}`)}</Tag>
-  );
+  const category = (v: VehicleType) => <Tag>{categoryLabel(v.category)}</Tag>;
 
   const columns: MasterColumn<VehicleType>[] = [
     {
@@ -120,10 +121,7 @@ export default function VehicleTypesTab() {
           onChange={(v) => list.set({ category: v })}
           placeholder={t('masters.vehicle.field.category')}
           aria-label={t('masters.vehicle.field.category')}
-          options={VEHICLE_CATEGORIES.map((c) => ({
-            value: c,
-            label: t(`masters.vehicle.category.${c.toLowerCase()}`),
-          }))}
+          options={categoryOptions}
           style={{ width: 180 }}
         />
         <ActiveFilter

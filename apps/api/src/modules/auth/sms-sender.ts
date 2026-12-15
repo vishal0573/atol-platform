@@ -109,3 +109,32 @@ export function createSmsSender(
   }
   return new StubSmsSender();
 }
+
+/**
+ * Rebuilds the OTP sender whenever saved integration values change (D-114), so SMS keys entered in Administration >
+ * Integrations apply without a restart. `version` is the config overlay version.
+ */
+export class ReloadingSmsSender extends SmsSender {
+  private inner?: SmsSender;
+  private builtAt = -1;
+
+  constructor(
+    private readonly build: () => SmsSender,
+    private readonly version: () => number,
+  ) {
+    super();
+  }
+
+  current(): SmsSender {
+    const v = this.version();
+    if (!this.inner || v !== this.builtAt) {
+      this.inner = this.build();
+      this.builtAt = v;
+    }
+    return this.inner;
+  }
+
+  sendOtp(mobile: string, code: string, purpose?: 'LOGIN' | 'PASSWORD_RESET'): Promise<void> {
+    return this.current().sendOtp(mobile, code, purpose);
+  }
+}

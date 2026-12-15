@@ -5,6 +5,7 @@ import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { ListOptionsService } from './list-options.service';
 import { findNearDuplicate, VehicleTypeShape } from './domain/vehicle-type';
 import {
   CreateVehicleTypeDto,
@@ -30,7 +31,10 @@ const shape = (v: {
 
 @Injectable()
 export class VehicleTypesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly options: ListOptionsService,
+  ) {}
 
   async list(q: VehicleTypeListQueryDto): Promise<Page<unknown>> {
     const where: Prisma.VehicleTypeWhereInput = {
@@ -64,7 +68,7 @@ export class VehicleTypesService {
   ) {
     const rows = await this.prisma.vehicleType.findMany({
       where: {
-        category: candidate.category as never,
+        category: candidate.category,
         ...(exceptId ? { id: { not: exceptId } } : {}),
       },
     });
@@ -85,6 +89,7 @@ export class VehicleTypesService {
   }
 
   async create(dto: CreateVehicleTypeDto, user: AuthUser) {
+    await this.options.assertCode('VEHICLE_CATEGORY', dto.category, 'category');
     await this.assertNotDuplicate(
       shape({
         ...dto,

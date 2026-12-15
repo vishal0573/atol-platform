@@ -66,7 +66,8 @@
         "ROLE_ADMIN": "Roles and user roles",
         "ESCALATION_LADDER": "Escalation ladder",
         "TREND_ALERTS": "Trend alerts",
-        "SETTING_RESET": "Setting reset"
+        "SETTING_RESET": "Setting reset",
+        "INTEGRATION_SETTINGS": "Integration settings"
       },
       "added": "Added",
       "removed": "Removed",

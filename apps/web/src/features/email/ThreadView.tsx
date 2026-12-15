@@ -24,16 +24,11 @@ import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { useEmployeeSearch } from '@/features/tasks/api';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDateTime } from '@/lib/dates';
 import { useAuthStore } from '@/stores/authStore';
-import {
-  EMAIL_CATEGORIES,
-  emailKeys,
-  useThreadDetail,
-  type EmailCategory,
-  type ThreadDetail,
-} from './api';
+import { emailKeys, useThreadDetail, type EmailCategory, type ThreadDetail } from './api';
 import { CategoryTag, senderLabel, SlaBadge, ThreadChips } from './bits';
 import { Composer } from './Composer';
 import { MessageView } from './MessageView';
@@ -85,6 +80,7 @@ const pauseSchema = z.object({
 
 function Header({ th }: { th: ThreadDetail }) {
   const { t } = useTranslation();
+  const categoryOptions = useOptions('EMAIL_CATEGORY');
   const navigate = useNavigate();
   const canInbox = usePermission('email.inbox');
   const canAi = usePermission('ai.use');
@@ -248,10 +244,7 @@ function Header({ th }: { th: ThreadDetail }) {
             onChange={(category: EmailCategory) =>
               act.mutate({ path: 'category', body: { category } })
             }
-            options={EMAIL_CATEGORIES.map((c) => ({
-              value: c,
-              label: t(`email.category.${c.toLowerCase()}`),
-            }))}
+            options={categoryOptions}
           />
           {canAi && canEnquiry && (
             <Button

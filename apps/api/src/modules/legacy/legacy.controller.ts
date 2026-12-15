@@ -268,6 +268,7 @@ export class PlacementTokensController {
   }
 
   @Post(':id/tokens/:tokenId/reveal')
+  @SkipIdempotency() // the response carries the token: never stored for replay
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 30, ttl: 600_000 } })

@@ -3,12 +3,14 @@ import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/Form';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
-import { DURATIONS, type EnquiryType } from './api';
+import { useOptions } from '@/hooks/useOptions';
+import type { EnquiryType } from './api';
 import { DateInput, DateTimeInput } from './fields';
 import { monthsOf, type EnquiryFormValues } from './schemas';
 
 export function ContractCard({ duration }: { duration: string }) {
   const { t } = useTranslation();
+  const durations = useOptions('ENQUIRY_DURATION');
   const { setValue } = useFormContext<EnquiryFormValues>();
   return (
     <Card size="small" title={t('enq.form.section_contract')} style={{ marginBottom: 16 }}>
@@ -25,10 +27,7 @@ export function ContractCard({ duration }: { duration: string }) {
                   const m = monthsOf(v);
                   if (m) setValue('contract.months', m);
                 }}
-                options={DURATIONS.filter((d) => d !== 'IMMEDIATE').map((d) => ({
-                  value: d,
-                  label: t(`enq.duration.${d}`),
-                }))}
+                options={durations.filter((d) => d.value !== 'IMMEDIATE')}
               />
             )}
           />
@@ -92,6 +91,7 @@ export function ContractCard({ duration }: { duration: string }) {
 
 export function RfqCard() {
   const { t } = useTranslation();
+  const durations = useOptions('ENQUIRY_DURATION');
   return (
     <Card size="small" title={t('enq.form.section_rfq')} style={{ marginBottom: 16 }}>
       <Row gutter={16}>
@@ -100,11 +100,7 @@ export function RfqCard() {
             name="duration"
             label={t('enq.field.duration')}
             render={(field) => (
-              <Select
-                value={field.value}
-                onChange={field.onChange}
-                options={DURATIONS.map((d) => ({ value: d, label: t(`enq.duration.${d}`) }))}
-              />
+              <Select value={field.value} onChange={field.onChange} options={durations} />
             )}
           />
         </Col>

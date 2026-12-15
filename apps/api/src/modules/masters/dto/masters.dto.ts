@@ -23,12 +23,6 @@ import { IsGstin, IsIndianMobile, IsPin, Trim, Upper } from '../../../common/val
 const bool = ({ value }: { value: unknown }) =>
   value === 'true' ? true : value === 'false' ? false : value;
 
-export enum VehicleCategoryDto {
-  CONTAINER = 'CONTAINER',
-  OPEN = 'OPEN',
-  TRAILER = 'TRAILER',
-  TANKER = 'TANKER',
-}
 export enum ReasonTypeDto {
   CANCEL = 'CANCEL',
   FAIL = 'FAIL',
@@ -292,9 +286,10 @@ export class DistanceQueryDto {
 
 // ----------------------------------------------------------------- vehicle types
 export class CreateVehicleTypeDto {
-  @ApiProperty({ enum: VehicleCategoryDto })
-  @IsEnum(VehicleCategoryDto)
-  category: VehicleCategoryDto;
+  @ApiProperty({ example: 'CONTAINER', description: 'Code of the VEHICLE_CATEGORY option list' })
+  @Upper()
+  @Matches(/^[A-Z0-9_]{2,30}$/)
+  category: string;
 
   @ApiProperty({ example: '32ft SXL' })
   @Trim(true)
@@ -388,10 +383,11 @@ export class UpdateVehicleTypeDto {
 }
 
 export class VehicleTypeListQueryDto extends ActiveFilter {
-  @ApiPropertyOptional({ enum: VehicleCategoryDto })
+  @ApiPropertyOptional({ description: 'Code of the VEHICLE_CATEGORY option list' })
   @IsOptional()
-  @IsEnum(VehicleCategoryDto)
-  category?: VehicleCategoryDto;
+  @Upper()
+  @Matches(/^[A-Z0-9_]{2,30}$/)
+  category?: string;
 }
 
 // ----------------------------------------------------------------- reason codes

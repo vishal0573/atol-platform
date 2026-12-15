@@ -15,6 +15,7 @@ import { toAppError } from '@/api/problem';
 import i18n from '@/i18n';
 import { DateInput } from '@/features/enquiries/fields';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptions } from '@/hooks/useOptions';
 import { SendQuoteLinkButton } from '@/features/quotelinks/SendQuoteLinkButton';
 import { quoteKeys, type QuoteGrid, type RequirementKind } from './api';
 
@@ -76,6 +77,7 @@ export function AssistedQuoteDrawer({ open, onClose, ...rest }: Props) {
 
 function AssistedForm({ onClose, kind, requirementId, grid, presetVendorId }: Omit<Props, 'open'>) {
   const { t } = useTranslation();
+  const availabilityOptions = useOptions('AVAILABILITY');
   const [keepOpen, setKeepOpen] = useState(false);
   const [round, setRound] = useState(0);
 
@@ -334,10 +336,7 @@ function AssistedForm({ onClose, kind, requirementId, grid, presetVendorId }: Om
               value={f.value}
               onChange={f.onChange}
               status={invalid ? 'error' : undefined}
-              options={(['NOW', 'FROM_DATE', 'NOT_AVAILABLE'] as const).map((a) => ({
-                value: a,
-                label: t(`quotes.availability.${a}`),
-              }))}
+              options={availabilityOptions}
               style={{ width: '100%' }}
             />
           )}

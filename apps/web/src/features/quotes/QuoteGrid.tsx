@@ -31,6 +31,7 @@ import { DownloadButton } from '@/features/imports/ImportWizard';
 import { POLL_MS } from '@/features/enquiries/api';
 import { useLiveEvents, useLiveRoom } from '@/features/enquiries/live';
 import { useBp } from '@/hooks/useBp';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDate, formatDateTime } from '@/lib/dates';
 import {
@@ -200,6 +201,7 @@ function GridBody({
   connected,
 }: BodyProps) {
   const { t } = useTranslation();
+  const availabilityLabel = useOptionLabel('AVAILABILITY');
   const bp = useBp();
   const { token } = theme.useToken();
   const canAssist = usePermission('quotes.assist');
@@ -277,7 +279,7 @@ function GridBody({
   const availability = (r: QuoteRow) =>
     r.availability === 'FROM_DATE' && r.availableAt
       ? t('quotes.availability.from', { date: formatDate(r.availableAt) })
-      : t(`quotes.availability.${r.availability}`);
+      : availabilityLabel(r.availability);
 
   const sourceCell = (r: QuoteRow) => (
     <Space direction="vertical" size={0}>

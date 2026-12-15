@@ -15,7 +15,15 @@ jest.mock('node:fs', () => ({
   }),
 }));
 
-const gateway = (path?: string) => new FcmGateway({ get: () => path } as never);
+const gateway = (path?: string, json?: string) =>
+  new FcmGateway({
+    get: (k: string) =>
+      k === 'FIREBASE_SERVICE_ACCOUNT_PATH'
+        ? path
+        : k === 'FIREBASE_SERVICE_ACCOUNT_JSON'
+          ? json
+          : undefined,
+  } as never);
 
 describe('FcmGateway', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -35,6 +43,15 @@ describe('FcmGateway', () => {
     );
     await expect(() => gateway('/missing.json').send({ token: 't' })).toThrow(
       expect.objectContaining({ code: 'PROVIDER_NOT_CONFIGURED' }),
+    );
+  });
+
+  it('uses service-account JSON pasted in admin over the file path (D-114)', async () => {
+    const g = gateway('/missing.json', JSON.stringify({ project_id: 'pasted' }));
+    await g.send({ token: 't' });
+    expect(initializeApp).toHaveBeenCalledWith(
+      { credential: { project_id: 'pasted' } },
+      expect.stringMatching(/^atol-fcm-/),
     );
   });
 });

@@ -3,20 +3,8 @@ import dayjs from 'dayjs';
 import { api, API_BASE_URL } from '@/api/axios';
 import type { PageMeta } from '@/components/AdminTable';
 
-export const DOC_TYPES = [
-  'RC',
-  'INSURANCE',
-  'PUC',
-  'FITNESS',
-  'PERMIT',
-  'DL',
-  'PAN',
-  'GST',
-  'AGREEMENT',
-  'KYC',
-  'OTHER',
-] as const;
-export type DocType = (typeof DOC_TYPES)[number];
+/** Code of the admin-managed DOC_TYPE list (Administration > Masters > Lists). */
+export type DocType = string;
 
 export interface DocumentRow {
   id: string;

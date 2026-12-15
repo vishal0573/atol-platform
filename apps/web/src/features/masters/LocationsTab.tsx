@@ -3,9 +3,9 @@ import { Button, Select, Space, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QueryState } from '@/components/QueryState';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import type { Location } from './api';
-import { INDIAN_STATES } from './constants';
 import { LocationForm } from './LocationForm';
 import {
   ActiveChip,
@@ -22,6 +22,7 @@ import {
 
 export default function LocationsTab() {
   const { t } = useTranslation();
+  const stateOptions = useOptions('STATE', { value: 'name' });
   const canManage = usePermission('masters.manage');
   const list = useListParams(['q', 'state', 'isActive']);
   const query = useMasterList<Location>('/locations', list);
@@ -126,7 +127,8 @@ export default function LocationsTab() {
           onChange={(v) => list.set({ state: v })}
           placeholder={t('masters.location.field.state')}
           aria-label={t('masters.location.field.state')}
-          options={INDIAN_STATES.map((s) => ({ value: s }))}
+          options={stateOptions}
+          optionFilterProp="label"
           style={{ width: 200 }}
         />
         <ActiveFilter

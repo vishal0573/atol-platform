@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
+import { useOptions } from '@/hooks/useOptions';
 import { REASON_TYPES, type ReasonCode } from './api';
 import { applyConflictErrors, useMasterSave } from './shared';
 
@@ -36,6 +37,7 @@ export function ReasonCodeForm({
   setDirty: (d: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const typeOptions = useOptions('REASON_TYPE');
   const save = useMasterSave();
   const form = useZodForm(reasonCodeSchema, {
     type: editing?.type,
@@ -80,10 +82,7 @@ export function ReasonCodeForm({
             onBlur={f.onBlur}
             disabled={!!editing}
             status={invalid ? 'error' : undefined}
-            options={REASON_TYPES.map((r) => ({
-              value: r,
-              label: t(`masters.reason.type.${r.toLowerCase()}`),
-            }))}
+            options={typeOptions}
             placeholder={t('masters.reason.type_placeholder')}
           />
         )}

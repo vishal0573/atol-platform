@@ -8,9 +8,10 @@ import { AdminTable, type AdminColumn } from '@/components/AdminTable';
 import { ListToolbar } from '@/components/ListToolbar';
 import { useVendorSearch } from '@/features/placements/api';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOptionLabel, useOptions } from '@/hooks/useOptions';
 import { formatDate } from '@/lib/dates';
 import { formatBytes } from '@/lib/upload';
-import { DOC_TYPES, useDocuments, type DocType, type DocumentRow } from './api';
+import { useDocuments, type DocType, type DocumentRow } from './api';
 import { DocumentDrawer, useDocumentLinks } from './DocumentDrawer';
 import { UploadDrawer } from './UploadDrawer';
 import { ExpiryTag } from './ui';
@@ -20,6 +21,8 @@ const EXPIRY_OPTIONS = [0, 30, 60, 90] as const;
 /** W-MST-08 / D-DOC: documents in my scope; upload, find, open and share by short-lived signed link. */
 export default function DocumentsPage() {
   const { t } = useTranslation();
+  const docTypes = useOptions('DOC_TYPE');
+  const docLabel = useOptionLabel('DOC_TYPE');
   const navigate = useNavigate();
   const { id } = useParams();
   const [page, setPage] = useState(1);
@@ -65,7 +68,7 @@ export default function DocumentsPage() {
       key: 'type',
       title: t('documents.field.type'),
       card: 'badge',
-      render: (d) => <Tag>{t(`documents.type.${d.docType}`)}</Tag>,
+      render: (d) => <Tag>{docLabel(d.docType)}</Tag>,
     },
     {
       key: 'belongs',
@@ -156,7 +159,7 @@ export default function DocumentsPage() {
           aria-label={t('documents.field.type')}
           value={docType}
           onChange={upd(setDocType)}
-          options={DOC_TYPES.map((d) => ({ value: d, label: t(`documents.type.${d}`) }))}
+          options={docTypes}
         />
         <Select
           allowClear

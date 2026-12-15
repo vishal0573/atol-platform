@@ -3,11 +3,11 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -15,20 +15,9 @@ import {
 import { PageQueryDto } from '../../../common/dto/pagination.dto';
 import { Trim } from '../../../common/validation/decorators';
 
-export const DOC_TYPES = [
-  'RC',
-  'INSURANCE',
-  'PUC',
-  'FITNESS',
-  'PERMIT',
-  'DL',
-  'PAN',
-  'GST',
-  'AGREEMENT',
-  'KYC',
-  'OTHER',
-] as const;
-export type DocType = (typeof DOC_TYPES)[number];
+/** Code of the DOC_TYPE option list (admin-managed); the service checks it is active. */
+export const DOC_TYPE_PATTERN = /^[A-Z0-9_]{2,40}$/;
+export type DocType = string;
 
 const bool = ({ value }: { value: unknown }) =>
   value === 'true' ? true : value === 'false' ? false : value;
@@ -36,7 +25,7 @@ const bool = ({ value }: { value: unknown }) =>
 /** Multipart text fields of an upload. */
 export class UploadDocumentDto {
   @ApiProperty({ maxLength: 150 }) @Trim() @IsString() @MaxLength(150) title!: string;
-  @ApiProperty({ enum: DOC_TYPES }) @IsIn(DOC_TYPES as unknown as string[]) docType!: DocType;
+  @ApiProperty({ example: 'RC' }) @Matches(DOC_TYPE_PATTERN) docType!: DocType;
   @ApiPropertyOptional() @IsOptional() @IsUUID() vendorId?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID() clientId?: string;
   @ApiPropertyOptional({ example: '2027-03-31' }) @IsOptional() @IsDateString() expiresOn?: string;
@@ -44,9 +33,9 @@ export class UploadDocumentDto {
 
 export class UpdateDocumentDto {
   @ApiPropertyOptional() @IsOptional() @Trim() @IsString() @MaxLength(150) title?: string;
-  @ApiPropertyOptional({ enum: DOC_TYPES })
+  @ApiPropertyOptional({ example: 'RC' })
   @IsOptional()
-  @IsIn(DOC_TYPES as unknown as string[])
+  @Matches(DOC_TYPE_PATTERN)
   docType?: DocType;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @IsDateString() expiresOn?: string | null;
 }
@@ -54,9 +43,9 @@ export class UpdateDocumentDto {
 export class DocumentListQueryDto extends PageQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsUUID() vendorId?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID() clientId?: string;
-  @ApiPropertyOptional({ enum: DOC_TYPES })
+  @ApiPropertyOptional({ example: 'RC' })
   @IsOptional()
-  @IsIn(DOC_TYPES as unknown as string[])
+  @Matches(DOC_TYPE_PATTERN)
   docType?: DocType;
   @ApiPropertyOptional({ description: 'Expiring within this many days (or already expired)' })
   @IsOptional()

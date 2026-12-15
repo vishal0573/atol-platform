@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { QueryState } from '@/components/QueryState';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { formatDateTime } from '@/lib/dates';
 import { ActionDialog } from './ActionDialog';
 import { demandKeys, ifMatch, useEnquiry, type Enquiry, type RecipientPreview } from './api';
@@ -55,6 +56,7 @@ export default function EnquiryPostPage() {
 
 function PostReview({ enquiry }: { enquiry: Enquiry }) {
   const { t } = useTranslation();
+  const typeLabel = useOptionLabel('ENQUIRY_TYPE');
   const navigate = useNavigate();
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState<PendingConfirm | null>(null);
@@ -156,7 +158,7 @@ function PostReview({ enquiry }: { enquiry: Enquiry }) {
           items={[
             { key: 'n', label: t('enq.field.number'), children: enquiry.number },
             { key: 'c', label: t('enq.field.client'), children: enquiry.client.name },
-            { key: 't', label: t('enq.field.type'), children: t(`enq.type.${enquiry.type}`) },
+            { key: 't', label: t('enq.field.type'), children: typeLabel(enquiry.type) },
             {
               key: 'r',
               label: t('enq.field.route'),

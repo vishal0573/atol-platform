@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
+import { useOptions } from '@/hooks/useOptions';
 import { PIN_PATTERN, PinField, type PinLookup } from '@/components/PinField';
 import { toNumber, type Location } from './api';
-import { INDIAN_STATES } from './constants';
 import { applyConflictErrors, titleCase, useMasterSave, useSimilarConfirm } from './shared';
 
 export const locationSchema = z.object({
@@ -64,6 +64,7 @@ export interface LocationFormProps {
 
 export function LocationForm({ editing, onDone, setDirty }: LocationFormProps) {
   const { t } = useTranslation();
+  const stateOptions = useOptions('STATE', { value: 'name', keep: editing?.state });
   const save = useMasterSave();
   const confirmSimilar = useSimilarConfirm();
   const form = useZodForm(locationSchema, {
@@ -144,9 +145,11 @@ export function LocationForm({ editing, onDone, setDirty }: LocationFormProps) {
             onChange={f.onChange}
             onBlur={f.onBlur}
             status={invalid ? 'error' : undefined}
-            options={INDIAN_STATES.map((s) => ({ value: s }))}
+            options={stateOptions}
             filterOption={(input, o) =>
-              (o?.value ?? '').toLowerCase().includes(input.toLowerCase())
+              `${o?.value ?? ''} ${typeof o?.label === 'string' ? o.label : ''}`
+                .toLowerCase()
+                .includes(input.toLowerCase())
             }
           />
         )}

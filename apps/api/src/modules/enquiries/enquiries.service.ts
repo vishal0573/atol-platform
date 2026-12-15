@@ -69,6 +69,7 @@ import {
 } from './domain/enquiry.rules';
 import { ENQUIRY_INCLUDE, EnquiryRow, convertedByLine, presentEnquiry } from './enquiry-view';
 import { LIST_CAP } from '../../common/dto/query-caps';
+import { ListOptionsService } from '../masters/list-options.service';
 
 registerScopeRule('Enquiry', { branch: 'branchId', owner: 'ownerId' });
 
@@ -110,6 +111,7 @@ export class EnquiriesService implements OnModuleInit {
     private readonly timers: TimersService,
     private readonly placements: PlacementsService,
     private readonly cls: ClsService,
+    private readonly options: ListOptionsService,
     private readonly tasks: TasksService,
     private readonly attachments: EnquiryAttachmentsService,
     private readonly approvals: ApprovalWorkflow,
@@ -1388,6 +1390,7 @@ export class EnquiriesService implements OnModuleInit {
     const e = await this.loadWritable(user, id);
     checkVersion(e.version, dto.version ?? ifMatch);
     ENQUIRY_MACHINE.next(e.status, 'mark_rate_sent');
+    if (dto.channel) await this.options.assertCode('RATE_SENT_CHANNEL', dto.channel, 'channel');
     if (dto.clientRatePaise !== undefined) assertFieldGroup(user, 'client_rate', 'clientRatePaise');
     const quoted = e.firstQuoteAt ? 1 : await this.prisma.quote.count({ where: { enquiryId: id } });
     if (!quoted) throw fieldError('sentAt', 'NO_QUOTE_YET');

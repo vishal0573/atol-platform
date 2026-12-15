@@ -9,18 +9,12 @@ import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
 import { DateInput } from '@/features/enquiries/fields';
 import { useBp } from '@/hooks/useBp';
+import { useOptionLabel, useOptions } from '@/hooks/useOptions';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { formatDate, formatDateTime } from '@/lib/dates';
 import { formatBytes } from '@/lib/upload';
 import dayjs from 'dayjs';
-import {
-  absoluteLink,
-  DOC_TYPES,
-  docKeys,
-  useDocument,
-  type DocumentRow,
-  type SignedLink,
-} from './api';
+import { absoluteLink, docKeys, useDocument, type DocumentRow, type SignedLink } from './api';
 import { ShareLinkModal } from './ShareLinkModal';
 import { ExpiryTag } from './ui';
 
@@ -30,7 +24,7 @@ const schema = z.object({
     .trim()
     .min(1, 'val.required')
     .max(150, vmsg('val.max_length', { n: 150 })),
-  docType: z.enum(DOC_TYPES),
+  docType: z.string().min(1, 'val.select_required'),
   expiresOn: z.string().optional().nullable(),
 });
 type Values = z.input<typeof schema>;
@@ -75,6 +69,7 @@ export function useDocumentLinks() {
 
 export function DocumentDrawer({ id, onClose }: { id: string | undefined; onClose: () => void }) {
   const { t } = useTranslation();
+  const docLabel = useOptionLabel('DOC_TYPE');
   const bp = useBp();
   const q = useDocument(id);
   const links = useDocumentLinks();
@@ -98,7 +93,7 @@ export function DocumentDrawer({ id, onClose }: { id: string | undefined; onClos
                 {
                   key: 'ty',
                   label: t('documents.field.type'),
-                  children: t(`documents.type.${d.docType}`),
+                  children: docLabel(d.docType),
                 },
                 {
                   key: 'o',
@@ -166,6 +161,7 @@ export function DocumentDrawer({ id, onClose }: { id: string | undefined; onClos
 
 function EditForm({ doc, onDone }: { doc: DocumentRow; onDone: () => void }) {
   const { t } = useTranslation();
+  const docTypes = useOptions('DOC_TYPE', { keep: doc.docType });
   const form = useZodForm(schema, {
     title: doc.title,
     docType: doc.docType,
@@ -197,12 +193,7 @@ function EditForm({ doc, onDone }: { doc: DocumentRow; onDone: () => void }) {
         name="docType"
         label={t('documents.field.type')}
         render={(f, _i, id) => (
-          <Select
-            id={id}
-            value={f.value}
-            onChange={f.onChange}
-            options={DOC_TYPES.map((x) => ({ value: x, label: t(`documents.type.${x}`) }))}
-          />
+          <Select id={id} value={f.value} onChange={f.onChange} options={docTypes} />
         )}
       />
       <FormField<Values>

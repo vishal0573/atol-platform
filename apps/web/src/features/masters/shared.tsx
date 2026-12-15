@@ -14,6 +14,7 @@ import { ListToolbar } from '@/components/ListToolbar';
 import { StatusChip } from '@/components/StatusChip';
 import i18n from '@/i18n';
 import { useBp } from '@/hooks/useBp';
+import { optionKeys } from '@/hooks/useOptions';
 import { fetchPage, type ListParams, type Location, type Page } from './api';
 
 // ------------------------------------------------------------------ list params in the URL
@@ -491,6 +492,7 @@ export function useToggleActive(path: string) {
     onSuccess: (_d, v) => {
       notify.success(t(v.isActive ? 'masters.toast.activated' : 'masters.toast.deactivated'));
       void qc.invalidateQueries({ queryKey: ['masters'] });
+      void qc.invalidateQueries({ queryKey: optionKeys.all });
     },
   });
   return {
@@ -525,6 +527,7 @@ export function useMasterSave() {
       });
       idem.done();
       await qc.invalidateQueries({ queryKey: ['masters'] });
+      void qc.invalidateQueries({ queryKey: optionKeys.all });
       return res.data;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

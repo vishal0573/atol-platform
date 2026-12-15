@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient, ReasonType, VehicleCategory } from '@prisma/client';
+import { Prisma, PrismaClient, ReasonType } from '@prisma/client';
 
 /**
  * Demo master data (M02 / M01 extras). Every write is an upsert or find-or-create, so re-running is safe.
@@ -229,7 +229,7 @@ const PINCODES = [
 ];
 
 const VEHICLES: {
-  category: VehicleCategory;
+  category: string;
   name: string;
   lengthFt?: number;
   body?: string;

@@ -301,4 +301,38 @@ describe('MD / Director dead ends closed (e2e)', () => {
       await admin.del(`/settings/${key}`).catch(() => undefined);
     }
   });
+
+  it('INTEGRATION_SETTINGS: an MD sends keys for approval; the request stores them encrypted and shows them masked (D-114)', async () => {
+    const token = `EAAG-${randomBytes(8).toString('hex')}-9911`;
+    await prisma.integrationValue.deleteMany({ where: { key: 'WHATSAPP_ACCESS_TOKEN' } });
+    // direct save is refused for an MD: the change goes through a request
+    const direct = await md
+      .put('/admin/integrations/whatsapp')
+      .send({ values: { WHATSAPP_ACCESS_TOKEN: token }, currentPassword: MD.password })
+      .expect(403);
+    expect(direct.body.params?.reason ?? direct.body.code).toMatch(/APPROVAL_REQUIRED/);
+    const sent = await submit(md, {
+      kind: 'INTEGRATION_SETTINGS',
+      payload: { integration: 'whatsapp', values: { WHATSAPP_ACCESS_TOKEN: token } },
+      reason: 'New WhatsApp token from Meta',
+    }).expect(201);
+    requestIds.push(sent.body.id);
+    try {
+      const stored = await prisma.approvalRequest.findUnique({ where: { id: sent.body.id } });
+      expect(JSON.stringify(stored)).not.toContain(token);
+      const diff = (await pendingFor(admin, sent.body.id))?.detail.diff;
+      expect(diff?.[0]).toMatchObject({ field: 'WHATSAPP_ACCESS_TOKEN', after: '••••9911' });
+      expect(JSON.stringify(diff)).not.toContain(token);
+      await director.call.post(`/approvals/${sent.body.id}/approve`).send({}).expect(200);
+      const row = await prisma.integrationValue.findUnique({
+        where: { key: 'WHATSAPP_ACCESS_TOKEN' },
+      });
+      expect(row).not.toBeNull();
+      expect(row?.valueEnc).not.toContain(token);
+      // the MD can test and reveal directly: they change no configuration
+      await md.post('/admin/integrations/storage/test').send({}).expect(200);
+    } finally {
+      await prisma.integrationValue.deleteMany({ where: { key: 'WHATSAPP_ACCESS_TOKEN' } });
+    }
+  });
 });

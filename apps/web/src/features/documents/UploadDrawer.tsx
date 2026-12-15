@@ -12,9 +12,10 @@ import { useClientSearch } from '@/features/enquiries/api';
 import { DateInput } from '@/features/enquiries/fields';
 import { useVendorSearch } from '@/features/placements/api';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOptions } from '@/hooks/useOptions';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { checkFile, formatBytes } from '@/lib/upload';
-import { DOC_EXT, DOC_MAX_MB, DOC_TYPES, docKeys } from './api';
+import { DOC_EXT, DOC_MAX_MB, docKeys } from './api';
 
 const schema = z
   .object({
@@ -23,7 +24,7 @@ const schema = z
       .trim()
       .min(1, 'val.required')
       .max(150, vmsg('val.max_length', { n: 150 })),
-    docType: z.enum(DOC_TYPES, { required_error: 'val.select_required' }),
+    docType: z.string({ required_error: 'val.select_required' }).min(1, 'val.select_required'),
     ownerKind: z.enum(['VENDOR', 'CLIENT', 'NONE']),
     vendorId: z.string().optional(),
     clientId: z.string().optional(),
@@ -56,6 +57,7 @@ export function UploadDrawer({
 
 function UploadForm({ onClose, presetVendorId }: { onClose: () => void; presetVendorId?: string }) {
   const { t } = useTranslation();
+  const docTypes = useOptions('DOC_TYPE');
   const form = useZodForm(schema, {
     title: '',
     docType: undefined as unknown as Values['docType'],
@@ -179,7 +181,7 @@ function UploadForm({ onClose, presetVendorId }: { onClose: () => void; presetVe
             value={f.value}
             onChange={f.onChange}
             placeholder={t('documents.field.type_pick')}
-            options={DOC_TYPES.map((d) => ({ value: d, label: t(`documents.type.${d}`) }))}
+            options={docTypes}
           />
         )}
       />

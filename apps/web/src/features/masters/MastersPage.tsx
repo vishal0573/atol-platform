@@ -14,6 +14,7 @@ const RoutesTab = lazy(() => import('./RoutesTab'));
 const VehicleTypesTab = lazy(() => import('./VehicleTypesTab'));
 const ClientsTab = lazy(() => import('./ClientsTab'));
 const ReasonCodesTab = lazy(() => import('./ReasonCodesTab'));
+const ListOptionsTab = lazy(() => import('./ListOptionsTab'));
 
 interface TabDef {
   key: string;
@@ -44,6 +45,7 @@ export const MASTER_TABS: TabDef[] = [
     perm: 'masters.view',
     Component: ReasonCodesTab,
   },
+  { key: 'lists', labelKey: 'masters.tab.lists', perm: 'masters.view', Component: ListOptionsTab },
 ];
 
 export default function MastersPage() {

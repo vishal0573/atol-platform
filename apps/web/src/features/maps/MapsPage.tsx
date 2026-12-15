@@ -9,6 +9,7 @@ import { ListToolbar } from '@/components/ListToolbar';
 import { QueryState } from '@/components/QueryState';
 import { StatusChip } from '@/components/StatusChip';
 import { useBranches } from '@/features/supply/api';
+import { useOptions } from '@/hooks/useOptions';
 import {
   entityPath,
   mapsKey,
@@ -26,6 +27,7 @@ const GoogleMapView = lazy(() => import('./GoogleMapView'));
 /** W-FLT-03 / ATOL-630: vendors and open requirements on a map, with the same data as lists when maps are off. */
 export default function MapsPage() {
   const { t } = useTranslation();
+  const vendorTypeOptions = useOptions('VENDOR_TYPE');
   const [kind, setKind] = useState<MapKind>('all');
   const [vendorType, setVendorType] = useState<MapVendorType>();
   const [branchId, setBranchId] = useState<string>();
@@ -61,10 +63,7 @@ export default function MapsPage() {
           value={vendorType}
           disabled={kind === 'requirements'}
           onChange={setVendorType}
-          options={(['OWNER', 'BROKER', 'BROKER_OWNER'] as const).map((v) => ({
-            value: v,
-            label: t(`maps.vendor_type.${v}`),
-          }))}
+          options={vendorTypeOptions}
         />
         <Select
           allowClear

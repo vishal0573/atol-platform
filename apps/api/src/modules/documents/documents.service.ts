@@ -13,6 +13,7 @@ import { SettingsService } from '../config/settings.service';
 import { FileStoreService } from '../files/file-store.service';
 import { signClaims, verifyToken } from '../files/signed-url';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ListOptionsService } from '../masters/list-options.service';
 import { TimersService } from '../requirements/timers.service';
 import { API_PREFIX } from '../../setup-app';
 import type {
@@ -46,6 +47,7 @@ export class DocumentsService implements OnModuleInit, OnApplicationBootstrap {
     private readonly timers: TimersService,
     private readonly cls: ClsService,
     private readonly config: ConfigService<Env, true>,
+    private readonly options: ListOptionsService,
   ) {}
 
   onModuleInit(): void {
@@ -139,6 +141,7 @@ export class DocumentsService implements OnModuleInit, OnApplicationBootstrap {
       !this.scope.canAccessBranch(user, branchId)
     )
       branchId = user.scope.branchIds[0] ?? null;
+    await this.options.assertCode('DOC_TYPE', dto.docType, 'docType');
     const expiresOn = dto.expiresOn ? new Date(dto.expiresOn.slice(0, 10)) : undefined;
     const stored = await this.files.save({
       buffer: file!.buffer,
@@ -215,6 +218,8 @@ export class DocumentsService implements OnModuleInit, OnApplicationBootstrap {
 
   async update(id: string, dto: UpdateDocumentDto, user: AuthUser) {
     const before = await this.load(user, id);
+    if (dto.docType)
+      await this.options.assertCode('DOC_TYPE', dto.docType, 'docType', before.docType);
     const expiresOn =
       dto.expiresOn === undefined
         ? undefined

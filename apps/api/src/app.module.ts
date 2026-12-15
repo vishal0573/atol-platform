@@ -56,6 +56,7 @@ import { RequirementsModule } from './modules/requirements/requirements.module';
 import { SupplyModule } from './modules/supply/supply.module';
 import { AppVersionMiddleware } from './modules/config/app-version.middleware';
 import { ConfigAdminModule } from './modules/config/config-admin.module';
+import { IntegrationsAdminModule } from './modules/config/integrations-admin.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { AccountDeletionModule } from './modules/account-deletion/account-deletion.module';
@@ -127,6 +128,9 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
                 '*.code',
                 '*.refreshToken',
                 '*.accessToken',
+                // integration values saved from the admin screen (D-114)
+                '*.values',
+                '*.*.values',
               ],
               censor: '[redacted]',
             },
@@ -174,6 +178,7 @@ import { AiExtrasModule } from './modules/ai-extras/ai-extras.module';
     AuthModule,
     ScopeModule,
     ConfigAdminModule,
+    IntegrationsAdminModule,
     SessionsModule,
     AccountDeletionModule,
     RealtimeModule,

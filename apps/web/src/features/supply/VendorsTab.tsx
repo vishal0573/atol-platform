@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { QueryState } from '@/components/QueryState';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import {
   FormDrawer,
@@ -16,7 +17,6 @@ import {
 import {
   APP_STATUSES,
   VENDOR_STATUSES,
-  VENDOR_TYPES,
   formatMobile,
   primaryContact,
   useSupplyList,
@@ -27,6 +27,7 @@ import { VendorCreateForm } from './VendorForm';
 
 export default function VendorsTab() {
   const { t } = useTranslation();
+  const vendorTypeOptions = useOptions('VENDOR_TYPE');
   const navigate = useNavigate();
   const canCreate = usePermission('vendors.create');
   const list = useListParams(['q', 'type', 'status', 'routeId', 'appStatus']);
@@ -87,8 +88,7 @@ export default function VendorsTab() {
 
   const filterSelect = (
     key: 'type' | 'status' | 'appStatus',
-    values: readonly string[],
-    labelOf: (v: string) => string,
+    options: { value: string; label: string }[],
     labelKey: string,
   ) => (
     <Select
@@ -98,7 +98,7 @@ export default function VendorsTab() {
       placeholder={t(labelKey)}
       aria-label={t(labelKey)}
       style={{ width: 190, maxWidth: '100%' }}
-      options={values.map((v) => ({ value: v, label: t(labelOf(v)) }))}
+      options={options}
     />
   );
 
@@ -118,11 +118,10 @@ export default function VendorsTab() {
           onChange={(q) => list.set({ q })}
           placeholder={t('supply.vendor.search_placeholder')}
         />
-        {filterSelect('type', VENDOR_TYPES, (v) => `supply.type.${v}`, 'supply.field.type')}
+        {filterSelect('type', vendorTypeOptions, 'supply.field.type')}
         {filterSelect(
           'status',
-          VENDOR_STATUSES,
-          (v) => `status.vendor.${v.toLowerCase()}`,
+          VENDOR_STATUSES.map((v) => ({ value: v, label: t(`status.vendor.${v.toLowerCase()}`) })),
           'supply.field.status',
         )}
         <div style={{ width: 260, maxWidth: '100%' }}>
@@ -134,8 +133,10 @@ export default function VendorsTab() {
         </div>
         {filterSelect(
           'appStatus',
-          APP_STATUSES,
-          (v) => `status.vendor_app_status.${v.toLowerCase()}`,
+          APP_STATUSES.map((v) => ({
+            value: v,
+            label: t(`status.vendor_app_status.${v.toLowerCase()}`),
+          })),
           'supply.field.app_status',
         )}
       </Toolbar>

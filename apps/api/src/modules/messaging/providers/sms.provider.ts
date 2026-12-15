@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { overlayVersion } from '../../../config/config-overlay';
 import type { Env } from '../../../config/env.schema';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { SettingsService } from '../../config/settings.service';
@@ -20,6 +21,9 @@ import { Msg91Client } from './msg91.client';
 export class SmsProvider implements MessageProvider {
   readonly name = 'sms';
   private client?: Msg91Client;
+  private injected = false;
+  /** Overlay version the client was built with: admin-saved credentials (D-114) rebuild it. */
+  private builtAt = -1;
 
   constructor(
     private readonly config: ConfigService<Env, true>,
@@ -30,10 +34,14 @@ export class SmsProvider implements MessageProvider {
   /** Tests replace the HTTP client with a fake. */
   useClient(c: Msg91Client): void {
     this.client = c;
+    this.injected = true;
   }
 
   private get http(): Msg91Client {
-    this.client ??= new Msg91Client({
+    if (this.injected && this.client) return this.client;
+    if (this.client && this.builtAt === overlayVersion()) return this.client;
+    this.builtAt = overlayVersion();
+    this.client = new Msg91Client({
       baseUrl: this.config.get('MSG91_BASE_URL', { infer: true }),
       authKey: this.config.get('MSG91_AUTH_KEY', { infer: true }),
       senderId: this.config.get('MSG91_SENDER_ID', { infer: true }),

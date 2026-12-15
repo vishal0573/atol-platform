@@ -21,6 +21,7 @@ import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { DateInput } from '@/features/enquiries/fields';
 import { useBp } from '@/hooks/useBp';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptionLabel } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { formatDate, formatDateTime } from '@/lib/dates';
 import i18n from '@/i18n';
@@ -96,6 +97,7 @@ function ApprovalLine({ a }: { a: ApprovalRow }) {
 
 function Body({ e }: { e: BlacklistDetail }) {
   const { t } = useTranslation();
+  const kindLabel = useOptionLabel('BLACKLIST_KIND');
   const canRequest = usePermission('blacklist.request');
   const canApprove = usePermission('blacklist.approve');
   const [act, setAct] = useState<Act | null>(null);
@@ -138,7 +140,7 @@ function Body({ e }: { e: BlacklistDetail }) {
             label: t('blacklist.field.entity_type'),
             children: t(`blacklist.entity.${e.entityType}`),
           },
-          { key: 'k', label: t('blacklist.field.kind'), children: t(`blacklist.kind.${e.kind}`) },
+          { key: 'k', label: t('blacklist.field.kind'), children: kindLabel(e.kind) },
           { key: 'r', label: t('blacklist.field.reason'), children: label(e.reason) },
           { key: 'f', label: t('blacklist.field.from'), children: formatDate(e.effectiveFrom) },
           {

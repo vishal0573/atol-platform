@@ -1,4 +1,4 @@
-import { Prisma, VehicleCategory } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../common/prisma/prisma.service';
 import { vehicleTypeKey } from '../../masters/domain/vehicle-type';
 import { AuditItem, CommitResult, Importer, ParsedRow } from '../import.types';
@@ -7,7 +7,7 @@ import { firstSeen, newId, RowCheck } from './helpers';
 const CATEGORIES = ['CONTAINER', 'OPEN', 'TRAILER', 'TANKER'] as const;
 
 export interface VehicleTypeRow {
-  category: VehicleCategory;
+  category: string;
   name: string;
   lengthFt?: number;
   body?: string;
@@ -16,6 +16,8 @@ export interface VehicleTypeRow {
 }
 
 interface Ctx {
+  /** Active codes of the VEHICLE_CATEGORY option list (admin-managed). */
+  categories?: readonly string[];
   existing: Map<string, { id: string; name: string }>;
   seen: Map<string, number>;
 }
@@ -39,7 +41,12 @@ export const vehicleTypesImporter: Importer<VehicleTypeRow, Ctx> = {
     const rows = await prisma.vehicleType.findMany({
       select: { id: true, category: true, name: true },
     });
+    const cats = await prisma.listOption.findMany({
+      where: { listKey: 'VEHICLE_CATEGORY', isActive: true },
+      select: { code: true },
+    });
     return {
+      categories: cats.length ? cats.map((c) => c.code) : CATEGORIES,
       existing: new Map(rows.map((r) => [vehicleTypeKey(r), { id: r.id, name: r.name }])),
       seen: new Map(),
     };
@@ -47,7 +54,7 @@ export const vehicleTypesImporter: Importer<VehicleTypeRow, Ctx> = {
 
   validateRow(ctx, raw, rowNo): ParsedRow<VehicleTypeRow> {
     const c = new RowCheck<VehicleTypeRow>(rowNo, raw);
-    const category = c.oneOf('category', CATEGORIES);
+    const category = c.oneOf('category', ctx.categories ?? CATEGORIES);
     const name = c.required('name', 60);
     const lengthFt = c.number('length_ft', 1, 80);
     const capacityT = c.number('capacity_t', 0.5, 200);

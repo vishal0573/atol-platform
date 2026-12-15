@@ -22,11 +22,11 @@ import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, useZodForm } from '@/components/Form';
 import { QueryState } from '@/components/QueryState';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { useAuthStore } from '@/stores/authStore';
 import {
   ENQUIRY_TYPES,
-  PRIORITIES,
   useDuplicateCheck,
   useEnquiry,
   useVehicleTypes,
@@ -108,6 +108,8 @@ export function EnquiryForm({
   fromEmail?: EmailPrefillState;
 }) {
   const { t } = useTranslation();
+  const typeOptions = useOptions('ENQUIRY_TYPE');
+  const priorityOptions = useOptions('PRIORITY');
   const navigate = useNavigate();
   const canClientRate = useAuthStore((s) => !!s.me?.fieldGroups?.includes('client_rate'));
   const canPost = usePermission('enquiries.post');
@@ -276,9 +278,9 @@ export function EnquiryForm({
               className="type-chooser"
               aria-label={t('enq.form.what_kind')}
             >
-              {ENQUIRY_TYPES.map((v) => (
+              {typeOptions.map(({ value: v, label }) => (
                 <Radio.Button key={v} value={v} className="type-chooser__item">
-                  <Typography.Text strong>{t(`enq.type.${v}`)}</Typography.Text>
+                  <Typography.Text strong>{label}</Typography.Text>
                   <br />
                   <Typography.Text type="secondary" className="type-chooser__hint">
                     {t(`enq.type_hint.${v}`)}
@@ -349,7 +351,7 @@ export function EnquiryForm({
                     optionType="button"
                     value={field.value}
                     onChange={(e) => field.onChange(e.target.value)}
-                    options={PRIORITIES.map((p) => ({ value: p, label: t(`enq.priority.${p}`) }))}
+                    options={priorityOptions}
                   />
                 )}
               />

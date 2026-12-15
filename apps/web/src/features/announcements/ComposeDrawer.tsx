@@ -10,6 +10,7 @@ import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
 import { FormDrawer } from '@/components/FormDrawer';
 import { useBranches } from '@/features/supply/api';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptions } from '@/hooks/useOptions';
 import { AttachmentField } from './AttachmentField';
 import { annKeys, BODY_MAX, TITLE_MAX } from './api';
 
@@ -92,6 +93,7 @@ export function ComposeDrawer({ open, onClose }: { open: boolean; onClose: () =>
 
 function ComposeForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  const vendorTypeOptions = useOptions('VENDOR_TYPE');
   const form = useZodForm(schema, DEFAULTS);
   const branches = useBranches();
   const [file, setFile] = useState<File | null>(null);
@@ -227,10 +229,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
                   value={f.value as string[]}
                   onChange={f.onChange}
                   placeholder={t('announcements.compose.vendor_types_all')}
-                  options={['OWNER', 'BROKER', 'BROKER_OWNER'].map((v) => ({
-                    value: v,
-                    label: t(`announcements.vendor_type.${v}`),
-                  }))}
+                  options={vendorTypeOptions}
                 />
               )}
             />

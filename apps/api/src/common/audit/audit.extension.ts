@@ -26,6 +26,7 @@ export const AUDITED_MODELS: ReadonlySet<string> = new Set([
   'Client',
   'ClientContact',
   'ReasonCode',
+  'ListOption',
   'ImportBatch',
   'Role',
   'RolePermission',

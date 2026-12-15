@@ -11,6 +11,7 @@ import { RateCell } from '@/components/RateCell';
 import { routeLabel, type RouteOption } from '@/features/supply/api';
 import { BlacklistTag, RouteSelect, VehicleTypeSelect, VendorTypeTag } from '@/features/supply/ui';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
 import { useUrlState } from '@/hooks/useUrlState';
 import { formatDate } from '@/lib/dates';
@@ -30,6 +31,7 @@ const nf = formatIndianNumber;
 /** W-VND-01 vendor finder: pick a route and vehicle type, see past vendors ranked by lowest rate, contact from the row. */
 export default function FinderPage() {
   const { t } = useTranslation();
+  const vendorTypeOptions = useOptions('VENDOR_TYPE');
   const url = useUrlState();
   const canFlag = usePermission(['blacklist.view']);
   const v = url.values;
@@ -209,10 +211,7 @@ export default function FinderPage() {
           aria-label={t('finder.filter.vendor_type')}
           placeholder={t('finder.filter.vendor_type')}
           onChange={(x: FinderVendorType | undefined) => url.set({ vendorType: x })}
-          options={(['OWNER', 'BROKER', 'BROKER_OWNER'] as const).map((x) => ({
-            value: x,
-            label: t(`supply.type.${x}`),
-          }))}
+          options={vendorTypeOptions}
         />
         <Input.Search
           allowClear

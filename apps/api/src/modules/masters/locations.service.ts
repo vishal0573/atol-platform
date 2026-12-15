@@ -7,6 +7,7 @@ import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { cleanText } from '../../common/validation/indian-formats';
 import { aliasKey, cleanAliases } from './domain/aliases';
+import { ListOptionsService } from './list-options.service';
 import { CreateLocationDto, LocationListQueryDto, UpdateLocationDto } from './dto/masters.dto';
 
 /** Similarity above which a new spelling is offered the nearest existing location instead (US-M02-09). */
@@ -19,7 +20,10 @@ interface SearchHit {
 
 @Injectable()
 export class LocationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly options: ListOptionsService,
+  ) {}
 
   // ------------------------------------------------------------------ search (pg_trgm over name + aliases)
   /**
@@ -184,10 +188,11 @@ export class LocationsService {
   // ------------------------------------------------------------------ writes
   async create(dto: CreateLocationDto, user: AuthUser) {
     const name = cleanText(dto.name);
+    const state = await this.options.resolveStateName(dto.state);
     const exact = await this.prisma.location.findFirst({
       where: {
         name: { equals: name, mode: 'insensitive' },
-        state: { equals: dto.state, mode: 'insensitive' },
+        state: { equals: state, mode: 'insensitive' },
       },
     });
     if (exact)
@@ -213,7 +218,7 @@ export class LocationsService {
     return this.prisma.audited.location.create({
       data: {
         name,
-        state: dto.state,
+        state,
         district: dto.district,
         pin: dto.pin,
         lat: dto.lat,
@@ -227,7 +232,9 @@ export class LocationsService {
   async update(id: string, dto: UpdateLocationDto) {
     const current = await this.get(id);
     const name = dto.name ? cleanText(dto.name) : current.name;
-    const state = dto.state ?? current.state;
+    const state = dto.state
+      ? await this.options.resolveStateName(dto.state, 'state', current.state)
+      : current.state;
     if (
       (dto.name || dto.state) &&
       (aliasKey(name) !== aliasKey(current.name) || state !== current.state)

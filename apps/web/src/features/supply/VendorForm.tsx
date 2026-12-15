@@ -8,8 +8,9 @@ import type { z } from 'zod';
 import { notify } from '@/app/notify';
 import { PhoneInput, UpperInput } from '@/components';
 import { Form, FormField, useZodForm } from '@/components/Form';
+import { useOptions } from '@/hooks/useOptions';
 import { LocationSelect } from '../masters/shared';
-import { VENDOR_TYPES, useSupplySave, type VendorDetail } from './api';
+import { useSupplySave, type VendorDetail } from './api';
 import {
   applySupplyErrors,
   nationalMobile,
@@ -209,6 +210,7 @@ export function VendorCreateForm({
   setDirty: (d: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const vendorTypes = useOptions('VENDOR_TYPE');
   const save = useSupplySave();
   const form = useZodForm(vendorCreateSchema, {
     type: undefined as unknown as 'OWNER',
@@ -271,7 +273,7 @@ export function VendorCreateForm({
             onBlur={f.onBlur}
             status={invalid ? 'error' : undefined}
             placeholder={t('supply.select.type_placeholder')}
-            options={VENDOR_TYPES.map((v) => ({ value: v, label: t(`supply.type.${v}`) }))}
+            options={vendorTypes}
           />
         )}
       />

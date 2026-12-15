@@ -16,6 +16,7 @@ import { fetchPage } from '@/features/masters/api';
 import { VendorSelect } from '@/features/supply/ui';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
+import { useOptions } from '@/hooks/useOptions';
 import i18n from '@/i18n';
 import { MAX_SUSPENSION_DAYS, REQUEST_ENTITY_TYPES, blKeys, type EntityType } from './api';
 
@@ -130,6 +131,7 @@ export function RequestDrawer({ open, onClose, preset, onCreated }: Props) {
 
 function RequestForm({ onClose, preset, onCreated }: Omit<Props, 'open'>) {
   const { t } = useTranslation();
+  const kindOptions = useOptions('BLACKLIST_KIND');
   const presetType = (preset?.entityType === 'OWNER' ? 'VENDOR' : preset?.entityType) ?? 'VENDOR';
   const form = useZodForm(requestSchema, {
     entityType: presetType as (typeof REQUEST_ENTITY_TYPES)[number],
@@ -257,10 +259,7 @@ function RequestForm({ onClose, preset, onCreated }: Omit<Props, 'open'>) {
             value={f.value}
             optionType="button"
             onChange={(e) => f.onChange(e.target.value)}
-            options={(['BLACKLIST', 'SUSPENSION'] as const).map((k) => ({
-              value: k,
-              label: t(`blacklist.kind.${k}`),
-            }))}
+            options={kindOptions}
           />
         )}
       />
