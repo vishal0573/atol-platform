@@ -91,7 +91,9 @@ STORAGE_LOCAL_ROOT=/var/www/vhosts/splicity-dynamics.com/atolsoftware.splicity-d
 EXCHANGE_ROOT=/var/www/vhosts/splicity-dynamics.com/atolsoftware.splicity-dynamics.com/atol/shared/exchange
 LICENSED_PHASES=1
 
-# Integrations stay off until their accounts exist (each has its block in .env.example)
+# Integrations stay off until their accounts exist (each has its block in .env.example).
+# They can also be switched on, filled in and tested later in Administration > Integrations (D-114): a value saved there
+# is encrypted in the database and wins over the value here, so this file only needs the core settings.
 WHATSAPP_ENABLED=false
 ZOHO_ENABLED=false
 SMS_ENABLED=false
