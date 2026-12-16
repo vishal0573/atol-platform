@@ -25,7 +25,8 @@
       "val": {
         "dim": "Enter a size above 0 and up to {{max}} ft.",
         "weight": "Enter a weight above 0 and up to {{max}} tonne."
-      }
+      },
+      "fit_warning": "{{type}} is marked for lighter loads than {{cls}}. Check that this vehicle can carry it, or pick another type."
     },
     "action": {
       "new": "New enquiry",

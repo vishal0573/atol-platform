@@ -245,7 +245,7 @@ export default function PlacementFormPage() {
                 />
               </Col>
               <Col xs={24}>
-                <CargoFields weightName="cargoWeightT" />
+                <CargoFields weightName="cargoWeightT" vehicleTypeName="vehicleTypeId" />
               </Col>
               <Col xs={24} md={12}>
                 <FormField

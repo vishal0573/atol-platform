@@ -280,6 +280,8 @@ export interface VehicleTypeLite {
   id: string;
   category: string;
   name: string;
+  /** Heaviest load class the type carries (D-115). */
+  cargoClass?: 'STANDARD' | 'ODC' | 'OVERWEIGHT';
 }
 
 export const useVehicleTypes = () =>

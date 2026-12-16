@@ -1,9 +1,16 @@
-import { Col, Row, Segmented, Select } from 'antd';
+import { Alert, Col, Row, Segmented, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useWatch } from 'react-hook-form';
 import { FormField } from '@/components/Form';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
-import { CARGO_CLASSES, LOAD_TYPES, MAX_CARGO_DIM_FT, MAX_CARGO_WEIGHT_T } from './cargo';
+import { useVehicleTypes } from './api';
+import {
+  CARGO_CLASSES,
+  LOAD_TYPES,
+  MAX_CARGO_DIM_FT,
+  MAX_CARGO_WEIGHT_T,
+  vehicleFitsCargo,
+} from './cargo';
 import type { CargoClass } from './cargo';
 
 /**
@@ -11,7 +18,36 @@ import type { CargoClass } from './cargo';
  * height. `prefix` is the form path of the record (for example `lines.0.`); `weightName` adds the cargo weight input
  * (the enquiry line has its own weight field and leaves it out). Inside a <Form> provider.
  */
-export function CargoFields({ prefix = '', weightName }: { prefix?: string; weightName?: string }) {
+/** Warning (never a block) when the chosen vehicle type is marked for a lighter class than the load (D-115). */
+function CargoFitWarning({ cls, vehicleTypeName }: { cls?: CargoClass; vehicleTypeName: string }) {
+  const { t } = useTranslation();
+  const typeId = useWatch({ name: vehicleTypeName }) as string | undefined;
+  const types = useVehicleTypes();
+  const type = types.data?.find((v) => v.id === typeId);
+  if (!type || vehicleFitsCargo(type.cargoClass, cls)) return null;
+  return (
+    <Alert
+      type="warning"
+      showIcon
+      style={{ marginBottom: 16 }}
+      message={t('enq.cargo.fit_warning', {
+        type: type.name,
+        cls: t(`enq.cargo.classes.${cls}`),
+      })}
+    />
+  );
+}
+
+export function CargoFields({
+  prefix = '',
+  weightName,
+  vehicleTypeName,
+}: {
+  prefix?: string;
+  weightName?: string;
+  /** Form path of the vehicle type field; when given, a mismatch with the load class shows a warning. */
+  vehicleTypeName?: string;
+}) {
   const { t } = useTranslation();
   const cls = useWatch({ name: `${prefix}cargoClass` }) as CargoClass | undefined;
   const odc = cls === 'ODC';
@@ -105,6 +141,11 @@ export function CargoFields({ prefix = '', weightName }: { prefix?: string; weig
               />
             )}
           />
+        </Col>
+      )}
+      {vehicleTypeName && (
+        <Col xs={24}>
+          <CargoFitWarning cls={cls} vehicleTypeName={vehicleTypeName} />
         </Col>
       )}
     </Row>

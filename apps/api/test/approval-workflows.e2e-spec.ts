@@ -520,6 +520,84 @@ describe('Deadline-extension and costlier-selection approvals (e2e)', () => {
     });
   });
 
+  describe('return-load suggestions (D-115)', () => {
+    let backRouteId: string;
+    let backTransit: number | null = null;
+    let createdBackRoute = false;
+
+    beforeAll(async () => {
+      const fwd = await prisma.route.findUniqueOrThrow({ where: { id: routeId } });
+      const back = await prisma.route.findUnique({
+        where: {
+          originId_destinationId: { originId: fwd.destinationId, destinationId: fwd.originId },
+        },
+      });
+      if (back) {
+        backRouteId = back.id;
+        backTransit = back.transitDays;
+        await prisma.route.update({ where: { id: back.id }, data: { transitDays: 2 } });
+      } else {
+        createdBackRoute = true;
+        backRouteId = (
+          await prisma.route.create({
+            data: { originId: fwd.destinationId, destinationId: fwd.originId, transitDays: 2 },
+          })
+        ).id;
+      }
+    });
+
+    afterAll(async () => {
+      if (createdBackRoute)
+        await prisma.route.delete({ where: { id: backRouteId } }).catch(() => undefined);
+      else
+        await prisma.route.update({
+          where: { id: backRouteId },
+          data: { transitDays: backTransit },
+        });
+    });
+
+    it('offers a vehicle arriving at the origin, and drops it once it is booked from there', async () => {
+      const vehicle = await prisma.vehicle.findFirstOrThrow({
+        where: { ownerVendorId: { not: null }, isOwnFleet: false, deletedAt: null },
+      });
+      const allocate = (placementId: string) =>
+        prisma.placementAllocation.create({
+          data: {
+            placementId,
+            lineNo: 1,
+            source: 'OWNER',
+            vendorId: vehicle.ownerVendorId,
+            vehicleId: vehicle.id,
+            status: 'CONFIRMED',
+            confirmedAt: new Date(),
+          },
+        });
+      const target = await placement();
+      const t = await prisma.placement.findUniqueOrThrow({ where: { id: target.id } });
+      // a trip on the return route loading 2 days before: it reaches the target origin on its loading day
+      const running = await placement();
+      await prisma.placement.update({
+        where: { id: running.id },
+        data: {
+          routeId: backRouteId,
+          loadingAt: new Date(t.loadingAt.getTime() - 2 * 86_400_000),
+        },
+      });
+      await allocate(running.id);
+
+      const first = await BMX.get(`/placements/${target.id}/return-vehicles`).expect(200);
+      expect(first.body.data.map((r: { vehicleId: string }) => r.vehicleId)).toContain(vehicle.id);
+
+      // the same truck is then confirmed on another load out of the origin that day
+      const other = await placement();
+      await allocate(other.id);
+      const after = await BMX.get(`/placements/${target.id}/return-vehicles`).expect(200);
+      expect(after.body.data.map((r: { vehicleId: string }) => r.vehicleId)).not.toContain(
+        vehicle.id,
+      );
+    });
+  });
+
   describe('quote above the last placed rate (D-115)', () => {
     const quote = async (placementId: string, vendorId: string, rupees: number) =>
       (

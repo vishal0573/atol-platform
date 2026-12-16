@@ -10,6 +10,20 @@ export type CargoClass = (typeof CARGO_CLASSES)[number];
 export const MAX_CARGO_DIM_FT = 99.9;
 export const MAX_CARGO_WEIGHT_T = 999;
 
+const CLASS_RANK: Record<CargoClass, number> = { STANDARD: 0, OVERWEIGHT: 1, ODC: 2 };
+
+/**
+ * Can a vehicle type marked `typeClass` take a load of `loadClass`? An ODC type (low-bed, extendable) also takes
+ * overweight and standard loads. Unknown values never warn. Used for a warning only: the server does not block.
+ */
+export function vehicleFitsCargo(
+  typeClass: CargoClass | undefined,
+  loadClass: CargoClass | undefined,
+): boolean {
+  if (!typeClass || !loadClass) return true;
+  return CLASS_RANK[typeClass] >= CLASS_RANK[loadClass];
+}
+
 /** Zod pieces shared by the enquiry line and the placement form. */
 export const cargoShape = {
   loadType: z.enum(LOAD_TYPES).optional(),

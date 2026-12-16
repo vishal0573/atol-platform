@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cargoBody, cargoIssues, cargoSizeText } from './cargo';
+import { cargoBody, cargoIssues, cargoSizeText, vehicleFitsCargo } from './cargo';
 
 const run = (c: Parameters<typeof cargoIssues>[0], weight: number | null | undefined) => {
   const out: string[] = [];
@@ -45,5 +45,16 @@ describe('cargo rules (mirror of the server)', () => {
       }),
     ).toBe('20 × 8 × 9 ft');
     expect(cargoSizeText({ cargoClass: 'STANDARD' })).toBeUndefined();
+  });
+});
+
+describe('vehicleFitsCargo', () => {
+  it('warns only when the type is marked for a lighter class than the load', () => {
+    expect(vehicleFitsCargo('STANDARD', 'ODC')).toBe(false);
+    expect(vehicleFitsCargo('STANDARD', 'OVERWEIGHT')).toBe(false);
+    expect(vehicleFitsCargo('OVERWEIGHT', 'ODC')).toBe(false);
+    expect(vehicleFitsCargo('ODC', 'OVERWEIGHT')).toBe(true);
+    expect(vehicleFitsCargo('STANDARD', 'STANDARD')).toBe(true);
+    expect(vehicleFitsCargo(undefined, 'ODC')).toBe(true);
   });
 });

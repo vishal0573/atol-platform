@@ -68,7 +68,7 @@ export function LineEditor({
           />
         )}
       />
-      <CargoFields prefix={`${n}.`} />
+      <CargoFields prefix={`${n}.`} vehicleTypeName={`${n}.vehicleTypeId`} />
       <Row gutter={16}>
         <Col xs={24} md={12}>
           <FormField

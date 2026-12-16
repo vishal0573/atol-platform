@@ -128,7 +128,7 @@ export class LookupsService {
         where,
         orderBy: [{ category: 'asc' }, { lengthFt: 'asc' }, { name: 'asc' }],
         ...toSkipTake(q),
-        select: { id: true, category: true, name: true, isActive: true },
+        select: { id: true, category: true, name: true, isActive: true, cargoClass: true },
       }),
       this.prisma.vehicleType.count({ where }),
     ]);
@@ -139,6 +139,7 @@ export class LookupsService {
         name: r.name,
         nameHi: null,
         category: r.category,
+        cargoClass: r.cargoClass,
         isActive: r.isActive,
       })),
       total,
