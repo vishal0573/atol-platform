@@ -19,6 +19,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:create-admin": "tsx prisma/create-admin.ts",
     "db:clean-e2e-junk": "tsx prisma/clean-e2e-junk.ts",
+    "db:clean-demo": "tsx prisma/clean-demo.ts",
     "db:seed-analytics": "tsx prisma/seed-analytics.ts",
     "db:seed-load": "tsx prisma/seed-load.ts",
     "pincodes:load": "tsx src/scripts/load-pincodes.ts",
