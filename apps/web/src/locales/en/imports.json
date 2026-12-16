@@ -26,7 +26,8 @@
       "vehicle-types": "Vehicle types",
       "clients": "Clients",
       "branches": "Branches",
-      "employees": "Employees"
+      "employees": "Employees",
+      "rates": "Past rates"
     },
     "prereq": {
       "regions": "regions",

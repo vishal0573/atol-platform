@@ -26,7 +26,8 @@
       "vehicle-types": "गाड़ी के प्रकार",
       "clients": "क्लाइंट",
       "branches": "ब्रांच",
-      "employees": "कर्मचारी"
+      "employees": "कर्मचारी",
+      "rates": "पुराने रेट"
     },
     "prereq": {
       "regions": "रीजन",
