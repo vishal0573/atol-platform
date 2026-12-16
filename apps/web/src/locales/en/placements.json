@@ -93,7 +93,8 @@
       "own_fleet": "Own fleet",
       "from_trip": "Current trip",
       "arrival": "Expected arrival",
-      "use": "Use this vehicle"
+      "use": "Use this vehicle",
+      "other_branch": "Another branch"
     },
     "pick": {
       "source": "Choose source",

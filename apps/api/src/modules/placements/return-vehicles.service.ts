@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth-user';
+import { ScopeService } from '../../common/scope';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SettingsService } from '../config/settings.service';
 import { BlacklistLookupService } from '../supply/blacklist-lookup.service';
@@ -19,6 +20,7 @@ export class ReturnVehiclesService {
     private readonly placements: PlacementsService,
     private readonly settings: SettingsService,
     private readonly blacklist: BlacklistLookupService,
+    private readonly scope: ScopeService,
   ) {}
 
   async list(placementId: string, user: AuthUser) {
@@ -58,6 +60,7 @@ export class ReturnVehiclesService {
         placement: {
           select: {
             number: true,
+            branchId: true,
             loadingAt: true,
             route: {
               select: {
@@ -146,7 +149,10 @@ export class ReturnVehiclesService {
         vendor: m.row.vendor
           ? { id: m.row.vendor.id, name: m.row.vendor.firm, type: m.row.vendor.type }
           : null,
-        sourcePlacementNumber: m.row.placement.number,
+        // matching runs across branches; another branch's placement number stays hidden (security review)
+        sourcePlacementNumber: this.scope.canAccessBranch(user, m.row.placement.branchId)
+          ? m.row.placement.number
+          : null,
         route: {
           from: m.row.placement.route.origin,
           to: m.row.placement.route.destination,

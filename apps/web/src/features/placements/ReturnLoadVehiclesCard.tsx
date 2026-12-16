@@ -17,7 +17,8 @@ interface ReturnVehicle {
   vehicleNumber: string;
   vehicleType: { id: string; name: string };
   vendor: { id: string; name: string; type: 'OWNER' | 'BROKER' | 'BROKER_OWNER' } | null;
-  sourcePlacementNumber: string;
+  /** `null` when the trip belongs to a branch outside the user's scope. */
+  sourcePlacementNumber: string | null;
   route: { from: { id: string; name: string }; to: { id: string; name: string } };
   expectedArrival: string;
   sameVehicleType: boolean;
@@ -96,7 +97,7 @@ export function ReturnLoadVehiclesCard({ p, refetch }: { p: Placement; refetch: 
                 title: t('plc.return.from_trip'),
                 render: (_, r) => (
                   <Flex vertical gap={2}>
-                    <span>{r.sourcePlacementNumber}</span>
+                    <span>{r.sourcePlacementNumber ?? t('plc.return.other_branch')}</span>
                     <Typography.Text type="secondary">
                       {r.route.from.name} → {r.route.to.name}
                     </Typography.Text>
