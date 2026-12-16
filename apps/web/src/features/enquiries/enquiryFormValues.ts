@@ -1,4 +1,5 @@
 import type { Enquiry } from './api';
+import { cargoFromRecord } from './cargo';
 import type { EnquiryFormValues } from './schemas';
 
 export function toFormValues(e: Enquiry, canClientRate: boolean): EnquiryFormValues {
@@ -19,6 +20,7 @@ export function toFormValues(e: Enquiry, canClientRate: boolean): EnquiryFormVal
       loadingAt: l.loadingAt ?? undefined,
       material: l.material ?? '',
       weightT: l.weightT == null ? null : Number(l.weightT),
+      ...cargoFromRecord(l),
       targetRupees: canClientRate && l.targetRatePaise ? l.targetRatePaise / 100 : null,
     })),
     contract:

@@ -195,6 +195,15 @@ const DEFS: SettingDef[] = [
     default: 50,
     scopes: ['GLOBAL'],
   },
+  {
+    key: 'matching.returnLoadWindowDays',
+    group: 'matching',
+    description:
+      'Return-load suggestions: show running vehicles expected at the origin within this many days either side of the loading date (0-7)',
+    schema: z.number().int().min(0).max(7),
+    default: 1,
+    scopes: ['GLOBAL'],
+  },
   bool('matching.ownFleetFirst', 'Check own fleet before external vendors', 'matching'),
   bool('matching.includeReturnRoute', 'Include vendors with a matching return route', 'matching'),
   bool(
@@ -223,6 +232,20 @@ const DEFS: SettingDef[] = [
     group: 'quote',
     description:
       'Selecting a quote costlier than the cheapest live quote by more than this percent needs approval (0 = off, Q-06)',
+    schema: int(0, 500),
+    default: 0,
+    scopes: ['GLOBAL'],
+  },
+  bool(
+    'quote.lastPlacedCheck',
+    'Selecting a quote above the last placed rate (same route, vehicle type and load type) needs a reason, or approval',
+    'quote',
+  ),
+  {
+    key: 'quote.aboveLastPlacedPct',
+    group: 'quote',
+    description:
+      'How many percent above the last placed rate a quote may be before a reason is needed (0 = any increase)',
     schema: int(0, 500),
     default: 0,
     scopes: ['GLOBAL'],
@@ -385,6 +408,7 @@ type AppMinVersionKey = `app.minVersion.${(typeof APP_MIN_VERSION_FLAVORS)[numbe
 /** Typed view of the registry for callers: `settings.get('quote.lateQuotePolicy')` is a union of strings. */
 export type SettingValues = {
   'matching.maxVendorRecipients': number | null;
+  'matching.returnLoadWindowDays': number;
   'matching.ownFleetFirst': boolean;
   'matching.includeReturnRoute': boolean;
   'matching.regionFallback': boolean;
@@ -393,6 +417,8 @@ export type SettingValues = {
   'push.firstForAppUsers': boolean;
   'quote.lateQuotePolicy': 'REJECT' | 'ACCEPT_FLAGGED' | 'ACCEPT_UNTIL_SELECTION';
   'quote.costlierSelectionVariancePct': number;
+  'quote.lastPlacedCheck': boolean;
+  'quote.aboveLastPlacedPct': number;
   'quote.maxRatePaise': number;
   'workingHours.default': { days: number[]; start: string; end: string };
   'timers.rateNotUpdated.immediate': { limitMin: number; respectWorkingHours: boolean };

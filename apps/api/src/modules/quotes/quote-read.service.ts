@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { LoadType } from '@prisma/client';
 import type { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../../common/audit/audit.service';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -10,7 +11,10 @@ import { PlacementsService } from '../placements/placements.service';
 import { Benchmark, quoteSummary, varianceAgainst } from '../rates/domain/benchmark';
 import { RatesService, benchmarkKey } from '../rates/rates.service';
 import { plain } from '../requirements/plain';
+import { SettingsService } from '../config/settings.service';
+import { LastPlacedRate, lastPlacedFigure } from './domain/last-placed';
 import { compareRows, isLiveForSummary, totalPaise } from './domain/quote.rules';
+import { lastPlacedKey, lastPlacedMany } from './last-placed.query';
 import type { GridQueryDto } from './dto/quotes.dto';
 import { LIST_CAP } from '../../common/dto/query-caps';
 
@@ -23,6 +27,7 @@ interface GridLine {
   route: string;
   vehicleType: string;
   targetRatePaise: number | null;
+  loadType: LoadType;
 }
 
 const rup = '[>=10000000]##\\,##\\,##\\,##0.00;[>=100000]##\\,##\\,##0.00;##,##0.00';
@@ -36,6 +41,7 @@ export class QuoteReadService {
     private readonly placements: PlacementsService,
     private readonly enquiries: EnquiriesService,
     private readonly audit: AuditService,
+    private readonly settings: SettingsService,
   ) {}
 
   /** Quote by id when its requirement is inside the caller's data scope, else 404. */
@@ -133,6 +139,7 @@ export class QuoteReadService {
           route: `${p.route.origin.name} - ${p.route.destination.name}`,
           vehicleType: p.vehicleType.name,
           targetRatePaise: p.clientRatePaise === null ? null : Number(p.clientRatePaise),
+          loadType: p.loadType,
         },
       ];
       return {
@@ -161,6 +168,7 @@ export class QuoteReadService {
       route: `${l.route.origin.name} - ${l.route.destination.name}`,
       vehicleType: l.vehicleType.name,
       targetRatePaise: l.targetRatePaise === null ? null : Number(l.targetRatePaise),
+      loadType: l.loadType,
     }));
     return {
       head: {
@@ -243,6 +251,22 @@ export class QuoteReadService {
         : Promise.resolve(new Map<string, Benchmark>()),
     ]);
     const benchmarks = new Map<string, Benchmark>([...lineBenchmarks, ...extraBenchmarks]);
+    // Last placed rate per route + vehicle type + load type (cost control): confidential like the benchmark it sits beside
+    const lastKeyOf = (l: GridLine, vehicleTypeId: string) => ({
+      routeId: l.routeId,
+      vehicleTypeId,
+      loadType: l.loadType,
+    });
+    const [lastPlaced, lastCheckOn, lastCheckPct] = vendorRate
+      ? await Promise.all([
+          lastPlacedMany(this.prisma, [
+            ...req.lines.map((l) => lastKeyOf(l, l.vehicleTypeId)),
+            ...quotes.map((x) => lastKeyOf(lineOf(x), x.vehicleTypeId ?? lineOf(x).vehicleTypeId)),
+          ]),
+          this.settings.get('quote.lastPlacedCheck', { branchId: req.head.branchId }),
+          this.settings.get('quote.aboveLastPlacedPct', { branchId: req.head.branchId }),
+        ])
+      : [new Map<string, LastPlacedRate>(), false, 0];
     const approved = new Set(approvedRoutes.map((r) => r.vendorId));
     const contact = new Map(recipients.map((r) => [r.vendorId, r.contactStatus]));
 
@@ -288,6 +312,17 @@ export class QuoteReadService {
               totalPaise: total,
               benchmarkAtWrite: x.benchmark,
               variance: x.status === 'DECLINED' ? null : varianceAgainst(total, bm),
+              lastPlaced:
+                x.status === 'DECLINED'
+                  ? null
+                  : lastPlacedFigure(
+                      total,
+                      lastPlaced.get(
+                        lastPlacedKey(lastKeyOf(line, x.vehicleTypeId ?? line.vehicleTypeId)),
+                      ) ?? null,
+                      lastCheckOn,
+                      lastCheckPct,
+                    ),
             }
           : {}),
         // client_rate / margin groups: removed by the field mask unless the caller holds them
@@ -325,6 +360,12 @@ export class QuoteReadService {
                 medianPaise: s.medianPaise,
               },
               benchmark: bm,
+              lastPlaced: lastPlacedFigure(
+                null,
+                lastPlaced.get(lastPlacedKey(lastKeyOf(l, l.vehicleTypeId))) ?? null,
+                lastCheckOn,
+                lastCheckPct,
+              ),
             }
           : {}),
       };

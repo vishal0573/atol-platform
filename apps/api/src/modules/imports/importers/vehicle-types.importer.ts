@@ -5,6 +5,7 @@ import { AuditItem, CommitResult, Importer, ParsedRow } from '../import.types';
 import { firstSeen, newId, RowCheck } from './helpers';
 
 const CATEGORIES = ['CONTAINER', 'OPEN', 'TRAILER', 'TANKER'] as const;
+const CARGO_CLASSES = ['STANDARD', 'ODC', 'OVERWEIGHT'] as const;
 
 export interface VehicleTypeRow {
   category: string;
@@ -13,6 +14,9 @@ export interface VehicleTypeRow {
   body?: string;
   axle?: string;
   capacityT?: number;
+  widthFt?: number;
+  heightFt?: number;
+  cargoClass?: (typeof CARGO_CLASSES)[number];
 }
 
 interface Ctx {
@@ -34,6 +38,14 @@ export const vehicleTypesImporter: Importer<VehicleTypeRow, Ctx> = {
     { key: 'body', required: false, example: 'Closed' },
     { key: 'axle', required: false, example: 'Multi-axle' },
     { key: 'capacity_t', required: false, example: '7' },
+    { key: 'width_ft', required: false, example: '8' },
+    { key: 'height_ft', required: false, example: '8' },
+    {
+      key: 'cargo_class',
+      required: false,
+      example: 'STANDARD',
+      allowed: CARGO_CLASSES,
+    },
   ],
   prerequisites: [],
 
@@ -58,6 +70,9 @@ export const vehicleTypesImporter: Importer<VehicleTypeRow, Ctx> = {
     const name = c.required('name', 60);
     const lengthFt = c.number('length_ft', 1, 80);
     const capacityT = c.number('capacity_t', 0.5, 200);
+    const widthFt = c.number('width_ft', 1, 99.9);
+    const heightFt = c.number('height_ft', 1, 99.9);
+    const cargoClass = c.oneOf('cargo_class', CARGO_CLASSES, false);
     const body = c.optional('body', 40);
     const axle = c.optional('axle', 20);
     let duplicateOf: ParsedRow['duplicateOf'];
@@ -69,7 +84,9 @@ export const vehicleTypesImporter: Importer<VehicleTypeRow, Ctx> = {
       if (hit) duplicateOf = { id: hit.id, label: hit.name };
     }
     return c.result(
-      category ? { category, name, lengthFt, body, axle, capacityT } : undefined,
+      category
+        ? { category, name, lengthFt, body, axle, capacityT, widthFt, heightFt, cargoClass }
+        : undefined,
       duplicateOf,
     );
   },
@@ -89,7 +106,15 @@ export const vehicleTypesImporter: Importer<VehicleTypeRow, Ctx> = {
         const before = await tx.vehicleType.findUniqueOrThrow({ where: { id: r.duplicateOf.id } });
         const after = await tx.vehicleType.update({
           where: { id: r.duplicateOf.id },
-          data: { lengthFt: d.lengthFt, body: d.body, axle: d.axle, capacityT: d.capacityT },
+          data: {
+            lengthFt: d.lengthFt,
+            body: d.body,
+            axle: d.axle,
+            capacityT: d.capacityT,
+            widthFt: d.widthFt,
+            heightFt: d.heightFt,
+            cargoClass: d.cargoClass,
+          },
         });
         audit.push({ action: 'UPDATE', entity: 'VehicleType', entityId: after.id, before, after });
         updated++;

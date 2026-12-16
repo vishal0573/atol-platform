@@ -9,7 +9,13 @@ import { EmptyState } from '@/components/EmptyState';
 import { ListToolbar } from '@/components/ListToolbar';
 import { RateCell } from '@/components/RateCell';
 import { routeLabel, type RouteOption } from '@/features/supply/api';
-import { BlacklistTag, RouteSelect, VehicleTypeSelect, VendorTypeTag } from '@/features/supply/ui';
+import {
+  BlacklistTag,
+  RouteSelect,
+  VehicleTypeSelect,
+  VendorStars,
+  VendorTypeTag,
+} from '@/features/supply/ui';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useOptions } from '@/hooks/useOptions';
 import { usePermission } from '@/hooks/usePermission';
@@ -96,6 +102,7 @@ export default function FinderPage() {
               {r.blacklisted && <BlacklistTag text={t('finder.blacklisted')} />}
               {r.nearby && <Tag>{t('finder.nearby', { route: r.viaRoute?.label ?? '' })}</Tag>}
             </Space>
+            <VendorStars rating={r.rating} />
           </Space>
         ),
       },

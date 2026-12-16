@@ -1,4 +1,5 @@
 import type { EnquiryDuration, EnquiryType } from '@prisma/client';
+import { validateCargo, type CargoInput } from '../../../common/cargo/cargo-rules';
 import type { RawFieldError } from '../../../common/exceptions/app.exception';
 
 export const MAX_ENQUIRY_LINES = 20;
@@ -9,9 +10,10 @@ export const MONTHS_BY_DURATION: Partial<Record<EnquiryDuration, number>> = {
   M12: 12,
 };
 
-export interface LineInput {
+export interface LineInput extends Omit<CargoInput, 'weightT'> {
   qty: number;
   loadingAt?: Date | string | null;
+  weightT?: number | null;
 }
 
 export interface EnquiryShape {
@@ -64,6 +66,7 @@ export function validateEnquiryShape(e: EnquiryShape): RawFieldError[] {
     if ((e.type === 'SINGLE' || e.type === 'MULTIPLE') && !l.loadingAt) {
       errs.push({ field: `lines.${i}.loadingAt`, code: 'REQUIRED' });
     }
+    errs.push(...validateCargo(l, `lines.${i}.`));
   });
 
   if (e.type === 'CONTRACT') {
@@ -115,4 +118,42 @@ export function validatePostable(
 /** Remaining vehicles of a line after earlier conversions (never negative). */
 export function remainingQty(lineQty: number, converted: number): number {
   return Math.max(0, lineQty - converted);
+}
+
+/** The cargo part of an enquiry line as stored (Prisma Decimal or number, `null` = not set). */
+export interface StoredCargo {
+  loadType: string;
+  cargoClass: string;
+  weightT: { toString(): string } | number | null;
+  cargoLengthFt: { toString(): string } | number | null;
+  cargoWidthFt: { toString(): string } | number | null;
+  cargoHeightFt: { toString(): string } | number | null;
+}
+
+interface CargoLine {
+  loadType?: unknown;
+  cargoClass?: unknown;
+  weightT?: number | null;
+  cargoLengthFt?: number | null;
+  cargoWidthFt?: number | null;
+  cargoHeightFt?: number | null;
+}
+
+/**
+ * An edit that leaves the cargo fields out keeps what the line already has: an older app or integration resending
+ * `lines` must not turn a part-load / ODC line back into FTL / Standard (review of D-115).
+ */
+export function keepStoredCargo<L extends CargoLine>(l: L, stored: StoredCargo | undefined): L {
+  if (!stored) return l;
+  const n = (d: StoredCargo['weightT']) => (d === null ? undefined : Number(d));
+  const out = { ...l };
+  if (out.loadType === undefined) out.loadType = stored.loadType;
+  if (out.weightT === undefined && stored.weightT !== null) out.weightT = n(stored.weightT);
+  if (out.cargoClass === undefined) {
+    out.cargoClass = stored.cargoClass;
+    out.cargoLengthFt ??= n(stored.cargoLengthFt);
+    out.cargoWidthFt ??= n(stored.cargoWidthFt);
+    out.cargoHeightFt ??= n(stored.cargoHeightFt);
+  }
+  return out;
 }

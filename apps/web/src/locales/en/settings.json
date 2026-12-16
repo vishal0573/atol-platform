@@ -43,7 +43,8 @@
       "body_branch": "This branch goes back to the company-wide value."
     },
     "unit": {
-      "min": "min"
+      "min": "min",
+      "days": "days"
     },
     "priority": {
       "normal": "Normal priority",
@@ -88,6 +89,10 @@
           "enabled": "Email channel is on",
           "enabled_hint": "Off stops mailbox checking and sending. Old emails stay readable."
         }
+      },
+      "quote": {
+        "lastPlacedCheck": "Alert above the last placed rate",
+        "lastPlacedCheck_hint": "Choosing a quote above the last placed rate (same route, vehicle type and load type) needs a reason, and approval for users who cannot approve."
       }
     },
     "quote": {
@@ -246,6 +251,27 @@
         "min": "Offset must be at least {{min}} minutes.",
         "max": "Offset must be at most {{max}} minutes.",
         "channel_required": "Choose Push, WhatsApp or both."
+      }
+    },
+    "int": {
+      "quote": {
+        "aboveLastPlacedPct": {
+          "title": "Allowed rise over the last placed rate",
+          "hint": "0 = any increase needs a reason. A lower rate never alerts.",
+          "label": "Allowed rise"
+        },
+        "costlierSelectionVariancePct": {
+          "title": "Allowed gap over the cheapest quote",
+          "hint": "Choosing a quote this much above the cheapest live quote needs approval. 0 = off.",
+          "label": "Allowed gap"
+        }
+      },
+      "matching": {
+        "returnLoadWindowDays": {
+          "title": "Return-load window",
+          "hint": "Show vehicles arriving at the loading point this many days before or after the loading date.",
+          "label": "Days before or after"
+        }
       }
     }
   }

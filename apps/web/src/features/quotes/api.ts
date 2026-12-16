@@ -39,6 +39,15 @@ export interface Benchmark {
   lowSample: boolean;
 }
 
+export interface LastPlaced {
+  ratePaise: number;
+  placedAt: string;
+  deltaPaise?: number;
+  variancePct?: number;
+  /** The server will ask for a reason (check on and above the threshold). */
+  needsReason?: boolean;
+}
+
 export interface QuoteVendor {
   id: string;
   firm: string;
@@ -89,6 +98,8 @@ export interface QuoteRow {
   totalPaise?: number;
   benchmarkAtWrite?: Benchmark | null;
   variance?: Variance | null;
+  /** Last placed rate for the same route, vehicle type and load type, and this quote against it. */
+  lastPlaced?: LastPlaced | null;
   /** Margin group only. */
   marginPaise?: number;
 }
@@ -104,6 +115,7 @@ export interface GridLine {
   singleQuote: boolean;
   summary?: { lowestPaise: number | null; averagePaise: number | null; medianPaise: number | null };
   benchmark?: Benchmark | null;
+  lastPlaced?: LastPlaced | null;
 }
 
 export interface NoQuoteRow {

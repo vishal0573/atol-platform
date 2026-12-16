@@ -124,6 +124,25 @@ export const semverSchema = z.object({
     .regex(/^\d+\.\d+\.\d+$/, 'settings.err.semver'),
 });
 
+/** Whole-number settings edited with one number box (same ranges as the API registry). */
+export const INT_SETTINGS = {
+  'quote.costlierSelectionVariancePct': { min: 0, max: 500, unit: '%' },
+  'quote.aboveLastPlacedPct': { min: 0, max: 500, unit: '%' },
+  'matching.returnLoadWindowDays': { min: 0, max: 7, unit: 'days' },
+} as const;
+export type IntSettingKey = keyof typeof INT_SETTINGS;
+
+export const intSettingSchema = (key: IntSettingKey) => {
+  const { min, max } = INT_SETTINGS[key];
+  return z.object({
+    value: z
+      .number({ invalid_type_error: 'val.required', required_error: 'val.required' })
+      .int(vmsg('val.integer'))
+      .min(min, vmsg('val.min', { min }))
+      .max(max, vmsg('val.max', { max })),
+  });
+};
+
 export const latePolicySchema = z.object({ policy: z.enum(LATE_QUOTE_POLICIES) });
 
 /** Server field `timers.placement.NORMAL.ackMin` -> form field `ackMin`; a bare key maps to `fallback`. */

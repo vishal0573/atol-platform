@@ -1,7 +1,9 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { EnquiryStatus, Prisma } from '@prisma/client';
+import { CargoClass, EnquiryStatus, LoadType, Prisma } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import type { AuthUser } from '../../common/auth-user';
+import { cargoDimensionsFor } from '../../common/cargo/cargo-rules';
+import { keepStoredCargo } from './domain/enquiry.rules';
 import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
@@ -368,6 +370,9 @@ export class EnquiriesService implements OnModuleInit {
       qty: l.qty,
       material: l.material ?? null,
       weightT: l.weightT ?? null,
+      loadType: l.loadType ?? LoadType.FTL,
+      cargoClass: l.cargoClass ?? CargoClass.STANDARD,
+      ...cargoDimensionsFor(l.cargoClass, l),
       loadingAt: l.loadingAt ? new Date(l.loadingAt) : null,
       specialNeeds: l.specialNeeds ?? null,
       stops: (l.stops ?? undefined) as Prisma.InputJsonValue | undefined,
@@ -626,8 +631,8 @@ export class EnquiriesService implements OnModuleInit {
         const old = e.enquiryLines;
         const converted = convertedByLine(e);
         for (let i = 0; i < dto.lines.length; i++) {
-          const incoming = dto.lines[i] as EnquiryLineDto;
           const existing = old[i];
+          const incoming = keepStoredCargo(dto.lines[i] as EnquiryLineDto, existing);
           const data = this.lineData(
             incoming,
             i,
@@ -1519,7 +1524,17 @@ export class EnquiriesService implements OnModuleInit {
             priority: e.priority,
             clientRatePaise: e.clientRatePaise,
           },
-          line: { id: p.line.id, routeId: p.line.routeId, vehicleTypeId: p.line.vehicleTypeId },
+          line: {
+            id: p.line.id,
+            routeId: p.line.routeId,
+            vehicleTypeId: p.line.vehicleTypeId,
+            loadType: p.line.loadType,
+            cargoClass: p.line.cargoClass,
+            cargoLengthFt: p.line.cargoLengthFt,
+            cargoWidthFt: p.line.cargoWidthFt,
+            cargoHeightFt: p.line.cargoHeightFt,
+            weightT: p.line.weightT,
+          },
           qty: p.input.qty,
           loadingAt: p.loadingAt,
           loadingPoint: p.input.loadingPoint,

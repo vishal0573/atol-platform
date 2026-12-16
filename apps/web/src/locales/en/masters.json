@@ -30,6 +30,7 @@
       "status_all": "All statuses"
     },
     "unit": {
+      "days": "days",
       "km": "km",
       "ft": "ft",
       "tonne": "MT"
@@ -77,6 +78,10 @@
       "distance_hint": "Leave empty to use the calculated distance. A value you enter is marked as manual.",
       "distance_source": "Distance source: {{source}}",
       "current_distance": "Current distance: {{km}} km",
+      "transit_hint": "Typical days on the road. Used to suggest running vehicles for return loads.",
+      "notify_return_hint": "Vendors on the return route also receive requirements for this route.",
+      "transit_value_one": "{{count}} day",
+      "transit_value_other": "{{count}} days",
       "create_return": "Also create the return route",
       "source": {
         "manual": "Manual",
@@ -87,6 +92,8 @@
         "route": "Route",
         "origin": "From",
         "destination": "To",
+        "transit_days": "Transit time",
+        "notify_return": "Also send to return-route vendors",
         "stops": "Stops",
         "distance": "Distance",
         "source": "Source",
@@ -111,8 +118,12 @@
         "length": "Length",
         "capacity": "Capacity",
         "body": "Body",
-        "axle": "Axle"
-      }
+        "axle": "Axle",
+        "width": "Width",
+        "height": "Height",
+        "cargo_class": "Heaviest load class"
+      },
+      "cargo_class_hint": "The heaviest class this vehicle can carry, from standard to low-bed ODC."
     },
     "reason": {
       "add": "Add reason code",

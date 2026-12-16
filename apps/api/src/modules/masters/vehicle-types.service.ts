@@ -20,6 +20,8 @@ const shape = (v: {
   body: string | null;
   axle: string | null;
   capacityT: Prisma.Decimal | number | null;
+  widthFt?: Prisma.Decimal | number | null;
+  heightFt?: Prisma.Decimal | number | null;
 }): VehicleTypeShape & { id?: string } => ({
   category: v.category,
   name: v.name,
@@ -27,6 +29,8 @@ const shape = (v: {
   body: v.body,
   axle: v.axle,
   capacityT: v.capacityT === null ? null : Number(v.capacityT),
+  widthFt: v.widthFt == null ? null : Number(v.widthFt),
+  heightFt: v.heightFt == null ? null : Number(v.heightFt),
 });
 
 @Injectable()
@@ -44,7 +48,7 @@ export class VehicleTypesService {
     };
     const orderBy = parseSort(
       q.sort,
-      ['name', 'category', 'lengthFt', 'createdAt'],
+      ['name', 'category', 'lengthFt', 'widthFt', 'heightFt', 'cargoClass', 'createdAt'],
       [{ category: 'asc' }, { lengthFt: 'asc' }, { name: 'asc' }],
     );
     const [rows, total] = await this.prisma.$transaction([
@@ -97,6 +101,8 @@ export class VehicleTypesService {
         body: dto.body ?? null,
         axle: dto.axle ?? null,
         capacityT: dto.capacityT ?? null,
+        widthFt: dto.widthFt ?? null,
+        heightFt: dto.heightFt ?? null,
       }),
       undefined,
       dto.confirmSimilar,
@@ -114,13 +120,17 @@ export class VehicleTypesService {
       body: dto.body !== undefined ? dto.body : cur.body,
       axle: dto.axle !== undefined ? dto.axle : cur.axle,
       capacityT: dto.capacityT !== undefined ? dto.capacityT : cur.capacityT,
+      widthFt: dto.widthFt !== undefined ? dto.widthFt : cur.widthFt,
+      heightFt: dto.heightFt !== undefined ? dto.heightFt : cur.heightFt,
     });
     if (
       dto.name ||
       dto.lengthFt !== undefined ||
       dto.body !== undefined ||
       dto.axle !== undefined ||
-      dto.capacityT !== undefined
+      dto.capacityT !== undefined ||
+      dto.widthFt !== undefined ||
+      dto.heightFt !== undefined
     )
       await this.assertNotDuplicate(merged, id, dto.confirmSimilar);
     const { confirmSimilar: _c, ...data } = dto;

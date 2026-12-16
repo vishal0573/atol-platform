@@ -119,11 +119,20 @@ export function DetailFields({
   );
 }
 
+export interface AddLinePrefill {
+  source: (typeof ALLOCATION_SOURCES)[number];
+  vendorId?: string;
+  vendorLabel?: string;
+  vehicleId?: string;
+  vehicleRegNo?: string;
+}
+
 export function AddLineDialog({
   open,
   p,
   canOwnFleet,
   canRate,
+  prefill,
   onClose,
   onConflict,
   run,
@@ -132,6 +141,8 @@ export function AddLineDialog({
   p: Placement;
   canOwnFleet: boolean;
   canRate: boolean;
+  /** Start the form with a known vendor / vehicle (return-load suggestions). */
+  prefill?: AddLinePrefill;
   onClose: () => void;
   onConflict: () => void;
   run: (body: object) => Promise<void>;
@@ -145,11 +156,11 @@ export function AddLineDialog({
       okText={t('plc.line.add_ok')}
       schema={addSchema}
       defaults={{
-        source: undefined,
-        vendorId: undefined,
-        vehicleId: undefined,
+        source: prefill?.source,
+        vendorId: prefill?.vendorId,
+        vehicleId: prefill?.vehicleId,
         qty: 1,
-        vehicleRegNo: '',
+        vehicleRegNo: prefill?.vehicleRegNo ?? '',
         driverName: '',
         driverMobile: '',
         rate: null,
@@ -227,6 +238,11 @@ export function AddLineDialog({
                         <VendorSelect
                           id={id}
                           type={source}
+                          seed={
+                            prefill?.vendorId && prefill.vendorLabel
+                              ? { id: prefill.vendorId, label: prefill.vendorLabel }
+                              : undefined
+                          }
                           value={f.value}
                           onChange={f.onChange}
                           invalid={invalid}
@@ -322,12 +338,15 @@ export function LineDialog({
 export function VendorSelect({
   id,
   type,
+  seed,
   value,
   onChange,
   invalid,
 }: {
   id?: string;
   type: string;
+  /** A vendor known up front, so its name shows before any search. */
+  seed?: { id: string; label: string };
   value?: string;
   onChange?: (v?: string) => void;
   invalid?: boolean;
@@ -346,10 +365,15 @@ export function VendorSelect({
       onSearch={setText}
       loading={res.isFetching}
       status={invalid ? 'error' : undefined}
-      options={(res.data ?? []).map((v) => ({
-        value: v.id,
-        label: v.code ? `${v.firm} (${v.code})` : v.firm,
-      }))}
+      options={[
+        ...(seed && !(res.data ?? []).some((v) => v.id === seed.id)
+          ? [{ value: seed.id, label: seed.label }]
+          : []),
+        ...(res.data ?? []).map((v) => ({
+          value: v.id,
+          label: v.code ? `${v.firm} (${v.code})` : v.firm,
+        })),
+      ]}
       placeholder={t('plc.pick.vendor')}
       notFoundContent={t('state.empty.no_results')}
     />

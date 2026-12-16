@@ -112,6 +112,7 @@
     "NOT_MARKETING": "{field} मार्केटिंग कर्मचारी होना चाहिए",
     "NOT_OPERATIONS": "{field} सक्रिय ऑपरेशंस कर्मचारी होना चाहिए",
     "SAME_VALUE": "{field} और {other} एक जैसे नहीं हो सकते",
+    "OUT_OF_RANGE": "{field} {min} और {max} के बीच होना चाहिए",
     "INVALID_RANGE": "{field} मान्य सीमा से बाहर है",
     "INVALID_MOBILE": "10 अंकों का सही मोबाइल नंबर डालें",
     "INVALID_GSTIN": "यह GSTIN सही नहीं है। कृपया जाँच लें",

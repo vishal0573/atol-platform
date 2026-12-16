@@ -7,6 +7,7 @@ import {
   IsDateString,
   IsEnum,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
@@ -17,7 +18,12 @@ import {
 } from 'class-validator';
 import { PageQueryDto } from '../../../common/dto/pagination.dto';
 import { IsIndianMobile, Trim } from '../../../common/validation/decorators';
-import { PriorityDto, VersionedDto } from '../../enquiries/dto/enquiries.dto';
+import {
+  CargoClassDto,
+  LoadTypeDto,
+  PriorityDto,
+  VersionedDto,
+} from '../../enquiries/dto/enquiries.dto';
 
 export enum AllocationSourceDto {
   OWN_FLEET = 'OWN_FLEET',
@@ -58,6 +64,44 @@ class PlacementBase {
   @IsString()
   @MaxLength(2000)
   internalRemarks?: string;
+  @ApiPropertyOptional({
+    enum: LoadTypeDto,
+    description: 'Full truck load or part load; default FTL',
+  })
+  @IsOptional()
+  @IsEnum(LoadTypeDto)
+  loadType?: LoadTypeDto;
+  @ApiPropertyOptional({
+    enum: CargoClassDto,
+    description: 'ODC needs length, width, height and weight; OVERWEIGHT needs weight',
+  })
+  @IsOptional()
+  @IsEnum(CargoClassDto)
+  cargoClass?: CargoClassDto;
+  @ApiPropertyOptional({ description: 'ODC cargo length, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99.9)
+  cargoLengthFt?: number;
+  @ApiPropertyOptional({ description: 'ODC cargo width, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99.9)
+  cargoWidthFt?: number;
+  @ApiPropertyOptional({ description: 'ODC cargo height, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99.9)
+  cargoHeightFt?: number;
+  @ApiPropertyOptional({ description: 'Cargo weight, tonnes' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(999)
+  cargoWeightT?: number;
 }
 
 export class CreatePlacementDto extends PlacementBase {

@@ -217,6 +217,7 @@ describe('Deadline-extension and costlier-selection approvals (e2e)', () => {
 
   afterAll(async () => {
     await ADM.del('/settings/quote.costlierSelectionVariancePct').catch(() => undefined);
+    await ADM.del('/settings/quote.lastPlacedCheck').catch(() => undefined);
     const ids = { in: made.placements };
     try {
       await prisma.approvalRequest.deleteMany({
@@ -420,6 +421,10 @@ describe('Deadline-extension and costlier-selection approvals (e2e)', () => {
       await ADM.patch('/settings/quote.costlierSelectionVariancePct')
         .send({ value: 10, reason: 'e2e' })
         .expect(200);
+      // these cases cover the cheapest-quote check only; the last-placed check has its own block below
+      await ADM.patch('/settings/quote.lastPlacedCheck')
+        .send({ value: false, reason: 'e2e' })
+        .expect(200);
     });
 
     it('the cheapest, or a quote within the variance, is selected without approval', async () => {
@@ -512,6 +517,72 @@ describe('Deadline-extension and costlier-selection approvals (e2e)', () => {
       const dear = await quote(p.id, demoVendorId, 40000);
       const ok = await R.post(`/quotes/${dear}/select`).send({ qty: 1 }).expect(200);
       expect(ok.body.quote.status).toBe('SELECTED');
+    });
+  });
+
+  describe('quote above the last placed rate (D-115)', () => {
+    const quote = async (placementId: string, vendorId: string, rupees: number) =>
+      (
+        await EX.post('/quotes/assisted')
+          .send({ placementId, vendorId, ratePaise: rup(rupees), source: 'PHONE' })
+          .expect(201)
+      ).body.quote.id as string;
+    const rates: { id: string; placedAt: Date }[] = [];
+
+    beforeAll(async () => {
+      await ADM.patch('/settings/quote.costlierSelectionVariancePct')
+        .send({ value: 0, reason: 'e2e' })
+        .expect(200);
+      await ADM.patch('/settings/quote.lastPlacedCheck')
+        .send({ value: true, reason: 'e2e' })
+        .expect(200);
+      const p = await placement();
+      const { branchId } = await prisma.placement.findUniqueOrThrow({ where: { id: p.id } });
+      // the newest placed FTL rate on this route and vehicle type: Rs 20,000
+      rates.push(
+        await prisma.rateHistory.create({
+          data: {
+            placedAt: new Date(Date.now() - 60_000),
+            routeId,
+            vehicleTypeId: typeId,
+            branchId,
+            ratePaise: BigInt(rup(20000)),
+            sourceVehicle: 'BROKER',
+          },
+          select: { id: true, placedAt: true },
+        }),
+      );
+    });
+
+    afterAll(async () => {
+      for (const r of rates)
+        await prisma.rateHistory.deleteMany({ where: { id: r.id, placedAt: r.placedAt } });
+    });
+
+    it('a higher quote needs a reason; a lower one goes through', async () => {
+      const p = await placement();
+      const dear = await quote(p.id, demoVendorId, 20500);
+      const cheap = await quote(p.id, brokerId, 18000);
+      await R.post(`/quotes/${dear}/select`).send({ qty: 1 }).expect(422);
+      const ok = await R.post(`/quotes/${cheap}/select`).send({ qty: 1 }).expect(200);
+      expect(ok.body.quote.status).toBe('SELECTED');
+    });
+
+    it('with a reason it goes for approval carrying the last placed figures', async () => {
+      const p = await placement();
+      const dear = await quote(p.id, demoVendorId, 20500);
+      const res = await R.post(`/quotes/${dear}/select`)
+        .send({ qty: 1, remarks: 'Rates went up this week' })
+        .expect(200);
+      expect(res.body).toMatchObject({ approvalPending: true });
+      const req = await prisma.approvalRequest.findUniqueOrThrow({
+        where: { id: res.body.approvalId as string },
+      });
+      expect(req.payload).toMatchObject({
+        basis: 'LAST_PLACED',
+        lastPlacedPaise: rup(20000),
+        lastPlacedVariancePct: 2.5,
+      });
     });
   });
 });

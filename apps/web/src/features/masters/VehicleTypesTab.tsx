@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { formatIndianNumber } from '@atol/shared';
 import { QueryState } from '@/components/QueryState';
 import { useOptionLabel, useOptions } from '@/hooks/useOptions';
+import { CargoTag } from '@/features/enquiries/CargoTag';
 import { usePermission } from '@/hooks/usePermission';
 import { toNumber, type VehicleType } from './api';
 import { VehicleTypeForm } from './VehicleTypeForm';
@@ -50,6 +51,24 @@ export default function VehicleTypesTab() {
       title: t('masters.vehicle.field.length'),
       priority: 2,
       render: (r) => num(r.lengthFt, 'masters.unit.ft'),
+    },
+    {
+      key: 'width',
+      title: t('masters.vehicle.field.width'),
+      priority: 3,
+      render: (r) => num(r.widthFt, 'masters.unit.ft'),
+    },
+    {
+      key: 'height',
+      title: t('masters.vehicle.field.height'),
+      priority: 3,
+      render: (r) => num(r.heightFt, 'masters.unit.ft'),
+    },
+    {
+      key: 'cargo_class',
+      title: t('masters.vehicle.field.cargo_class'),
+      priority: 2,
+      render: (r) => <CargoTag value={{ cargoClass: r.cargoClass }} classOnly />,
     },
     {
       key: 'capacity',
@@ -167,6 +186,7 @@ export default function VehicleTypesTab() {
                       num(r.capacityT, 'masters.unit.tonne'),
                     ].join(' · ')}
                   </Typography.Text>
+                  <CargoTag value={{ cargoClass: r.cargoClass }} classOnly />
                 </Space>
               </Space>
             )}

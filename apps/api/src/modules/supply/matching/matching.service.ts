@@ -148,7 +148,7 @@ export class MatchingService {
   async buildContext(input: MatchInput, now: Date = new Date()): Promise<MatchContext> {
     // Settings, the route (and its reverse), and the regions of both ends do not depend on each other: one round of
     // reads instead of five (ATOL-702, D-LT-1).
-    const [settings, route, swapped, originRegions, destRegions] = await Promise.all([
+    const [globalSettings, route, swapped, originRegions, destRegions] = await Promise.all([
       this.loadSettings(input.branchId),
       this.prisma.route.findUnique({
         where: {
@@ -157,7 +157,7 @@ export class MatchingService {
             destinationId: input.toLocationId,
           },
         },
-        select: { id: true, isActive: true, returnRouteId: true },
+        select: { id: true, isActive: true, returnRouteId: true, notifyReturnVendors: true },
       }),
       // No linked return route: derive the reverse by swapping origin and destination (M05-07 #2).
       this.prisma.route.findUnique({
@@ -172,6 +172,11 @@ export class MatchingService {
       this.regionsOf(input.fromLocationId),
       this.regionsOf(input.toLocationId),
     ]);
+    // The route master can switch the return-route vendors off for one route (admin tick, D-115).
+    const settings =
+      route?.notifyReturnVendors === false
+        ? { ...globalSettings, includeReturnRoute: false }
+        : globalSettings;
     const reverse = route?.returnRouteId ? { id: route.returnRouteId } : swapped;
     const routeId = route?.isActive === false ? null : (route?.id ?? null);
     const returnRouteId = reverse?.id ?? null;

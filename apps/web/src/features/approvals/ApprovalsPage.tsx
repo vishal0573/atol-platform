@@ -13,7 +13,7 @@ import { RateCell } from '@/components/RateCell';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { useAuthStore } from '@/stores/authStore';
-import { formatDateTime } from '@/lib/dates';
+import { formatDate, formatDateTime } from '@/lib/dates';
 import { ChangeDiff } from './ChangeDiff';
 import { MyRequests } from './MyRequests';
 import {
@@ -260,15 +260,36 @@ function Detail({ item }: { item: PendingApproval }) {
         </Typography.Text>
       )}
       {item.type === 'COSTLIER_SELECTION' && d?.variancePct !== undefined && (
-        <Typography.Text>
-          {t('approvals.detail.variance', { pct: d.variancePct })}
-          {d.totalPaise !== undefined && (
-            <>
-              {' '}
-              <RateCell paise={d.totalPaise} /> / <RateCell paise={d.lowestPaise} />
-            </>
+        <>
+          <Tag data-testid="approvals-basis">
+            {t(`approvals.detail.basis.${d.basis ?? 'CHEAPEST_QUOTE'}`)}
+          </Tag>
+          {d.basis !== 'LAST_PLACED' && (
+            <Typography.Text>
+              {t('approvals.detail.variance', { pct: d.variancePct })}
+              {d.totalPaise !== undefined && d.lowestPaise !== undefined && (
+                <>
+                  {' '}
+                  <RateCell paise={d.totalPaise} /> / <RateCell paise={d.lowestPaise} />
+                </>
+              )}
+            </Typography.Text>
           )}
-        </Typography.Text>
+          {d.basis && d.basis !== 'CHEAPEST_QUOTE' && (
+            <Typography.Text data-testid="approvals-last-placed">
+              {t('approvals.detail.last_placed', {
+                pct: d.lastPlacedVariancePct ?? d.variancePct,
+                date: d.lastPlacedAt ? formatDate(d.lastPlacedAt) : '-',
+              })}
+              {d.totalPaise !== undefined && d.lastPlacedPaise !== undefined && (
+                <>
+                  {' '}
+                  <RateCell paise={d.totalPaise} /> / <RateCell paise={d.lastPlacedPaise} />
+                </>
+              )}
+            </Typography.Text>
+          )}
+        </>
       )}
       {item.type === 'CHANGE_REQUEST' && <ChangeDiff detail={d} />}
       {d?.stuck && d.claimedSince && (

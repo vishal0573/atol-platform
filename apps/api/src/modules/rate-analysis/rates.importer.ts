@@ -7,6 +7,8 @@ import { normalizeVehicleName } from '../masters/domain/vehicle-type';
 import { CommitResult, Importer, ParsedRow } from '../imports/import.types';
 import { RowCheck, newId } from '../imports/importers/helpers';
 
+const LOAD_TYPES = ['FTL', 'PART_LOAD'] as const;
+
 /** How far back imported history may reach (ATOL-633: 12 to 24 months). */
 export const RATE_IMPORT_MONTHS = 24;
 
@@ -19,6 +21,7 @@ export interface RateImportRow {
   day: string;
   ratePaise: number;
   qty: number;
+  loadType: 'FTL' | 'PART_LOAD';
 }
 
 interface Ctx {
@@ -38,7 +41,9 @@ const key = (r: {
   vendorId: string | null;
   day: string;
   ratePaise: number;
-}): string => `${r.routeId}|${r.vehicleTypeId}|${r.vendorId ?? ''}|${r.day}|${r.ratePaise}`;
+  loadType: string;
+}): string =>
+  `${r.routeId}|${r.vehicleTypeId}|${r.vendorId ?? ''}|${r.day}|${r.ratePaise}|${r.loadType}`;
 
 /** `2026-03-14`, `14-03-2026` or `14/03/2026` to `2026-03-14`; undefined when it is not a real calendar day. */
 export function parseHistoryDay(text: string): string | undefined {
@@ -82,6 +87,7 @@ export const ratesImporter: Importer<RateImportRow, Ctx> = {
     { key: 'branch', required: true, example: 'MUM' },
     { key: 'rate_rupees', required: true, example: '62000' },
     { key: 'qty', required: false, example: '1' },
+    { key: 'load_type', required: false, example: 'FTL', allowed: LOAD_TYPES },
   ],
   prerequisites: [
     {
@@ -121,6 +127,7 @@ export const ratesImporter: Importer<RateImportRow, Ctx> = {
           vendorId: true,
           placedAt: true,
           ratePaise: true,
+          loadType: true,
         },
       }),
     ]);
@@ -159,6 +166,7 @@ export const ratesImporter: Importer<RateImportRow, Ctx> = {
             vendorId: e.vendorId,
             day: istDay(e.placedAt),
             ratePaise: Number(e.ratePaise),
+            loadType: e.loadType,
           }),
           'existing',
         ]),
@@ -225,6 +233,7 @@ export const ratesImporter: Importer<RateImportRow, Ctx> = {
     const rupees = c.number('rate_rupees', 1, 1_000_000_000);
     if (!c.get('rate_rupees')) c.fail('rate_rupees', 'REQUIRED');
     const qty = c.number('qty', 1, 1000) ?? 1;
+    const loadType = c.oneOf('load_type', LOAD_TYPES, false) ?? 'FTL';
 
     if (!day || !routeId || !vehicleTypeId || !branchId || rupees === undefined)
       return c.result(undefined);
@@ -238,6 +247,7 @@ export const ratesImporter: Importer<RateImportRow, Ctx> = {
       day,
       ratePaise,
       qty: Math.round(qty),
+      loadType,
     };
     const dup = ctx.existing.has(key(row));
     return c.result(row, dup ? { id: 'existing', label: `${day} ${rupees}` } : undefined);
@@ -258,6 +268,7 @@ export const ratesImporter: Importer<RateImportRow, Ctx> = {
           branchId: r.branchId,
           ratePaise: BigInt(r.ratePaise),
           qty: r.qty,
+          loadType: r.loadType,
           sourceVehicle: 'BROKER' as const,
           isInternal: false,
           isImported: true,

@@ -1,5 +1,5 @@
 import { UnitInputNumber } from '@/components/UnitInputNumber';
-import { Checkbox, Typography } from 'antd';
+import { Checkbox, Switch, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -16,6 +16,14 @@ export const routeSchema = z
     destinationId: z.string().min(1, 'val.select_required'),
     stopLocationIds: z.array(z.string()).max(5, vmsg('val.max_items', { n: 5 })),
     createReturn: z.boolean(),
+    transitDays: z
+      .number()
+      .int('val.integer')
+      .min(0, vmsg('val.min', { min: 0 }))
+      .max(30, vmsg('val.max', { max: 30 }))
+      .nullable()
+      .optional(),
+    notifyReturnVendors: z.boolean(),
     distanceKm: z
       .number()
       .min(0, vmsg('val.min', { min: 0 }))
@@ -48,6 +56,8 @@ export function RouteForm({
     destinationId: editing?.destination.id ?? '',
     stopLocationIds: initialStops,
     createReturn: false,
+    transitDays: editing?.transitDays ?? null,
+    notifyReturnVendors: editing?.notifyReturnVendors ?? true,
     distanceKm: toNumber(editing?.distanceKm),
   });
   // distance the server holds now: moves when "Recalculate" replaces it, so saving does not turn it into a manual value
@@ -62,8 +72,13 @@ export function RouteForm({
     try {
       if (editing) {
         const before = baseline.current;
-        if (v.distanceKm != null && v.distanceKm !== before)
-          await save('patch', `/routes/${editing.id}`, { distanceKm: v.distanceKm });
+        const patch: Record<string, unknown> = {};
+        if (v.distanceKm != null && v.distanceKm !== before) patch['distanceKm'] = v.distanceKm;
+        if ((v.transitDays ?? null) !== (editing.transitDays ?? null))
+          patch['transitDays'] = v.transitDays ?? null;
+        if (v.notifyReturnVendors !== (editing.notifyReturnVendors ?? true))
+          patch['notifyReturnVendors'] = v.notifyReturnVendors;
+        if (Object.keys(patch).length) await save('patch', `/routes/${editing.id}`, patch);
         if (JSON.stringify(v.stopLocationIds) !== JSON.stringify(initialStops))
           await save('put', `/routes/${editing.id}/stops`, { locationIds: v.stopLocationIds });
       } else {
@@ -73,6 +88,8 @@ export function RouteForm({
           stopLocationIds: v.stopLocationIds.length ? v.stopLocationIds : undefined,
           createReturn: v.createReturn || undefined,
           distanceKm: v.distanceKm ?? undefined,
+          transitDays: v.transitDays ?? undefined,
+          notifyReturnVendors: v.notifyReturnVendors,
         });
       }
       notify.success(t('masters.toast.saved'));
@@ -167,6 +184,42 @@ export function RouteForm({
             unit={t('masters.unit.km')}
             inputMode="decimal"
             style={{ width: '100%' }}
+          />
+        )}
+      />
+      <FormField<Values>
+        name="transitDays"
+        label={t('masters.route.field.transit_days')}
+        extra={t('masters.route.transit_hint')}
+        render={(f, invalid, id) => (
+          <UnitInputNumber
+            id={id}
+            value={f.value as number | null}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
+            status={invalid ? 'error' : undefined}
+            min={0}
+            max={30}
+            step={1}
+            precision={0}
+            unit={t('masters.unit.days')}
+            inputMode="numeric"
+            style={{ width: '100%' }}
+          />
+        )}
+      />
+      <FormField<Values>
+        name="notifyReturnVendors"
+        label={t('masters.route.field.notify_return')}
+        extra={t('masters.route.notify_return_hint')}
+        render={(f, _invalid, id) => (
+          <Switch
+            id={id}
+            checked={!!f.value}
+            onChange={f.onChange}
+            aria-label={t('masters.route.field.notify_return')}
+            checkedChildren={t('masters.yes')}
+            unCheckedChildren={t('masters.no')}
           />
         )}
       />

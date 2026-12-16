@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/api/axios';
 import type { Paged } from '@/components/AdminTable';
 import type { Benchmark } from '@/features/quotes/api';
+import type { VendorRating } from '@/features/supply/api';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 
 export const FINDER_MONTHS = [0, 1, 3, 6, 12] as const;
@@ -30,6 +31,7 @@ export interface FinderRow {
   baseCity: string | null;
   appUser: boolean;
   score: number | null;
+  rating?: VendorRating | null;
   trips: number;
   sampleSize: number;
   lowSample: boolean;

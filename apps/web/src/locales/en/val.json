@@ -57,6 +57,7 @@
     "duration_needs_contract_or_rfq": "Only large and contract enquiries can run for months.",
     "deadline_in_past": "The time must be in the future.",
     "invalid_range": "Enter a value from {{min}} to {{max}}.",
+    "out_of_range": "Enter a value from {{min}} to {{max}}.",
     "line_in_use": "This line is already used.",
     "available_from_out_of_range": "Choose a date from the last 2 days up to 60 days ahead.",
     "loading_time_passed": "The loading time has already passed. Choose a later time.",

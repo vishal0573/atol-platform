@@ -1,4 +1,11 @@
-import type { EnquiryDuration, EnquiryType, Prisma, Priority } from '@prisma/client';
+import type {
+  CargoClass,
+  EnquiryDuration,
+  EnquiryType,
+  LoadType,
+  Prisma,
+  Priority,
+} from '@prisma/client';
 
 export interface CopySource {
   type: EnquiryType;
@@ -21,6 +28,11 @@ export interface CopySource {
     specialNeeds: string | null;
     stops: Prisma.JsonValue | null;
     targetRatePaise: number | bigint | null;
+    loadType?: LoadType;
+    cargoClass?: CargoClass;
+    cargoLengthFt?: Prisma.Decimal | number | null;
+    cargoWidthFt?: Prisma.Decimal | number | null;
+    cargoHeightFt?: Prisma.Decimal | number | null;
   }>;
 }
 
@@ -51,6 +63,11 @@ export function copyFields(src: CopySource, canSeeTargetRate: boolean) {
       qty: l.qty,
       material: l.material,
       weightT: l.weightT,
+      loadType: l.loadType,
+      cargoClass: l.cargoClass,
+      cargoLengthFt: l.cargoLengthFt,
+      cargoWidthFt: l.cargoWidthFt,
+      cargoHeightFt: l.cargoHeightFt,
       specialNeeds: l.specialNeeds,
       stops: (l.stops ?? undefined) as Prisma.InputJsonValue | undefined,
       targetRatePaise: canSeeTargetRate ? l.targetRatePaise : null,

@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { z } from 'zod';
 import { vmsg } from '@/components/Form';
 import { PRIORITIES } from '@/features/enquiries/api';
+import { cargoBody, cargoIssues, cargoShape } from '@/features/enquiries/cargo';
 import { routeValueSchema } from '@/features/enquiries/schemas';
 
 export const MAX_PLACEMENT_QTY = 500;
@@ -39,6 +40,8 @@ export const placementSchema = z
     deadlineAt: z.string().optional(),
     clientRate: z.number().nullable().optional(),
     remarks: text(2000),
+    ...cargoShape,
+    cargoWeightT: z.number().nullable().optional(),
   })
   .superRefine((v, ctx) => {
     const add = (path: string, message: string) =>
@@ -50,6 +53,7 @@ export const placementSchema = z
       if (load.isBefore(dayjs().add(1, 'hour'))) add('loadingAt', 'plc.val.reporting_soon');
       else if (load.isAfter(dayjs().add(90, 'day'))) add('loadingAt', 'enq.val.loading_far');
     }
+    cargoIssues(v, v.cargoWeightT, 'cargoWeightT', add);
     if (v.quoteDeadlineAt) {
       if (dayjs(v.quoteDeadlineAt).isBefore(dayjs()))
         add('quoteDeadlineAt', 'enq.val.deadline_past');
@@ -78,5 +82,7 @@ export function placementBody(v: z.output<typeof placementSchema>, canClientRate
     deadlineAt: v.deadlineAt ? dayjs(v.deadlineAt).toISOString() : undefined,
     clientRatePaise: canClientRate && v.clientRate ? Math.round(v.clientRate * 100) : undefined,
     remarks: v.remarks || undefined,
+    ...cargoBody(v),
+    cargoWeightT: v.cargoWeightT ?? undefined,
   };
 }

@@ -83,6 +83,18 @@
       "back_out_help": "Vehicle {{line}} of {{vendor}} will be released and needed again.",
       "missing_hint": "Enter vehicle number and driver mobile on each selected vehicle, or confirm them one by one."
     },
+    "return": {
+      "title": "Vehicles arriving at the origin",
+      "intro": "Vehicles already running that reach {{place}} around the loading date. Use one for this load.",
+      "empty": "No vehicles arriving at the origin around the loading date",
+      "vehicle": "Vehicle",
+      "same_type": "Same vehicle type",
+      "vendor": "Broker / owner",
+      "own_fleet": "Own fleet",
+      "from_trip": "Current trip",
+      "arrival": "Expected arrival",
+      "use": "Use this vehicle"
+    },
     "pick": {
       "source": "Choose source",
       "vendor": "Search broker or owner",

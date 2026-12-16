@@ -30,6 +30,11 @@ export interface PendingApproval {
     variancePct?: number;
     totalPaise?: number;
     lowestPaise?: number;
+    /** Costlier selection: what it was compared with. Older requests have no basis (cheapest quote). */
+    basis?: 'CHEAPEST_QUOTE' | 'LAST_PLACED' | 'BOTH';
+    lastPlacedPaise?: number;
+    lastPlacedAt?: string;
+    lastPlacedVariancePct?: number;
     requestedDeadlineAt?: string;
     previousDeadlineAt?: string;
     extraMin?: number;

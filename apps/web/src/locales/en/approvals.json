@@ -37,6 +37,12 @@
     "detail": {
       "new_deadline": "New deadline: {{at}}",
       "variance": "{{pct}}% above the cheapest quote",
+      "last_placed": "{{pct}}% above the last placed rate ({{date}})",
+      "basis": {
+        "CHEAPEST_QUOTE": "Compared with the cheapest quote",
+        "LAST_PLACED": "Compared with the last placed rate",
+        "BOTH": "Above the cheapest quote and the last placed rate"
+      },
       "stuck": "Stuck since {{at}}"
     },
     "empty": {

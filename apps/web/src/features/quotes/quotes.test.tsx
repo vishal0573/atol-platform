@@ -288,6 +288,37 @@ describe('select a quote', () => {
     expect(body).toEqual({ qty: 1 });
   });
 
+  it('above the last placed rate: warns with both figures and needs a reason of 5 characters', async () => {
+    post.mockResolvedValue({ data: {} });
+    mockGrid(grid());
+    show(
+      rated({
+        lastPlaced: {
+          ratePaise: 2_000_000,
+          placedAt: '2026-12-12T10:00:00Z',
+          deltaPaise: 50_000,
+          variancePct: 2.5,
+          needsReason: true,
+        },
+      }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByTestId('select-above-last')).toHaveTextContent(
+      /Last placed at .*20,000 on 12-Dec-2026\. This quote is .*500 \(2\.5%\) higher\. Give a reason\./,
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: /Select broker$/ }));
+    expect(post).not.toHaveBeenCalled();
+    await userEvent.type(
+      within(dialog).getByLabelText(/Reason for the higher rate/),
+      'Festival season',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: /Select broker$/ }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect((post.mock.calls[0] as [string, Record<string, unknown>])[1]).toMatchObject({
+      remarks: 'Festival season',
+    });
+  });
+
   it('a late quote cannot be selected without a LATE_QUOTE reason', async () => {
     post.mockResolvedValue({ data: {} });
     mockGrid(grid());

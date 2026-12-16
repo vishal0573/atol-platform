@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import type { AuthUser } from '../../common/auth-user';
+import { cargoDimensionsFor, validateCargo } from '../../common/cargo/cargo-rules';
 import { Page, toPage, toSkipTake } from '../../common/dto/pagination.dto';
 import { parseSort } from '../../common/dto/sort';
 import { AppException, RawFieldError } from '../../common/exceptions/app.exception';
@@ -225,6 +226,7 @@ export class PlacementsService implements OnModuleInit {
       else if (['CANCELLED', 'EXPIRED'].includes(e.status))
         errs.push({ field: 'enquiryId', code: 'REF_INACTIVE' });
     }
+    errs.push(...validateCargo({ ...dto, weightT: dto.cargoWeightT }, '', 'cargoWeightT'));
     if (errs.length) throw new AppException('VALIDATION_FAILED', undefined, { errors: errs });
 
     const loadingAt = new Date(dto.loadingAt);
@@ -258,6 +260,10 @@ export class PlacementsService implements OnModuleInit {
           loadingAt,
           loadingPoint: dto.loadingPoint,
           unloadingPoint: dto.unloadingPoint,
+          loadType: dto.loadType ?? 'FTL',
+          cargoClass: dto.cargoClass ?? 'STANDARD',
+          ...cargoDimensionsFor(dto.cargoClass, dto),
+          cargoWeightT: dto.cargoWeightT ?? null,
           quoteDeadlineAt: dto.quoteDeadlineAt ? new Date(dto.quoteDeadlineAt) : null,
           deadlineAt,
           clientRatePaise: dto.clientRatePaise,
@@ -309,7 +315,18 @@ export class PlacementsService implements OnModuleInit {
         priority: Priority;
         clientRatePaise: bigint | null;
       };
-      line: { id: string; routeId: string; vehicleTypeId: string };
+      line: {
+        id: string;
+        routeId: string;
+        vehicleTypeId: string;
+        loadType?: 'FTL' | 'PART_LOAD';
+        cargoClass?: 'STANDARD' | 'ODC' | 'OVERWEIGHT';
+        cargoLengthFt?: Prisma.Decimal | number | null;
+        cargoWidthFt?: Prisma.Decimal | number | null;
+        cargoHeightFt?: Prisma.Decimal | number | null;
+        /** The enquiry line weight (tonnes); stored as the placement cargo weight. */
+        weightT?: Prisma.Decimal | number | null;
+      };
       qty: number;
       loadingAt: Date;
       loadingPoint?: string;
@@ -329,6 +346,12 @@ export class PlacementsService implements OnModuleInit {
         ownerId: input.enquiry.ownerId,
         routeId: input.line.routeId,
         vehicleTypeId: input.line.vehicleTypeId,
+        loadType: input.line.loadType ?? 'FTL',
+        cargoClass: input.line.cargoClass ?? 'STANDARD',
+        cargoLengthFt: input.line.cargoLengthFt ?? null,
+        cargoWidthFt: input.line.cargoWidthFt ?? null,
+        cargoHeightFt: input.line.cargoHeightFt ?? null,
+        cargoWeightT: input.line.weightT ?? null,
         qtyRequired: input.qty,
         priority: input.enquiry.priority,
         loadingAt: input.loadingAt,
@@ -374,6 +397,31 @@ export class PlacementsService implements OnModuleInit {
     if (dto.qtyRequired !== undefined && dto.qtyRequired < live) {
       throw fieldError('qtyRequired', 'QTY_BELOW_ALLOCATED', { allocated: live });
     }
+    const cargoTouched = [
+      dto.loadType,
+      dto.cargoClass,
+      dto.cargoLengthFt,
+      dto.cargoWidthFt,
+      dto.cargoHeightFt,
+      dto.cargoWeightT,
+    ].some((v) => v !== undefined);
+    const dec = (v: Prisma.Decimal | null) => (v === null ? null : Number(v));
+    const cargo = {
+      cargoClass: dto.cargoClass ?? p.cargoClass,
+      cargoLengthFt: dto.cargoLengthFt ?? dec(p.cargoLengthFt),
+      cargoWidthFt: dto.cargoWidthFt ?? dec(p.cargoWidthFt),
+      cargoHeightFt: dto.cargoHeightFt ?? dec(p.cargoHeightFt),
+      cargoWeightT: dto.cargoWeightT ?? dec(p.cargoWeightT),
+    };
+    if (cargoTouched) {
+      const cargoErrs = validateCargo(
+        { ...cargo, weightT: cargo.cargoWeightT },
+        '',
+        'cargoWeightT',
+      );
+      if (cargoErrs.length)
+        throw new AppException('VALIDATION_FAILED', undefined, { errors: cargoErrs });
+    }
     const loadingAt = dto.loadingAt ? new Date(dto.loadingAt) : p.loadingAt;
     const deadlineAt = dto.deadlineAt ? new Date(dto.deadlineAt) : p.deadlineAt;
     const quoteDeadlineAt = dto.quoteDeadlineAt ? new Date(dto.quoteDeadlineAt) : p.quoteDeadlineAt;
@@ -396,6 +444,14 @@ export class PlacementsService implements OnModuleInit {
       ...(dto.remarks !== undefined ? { remarks: dto.remarks } : {}),
       ...(dto.internalRemarks !== undefined ? { internalRemarks: dto.internalRemarks } : {}),
       ...(dto.qtyRequired !== undefined ? { qtyRequired: dto.qtyRequired } : {}),
+      ...(dto.loadType ? { loadType: dto.loadType } : {}),
+      ...(cargoTouched
+        ? {
+            cargoClass: cargo.cargoClass,
+            ...cargoDimensionsFor(cargo.cargoClass, cargo),
+            cargoWeightT: cargo.cargoWeightT,
+          }
+        : {}),
       ...(draft && dto.routeId ? { routeId: dto.routeId } : {}),
       ...(draft && dto.vehicleTypeId ? { vehicleTypeId: dto.vehicleTypeId } : {}),
     };

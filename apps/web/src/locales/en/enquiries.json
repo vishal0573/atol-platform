@@ -1,5 +1,32 @@
 {
   "enq": {
+    "cargo": {
+      "title": "Load",
+      "load_type": "Load type",
+      "load_types": {
+        "FTL": "Full load (FTL)",
+        "PART_LOAD": "Part load"
+      },
+      "class": "Load class",
+      "classes": {
+        "STANDARD": "Standard",
+        "ODC": "ODC (over-dimensional cargo)",
+        "OVERWEIGHT": "Overweight"
+      },
+      "length": "Cargo length",
+      "width": "Cargo width",
+      "height": "Cargo height",
+      "weight": "Cargo weight",
+      "weight_required": "Cargo weight (required)",
+      "weight_value": "{{value}} tonne",
+      "unit": {
+        "ft": "ft"
+      },
+      "val": {
+        "dim": "Enter a size above 0 and up to {{max}} ft.",
+        "weight": "Enter a weight above 0 and up to {{max}} tonne."
+      }
+    },
     "action": {
       "new": "New enquiry",
       "open": "Open",

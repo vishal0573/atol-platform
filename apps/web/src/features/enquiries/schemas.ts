@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { vmsg } from '@/components/Form';
+import { cargoBody, cargoIssues, cargoShape } from './cargo';
 import { DURATIONS, ENQUIRY_TYPES, PRIORITIES, type Duration, type EnquiryType } from './api';
 
 export const MAX_LINE_QTY = 99;
@@ -27,6 +28,7 @@ export const lineSchema = z.object({
   loadingAt: z.string().optional(),
   material: optionalText(100),
   weightT: z.number().nullable().optional(),
+  ...cargoShape,
   /** Customer target rate in rupees (confidential field group client_rate). */
   targetRupees: z.number().nullable().optional(),
 });
@@ -81,8 +83,12 @@ export const enquirySchema = z
         else if (dayjs(l.loadingAt).isAfter(dayjs().add(90, 'day')))
           add(['lines', i, 'loadingAt'], 'enq.val.loading_far');
       }
-      if (l.weightT != null && (l.weightT < 0.1 || l.weightT > 60))
-        add(['lines', i, 'weightT'], 'enq.val.weight');
+      if ((l.cargoClass ?? 'STANDARD') === 'STANDARD') {
+        if (l.weightT != null && (l.weightT < 0.1 || l.weightT > 60))
+          add(['lines', i, 'weightT'], 'enq.val.weight');
+      } else {
+        cargoIssues(l, l.weightT, 'weightT', (field, message) => add(['lines', i, field], message));
+      }
     });
 
     if (v.type === 'CONTRACT') {
@@ -110,6 +116,8 @@ export const emptyLine = (): LineValues => ({
   vehicleTypeId: undefined,
   qty: 1,
   loadingAt: undefined,
+  loadType: 'FTL',
+  cargoClass: 'STANDARD',
 });
 
 export function defaultsFor(type: EnquiryType): EnquiryFormValues {
@@ -144,6 +152,7 @@ export function toEnquiryBody(v: z.output<typeof enquirySchema>, canClientRate: 
         loadingAt: l.loadingAt ? dayjs(l.loadingAt).toISOString() : undefined,
         material: l.material || undefined,
         weightT: l.weightT ?? undefined,
+        ...cargoBody(l),
         targetRatePaise:
           canClientRate && l.targetRupees ? Math.round(l.targetRupees * 100) : undefined,
       })),

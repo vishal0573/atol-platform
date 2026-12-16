@@ -150,6 +150,18 @@
       "capacity_t": {
         "label": "Capacity (tonnes)",
         "help": "Optional, up to 1 decimal"
+      },
+      "width_ft": {
+        "label": "Width (ft)",
+        "help": "Optional, up to 1 decimal"
+      },
+      "height_ft": {
+        "label": "Height (ft)",
+        "help": "Optional, up to 1 decimal"
+      },
+      "cargo_class": {
+        "label": "Heaviest load class",
+        "help": "Optional: STANDARD, ODC (over-dimensional cargo) or OVERWEIGHT. Empty means STANDARD"
       }
     },
     "routes": {
@@ -180,6 +192,14 @@
       "create_return": {
         "label": "Create return route",
         "help": "yes or no"
+      },
+      "transit_days": {
+        "label": "Transit days",
+        "help": "Optional, whole days 0 to 30"
+      },
+      "notify_return_vendors": {
+        "label": "Notify return-route vendors",
+        "help": "yes or no; blank keeps the current setting"
       }
     },
     "clients": {

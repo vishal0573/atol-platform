@@ -16,6 +16,8 @@ import { plain } from '../requirements/plain';
 import { RequirementAudit } from '../requirements/requirement-audit.service';
 import { RequirementEvents } from '../requirements/requirement-events.service';
 import { BlacklistLookupService } from '../supply/blacklist-lookup.service';
+import { LastPlacedFinding, aboveLastPlaced, costlierDetail } from './domain/last-placed';
+import { lastPlacedKey, lastPlacedMany } from './last-placed.query';
 import {
   EDITABLE_QUOTE,
   QuoteValues,
@@ -939,6 +941,27 @@ export class QuotesService {
     return variancePct > thresholdPct ? { lowestPaise, variancePct, thresholdPct } : null;
   }
 
+  /** Quote total above the last placed rate (same route, vehicle type, load type) by more than the setting. */
+  private async aboveLastPlacedRate(
+    q: { vehicleTypeId: string | null },
+    target: QuoteTarget,
+    total: number,
+  ): Promise<LastPlacedFinding | null> {
+    const scope = { branchId: target.branchId };
+    const [enabled, thresholdPct] = await Promise.all([
+      this.settings.get('quote.lastPlacedCheck', scope),
+      this.settings.get('quote.aboveLastPlacedPct', scope),
+    ]);
+    if (!enabled) return null;
+    const key = {
+      routeId: target.routeId,
+      vehicleTypeId: q.vehicleTypeId ?? target.vehicleTypeId,
+      loadType: target.loadType,
+    };
+    const last = (await lastPlacedMany(this.prisma, [key])).get(lastPlacedKey(key)) ?? null;
+    return aboveLastPlaced(total, last, { enabled, thresholdPct });
+  }
+
   // ------------------------------------------------------------------ select (confirm) a quote
 
   /**
@@ -981,7 +1004,14 @@ export class QuotesService {
 
     // Costlier-vendor selection above the configured variance (doc 03 section 6, M06 US-10 AC3, Q-06; off by default):
     // holders of `quotes.approve_variance` proceed with a reason, everyone else raises an approval request.
-    const costlier = approvalId ? null : await this.costlierThanCheapest(q, target, total);
+    // Second check (client meeting, cost control): above the last placed rate of the same route, vehicle type and load type.
+    const [cheapest, lastPlaced] = approvalId
+      ? [null, null]
+      : await Promise.all([
+          this.costlierThanCheapest(q, target, total),
+          this.aboveLastPlacedRate(q, target, total),
+        ]);
+    const costlier = costlierDetail(cheapest, lastPlaced);
     let costlierAudit: Record<string, unknown> | null = null;
     if (costlier) {
       const remarks = dto.remarks?.trim();
@@ -1001,8 +1031,7 @@ export class QuotesService {
             requirementKind: target.kind,
             requirementId: target.id,
             totalPaise: total,
-            lowestPaise: costlier.lowestPaise,
-            variancePct: costlier.variancePct,
+            ...costlier,
           },
         });
         return {
@@ -1012,7 +1041,7 @@ export class QuotesService {
           approvalId: req.id,
         };
       }
-      costlierAudit = { ...costlier, remarks };
+      costlierAudit = { ...costlier, totalPaise: total, remarks };
     }
     if (approvalId) costlierAudit = { approvalId, remarks: dto.remarks };
     if (costlierAudit) {

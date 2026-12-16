@@ -5,6 +5,8 @@ import { api } from '@/api/axios';
 import { notify } from '@/app/notify';
 import { FormField, vmsg } from '@/components/Form';
 import { RateCell } from '@/components/RateCell';
+import { fullInr } from '@/lib/money';
+import { formatDate } from '@/lib/dates';
 import { ActionDialog } from '@/features/enquiries/ActionDialog';
 import { demandKeys } from '@/features/enquiries/api';
 import { ReasonSelect } from '@/features/enquiries/pickers';
@@ -26,6 +28,8 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
   const late = !!row?.isLate;
   const maxQty = row?.qtyAvailable ?? 1;
   const needsQty = kind === 'placement';
+  const lp = canSeeRates ? row?.lastPlaced : null;
+  const aboveLast = !!lp?.needsReason && (lp.deltaPaise ?? 0) > 0;
 
   const schema = z
     .object({
@@ -43,6 +47,12 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
         .optional(),
     })
     .superRefine((v, ctx) => {
+      if (aboveLast && (v.remarks ?? '').trim().length < 5)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['remarks'],
+          message: vmsg('val.min_length', { n: 5 }),
+        });
       if (late && !v.reasonCodeId)
         ctx.addIssue({ code: 'custom', path: ['reasonCodeId'], message: 'val.select_required' });
     });
@@ -128,6 +138,20 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
               message={t('quotes.select.late_notice')}
             />
           )}
+          {aboveLast && lp && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 12 }}
+              data-testid="select-above-last"
+              message={t('quotes.select.above_last', {
+                last: fullInr(lp.ratePaise),
+                date: formatDate(lp.placedAt),
+                diff: fullInr(lp.deltaPaise ?? 0),
+                pct: lp.variancePct,
+              })}
+            />
+          )}
           {needsQty && (
             <FormField<{ qty?: number }>
               name="qty"
@@ -149,7 +173,7 @@ export function SelectQuoteDialog({ open, row, kind, canSeeRates, onClose }: Pro
           )}
           <FormField<{ remarks?: string }>
             name="remarks"
-            label={t('quotes.select.remarks')}
+            label={t(aboveLast ? 'quotes.select.remarks_required' : 'quotes.select.remarks')}
             render={(f, invalid, id) => (
               <Input
                 id={id}

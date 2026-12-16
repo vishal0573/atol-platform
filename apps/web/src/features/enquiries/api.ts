@@ -4,6 +4,7 @@ import { api } from '@/api/axios';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { absoluteLink } from '@/features/documents/api';
 import { fetchPage, type ListParams, type Page } from '@/features/masters/api';
+import type { CargoClass, LoadType } from './cargo';
 
 export const ENQUIRY_TYPES = ['SINGLE', 'MULTIPLE', 'RFQ', 'CONTRACT'] as const;
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
@@ -48,6 +49,11 @@ export interface EnquiryLine {
   qty: number;
   material: string | null;
   weightT: number | string | null;
+  loadType: LoadType;
+  cargoClass: CargoClass;
+  cargoLengthFt: number | string | null;
+  cargoWidthFt: number | string | null;
+  cargoHeightFt: number | string | null;
   loadingAt: string | null;
   specialNeeds: string | null;
   /** Confidential (client_rate): absent when the server removed it. */

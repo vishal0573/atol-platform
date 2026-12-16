@@ -89,6 +89,11 @@ function enquiry(over: Partial<Enquiry> = {}): Enquiry {
         qty: 3,
         material: null,
         weightT: null,
+        loadType: 'FTL',
+        cargoClass: 'STANDARD',
+        cargoLengthFt: null,
+        cargoWidthFt: null,
+        cargoHeightFt: null,
         loadingAt: null,
         specialNeeds: null,
         route: {

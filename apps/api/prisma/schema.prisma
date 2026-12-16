@@ -134,6 +134,19 @@ enum FileKind {
   WA_MEDIA
 }
 
+/// Full truck load or part load (meeting 15 Dec 2026, D-115): costs differ, so rates compare like with like
+enum LoadType {
+  FTL
+  PART_LOAD
+}
+
+/// Load class (D-115): ODC = over-dimensional cargo; ODC and overweight loads need size and weight on the line
+enum CargoClass {
+  STANDARD
+  ODC
+  OVERWEIGHT
+}
+
 enum VendorType {
   OWNER
   BROKER
@@ -927,7 +940,7 @@ model User {
   aiBriefings               AiBriefing[]             @relation("AiBriefing_user")
   importBatchesAsUploadedBy ImportBatch[]            @relation("ImportBatch_uploadedBy")
   importBatchesAsApprovedBy ImportBatch[]            @relation("ImportBatch_approvedBy")
-  accountDeletionRequests    AccountDeletionRequest[] @relation("AccountDeletionRequest_user")
+  accountDeletionRequests   AccountDeletionRequest[] @relation("AccountDeletionRequest_user")
 
   @@unique([type, mobile])
   @@map("users")
@@ -1209,6 +1222,10 @@ model Route {
   distanceKm           Decimal?              @map("distance_km") @db.Decimal(8, 1)
   distanceSource       String?               @map("distance_source") @db.VarChar(20)
   distanceFetchedAt    DateTime?             @map("distance_fetched_at") @db.Timestamptz(3)
+  /// Usual transit time in days; arrival = loading + transit (return-load suggestions, D-115)
+  transitDays          Int?                  @map("transit_days") @db.SmallInt
+  /// Requirements on this route also go to vendors of the return route (D-115; admin tick in Masters)
+  notifyReturnVendors  Boolean               @default(true) @map("notify_return_vendors")
   createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy            String?               @map("created_by") @db.Uuid
@@ -1258,6 +1275,10 @@ model VehicleType {
   body                 String?               @db.VarChar(40)
   axle                 String?               @db.VarChar(20)
   capacityT            Decimal?              @map("capacity_t") @db.Decimal(6, 2)
+  widthFt              Decimal?              @map("width_ft") @db.Decimal(5, 1)
+  heightFt             Decimal?              @map("height_ft") @db.Decimal(5, 1)
+  /// Heaviest class of load this type carries (D-115)
+  cargoClass           CargoClass            @default(STANDARD) @map("cargo_class")
   createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy            String?               @map("created_by") @db.Uuid
@@ -1770,6 +1791,11 @@ model EnquiryLine {
   qty             Int
   material        String?     @db.VarChar(100)
   weightT         Decimal?    @map("weight_t") @db.Decimal(8, 2)
+  loadType        LoadType    @default(FTL) @map("load_type")
+  cargoClass      CargoClass  @default(STANDARD) @map("cargo_class")
+  cargoLengthFt   Decimal?    @map("cargo_length_ft") @db.Decimal(5, 1)
+  cargoWidthFt    Decimal?    @map("cargo_width_ft") @db.Decimal(5, 1)
+  cargoHeightFt   Decimal?    @map("cargo_height_ft") @db.Decimal(5, 1)
   loadingAt       DateTime?   @map("loading_at") @db.Timestamptz(3)
   specialNeeds    String?     @map("special_needs") @db.Text
   stops           Json?
@@ -1803,6 +1829,12 @@ model Placement {
   vehicleTypeId         String                 @map("vehicle_type_id") @db.Uuid
   qtyRequired           Int                    @map("qty_required")
   qtyConfirmed          Int                    @default(0) @map("qty_confirmed")
+  loadType              LoadType               @default(FTL) @map("load_type")
+  cargoClass            CargoClass             @default(STANDARD) @map("cargo_class")
+  cargoLengthFt         Decimal?               @map("cargo_length_ft") @db.Decimal(5, 1)
+  cargoWidthFt          Decimal?               @map("cargo_width_ft") @db.Decimal(5, 1)
+  cargoHeightFt         Decimal?               @map("cargo_height_ft") @db.Decimal(5, 1)
+  cargoWeightT          Decimal?               @map("cargo_weight_t") @db.Decimal(8, 2)
   priority              Priority               @default(NORMAL)
   status                PlacementStatus        @default(DRAFT)
   loadingAt             DateTime               @map("loading_at") @db.Timestamptz(3)
@@ -2187,6 +2219,7 @@ model RateHistory {
   clientId      String?              @map("client_id") @db.Uuid
   ratePaise     BigInt               @map("rate_paise")
   qty           Int                  @default(1)
+  loadType      LoadType             @default(FTL) @map("load_type")
   sourceVehicle VehicleSource        @map("source_vehicle")
   isInternal    Boolean              @default(false) @map("is_internal")
   /// Historical rate loaded by the rate import (ATOL-633): no placement behind it

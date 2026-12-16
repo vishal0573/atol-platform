@@ -37,6 +37,14 @@ export interface VendorContact {
   whatsappConsent: boolean;
 }
 
+/** Fill-rate stars of a broker / owner (last 180 days); `null` = fewer than 5 requirements sent. */
+export interface VendorRating {
+  stars: 1 | 2 | 3 | 4 | 5;
+  sent: number;
+  supplied: number;
+  fillPct: number;
+}
+
 export interface VendorSummary {
   id: string;
   code: string | null;
@@ -54,6 +62,7 @@ export interface VendorSummary {
   baseLocation: PlaceRef | null;
   onboardingBranchId: string | null;
   contacts: VendorContact[];
+  rating?: VendorRating | null;
 }
 
 export interface VendorLinkRef {

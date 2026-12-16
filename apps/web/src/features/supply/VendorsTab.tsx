@@ -22,7 +22,7 @@ import {
   useSupplyList,
   type VendorSummary,
 } from './api';
-import { AppStatusChip, RouteSelect, VendorStatusChip, VendorTypeTag } from './ui';
+import { AppStatusChip, RouteSelect, VendorStars, VendorStatusChip, VendorTypeTag } from './ui';
 import { VendorCreateForm } from './VendorForm';
 
 export default function VendorsTab() {
@@ -77,6 +77,12 @@ export default function VendorsTab() {
         const c = primaryContact(v);
         return c ? `${c.name}, ${formatMobile(c.mobile)}` : t('common.dash');
       },
+    },
+    {
+      key: 'rating',
+      title: t('supply.field.rating'),
+      priority: 2,
+      render: (v) => <VendorStars rating={v.rating} />,
     },
     {
       key: 'app',

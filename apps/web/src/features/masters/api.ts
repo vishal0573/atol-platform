@@ -40,6 +40,8 @@ export interface Route {
   /** Prisma Decimal arrives as a string. */
   distanceKm: number | string | null;
   distanceSource: string | null;
+  transitDays?: number | null;
+  notifyReturnVendors?: boolean;
   isActive: boolean;
   routeStops: { seq: number; location: PlaceRef }[];
 }
@@ -55,6 +57,10 @@ export interface VehicleType {
   body: string | null;
   axle: string | null;
   capacityT: number | string | null;
+  widthFt: number | string | null;
+  heightFt: number | string | null;
+  /** Heaviest load class this vehicle type carries. */
+  cargoClass: 'STANDARD' | 'ODC' | 'OVERWEIGHT';
   isActive: boolean;
 }
 

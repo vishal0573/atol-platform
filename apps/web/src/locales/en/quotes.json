@@ -106,7 +106,9 @@
       "late_notice": "This quote came after the quote deadline. Choose a reason to select it.",
       "qty": "Vehicles to take (up to {{max}})",
       "late_reason": "Reason for accepting a late quote",
-      "remarks": "Reason for a costlier quote (needed when it is well above the cheapest)"
+      "remarks": "Reason for a costlier quote (needed when it is well above the cheapest)",
+      "remarks_required": "Reason for the higher rate (required)",
+      "above_last": "Last placed at {{last}} on {{date}}. This quote is {{diff}} ({{pct}}%) higher. Give a reason."
     },
     "assisted": {
       "title": "Enter a rate for a broker",

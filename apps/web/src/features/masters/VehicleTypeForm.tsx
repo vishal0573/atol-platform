@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/app/notify';
 import { Form, FormField, useZodForm, vmsg } from '@/components/Form';
+import { CARGO_CLASSES } from '@/features/enquiries/cargo';
 import { useOptions } from '@/hooks/useOptions';
 import { toNumber, type VehicleType } from './api';
 import { applyConflictErrors, useMasterSave, useSimilarConfirm } from './shared';
@@ -38,6 +39,19 @@ export const vehicleTypeSchema = z.object({
     .max(200, vmsg('val.max', { max: 200 }))
     .nullable()
     .optional(),
+  widthFt: z
+    .number()
+    .min(1, vmsg('val.min', { min: 1 }))
+    .max(99.9, vmsg('val.max', { max: 99.9 }))
+    .nullable()
+    .optional(),
+  heightFt: z
+    .number()
+    .min(1, vmsg('val.min', { min: 1 }))
+    .max(99.9, vmsg('val.max', { max: 99.9 }))
+    .nullable()
+    .optional(),
+  cargoClass: z.enum(CARGO_CLASSES),
 });
 type Values = z.infer<typeof vehicleTypeSchema>;
 
@@ -63,6 +77,9 @@ export function VehicleTypeForm({
     body: editing?.body ?? '',
     axle: editing?.axle ?? '',
     capacityT: toNumber(editing?.capacityT),
+    widthFt: toNumber(editing?.widthFt),
+    heightFt: toNumber(editing?.heightFt),
+    cargoClass: editing?.cargoClass ?? 'STANDARD',
   } as Partial<Values>);
   useEffect(() => setDirty(form.formState.isDirty), [form.formState.isDirty, setDirty]);
 
@@ -73,6 +90,9 @@ export function VehicleTypeForm({
       body: v.body || (editing ? null : undefined),
       axle: v.axle || (editing ? null : undefined),
       capacityT: v.capacityT ?? (editing ? null : undefined),
+      widthFt: v.widthFt ?? (editing ? null : undefined),
+      heightFt: v.heightFt ?? (editing ? null : undefined),
+      cargoClass: v.cargoClass,
     };
     try {
       const saved = await confirmSimilar((c) => {
@@ -160,6 +180,61 @@ export function VehicleTypeForm({
           )}
         />
       </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <FormField<Values>
+          name="widthFt"
+          label={t('masters.vehicle.field.width')}
+          render={(f, invalid, id) => (
+            <UnitInputNumber
+              id={id}
+              value={f.value as number | null}
+              onChange={f.onChange}
+              onBlur={f.onBlur}
+              status={invalid ? 'error' : undefined}
+              min={1}
+              max={99.9}
+              precision={1}
+              unit={t('masters.unit.ft')}
+              inputMode="decimal"
+              style={{ width: '100%' }}
+            />
+          )}
+        />
+        <FormField<Values>
+          name="heightFt"
+          label={t('masters.vehicle.field.height')}
+          render={(f, invalid, id) => (
+            <UnitInputNumber
+              id={id}
+              value={f.value as number | null}
+              onChange={f.onChange}
+              onBlur={f.onBlur}
+              status={invalid ? 'error' : undefined}
+              min={1}
+              max={99.9}
+              precision={1}
+              unit={t('masters.unit.ft')}
+              inputMode="decimal"
+              style={{ width: '100%' }}
+            />
+          )}
+        />
+      </div>
+      <FormField<Values>
+        name="cargoClass"
+        label={t('masters.vehicle.field.cargo_class')}
+        extra={t('masters.vehicle.cargo_class_hint')}
+        render={(f, invalid, id) => (
+          <Select
+            id={id}
+            value={f.value as string | undefined}
+            onChange={f.onChange}
+            onBlur={f.onBlur}
+            status={invalid ? 'error' : undefined}
+            options={CARGO_CLASSES.map((c) => ({ value: c, label: t(`enq.cargo.classes.${c}`) }))}
+          />
+        )}
+      />
       <FormField<Values>
         name="body"
         label={t('masters.vehicle.field.body')}

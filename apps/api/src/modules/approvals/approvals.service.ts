@@ -192,7 +192,18 @@ export class ApprovalsService {
         detail = {
           requirementNumber: req.number,
           variancePct: p['variancePct'],
-          ...(canRates ? { totalPaise: p['totalPaise'], lowestPaise: p['lowestPaise'] } : {}),
+          // old requests carry no basis: they were all against the cheapest live quote
+          basis: p['basis'] ?? 'CHEAPEST_QUOTE',
+          // the percentages are not confidential on their own; the rupee figures are (vendor rates)
+          lastPlacedVariancePct: p['lastPlacedVariancePct'],
+          lastPlacedAt: p['lastPlacedAt'],
+          ...(canRates
+            ? {
+                totalPaise: p['totalPaise'],
+                lowestPaise: p['lowestPaise'],
+                lastPlacedPaise: p['lastPlacedPaise'],
+              }
+            : {}),
         };
       } else {
         detail = {

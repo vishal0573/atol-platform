@@ -46,6 +46,16 @@ export enum EnquiryOutcomeDto {
   NO_RESPONSE = 'NO_RESPONSE',
 }
 
+export enum LoadTypeDto {
+  FTL = 'FTL',
+  PART_LOAD = 'PART_LOAD',
+}
+export enum CargoClassDto {
+  STANDARD = 'STANDARD',
+  ODC = 'ODC',
+  OVERWEIGHT = 'OVERWEIGHT',
+}
+
 const bool = ({ value }: { value: unknown }) =>
   value === 'true' ? true : value === 'false' ? false : value;
 
@@ -56,6 +66,38 @@ export class EnquiryLineDto {
   @ApiPropertyOptional() @IsOptional() @IsDateString() loadingAt?: string;
   @ApiPropertyOptional() @IsOptional() @Trim() @IsString() @MaxLength(100) material?: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) @Max(999) weightT?: number;
+  @ApiPropertyOptional({
+    enum: LoadTypeDto,
+    description: 'Full truck load or part load; default FTL',
+  })
+  @IsOptional()
+  @IsEnum(LoadTypeDto)
+  loadType?: LoadTypeDto;
+  @ApiPropertyOptional({
+    enum: CargoClassDto,
+    description: 'ODC needs length, width, height and weight; OVERWEIGHT needs weight',
+  })
+  @IsOptional()
+  @IsEnum(CargoClassDto)
+  cargoClass?: CargoClassDto;
+  @ApiPropertyOptional({ description: 'ODC cargo length, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99.9)
+  cargoLengthFt?: number;
+  @ApiPropertyOptional({ description: 'ODC cargo width, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99.9)
+  cargoWidthFt?: number;
+  @ApiPropertyOptional({ description: 'ODC cargo height, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0)
+  @Max(99.9)
+  cargoHeightFt?: number;
   @ApiPropertyOptional() @IsOptional() @Trim() @IsString() @MaxLength(2000) specialNeeds?: string;
   @ApiPropertyOptional({ description: 'Intermediate stops [{locationId|name}]' })
   @IsOptional()

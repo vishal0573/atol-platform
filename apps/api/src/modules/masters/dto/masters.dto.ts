@@ -5,6 +5,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -18,6 +19,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PageQueryDto } from '../../../common/dto/pagination.dto';
+import { CargoClassDto } from '../../enquiries/dto/enquiries.dto';
 import { IsGstin, IsIndianMobile, IsPin, Trim, Upper } from '../../../common/validation/decorators';
 
 const bool = ({ value }: { value: unknown }) =>
@@ -212,6 +214,18 @@ export class CreateRouteDto {
   @Min(0)
   @Max(6000)
   distanceKm?: number;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Typical transit time in days, 0-30' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  transitDays?: number | null;
+
+  @ApiPropertyOptional({ description: 'Also send requirements to return-route vendors' })
+  @IsOptional()
+  @IsBoolean()
+  notifyReturnVendors?: boolean;
 }
 
 export class UpdateRouteDto {
@@ -231,6 +245,18 @@ export class UpdateRouteDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Typical transit time in days, 0-30' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  transitDays?: number | null;
+
+  @ApiPropertyOptional({ description: 'Also send requirements to return-route vendors' })
+  @IsOptional()
+  @IsBoolean()
+  notifyReturnVendors?: boolean;
 }
 
 export class PutStopsDto {
@@ -326,6 +352,28 @@ export class CreateVehicleTypeDto {
   @Max(200)
   capacityT?: number;
 
+  @ApiPropertyOptional({ example: 8, description: 'Body width, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(1)
+  @Max(99.9)
+  widthFt?: number;
+
+  @ApiPropertyOptional({ example: 8, description: 'Body height, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(1)
+  @Max(99.9)
+  heightFt?: number;
+
+  @ApiPropertyOptional({
+    enum: CargoClassDto,
+    description: 'Heaviest class this vehicle type carries (pickup to low-bed); default STANDARD',
+  })
+  @IsOptional()
+  @IsEnum(CargoClassDto)
+  cargoClass?: CargoClassDto;
+
   @ApiPropertyOptional({
     description: 'Create even if a near-duplicate ("32 ft" vs "32ft") exists',
   })
@@ -370,6 +418,28 @@ export class UpdateVehicleTypeDto {
   @Min(0.5)
   @Max(200)
   capacityT?: number | null;
+
+  @ApiPropertyOptional({ example: 8, nullable: true, description: 'Body width, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(1)
+  @Max(99.9)
+  widthFt?: number | null;
+
+  @ApiPropertyOptional({ example: 8, nullable: true, description: 'Body height, feet' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(1)
+  @Max(99.9)
+  heightFt?: number | null;
+
+  @ApiPropertyOptional({
+    enum: CargoClassDto,
+    description: 'Heaviest class this vehicle type carries (pickup to low-bed); default STANDARD',
+  })
+  @IsOptional()
+  @IsEnum(CargoClassDto)
+  cargoClass?: CargoClassDto;
 
   @ApiPropertyOptional()
   @IsOptional()

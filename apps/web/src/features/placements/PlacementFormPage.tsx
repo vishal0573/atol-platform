@@ -28,6 +28,8 @@ import { PageSkeleton } from '@/components/PageSkeleton';
 import { ErrorState } from '@/components/ErrorState';
 import { MoneyInput } from '@/components/MoneyInput';
 import { demandKeys, ifMatch, type RecipientPreview } from '@/features/enquiries/api';
+import { CargoTag } from '@/features/enquiries/CargoTag';
+import { CargoFields } from '@/features/enquiries/CargoFields';
 import { DateTimeInput } from '@/features/enquiries/fields';
 import { applyDemandErrors } from '@/features/enquiries/formErrors';
 import { ClientSelect, RoutePicker, VehicleTypeSelect } from '@/features/enquiries/pickers';
@@ -67,6 +69,9 @@ export default function PlacementFormPage() {
     priority: 'NORMAL',
     clientRate: null,
     remarks: '',
+    loadType: 'FTL',
+    cargoClass: 'STANDARD',
+    cargoWeightT: null,
   } as unknown as PlacementFormValues);
 
   const save = useIdempotentMutation<Record<string, unknown>, Placement>({
@@ -238,6 +243,9 @@ export default function PlacementFormPage() {
                     />
                   )}
                 />
+              </Col>
+              <Col xs={24}>
+                <CargoFields weightName="cargoWeightT" />
               </Col>
               <Col xs={24} md={12}>
                 <FormField
@@ -453,6 +461,11 @@ function ReviewStep({
               key: 'v',
               label: t('enq.field.vehicle_type'),
               children: `${draft.vehicleType.name} × ${draft.qtyRequired}`,
+            },
+            {
+              key: 'cg',
+              label: t('enq.cargo.title'),
+              children: <CargoTag value={draft} showSize />,
             },
             {
               key: 'l',

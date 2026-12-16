@@ -28,6 +28,7 @@ import {
   type TimelineRow,
 } from './api';
 import { AttachmentsTab } from './AttachmentsTab';
+import { CargoTag } from './CargoTag';
 import { SourceTag } from './SourceTag';
 import { humanize } from './shared';
 import type { EnquiryDetailCtl } from './useEnquiryDetail';
@@ -94,7 +95,20 @@ function LinesTab({ e, canTarget }: { e: Enquiry; canTarget: boolean }) {
             </span>
           ),
         },
-        { title: t('enq.field.vehicle_type'), render: (_v, l) => l.vehicleType.name },
+        {
+          title: t('enq.field.vehicle_type'),
+          render: (_v, l) => (
+            <Space direction="vertical" size={2}>
+              <span>{l.vehicleType.name}</span>
+              <CargoTag value={l} showSize />
+              {l.weightT != null && (
+                <Typography.Text type="secondary">
+                  {t('enq.cargo.weight_value', { value: Number(l.weightT) })}
+                </Typography.Text>
+              )}
+            </Space>
+          ),
+        },
         {
           title: t('enq.field.vehicles'),
           render: (_v, l) => (

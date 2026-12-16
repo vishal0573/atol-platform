@@ -17,6 +17,7 @@ import { POLL_MS, demandKeys, ifMatch } from '@/features/enquiries/api';
 import { useRequirementLive } from '@/features/enquiries/live';
 import { reasonLabel } from '@/features/enquiries/pickers';
 import { RequestFeedbackButton } from '@/features/feedback/RequestFeedbackButton';
+import { CargoTag } from '@/features/enquiries/CargoTag';
 import { PriorityTag } from '@/features/enquiries/shared';
 import { useIdempotentMutation } from '@/hooks/useIdempotentMutation';
 import { usePermission } from '@/hooks/usePermission';
@@ -24,6 +25,7 @@ import { QuoteGridTab } from '@/features/quotes/QuoteGrid';
 import { formatDateTime } from '@/lib/dates';
 import { statusColours } from '@/theme';
 import { AllocationLines } from './AllocationLines';
+import { ReturnLoadVehiclesCard } from './ReturnLoadVehiclesCard';
 import { usePlacement, type Placement } from './api';
 import { PlacementStatusChip } from './shared';
 import { PlacementDialogs, type Dialog } from './PlacementDialogs';
@@ -220,6 +222,18 @@ function Detail({ p, refetch }: { p: Placement; refetch: () => void }) {
               children: `${p.route.origin.name} → ${p.route.destination.name}`,
             },
             { key: 'v', label: t('enq.field.vehicle_type'), children: p.vehicleType.name },
+            {
+              key: 'cargo',
+              label: t('enq.cargo.title'),
+              children: (
+                <Space direction="vertical" size={2}>
+                  <CargoTag value={p} showSize />
+                  {p.cargoWeightT != null && (
+                    <span>{t('enq.cargo.weight_value', { value: Number(p.cargoWeightT) })}</span>
+                  )}
+                </Space>
+              ),
+            },
             { key: 'l', label: t('plc.field.reporting'), children: formatDateTime(p.loadingAt) },
             {
               key: 'lp',
@@ -273,6 +287,7 @@ function Detail({ p, refetch }: { p: Placement; refetch: () => void }) {
       </Card>
 
       <AllocationLines p={p} refetch={refetch} />
+      <ReturnLoadVehiclesCard p={p} refetch={refetch} />
 
       <Tabs
         items={[

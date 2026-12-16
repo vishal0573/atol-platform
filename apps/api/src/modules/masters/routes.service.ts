@@ -141,6 +141,10 @@ export class RoutesService {
           destinationId: dto.destinationId,
           createdBy: user.id,
           ...manual,
+          ...(dto.transitDays !== undefined ? { transitDays: dto.transitDays } : {}),
+          ...(dto.notifyReturnVendors !== undefined
+            ? { notifyReturnVendors: dto.notifyReturnVendors }
+            : {}),
           routeStops: {
             create: stops.map((locationId, i) => ({ locationId, seq: i + 1, createdBy: user.id })),
           },
@@ -242,6 +246,8 @@ export class RoutesService {
     const data: Prisma.RouteUncheckedUpdateInput = {
       returnRouteId: dto.returnRouteId,
       isActive: dto.isActive,
+      transitDays: dto.transitDays,
+      notifyReturnVendors: dto.notifyReturnVendors,
       ...(dto.distanceKm !== undefined
         ? { distanceKm: dto.distanceKm, distanceSource: 'MANUAL', distanceFetchedAt: new Date() }
         : {}),

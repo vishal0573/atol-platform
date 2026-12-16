@@ -10,6 +10,7 @@ import { addDays, istDay, monthStart } from '../analytics/domain/period';
 import { pct } from '../analytics/domain/kpi';
 import { RatesService } from '../rates/rates.service';
 import { BlacklistLookupService } from '../supply/blacklist-lookup.service';
+import { vendorRatings } from '../supply/vendor-rating.query';
 import { FinderContactDto, FinderSort, VendorFinderQueryDto } from './dto/finder.dto';
 
 /** A vendor row with fewer completed lines than this carries the "low sample" flag. */
@@ -243,12 +244,24 @@ export class VendorFinderService {
         };
         return row;
       });
-    const ranked = rankRows(rows as never as Parameters<typeof rankRows>[0], sort).map((r, i) => ({
+    const ranked = rankRows(
+      rows as never as (Parameters<typeof rankRows>[0][number] & { vendorId: string })[],
+      sort,
+    ).map((r, i) => ({
       rank: i + 1,
       ...r,
     }));
     const start = (q.page - 1) * q.pageSize;
-    const page = toPage(ranked.slice(start, start + q.pageSize), ranked.length, q);
+    const slice = ranked.slice(start, start + q.pageSize);
+    const ratings = await vendorRatings(
+      this.prisma,
+      slice.map((r) => r.vendorId),
+    );
+    const page = toPage(
+      slice.map((r) => ({ ...r, rating: ratings.get(r.vendorId) ?? null })),
+      ranked.length,
+      q,
+    );
     const benchmark = showRates
       ? await this.rates.benchmarkFor({ routeId: q.routeId, vehicleTypeId: q.vehicleTypeId })
       : undefined;

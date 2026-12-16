@@ -22,6 +22,8 @@ export interface VehicleTypeShape {
   body?: string | null;
   axle?: string | null;
   capacityT?: number | null;
+  widthFt?: number | null;
+  heightFt?: number | null;
 }
 
 export function vehicleTypeKey(v: Pick<VehicleTypeShape, 'category' | 'name'>): string {
@@ -39,6 +41,8 @@ export function sameSpecification(a: VehicleTypeShape, b: VehicleTypeShape): boo
     norm(a.body) === norm(b.body) &&
     norm(a.axle) === norm(b.axle) &&
     num(a.capacityT) === num(b.capacityT) &&
+    num(a.widthFt) === num(b.widthFt) &&
+    num(a.heightFt) === num(b.heightFt) &&
     // two types with no spec at all only collide by name
     (num(a.lengthFt) !== null || num(a.capacityT) !== null || !!a.body || !!a.axle)
   );

@@ -20,11 +20,20 @@ describe('settings registry', () => {
       'timers.enquiry.URGENT',
       'timers.enquiryLarge.CRITICAL',
       'matching.maxVendorRecipients',
+      'matching.returnLoadWindowDays',
       'workingHours.default',
       'app.minVersion.partner',
     ]) {
       expect(SETTING_DEFS.has(k)).toBe(true);
     }
+  });
+
+  it('return-load window is a whole number of days, 0-7, default 1', () => {
+    expect(SETTING_DEFS.get('matching.returnLoadWindowDays')?.default).toBe(1);
+    expect(parse('matching.returnLoadWindowDays', 0).success).toBe(true);
+    expect(parse('matching.returnLoadWindowDays', 7).success).toBe(true);
+    expect(parse('matching.returnLoadWindowDays', 8).success).toBe(false);
+    expect(parse('matching.returnLoadWindowDays', 1.5).success).toBe(false);
   });
 
   it('placement timer range is enforced (15-120 min deadline)', () => {
@@ -74,6 +83,15 @@ describe('settings registry', () => {
     expect(parse('quote.lateQuotePolicy', 'MAYBE').success).toBe(false);
     expect(parse('app.minVersion.team', '2.1.0').success).toBe(true);
     expect(parse('app.minVersion.team', 'v2').success).toBe(false);
+  });
+
+  it('last-placed rate check settings', () => {
+    expect(parse('quote.lastPlacedCheck', false).success).toBe(true);
+    expect(parse('quote.lastPlacedCheck', 'yes').success).toBe(false);
+    expect(parse('quote.aboveLastPlacedPct', 0).success).toBe(true);
+    expect(parse('quote.aboveLastPlacedPct', 500).success).toBe(true);
+    expect(parse('quote.aboveLastPlacedPct', 501).success).toBe(false);
+    expect(parse('quote.aboveLastPlacedPct', -1).success).toBe(false);
   });
 
   it('maps zod issues to MIN / MAX / ENUM / INVALID_FORMAT field errors', () => {

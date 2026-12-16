@@ -1,6 +1,11 @@
 {
   "supply": {
     "title": "Broker network",
+    "rating": {
+      "none": "Not rated yet",
+      "text": "{{stars}}/5 · {{supplied}} of {{sent}} filled",
+      "rule": "Stars show how many of the requirements sent to this vendor in the last 180 days were filled. 90% or more is 5 stars, 75% 4, 50% 3, 25% 2, below that 1. A vendor needs at least 5 requirements sent to be rated."
+    },
     "nav": {
       "vendors": "Vendors",
       "vehicles": "Vehicles",
@@ -31,6 +36,7 @@
       "language": "Preferred language",
       "status": "Status",
       "app_status": "App status",
+      "rating": "Rating",
       "primary_contact": "Primary contact",
       "actions": "Actions",
       "contacts": "Contacts",

@@ -49,7 +49,14 @@ export class RatesService {
    */
   async recordCompletion(
     tx: Prisma.TransactionClient,
-    p: { id: string; branchId: string; clientId: string; routeId: string; vehicleTypeId: string },
+    p: {
+      id: string;
+      branchId: string;
+      clientId: string;
+      routeId: string;
+      vehicleTypeId: string;
+      loadType?: 'FTL' | 'PART_LOAD';
+    },
     lines: readonly CompletedLine[],
     at: Date = new Date(),
   ): Promise<number> {
@@ -70,6 +77,7 @@ export class RatesService {
         allocationId: l.id,
         routeId: p.routeId,
         vehicleTypeId: p.vehicleTypeId,
+        loadType: p.loadType ?? 'FTL',
         vendorId: l.vendorId,
         branchId: p.branchId,
         clientId: p.clientId,

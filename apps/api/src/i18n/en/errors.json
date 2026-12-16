@@ -112,6 +112,7 @@
     "NOT_MARKETING": "{field} must be a Marketing employee",
     "NOT_OPERATIONS": "{field} must be an active Operations employee",
     "SAME_VALUE": "{field} cannot be the same as {other}",
+    "OUT_OF_RANGE": "{field} must be between {min} and {max}",
     "INVALID_RANGE": "{field} is outside the allowed range",
     "INVALID_MOBILE": "Enter a valid 10-digit mobile number",
     "INVALID_GSTIN": "This GSTIN is not correct. Please check it",

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { LoadType, Prisma } from '@prisma/client';
 import { AppException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { fieldError } from '../requirements/guards';
@@ -24,6 +24,8 @@ export interface QuoteTarget {
   qtyRequired: number;
   routeId: string;
   vehicleTypeId: string;
+  /** FTL or part load, from the placement / enquiry line (last placed rate is compared per load type). */
+  loadType: LoadType;
   /** Enquiry line the quote belongs to (`null` for placements). */
   lineId: string | null;
   lineNo: number | null;
@@ -67,6 +69,7 @@ export class QuoteContext {
         qtyRequired: p.qtyRequired,
         routeId: p.routeId,
         vehicleTypeId: p.vehicleTypeId,
+        loadType: p.loadType,
         lineId: null,
         lineNo: null,
         clientRatePaise: p.clientRatePaise === null ? null : Number(p.clientRatePaise),
@@ -105,6 +108,7 @@ export class QuoteContext {
       qtyRequired: l.qty,
       routeId: l.routeId,
       vehicleTypeId: l.vehicleTypeId,
+      loadType: l.loadType,
       lineId: l.id,
       lineNo: l.lineNo,
       clientRatePaise: l.targetRatePaise === null ? null : Number(l.targetRatePaise),

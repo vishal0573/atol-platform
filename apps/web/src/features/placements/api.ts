@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/api/axios';
+import type { CargoClass, LoadType } from '@/features/enquiries/cargo';
 import { fetchPage, type ListParams } from '@/features/masters/api';
 import {
   demandKeys,
@@ -66,6 +67,12 @@ export interface Placement {
   loadingAt: string;
   loadingPoint: string | null;
   unloadingPoint: string | null;
+  loadType: LoadType;
+  cargoClass: CargoClass;
+  cargoLengthFt: number | string | null;
+  cargoWidthFt: number | string | null;
+  cargoHeightFt: number | string | null;
+  cargoWeightT: number | string | null;
   quoteDeadlineAt: string | null;
   deadlineAt: string;
   remarks: string | null;

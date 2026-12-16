@@ -21,7 +21,7 @@ import { ContactsPanel } from './ContactsPanel';
 import { LinksPanel } from './LinksPanel';
 import { RoutesPanel } from './RoutesPanel';
 import { BlacklistBadge } from '@/features/blacklist/BlacklistBadge';
-import { AppStatusChip, BlacklistTag, VendorStatusChip, VendorTypeTag } from './ui';
+import { AppStatusChip, BlacklistTag, VendorStars, VendorStatusChip, VendorTypeTag } from './ui';
 import { VendorEditForm } from './VendorForm';
 
 const VendorScorecardTab = lazy(() => import('@/features/scorecards/VendorScorecardTab'));
@@ -184,6 +184,7 @@ export default function VendorDetailPage() {
           tags={[
             <VendorStatusChip key="s" status={v.status} />,
             <BlacklistBadge key="b" entityType="VENDOR" entityId={v.id} />,
+            <VendorStars key="r" rating={v.rating} />,
           ]}
           extra={
             <Flex gap={8} wrap>

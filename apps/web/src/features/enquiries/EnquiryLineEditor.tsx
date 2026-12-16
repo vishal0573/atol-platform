@@ -1,11 +1,14 @@
 import { DeleteOutlined } from '@ant-design/icons';
 import { AutoComplete, Button, Card, Col, InputNumber, Row } from 'antd';
+import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/Form';
 import { MoneyInput } from '@/components/MoneyInput';
 import { UnitInputNumber } from '@/components/UnitInputNumber';
 import { useOptions } from '@/hooks/useOptions';
 import type { Enquiry } from './api';
+import { weightMaxFor, type CargoClass } from './cargo';
+import { CargoFields } from './CargoFields';
 import { DateTimeInput } from './fields';
 import { RoutePicker, VehicleTypeSelect } from './pickers';
 
@@ -32,6 +35,7 @@ export function LineEditor({
       ]
     : undefined;
   const n = `lines.${index}` as const;
+  const cargoClass = useWatch({ name: `${n}.cargoClass` }) as CargoClass | undefined;
   return (
     <Card
       size="small"
@@ -64,6 +68,7 @@ export function LineEditor({
           />
         )}
       />
+      <CargoFields prefix={`${n}.`} />
       <Row gutter={16}>
         <Col xs={24} md={12}>
           <FormField
@@ -141,12 +146,16 @@ export function LineEditor({
         <Col xs={12} md={6}>
           <FormField
             name={`${n}.weightT`}
-            label={t('enq.field.weight')}
+            label={t(
+              cargoClass && cargoClass !== 'STANDARD'
+                ? 'enq.cargo.weight_required'
+                : 'enq.field.weight',
+            )}
             render={(field, invalid, id) => (
               <UnitInputNumber
                 id={id}
                 min={0.1}
-                max={60}
+                max={weightMaxFor(cargoClass, 60)}
                 step={0.5}
                 precision={1}
                 inputMode="decimal"

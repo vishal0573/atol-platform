@@ -50,6 +50,21 @@ export default function RoutesTab() {
     },
     { key: 'distance', title: t('masters.route.field.distance'), priority: 1, render: km },
     {
+      key: 'transit',
+      title: t('masters.route.field.transit_days'),
+      priority: 2,
+      render: (r) =>
+        r.transitDays == null
+          ? t('common.dash')
+          : t('masters.route.transit_value', { count: r.transitDays }),
+    },
+    {
+      key: 'notify_return',
+      title: t('masters.route.field.notify_return'),
+      priority: 3,
+      render: (r) => t(r.notifyReturnVendors === false ? 'masters.no' : 'masters.yes'),
+    },
+    {
       key: 'stops',
       title: t('masters.route.field.stops'),
       priority: 2,

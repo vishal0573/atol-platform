@@ -8,6 +8,7 @@ import { ListToolbar } from '@/components/ListToolbar';
 import { POLL_MS, useBranchLookup } from '@/features/enquiries/api';
 import { useRequirementLive } from '@/features/enquiries/live';
 import { ClientSelect } from '@/features/enquiries/pickers';
+import { CargoTag } from '@/features/enquiries/CargoTag';
 import { PriorityTag } from '@/features/enquiries/shared';
 import { toOptions } from '@/features/org/ui';
 import { useListParams } from '@/hooks/useListParams';
@@ -71,6 +72,7 @@ export default function PlacementsPage() {
         <Space direction="vertical" size={0}>
           <span>{`${p.route.origin.name} → ${p.route.destination.name}`}</span>
           <Typography.Text type="secondary">{p.vehicleType.name}</Typography.Text>
+          <CargoTag value={p} />
         </Space>
       ),
     },

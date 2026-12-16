@@ -10,6 +10,8 @@ export interface RouteRow {
   stopIds: string[];
   distanceKm?: number;
   createReturn: boolean;
+  transitDays?: number;
+  notifyReturnVendors?: boolean;
 }
 
 interface Ctx {
@@ -31,6 +33,8 @@ export const routesImporter: Importer<RouteRow, Ctx> = {
     { key: 'stops', required: false, example: 'Ahmedabad; Jaipur' },
     { key: 'distance_km', required: false, example: '1400' },
     { key: 'create_return', required: false, example: 'yes', allowed: ['yes', 'no'] },
+    { key: 'transit_days', required: false, example: '2' },
+    { key: 'notify_return_vendors', required: false, example: 'yes', allowed: ['yes', 'no'] },
   ],
   prerequisites: [
     {
@@ -60,6 +64,14 @@ export const routesImporter: Importer<RouteRow, Ctx> = {
     if (!c.get('origin')) c.fail('origin', 'REQUIRED');
     if (!c.get('destination')) c.fail('destination', 'REQUIRED');
     const distanceKm = c.number('distance_km', 0, 6000);
+    let transitDays = c.number('transit_days', 0, 30);
+    if (transitDays !== undefined && !Number.isInteger(transitDays)) {
+      c.fail('transit_days', 'INVALID_NUMBER');
+      transitDays = undefined;
+    }
+    const notifyReturnVendors = c.get('notify_return_vendors')
+      ? c.yesNo('notify_return_vendors')
+      : undefined;
 
     const stopNames = c.list('stops');
     if (stopNames.length > MAX_STOPS) c.fail('stops', 'MAX_LENGTH', { max: MAX_STOPS });
@@ -97,6 +109,8 @@ export const routesImporter: Importer<RouteRow, Ctx> = {
             stopIds,
             distanceKm,
             createReturn: c.yesNo('create_return'),
+            transitDays,
+            notifyReturnVendors,
           }
         : undefined,
       duplicateOf,
@@ -119,14 +133,19 @@ export const routesImporter: Importer<RouteRow, Ctx> = {
         const before = await tx.route.findUniqueOrThrow({ where: { id: r.duplicateOf.id } });
         const after = await tx.route.update({
           where: { id: r.duplicateOf.id },
-          data:
-            d.distanceKm !== undefined
+          data: {
+            ...(d.distanceKm !== undefined
               ? {
                   distanceKm: d.distanceKm,
                   distanceSource: 'MANUAL',
                   distanceFetchedAt: new Date(),
                 }
-              : {},
+              : {}),
+            ...(d.transitDays !== undefined ? { transitDays: d.transitDays } : {}),
+            ...(d.notifyReturnVendors !== undefined
+              ? { notifyReturnVendors: d.notifyReturnVendors }
+              : {}),
+          },
         });
         audit.push({ action: 'UPDATE', entity: 'Route', entityId: after.id, before, after });
         updated++;
@@ -147,6 +166,10 @@ export const routesImporter: Importer<RouteRow, Ctx> = {
           destinationId: d.destinationId,
           createdBy: actorId,
           ...manual,
+          ...(d.transitDays !== undefined ? { transitDays: d.transitDays } : {}),
+          ...(d.notifyReturnVendors !== undefined
+            ? { notifyReturnVendors: d.notifyReturnVendors }
+            : {}),
           routeStops: {
             create: d.stopIds.map((locationId, i) => ({
               locationId,

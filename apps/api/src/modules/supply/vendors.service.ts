@@ -28,6 +28,7 @@ import {
   VendorListQueryDto,
 } from './dto/supply.dto';
 import { LIST_CAP } from '../../common/dto/query-caps';
+import { vendorRatings } from './vendor-rating.query';
 
 // Master list is branch-scoped by onboarding branch (doc 03). Eligible vendors of live requirements are exposed
 // through the requirement's recipients endpoint (R-27), not through this list.
@@ -98,10 +99,15 @@ export class VendorsService {
       }),
       this.prisma.vendor.count({ where }),
     ]);
+    const ratings = await vendorRatings(
+      this.prisma,
+      rows.map((r) => r.id),
+    );
     return toPage(
       rows.map(({ vendorContacts, ...v }) => ({
         ...v,
         contacts: vendorContacts.map(presentContact),
+        rating: ratings.get(v.id) ?? null,
       })),
       total,
       q,
@@ -137,9 +143,13 @@ export class VendorsService {
     });
     const { vendorContacts, ownerBrokerLinksAsBroker, ownerBrokerLinksAsOwner, ...rest } = v;
     const brokers = ownerBrokerLinksAsOwner.map((l) => l.broker);
-    const blocked = await this.blacklist.vendorsBlocked([id, ...brokers.map((b) => b.id)]);
+    const [blocked, ratings] = await Promise.all([
+      this.blacklist.vendorsBlocked([id, ...brokers.map((b) => b.id)]),
+      vendorRatings(this.prisma, [id]),
+    ]);
     return {
       ...rest,
+      rating: ratings.get(id) ?? null,
       contacts: vendorContacts.map(presentContact),
       owners: ownerBrokerLinksAsBroker.map((l) => l.owner),
       brokers: brokers.map((b) => ({ ...b, blacklisted: blocked.has(b.id) })),

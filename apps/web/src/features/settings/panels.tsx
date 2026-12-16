@@ -10,17 +10,20 @@ import { Form, FormField, useZodForm } from '@/components/Form';
 import { PhaseTag, useFlagLock } from '@/features/flags/FlagLock';
 import { CHANGE_SENT } from './api';
 import {
+  INT_SETTINGS,
   LATE_QUOTE_POLICIES,
   MATCHING_FLAGS,
   MAX_RATE_PAISE,
   MAX_RECIPIENTS,
   PRIORITIES,
   TIMER_KINDS,
+  intSettingSchema,
   latePolicySchema,
   maxRateSchema,
   maxRecipientsSchema,
   timerKey,
   timerSchema,
+  type IntSettingKey,
   type TimerKind,
 } from './registry';
 import { NumberInput, SettingShell, grid, useSaver, vkey, type PanelCtx } from './panelKit';
@@ -239,6 +242,51 @@ export function FlagRow({ ctx, settingKey }: { ctx: PanelCtx; settingKey: string
   );
 }
 
+/** One whole-number setting; title, hint and label come from `settings.int.<key>.*` (D-115). */
+function IntSettingCard({ ctx, settingKey }: { ctx: PanelCtx; settingKey: IntSettingKey }) {
+  const { t } = useTranslation();
+  const def = INT_SETTINGS[settingKey];
+  const schema = useMemo(() => intSettingSchema(settingKey), [settingKey]);
+  const current = ctx.entries.get(settingKey)?.value;
+  const form = useZodForm(schema, { value: typeof current === 'number' ? current : def.min });
+  const run = useSaver(ctx, settingKey, 'value');
+  const tk = `settings.int.${settingKey}`;
+  return (
+    <SettingShell
+      ctx={ctx}
+      settingKey={settingKey}
+      title={t(`${tk}.title`)}
+      description={t(`${tk}.hint`)}
+    >
+      {(locked) => (
+        <Form
+          form={form}
+          name={settingKey}
+          guardUnsaved={false}
+          submitLabel={t('common.button.save')}
+          submittingLabel={t('settings.saving')}
+          onSubmit={(v) => run(v.value, form as never)}
+        >
+          <FormField<z.input<typeof schema>>
+            name="value"
+            label={t(`${tk}.label`)}
+            extra={t('settings.range', { min: def.min, max: def.max })}
+            render={(f, inv, id) => (
+              <NumberInput
+                f={f}
+                invalid={inv}
+                id={id}
+                disabled={locked}
+                unit={def.unit === '%' ? '%' : t('settings.unit.days')}
+              />
+            )}
+          />
+        </Form>
+      )}
+    </SettingShell>
+  );
+}
+
 export function MatchingPanel({ ctx }: { ctx: PanelCtx }) {
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
@@ -246,6 +294,11 @@ export function MatchingPanel({ ctx }: { ctx: PanelCtx }) {
       {MATCHING_FLAGS.map((k) => (
         <FlagRow key={k} ctx={ctx} settingKey={k} />
       ))}
+      <IntSettingCard
+        key={vkey(ctx, 'matching.returnLoadWindowDays')}
+        ctx={ctx}
+        settingKey="matching.returnLoadWindowDays"
+      />
     </Space>
   );
 }
@@ -353,6 +406,17 @@ export function QuotesPanel({ ctx }: { ctx: PanelCtx }) {
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <LatePolicyCard key={vkey(ctx, 'quote.lateQuotePolicy')} ctx={ctx} />
       <MaxRateCard key={vkey(ctx, 'quote.maxRatePaise')} ctx={ctx} />
+      <FlagRow ctx={ctx} settingKey="quote.lastPlacedCheck" />
+      <IntSettingCard
+        key={vkey(ctx, 'quote.aboveLastPlacedPct')}
+        ctx={ctx}
+        settingKey="quote.aboveLastPlacedPct"
+      />
+      <IntSettingCard
+        key={vkey(ctx, 'quote.costlierSelectionVariancePct')}
+        ctx={ctx}
+        settingKey="quote.costlierSelectionVariancePct"
+      />
     </Space>
   );
 }

@@ -1,6 +1,6 @@
 import { LockOutlined, WarningOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Select, Space, Spin, Tag, Typography } from 'antd';
+import { Button, Rate, Select, Space, Spin, Tag, Tooltip, Typography } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusChip } from '@/components/StatusChip';
@@ -15,10 +15,38 @@ import {
   type AppStatus,
   type FleetStatus,
   type RouteOption,
+  type VendorRating,
   type VendorStatus,
   type VendorSummary,
   type VendorType,
 } from './api';
+
+/** Stars by how many of the requirements sent were filled, with the counts as text and the rule in a tooltip. */
+export function VendorStars({ rating }: { rating?: VendorRating | null }) {
+  const { t } = useTranslation();
+  const rule = t('supply.rating.rule');
+  if (!rating)
+    return (
+      <Tooltip title={rule}>
+        <Typography.Text type="secondary" data-testid="vendor-rating-none">
+          {t('supply.rating.none')}
+        </Typography.Text>
+      </Tooltip>
+    );
+  const text = t('supply.rating.text', {
+    stars: rating.stars,
+    supplied: rating.supplied,
+    sent: rating.sent,
+  });
+  return (
+    <Tooltip title={rule}>
+      <Space size={6} wrap data-testid="vendor-rating" aria-label={text}>
+        <Rate disabled value={rating.stars} style={{ fontSize: 14 }} />
+        <Typography.Text>{text}</Typography.Text>
+      </Space>
+    </Tooltip>
+  );
+}
 
 const lower = <S extends string>(s: S) => s.toLowerCase() as Lowercase<S>;
 
