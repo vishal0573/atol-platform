@@ -22,9 +22,17 @@ import {
 } from './api';
 
 /** Stars by how many of the requirements sent were filled, with the counts as text and the rule in a tooltip. */
-export function VendorStars({ rating }: { rating?: VendorRating | null }) {
+/** `compact`: stars only, nothing when unrated (list rows); the full text stays in the tooltip. */
+export function VendorStars({
+  rating,
+  compact,
+}: {
+  rating?: VendorRating | null;
+  compact?: boolean;
+}) {
   const { t } = useTranslation();
   const rule = t('supply.rating.rule');
+  if (!rating && compact) return null;
   if (!rating)
     return (
       <Tooltip title={rule}>
@@ -39,10 +47,10 @@ export function VendorStars({ rating }: { rating?: VendorRating | null }) {
     sent: rating.sent,
   });
   return (
-    <Tooltip title={rule}>
+    <Tooltip title={compact ? `${text}. ${rule}` : rule}>
       <Space size={6} wrap data-testid="vendor-rating" aria-label={text}>
-        <Rate disabled value={rating.stars} style={{ fontSize: 14 }} />
-        <Typography.Text>{text}</Typography.Text>
+        <Rate disabled value={rating.stars} style={{ fontSize: compact ? 12 : 14 }} />
+        {!compact && <Typography.Text>{text}</Typography.Text>}
       </Space>
     </Tooltip>
   );

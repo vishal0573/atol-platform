@@ -46,9 +46,12 @@ export default function VendorsTab() {
       title: t('supply.field.firm'),
       priority: 1,
       render: (v) => (
-        <Link to={`/brokers/vendors/${v.id}`}>
-          <Typography.Text strong>{v.firm}</Typography.Text>
-        </Link>
+        <Space direction="vertical" size={0}>
+          <Link to={`/brokers/vendors/${v.id}`}>
+            <Typography.Text strong>{v.firm}</Typography.Text>
+          </Link>
+          <VendorStars rating={v.rating} compact />
+        </Space>
       ),
     },
     {
@@ -77,12 +80,6 @@ export default function VendorsTab() {
         const c = primaryContact(v);
         return c ? `${c.name}, ${formatMobile(c.mobile)}` : t('common.dash');
       },
-    },
-    {
-      key: 'rating',
-      title: t('supply.field.rating'),
-      priority: 2,
-      render: (v) => <VendorStars rating={v.rating} />,
     },
     {
       key: 'app',
@@ -181,6 +178,7 @@ export default function VendorsTab() {
                   <Typography.Text strong style={{ overflowWrap: 'anywhere' }}>
                     {v.firm}
                   </Typography.Text>
+                  <VendorStars rating={v.rating} compact />
                   <Space wrap size={4}>
                     <VendorTypeTag type={v.type} />
                     <VendorStatusChip status={v.status} />
