@@ -24,8 +24,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@playwright/test": "^1.49.1",
-    "@types/node": "^22.20.7",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
     "electron": "^45.6.2",
     "electron-builder": "^25.1.8",
     "electron-vite": "^2.3.0",
