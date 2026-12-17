@@ -27,7 +27,7 @@
     "@playwright/test": "^1.49.1",
     "@types/node": "^22.20.7",
     "electron": "^45.6.2",
-    "electron-builder": "^25.1.8",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^2.3.0",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
