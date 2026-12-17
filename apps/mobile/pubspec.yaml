@@ -35,7 +35,7 @@ dependencies:
   speech_to_text: ^7.5.0
   sqlite3_flutter_libs: ^0.6.0+eol
   url_launcher: ^6.3.3
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:
