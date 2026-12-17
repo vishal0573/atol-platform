@@ -96,12 +96,12 @@ class PlacementBase {
   @Min(0)
   @Max(99.9)
   cargoHeightFt?: number;
-  @ApiPropertyOptional({ description: 'Cargo weight, tonnes' })
+  @ApiPropertyOptional({ description: 'Cargo weight, tonnes; null clears it', nullable: true })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(999)
-  cargoWeightT?: number;
+  cargoWeightT?: number | null;
 }
 
 export class CreatePlacementDto extends PlacementBase {

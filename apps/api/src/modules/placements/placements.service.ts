@@ -411,7 +411,7 @@ export class PlacementsService implements OnModuleInit {
       cargoLengthFt: dto.cargoLengthFt ?? dec(p.cargoLengthFt),
       cargoWidthFt: dto.cargoWidthFt ?? dec(p.cargoWidthFt),
       cargoHeightFt: dto.cargoHeightFt ?? dec(p.cargoHeightFt),
-      cargoWeightT: dto.cargoWeightT ?? dec(p.cargoWeightT),
+      cargoWeightT: dto.cargoWeightT !== undefined ? dto.cargoWeightT : dec(p.cargoWeightT),
     };
     if (cargoTouched) {
       const cargoErrs = validateCargo(

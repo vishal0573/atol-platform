@@ -83,6 +83,7 @@ export function placementBody(v: z.output<typeof placementSchema>, canClientRate
     clientRatePaise: canClientRate && v.clientRate ? Math.round(v.clientRate * 100) : undefined,
     remarks: v.remarks || undefined,
     ...cargoBody(v),
-    cargoWeightT: v.cargoWeightT ?? undefined,
+    // null clears a stored weight on edit
+    cargoWeightT: v.cargoWeightT ?? null,
   };
 }

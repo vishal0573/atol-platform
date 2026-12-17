@@ -668,6 +668,19 @@ describe('Enquiries and placements (e2e)', () => {
 
   // ------------------------------------------------------------------ placements
   describe('placements', () => {
+    it('edit: null clears the cargo weight, omitting it keeps it', async () => {
+      const p = await newPlacement({ cargoWeightT: 12.5 });
+      expect(Number(p.cargoWeightT)).toBe(12.5);
+      const kept = await B.patch(`/placements/${p.id}`)
+        .send({ qtyRequired: 4, version: p.version })
+        .expect(200);
+      expect(Number(kept.body.cargoWeightT)).toBe(12.5);
+      const cleared = await B.patch(`/placements/${p.id}`)
+        .send({ cargoWeightT: null, version: kept.body.version })
+        .expect(200);
+      expect(cleared.body.cargoWeightT).toBeNull();
+    });
+
     it('creates with an idempotency key, hides the client rate from operations, and 404s for another branch', async () => {
       const p = await newPlacement();
       expect(p).toMatchObject({ status: 'DRAFT', qtyRequired: 5 });
